@@ -37,7 +37,6 @@
   "desktop.command.publishToDiscourse": "Publish to Discourse",
   "desktop.command.publishToWordPress": "Publish to WordPress",
   "desktop.command.splitTopic": "Sujet divisé",
-  "desktop.command.mergeHighlights": "Fusionner les faits saillants",
   "desktop.command.highlightSelection": "Sélection de surbrillance",
   "desktop.command.clozeSelection": "Sélection Cloze",
   "desktop.command.annotateSelection": "Annoter la sélection",

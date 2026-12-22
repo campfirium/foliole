@@ -29,7 +29,7 @@ async function waitForStartupServices(app: ElectronApplication) {
 }
 
 async function launchMacosSession(
-  executablePath: string, stateRoot: string, mainPath: string
+  executablePath: string, stateRoot: string, mainPath: string, env: NodeJS.ProcessEnv
 ): Promise<T178AcceptanceSession> {
   const runtime = prepareMacosHiddenElectronRuntime({ appRoot: process.cwd(), env: process.env });
   const credential = resolveMacosHiddenCredentialSession(process.cwd(), runtime.runtimeFingerprint, stateRoot);
@@ -39,7 +39,7 @@ async function launchMacosSession(
   const electronApp = await _electron.launch({
     args: [credential.bootstrapPath], cwd: process.cwd(), executablePath,
     env: {
-      ...process.env, ELECTRON_RENDERER_URL: rendererUrl, FOLIOLE_ALLOW_PARALLEL_INSTANCE: '1',
+      ...env, ELECTRON_RENDERER_URL: rendererUrl, FOLIOLE_ALLOW_PARALLEL_INSTANCE: '1',
       FOLIOLE_DISABLE_HARDWARE_ACCELERATION: '1', FOLIOLE_DISABLE_IN_APP_RELAUNCH: '1',
       FOLIOLE_ELECTRON_NATIVE_HIDDEN: '1', FOLIOLE_ELECTRON_TEST_STATE_ROOT: stateRoot,
       FOLIOLE_HIDDEN_CREDENTIAL_APP_NAME: credential.appName,
@@ -65,16 +65,16 @@ async function launchMacosSession(
 }
 
 export async function createT178ApiAcceptanceSession(
-  stateRoot: string, mainPath = path.resolve('dist/electron/main.js')
+  stateRoot: string, mainPath = path.resolve('dist/electron/main.js'), env: NodeJS.ProcessEnv = process.env
 ) {
   if (process.platform !== 'darwin') {
-    return launchDesktopSession({ env: { ...process.env, FOLIOLE_ELECTRON_TEST_STATE_ROOT: stateRoot } }) as
+    return launchDesktopSession({ env: { ...env, FOLIOLE_ELECTRON_TEST_STATE_ROOT: stateRoot } }) as
       Promise<T178AcceptanceSession>;
   }
   const runtime = prepareMacosHiddenElectronRuntime({ appRoot: process.cwd(), env: process.env });
   const executablePath = runtime.executablePath;
   runtime.cleanup();
-  return launchMacosSession(executablePath, stateRoot, mainPath);
+  return launchMacosSession(executablePath, stateRoot, mainPath, env);
 }
 
 export async function seedCompletedReadwiseApiMode(

@@ -1,13 +1,4 @@
 {
-  "desktop.readwise.importDialog.blockedTitle": "पहले इंपोर्ट की झलक देखें",
-  "desktop.readwise.importDialog.ok": "ठीक है",
-  "desktop.readwise.importDialog.title": "Readwise से इंपोर्ट",
-  "desktop.readwise.importDialog.previewTitle": "Readwise से इंपोर्ट की झलक",
-  "desktop.readwise.importDialog.preparing": "झलक तैयार हो रही है...",
-  "desktop.readwise.importDialog.cancel": "रद्द करें",
-  "desktop.readwise.importDialog.cancelling": "रद्द किया जा रहा है",
-  "desktop.readwise.importDialog.import": "इंपोर्ट करें",
-  "desktop.readwise.importDialog.importing": "इंपोर्ट हो रहा है",
   "desktop.readwise.previewSample.highlightMissing": "यह हाइलाइट मूल विषय के टेक्स्ट में नहीं मिला।",
   "desktop.superMemoDrafts.title": "SuperMemo इंपोर्ट",
   "desktop.superMemoDrafts.searchTerms": "SuperMemo इंपोर्ट प्रीव्यू",

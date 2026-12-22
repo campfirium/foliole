@@ -37,7 +37,6 @@
   "desktop.command.publishToDiscourse": "Publish to Discourse",
   "desktop.command.publishToWordPress": "Publish to WordPress",
   "desktop.command.splitTopic": "拆分主題",
-  "desktop.command.mergeHighlights": "合併亮點",
   "desktop.command.highlightSelection": "突出顯示選擇",
   "desktop.command.clozeSelection": "完形填空選擇",
   "desktop.command.annotateSelection": "註釋選擇",

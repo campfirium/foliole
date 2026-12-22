@@ -20,7 +20,6 @@ import {
 } from '../import/incomingUpdateActions.js';
 import { notifyManagedInboxUpdated } from '../import/managedInboxEvents.js';
 import { loadNodeSourceUpdatePreview } from '../import/nodeSourceUpdatePreview.js';
-import { mergeReadwiseTopicHighlights } from '../import/readwiseTopicMerge.js';
 import { restoreRemovedSource } from '../import/removedSourceRestore.js';
 
 import { asString } from './commandParsers.js';
@@ -29,8 +28,7 @@ import { handleDiveCommand } from './diveCommands.js';
 import { toNativeImportOverview } from './importOverviewPayload.js';
 import { toNativeNodeSourceDetails } from './nodeSourceDetailsPayload.js';
 import { toNativePdfImportsInventory } from './pdfImportsInventoryPayload.js';
-import { toNativeReadwiseBooksInventory } from './readwiseBooksInventoryPayload.js';
-import { loadRemovedSourceDocument, loadRemovedSources, refreshRemovedSourceCaches } from './removedSourcesPayload.js';
+import { loadRemovedSourceDocument, loadRemovedSources } from './removedSourcesPayload.js';
 import { handleStorageAttachmentCommand } from './storageAttachmentCommands.js';
 import { handleSqliteMaintenanceCommand } from './storageCommandSupport.js';
 import { handleContentEditingSession } from './storageContentEditingSession.js';
@@ -147,15 +145,8 @@ async function handleStorageReadCommand(command: string, args: Record<string, un
   if (command === NATIVE_COMMANDS.loadRemovedSourceDocument) {
     return loadRemovedSourceDocument(asString(args.rule_id, 'rule_id'), asString(args.source_path, 'source_path'));
   }
-  if (command === NATIVE_COMMANDS.refreshRemovedSourceCaches) {
-    await refreshRemovedSourceCaches();
-    return null;
-  }
   if (command === NATIVE_COMMANDS.loadPdfImportsInventory) {
     return toNativePdfImportsInventory();
-  }
-  if (command === NATIVE_COMMANDS.loadReadwiseBooksInventory) {
-    return toNativeReadwiseBooksInventory();
   }
   if (command === NATIVE_COMMANDS.loadNodeSourceDetails) {
     return toNativeNodeSourceDetails(asString(args.node_id, 'node_id'));
@@ -175,13 +166,6 @@ async function handleImportMutationCommand(
   args: Record<string, unknown>,
   window: Parameters<typeof handleStorageAttachmentCommand>[2]
 ) {
-  if (command === NATIVE_COMMANDS.mergeReadwiseTopicHighlights) {
-    const result = await mergeReadwiseTopicHighlights(asString(args.node_id, 'node_id'), window);
-    if (result.status === 'merged') {
-      notifyWorkspaceContentChanged(null, { workspaceScope: nodeSubtreeScope(result.node_id) });
-    }
-    return result;
-  }
   if (command === NATIVE_COMMANDS.acceptIncomingUpdate) {
     return handleAcceptIncomingUpdate(args, window);
   }

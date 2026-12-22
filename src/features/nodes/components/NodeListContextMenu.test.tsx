@@ -27,7 +27,6 @@ function noopProps() {
     onDeleteNodePermanently: vi.fn(),
     onDismissEntireTopic: vi.fn(),
     onDismissNode: vi.fn(),
-    onMergeHighlightsIntoTopic: vi.fn(),
     onMoveToNode: vi.fn(),
     onOpenReviewScheduling: vi.fn(),
     onPasteIntoNode: vi.fn(),
@@ -41,7 +40,6 @@ function noopProps() {
     showAddToVirtualFolderAction: true,
     showDismissAction: true,
     showDismissEntireTopicAction: true,
-    showMergeHighlightsIntoTopicAction: true,
     showMoveToNodeAction: true,
     showPasteIntoNodeAction: true,
     showRenameAction: true,
@@ -61,7 +59,6 @@ it('groups node context actions into create, edit, review, and destructive order
     'Create Topic',
     'Create Item',
     'Rename',
-    'Merge highlights',
     'Paste as Topic',
     'Move to…',
     'Add to Virtual…',
@@ -119,7 +116,6 @@ it('does not render a leading separator when create actions are hidden', () => {
       showDismissAction={false}
       showDismissEntireTopicAction={false}
       showAddToVirtualFolderAction={false}
-      showMergeHighlightsIntoTopicAction={false}
       showMoveToNodeAction={false}
       showPasteIntoNodeAction={false}
       showShelveTopicAction={false}

@@ -4,13 +4,9 @@ import path from 'node:path';
 
 import { vi } from 'vitest';
 
-import { createDefaultReadwiseReaderConfig } from '../../lib/core/import/readwiseReaderSettings.js';
 import { openDatabaseConnection } from '../database/connection.js';
 import { upsertDesktopSource } from '../database/desktopSources.js';
 import { createTestZip } from '../ipc/testZipBuilder.js';
-
-import { readwiseKeepAdapter } from './readwiseKeepAdapter.js';
-import { resolveReadwiseTopicMergeSource } from './readwiseTopicMergeSource.js';
 
 export async function seedMigratableSource(sourcePath: string) {
   await fs.writeFile(path.join(sourcePath, 'Sample.md'), [
@@ -34,16 +30,7 @@ export async function seedMigratableSource(sourcePath: string) {
     first_imported_at,last_imported_at,last_content_fingerprint,latest_node_id,source_ref,source_location) VALUES
     ('source-1','desktop_text_file','markdown','Sample.md',?,'old','old','hash','topic-1','readwise:local','Sample.md')`,
   [path.join(sourcePath, 'Sample.md')]);
-  const merge = await resolveReadwiseTopicMergeSource('topic-1');
-  if (!merge) throw new Error('missing merge source');
-  const prepared = await readwiseKeepAdapter.loadPreparedRecord(merge.descriptor, {
-    highlightDirectoryPath: merge.readwiseSource.highlightPath,
-    highlightPolicy: 'reference_only',
-    importedAt: 'old',
-    kind: merge.readwiseSource.kind,
-    readwiseConfig: createDefaultReadwiseReaderConfig()
-  });
-  driver.execute("UPDATE nodes SET content=? WHERE id='topic-1'", [prepared.content]);
+  driver.execute("UPDATE nodes SET content='Legacy body with remembered phrase.' WHERE id='topic-1'");
 }
 
 export function migrationFetch() {

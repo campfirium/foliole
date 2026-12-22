@@ -1,13 +1,4 @@
 {
-  "desktop.readwise.importDialog.blockedTitle": "最初にインポートをプレビューします",
-  "desktop.readwise.importDialog.ok": "OK",
-  "desktop.readwise.importDialog.title": "Readwise インポート",
-  "desktop.readwise.importDialog.previewTitle": "Readwise インポート プレビュー",
-  "desktop.readwise.importDialog.preparing": "プレビューを準備しています...",
-  "desktop.readwise.importDialog.cancel": "キャンセル",
-  "desktop.readwise.importDialog.cancelling": "キャンセル中",
-  "desktop.readwise.importDialog.import": "インポート",
-  "desktop.readwise.importDialog.importing": "インポート中",
   "desktop.readwise.previewSample.highlightMissing": "このハイライトはソース トピック内に見つかりませんでした。",
   "desktop.superMemoDrafts.title": "SuperMemo インポート",
   "desktop.superMemoDrafts.searchTerms": "SuperMemo インポートのプレビュー",

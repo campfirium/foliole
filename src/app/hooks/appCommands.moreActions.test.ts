@@ -54,7 +54,6 @@ function createCommandActions(overrides: Partial<Parameters<typeof runAppCommand
     enterPriorityMode: () => undefined,
     exportCurrentArticle: () => undefined,
     findInTopic: () => undefined,
-    mergeHighlightsIntoTopic: () => undefined,
     goBack: () => undefined,
     goForward: () => undefined,
     goToLastChild: () => undefined,

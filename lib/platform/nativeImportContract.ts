@@ -98,35 +98,6 @@ export interface NativeReadwiseImportRunResult extends NativeReadwiseApiRunField
   status: 'cancelled' | 'completed' | 'failed' | 'paused';
 }
 
-export type NativeReadwiseCleanupAction = 'delete' | 'keep';
-export interface NativeReadwiseCleanupEntry {
-  action: NativeReadwiseCleanupAction;
-  node_id: string;
-  reason: string;
-  rule_id: string;
-  source_path: string;
-  title: string;
-}
-
-export interface NativeReadwiseCleanupPreviewResult {
-  delete_count: number;
-  entries: NativeReadwiseCleanupEntry[];
-  external_document_count: number;
-  external_folder_count: number;
-  keep_count: number;
-  previewed_at: string;
-  tracking_only_count: number;
-  total_count: number;
-}
-
-export interface NativeReadwiseCleanupRunResult extends NativeReadwiseCleanupPreviewResult {
-  cleaned_at: string;
-  deleted_count: number;
-  detached_count: number;
-  external_deleted_count: number;
-  status: 'completed';
-}
-
 export interface NativeImportedTextFile {
   epub_outlines?: import('../core/import/epub/epubSplitDepth.js').EpubSplitOutline[];
   file_name: string;

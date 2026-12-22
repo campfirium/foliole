@@ -13,15 +13,9 @@ import type {
 import type { ReadwiseReaderConfig } from '../../../lib/core/import/readwiseReaderSettings';
 import { selectRuntimeFolder } from '../../shared/platform/folderSelectionRuntimeRepository';
 
-import { createGenericSourceActions, replaceSource } from './importSourceGenericActions';
+import { createGenericSourceActions } from './importSourceGenericActions';
 import { createKeepImportActions } from './importSourceKeepActions';
 import { createReadwiseReaderImportActions } from './importSourceReadwiseRuntimeActions';
-import {
-  applyReadwiseRootPath,
-  type DraftImportSource,
-  type DraftImportSourceField,
-  updateDraftImportSource
-} from './importSourceWorkspaceModel';
 import {
   loadImportSourceWorkspaceSettings,
   saveImportSourceWorkspaceSettings
@@ -70,41 +64,6 @@ async function selectFolderPath() {
   return selectRuntimeFolder();
 }
 
-function createReadwiseSourceActions(setSettings: SetSettings) {
-  const handleChangeReadwiseSource = (
-    sourceId: string,
-    field: DraftImportSourceField,
-    value: string
-  ) => {
-    setSettings((current) => ({
-      ...current,
-      readwiseSources: replaceSource(current.readwiseSources, sourceId, (source) =>
-        updateDraftImportSource(source, field, value)
-      )
-    }));
-  };
-  return {
-    handleChangeReadwiseSource,
-    async handleChooseReadwiseFolder(sourceId: string, field: 'primaryPath' | 'highlightPath') {
-      const selectedPath = await selectFolderPath();
-      if (selectedPath) {
-        handleChangeReadwiseSource(sourceId, field, selectedPath);
-      }
-    },
-    async handleChooseReadwiseRootFolder() {
-      const selectedPath = await selectFolderPath();
-      if (!selectedPath) {
-        return;
-      }
-      setSettings((current) => ({
-        ...current,
-        readwiseRootPath: selectedPath,
-        readwiseSources: applyReadwiseRootPath(current.readwiseSources, selectedPath)
-      }));
-    }
-  };
-}
-
 function createWorkspaceMetaActions(setSettings: SetSettings) {
   return {
     handleSaveReadwiseReaderConfig(config: ReadwiseReaderConfig) {
@@ -120,18 +79,6 @@ function createWorkspaceMetaActions(setSettings: SetSettings) {
       setSettings((current) => ({
         ...current,
         readwiseAutoImportPolicy: { ...current.readwiseAutoImportPolicy, [field]: value }
-      }));
-    },
-    handleSaveReadwiseReaderSetup(input: {
-      config: ReadwiseReaderConfig;
-      readwiseRootPath: string;
-      readwiseSources: DraftImportSource[];
-    }) {
-      setSettings((current) => ({
-        ...current,
-        readwiseReaderConfig: input.config,
-        readwiseRootPath: input.readwiseRootPath,
-        readwiseSources: input.readwiseSources
       }));
     },
     handleChangeTitleStrategy(titleStrategy: ImportNodeTitleStrategy) {
@@ -167,16 +114,13 @@ export function useImportSourceWorkspaceState() {
     ...createGenericSourceActions(setSettings, selectFolderPath),
     ...createKeepImportActions(settings, setSettings),
     ...createReadwiseReaderImportActions(settings, setSettings),
-    ...createReadwiseSourceActions(setSettings),
     ...createWorkspaceMetaActions(setSettings),
     readwiseReaderConfig: settings.readwiseReaderConfig,
     readwiseApiMigrationCompleted: settings.readwiseApiMigrationCompleted,
     handleCommitReadwiseApiPolicy,
     readwiseAutoImportPolicy: settings.readwiseAutoImportPolicy,
-    readwiseRootPath: settings.readwiseRootPath,
     readwiseSourceMode: settings.readwiseSourceMode,
     readwiseSourceModeConflict: settings.readwiseSourceModeConflict,
-    readwiseSources: settings.readwiseSources,
     sources: settings.sources,
     titleStrategy: settings.titleStrategy
   };

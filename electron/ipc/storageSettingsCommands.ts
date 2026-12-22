@@ -32,10 +32,6 @@ import {
   loadReadwiseApiScheduleStatus,
   refreshReadwiseApiScheduler
 } from '../import/readwiseApiScheduler.js';
-import {
-  confirmReadwiseIdentityBindingPreview,
-  previewReadwiseIdentityBindings
-} from '../import/readwiseIdentityBindingPreview.js';
 import { exportCurrentArticleMirror } from '../mirror/exportCurrentArticleMirror.js';
 import { rebuildMirrorAttachmentLinks } from '../mirror/rebuildAttachmentLinks.js';
 import { rebuildMirrorOutput } from '../mirror/rebuildMirrorOutput.js';
@@ -177,10 +173,6 @@ async function handleReadwiseHostCommand(command: string, args: Record<string, u
     const result = disconnectReadwiseApi();
     await refreshReadwiseApiScheduler();
     return result;
-  }
-  if (command === NATIVE_COMMANDS.previewReadwiseIdentityBindings) return previewReadwiseIdentityBindings();
-  if (command === NATIVE_COMMANDS.confirmReadwiseIdentityBindings) {
-    return confirmReadwiseIdentityBindingPreview(asString(args.preview_id, 'preview_id'));
   }
   return undefined;
 }

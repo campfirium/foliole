@@ -52,7 +52,6 @@ function createCommandActions(overrides: Partial<Parameters<typeof runAppCommand
     exportCurrentArticle: () => undefined,
     findInTopic: () => undefined,
     toggleComparisonView: () => undefined,
-    mergeHighlightsIntoTopic: () => undefined,
     goBack: () => undefined,
     goForward: () => undefined,
     goToLastChild: () => undefined,

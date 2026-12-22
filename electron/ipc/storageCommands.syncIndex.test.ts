@@ -71,7 +71,6 @@ vi.mock('../import/importManagerSettings.js', () => ({
 vi.mock('../import/keepImportMonitor.js', () => ({ refreshKeepImportMonitorFromSettings: vi.fn() }));
 vi.mock('../import/managedInboxMonitor.js', () => ({ refreshManagedInboxMonitorFromSettings: vi.fn() }));
 vi.mock('../import/nodeSourceUpdatePreview.js', () => ({ loadNodeSourceUpdatePreview: vi.fn() }));
-vi.mock('../import/readwiseTopicMerge.js', () => ({ mergeReadwiseTopicHighlights: vi.fn() }));
 vi.mock('../mirror/exportCurrentArticleMirror.js', () => ({ exportCurrentArticleMirror: vi.fn() }));
 vi.mock('../mirror/mirrorSyncScheduler.js', () => ({ scheduleMirrorSync: vi.fn() }));
 vi.mock('../mirror/rebuildAttachmentLinks.js', () => ({ rebuildMirrorAttachmentLinks: vi.fn() }));
@@ -85,7 +84,6 @@ vi.mock('./libraryPaths.js', () => ({ loadLibraryPathSettings: vi.fn(), updateLi
 vi.mock('./importOverviewPayload.js', () => ({ toNativeImportOverview: vi.fn() }));
 vi.mock('./nodeSourceDetailsPayload.js', () => ({ toNativeNodeSourceDetails: vi.fn() }));
 vi.mock('./pdfImportsInventoryPayload.js', () => ({ toNativePdfImportsInventory: vi.fn() }));
-vi.mock('./readwiseBooksInventoryPayload.js', () => ({ toNativeReadwiseBooksInventory: vi.fn() }));
 
 import { handleStorageCommand } from './storageCommands.js';
 

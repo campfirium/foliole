@@ -80,9 +80,9 @@ async function inspect(desktopApp: ElectronApplication) {
         FROM import_sources WHERE remote_document_id IN ('pdf-local','epub-html','pdf-unavailable') ORDER BY id`);
       return {
         pdfResources: driver.queryAll(`SELECT nodes.id nodeId,
-          json_extract(resource.value, '$.storage_key') storageKey, inventory.resources_json syncResources
+          json_extract(resource.value, '$.storage_key') storageKey, summary.resource_hashes_json syncResources
           FROM nodes, json_each(nodes.resource_references) resource
-          LEFT JOIN framed_sync_inventory inventory ON inventory.object_type = 'node' AND inventory.object_id = nodes.id
+          LEFT JOIN framed_sync_version_summary summary ON summary.version_id = nodes.current_version_id
           WHERE json_extract(resource.value, '$.role') = 'reference'
             AND json_extract(resource.value, '$.storage_key') LIKE '%.pdf'`).map((row) => ({
           nodeId: row.nodeId, storageKey: row.storageKey,

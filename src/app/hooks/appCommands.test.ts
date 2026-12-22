@@ -22,7 +22,6 @@ function createPaletteOptions(isReviewMode: boolean) {
     canImportFolder: true,
     canExportCurrentArticle: true,
     canAnnotateSelection: true,
-    canMergeHighlightsIntoTopic: true,
     canRepairTable: true,
     canRenameNode: true,
     canReimportSelectedTopic: true,
@@ -70,7 +69,6 @@ function expectFourWayNavigationTitles(items: ReturnType<typeof buildAppPaletteI
 
 function expectEditorPaletteEntries(items: ReturnType<typeof buildAppPaletteItems>) {
   expect(items.some((item) => item.id === APP_COMMAND_IDS.exportCurrentArticle)).toBe(true);
-  expect(items.some((item) => item.id === APP_COMMAND_IDS.mergeHighlightsIntoTopic)).toBe(true);
   expect(items.some((item) => item.id === APP_COMMAND_IDS.createSelectionHighlight)).toBe(true);
   expect(items.some((item) => item.id === APP_COMMAND_IDS.createSelectionCloze)).toBe(true);
   expect(items.some((item) => item.id === APP_COMMAND_IDS.addSelectionNote)).toBe(true);

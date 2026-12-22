@@ -13,7 +13,6 @@
   "desktop.feedback.retry": "Reintentar",
   "desktop.feedback.moveToTrashFailed": "No se pudo mover a la papelera. Inténtalo de nuevo.",
   "desktop.feedback.permanentDeleteFailed": "No se pudo eliminar de la papelera. Inténtalo de nuevo.",
-  "desktop.feedback.mergeFailed": "No se pudo completar la combinación.",
   "shared.breadcrumb.aria": "Ruta de navegación",
   "shared.breadcrumb.expand": "Expandir ruta de ruta de navegación",
   "shared.breadcrumb.location": "Ubicación",

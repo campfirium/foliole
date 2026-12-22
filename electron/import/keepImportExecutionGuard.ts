@@ -1,13 +1,7 @@
-import { canCurrentHostRunReadwise } from '../database/readwiseHostAssignment.js';
 import { resolveExecutableWatchedBinding } from '../database/watchedFolderBindings.js';
 
-export function assertKeepImportSourceCanRun(input: {
-  directoryPath: string;
-  ruleId: string;
-  sourceType?: 'generic' | 'readwise';
-}) {
-  const allowed = input.sourceType === 'readwise'
-    ? canCurrentHostRunReadwise('relay')
-    : resolveExecutableWatchedBinding(input.ruleId, input.directoryPath).executable;
-  if (!allowed) throw new Error('source_not_owned_by_current_host');
+export function assertKeepImportSourceCanRun(input: { directoryPath: string; ruleId: string }) {
+  if (!resolveExecutableWatchedBinding(input.ruleId, input.directoryPath).executable) {
+    throw new Error('source_not_owned_by_current_host');
+  }
 }

@@ -1,13 +1,4 @@
 {
-  "desktop.readwise.importDialog.blockedTitle": "Сначала просмотрите импорт",
-  "desktop.readwise.importDialog.ok": "ОК",
-  "desktop.readwise.importDialog.title": "Readwise импорт",
-  "desktop.readwise.importDialog.previewTitle": "Readwise предварительный просмотр импорта",
-  "desktop.readwise.importDialog.preparing": "Подготовка предварительного просмотра...",
-  "desktop.readwise.importDialog.cancel": "Отмена",
-  "desktop.readwise.importDialog.cancelling": "Отмена",
-  "desktop.readwise.importDialog.import": "Импорт",
-  "desktop.readwise.importDialog.importing": "Импорт",
   "desktop.readwise.previewSample.highlightMissing": "Этот момент не найден в исходной теме.",
   "desktop.superMemoDrafts.title": "Импорт из SuperMemo",
   "desktop.superMemoDrafts.searchTerms": "Предпросмотр импорта из SuperMemo",

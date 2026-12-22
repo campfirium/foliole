@@ -24,14 +24,6 @@ export const NODE_LIST_CONTEXT_ACTION_HELP = {
     sourceLabel: 'Topic list menu',
     title: 'Dismiss topic'
   },
-  mergeHighlights: {
-    body: 'Merge highlights from a highlight file into this topic.',
-    detail: 'New highlights are added as derived topics; existing highlights are kept.',
-    id: 'actionHelp.nodeList.mergeHighlights',
-    keywords: ['highlight', 'readwise', 'file'],
-    sourceLabel: 'Topic list menu',
-    title: 'Merge highlights'
-  },
   pasteClipboardTopic: {
     body: 'Create a new topic from clipboard content.',
     detail: 'The new topic is created in the same place as Create Topic.',

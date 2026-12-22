@@ -10,12 +10,10 @@ import {
 } from '../database/keepImportItems.js';
 import type { DirectoryImportSourceDescriptor } from '../ipc/importSourcePipeline.js';
 
-import { hasCurrentKeepImportItemCache, refreshKeepImportItemCache } from './keepImportItemCacheRefresh.js';
+import { refreshKeepImportItemCache } from './keepImportItemCacheRefresh.js';
 import { resolveKeepImportSourceSignature } from './keepImportPreparedRecord.js';
-import { resolveReadwiseKeepImportDestination } from './keepImportReadwiseDestination.js';
 import type { KeepImportRuleConfig } from './keepImportService.js';
 import {
-  hasHighlightSourceChanged,
   hasPrimarySourceChanged,
   type KeepImportSourceSignature
 } from './keepImportSourceSignature.js';
@@ -53,18 +51,6 @@ function resolveCatalogSignature(input: {
   };
 }
 
-// The destination only decides whether a snapshot is built, and picking it reads the
-// Readwise highlight file, so a current snapshot settles the question first.
-async function refreshCatalogCache(config: KeepImportRuleConfig, source: DirectoryImportSourceDescriptor, seenAt: string) {
-  if (await hasCurrentKeepImportItemCache(config, source)) {
-    return;
-  }
-  if (config.sourceType === 'readwise' && await resolveReadwiseKeepImportDestination(config, source) === 'off') {
-    return;
-  }
-  await refreshKeepImportItemCache(config, source, seenAt);
-}
-
 async function resolveCatalogItem(
   config: KeepImportRuleConfig,
   source: DirectoryImportSourceDescriptor,
@@ -73,12 +59,10 @@ async function resolveCatalogItem(
   const existingItem = await runWithDatabaseConnectionOwner(() =>
     readKeepImportItem(config.ruleId, source.sourceName));
   const sourceSignature = await resolveKeepImportSourceSignature(config, source);
-  await refreshCatalogCache(config, source, seenAt);
+  await refreshKeepImportItemCache(config, source, seenAt);
   const localNodeState = await runWithDatabaseConnectionOwner(() => resolveLocalNodeState(existingItem));
   const primaryChanged = hasPrimarySourceChanged(existingItem, sourceSignature);
-  const highlightChanged = config.sourceType === 'readwise' && hasHighlightSourceChanged(existingItem, sourceSignature);
-  const changed = primaryChanged || highlightChanged;
-  const catalogSignature = resolveCatalogSignature({ changed, existingItem, sourceSignature });
+  const catalogSignature = resolveCatalogSignature({ changed: primaryChanged, existingItem, sourceSignature });
   const input: UpsertKeepImportItemInput = {
     ...(existingItem?.first_seen_at ? { firstSeenAt: existingItem.first_seen_at } : {}),
     hasSourceUpdate: Boolean(existingItem?.has_source_update) || (Boolean(existingItem) && primaryChanged),

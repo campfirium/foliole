@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import type { ReadwiseReaderConfig } from '../../../lib/core/import/readwiseReaderSettings';
 import type { NativeReadwiseImportRunResult } from '../../../lib/platform/nativeImportContract';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 import { useWorkspaceStore } from '../../store/workspaceStore';
@@ -8,20 +9,13 @@ import { useWorkspaceStore } from '../../store/workspaceStore';
 import {
   createDeferredReadwiseImportRunResult,
   createEnabledReadwiseConfig,
-  createReadwiseImportPreview,
   createReadwiseImportRunResult
 } from './readwiseReaderSettingsTestSupport';
 import { SettingsReadwiseReaderContent } from './SettingsReadwiseReaderContent';
-import type { ReadwiseSetupPayload } from './useReadwiseSetupController';
 
-const { inspectReadwiseReaderSetup, onReadwiseReaderImportProgress, onWorkspaceContentChanged } = vi.hoisted(() => ({
-  inspectReadwiseReaderSetup: vi.fn(),
+const { onReadwiseReaderImportProgress, onWorkspaceContentChanged } = vi.hoisted(() => ({
   onReadwiseReaderImportProgress: vi.fn(),
   onWorkspaceContentChanged: vi.fn()
-}));
-
-vi.mock('./readwiseReaderSetupInspection', () => ({
-  inspectReadwiseReaderSetup
 }));
 
 vi.mock('../../shared/platform/runtimeShellEvents', () => ({
@@ -30,7 +24,6 @@ vi.mock('../../shared/platform/runtimeShellEvents', () => ({
 }));
 
 beforeEach(() => {
-  inspectReadwiseReaderSetup.mockReset();
   onReadwiseReaderImportProgress.mockReset();
   onReadwiseReaderImportProgress.mockResolvedValue(null);
   onWorkspaceContentChanged.mockReset();
@@ -38,18 +31,15 @@ beforeEach(() => {
   vi.restoreAllMocks();
 });
 
-type RunSync = (input: ReadwiseSetupPayload) => Promise<NativeReadwiseImportRunResult | null>;
+type RunSync = (config: ReadwiseReaderConfig) => Promise<NativeReadwiseImportRunResult | null>;
 
 function renderManualSyncHarness(onRunSync: RunSync) {
   renderWithLocalization(
     <SettingsReadwiseReaderContent
       config={createEnabledReadwiseConfig()}
-      onPreviewSync={vi.fn().mockResolvedValue(createReadwiseImportPreview())}
       onRunSync={onRunSync}
       onSave={vi.fn()}
-      readwiseRootPath=""
       readwiseSourceMode="api"
-      readwiseSources={[]}
     />
   );
 }

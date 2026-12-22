@@ -13,7 +13,7 @@ import { assertEligible, requireConnectionRef, runReadwiseApiImportNow } from '.
 import type { ReadwiseApiFetchDependencies } from './readwiseApiImportFetch.js';
 import { assertReadwiseApiScopeAllowed } from './readwiseApiScopeGate.js';
 import { recoverReadwiseCutoverFailures } from './readwiseCutoverRecovery.js';
-import type { ReadwiseImportProgressWindow } from './readwiseReaderRunAccumulator.js';
+import type { ReadwiseImportProgressWindow } from './readwiseImportProgressWindow.js';
 import { previewReadwiseSourceCutover, runReadwiseSourceCutover } from './readwiseSourceCutover.js';
 
 interface ActiveApiImport {

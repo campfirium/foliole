@@ -23,7 +23,6 @@ import { saveJsonSetting } from '../database/settingsStore.js';
 
 import { loadImportManagerSettings, saveImportManagerSettings } from './importManagerSettings.js';
 import { runReadwiseReaderImport } from './readwiseReaderImportRun.js';
-import { previewReadwiseReaderImport } from './readwiseSyncPreview.js';
 
 let tempRoot = '';
 
@@ -53,7 +52,6 @@ it.each(['relay', 'off'])('imports nothing from a configured export folder when 
   });
   saveJsonSetting('readwise_source_mode', { mode, version: 1 });
 
-  await expect(previewReadwiseReaderImport()).resolves.toMatchObject({ entries: [], total_count: 0 });
   await expect(runReadwiseReaderImport()).resolves.toMatchObject({
     imported_count: 0, source_count: 0, status: 'completed'
   });

@@ -6,8 +6,8 @@ const IMPORT_SELECTION_CONTRACT_TESTS = [
   'electron/ipc/commands.window-and-utility.test.ts'
 ];
 
-const READWISE_TOPIC_MERGE_CONTRACT_TESTS = [
-  'electron/import/readwiseTopicMerge.test.ts'
+const READWISE_HIGHLIGHT_PLACEMENT_CONTRACT_TESTS = [
+  'electron/database/importPipeline.readwiseHighlights.test.ts'
 ];
 
 const MOUSE_GESTURE_SETTINGS_SEARCH_CONTRACT_TESTS = [
@@ -39,7 +39,7 @@ export const IMPORT_SETTINGS_CRITICAL_TEST_ROUTES = [
       /^lib\/core\/database\/importHighlight(?:Anchors|BodyMatching)\.ts$/u,
       /^lib\/core\/database\/importReadwiseHighlightUpdates\.ts$/u
     ],
-    tests: READWISE_TOPIC_MERGE_CONTRACT_TESTS
+    tests: READWISE_HIGHLIGHT_PLACEMENT_CONTRACT_TESTS
   },
   {
     triggers: [

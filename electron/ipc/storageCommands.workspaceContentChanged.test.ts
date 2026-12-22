@@ -2,9 +2,6 @@
 
 import { beforeEach, expect, it, vi } from 'vitest';
 
-const { mergeReadwiseTopicHighlights } = vi.hoisted(() => ({
-  mergeReadwiseTopicHighlights: vi.fn()
-}));
 const { reimportCurrentTopicSource } = vi.hoisted(() => ({
   reimportCurrentTopicSource: vi.fn()
 }));
@@ -42,7 +39,6 @@ vi.mock('../database/nodeVersionedMutations.js', () => ({
 }));
 vi.mock('../database/workspaceSearch.js', () => ({ searchWorkspace: vi.fn() }));
 vi.mock('../import/currentSourceReimport.js', () => ({ reimportCurrentTopicSource }));
-vi.mock('../import/readwiseTopicMerge.js', () => ({ mergeReadwiseTopicHighlights }));
 vi.mock('../mirror/mirrorSyncScheduler.js', () => ({ scheduleMirrorSync: vi.fn() }));
 vi.mock('./workspaceContentChangedEvents.js', () => ({ notifyWorkspaceContentChanged }));
 
@@ -78,36 +74,6 @@ it('notifies workspace content changes after node mutation commands', async () =
     nodeId: 'node-1'
   }));
   expect(notifyWorkspaceContentChanged).toHaveBeenCalledTimes(1);
-});
-
-it('notifies workspace content changes after merged Readwise topic highlights', async () => {
-  mergeReadwiseTopicHighlights.mockResolvedValue({
-    merged_highlight_count: 1,
-    node_id: 'node-1',
-    status: 'merged'
-  });
-
-  await expect(handleStorageCommand('merge_readwise_topic_highlights', { node_id: 'node-1' })).resolves.toEqual({
-    merged_highlight_count: 1,
-    node_id: 'node-1',
-    status: 'merged'
-  });
-
-  expect(notifyWorkspaceContentChanged).toHaveBeenCalledTimes(1);
-});
-
-it('does not notify workspace content changes for noop Readwise topic highlight merge', async () => {
-  mergeReadwiseTopicHighlights.mockResolvedValue({
-    merged_highlight_count: 0,
-    node_id: 'node-1',
-    status: 'noop'
-  });
-
-  await expect(handleStorageCommand('merge_readwise_topic_highlights', { node_id: 'node-1' })).resolves.toMatchObject({
-    status: 'noop'
-  });
-
-  expect(notifyWorkspaceContentChanged).not.toHaveBeenCalled();
 });
 
 it('notifies workspace content changes when reset import data deletes nodes', async () => {

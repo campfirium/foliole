@@ -15,7 +15,6 @@ export const ZH_HANS_SHARED_UI_TRANSLATIONS: Partial<Record<TranslationKey, stri
   'desktop.feedback.retry': '重试',
   'desktop.feedback.moveToTrashFailed': '无法移入废纸篓，请重试。',
   'desktop.feedback.permanentDeleteFailed': '无法从废纸篓永久删除，请重试。',
-  'desktop.feedback.mergeFailed': '合并失败。',
   'shared.breadcrumb.aria': '面包屑',
   'shared.breadcrumb.expand': '展开面包屑路径',
   'shared.breadcrumb.location': '所在位置',

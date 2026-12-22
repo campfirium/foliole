@@ -24,7 +24,6 @@ export interface NodeListContextMenuProps {
   onDeleteNodePermanently: () => void;
   onDismissEntireTopic?: () => void;
   onDismissNode?: () => void;
-  onMergeHighlightsIntoTopic?: () => void;
   onMoveToNode?: () => void;
   onOpenReviewScheduling?: () => void;
   onOpenPostponeTopic?: () => void;
@@ -44,7 +43,6 @@ export interface NodeListContextMenuProps {
   showCreateTopicFromClipboardAction?: boolean;
   showDismissEntireTopicAction?: boolean;
   showDismissAction?: boolean;
-  showMergeHighlightsIntoTopicAction?: boolean;
   showMoveToNodeAction?: boolean;
   showReviewSchedulingAction?: boolean;
   showPostponeTopicAction?: boolean;

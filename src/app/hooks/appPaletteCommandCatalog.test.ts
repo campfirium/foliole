@@ -30,7 +30,6 @@ const enabledOptions: BuildAppPaletteItemsOptions = {
   canGradeReview: true,
   canImportFile: true,
   canImportFolder: true,
-  canMergeHighlightsIntoTopic: true,
   canRepairTable: true,
   canMoveToNode: true,
   canRenameNode: true,
@@ -142,7 +141,6 @@ describe('getAppPaletteCommands', () => {
     expect(sectionFor(APP_COMMAND_IDS.toggleDevReviewStatusBarPersistence)).toBe('Developer');
     expect(sectionFor(APP_COMMAND_IDS.enterPriorityMode)).toBe('Editor');
     expect(sectionFor(APP_COMMAND_IDS.exportCurrentArticle)).toBe('Editor');
-    expect(sectionFor(APP_COMMAND_IDS.mergeHighlightsIntoTopic)).toBe('Editor');
     expect(sectionFor(APP_COMMAND_IDS.splitTopic)).toBe('Editor');
     expect(sectionFor(APP_COMMAND_IDS.repairTable)).toBe('Editor');
     expect(sectionFor(APP_COMMAND_IDS.openHelpSearch)).toBe('Workspace');

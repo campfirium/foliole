@@ -248,14 +248,5 @@ export const ZH_HANS_DESKTOP_IMPORT_DIALOG_TRANSLATIONS: Partial<Record<Translat
   'desktop.superMemoDrafts.importResult': '已导入 {imported} 条 · 跳过 {skipped} 条 · 未找到图片 {unresolvedImages} 处',
   'desktop.superMemoDrafts.close': '关闭',
   ...ZH_HANS_DESKTOP_EPUB_IMPORT_TRANSLATIONS,
-  'desktop.readwise.importDialog.blockedTitle': '请先预览导入',
-  'desktop.readwise.importDialog.ok': '确认',
-  'desktop.readwise.importDialog.title': 'Readwise 导入',
-  'desktop.readwise.importDialog.previewTitle': 'Readwise 导入预览',
-  'desktop.readwise.importDialog.preparing': '正在准备预览...',
-  'desktop.readwise.importDialog.cancel': '取消',
-  'desktop.readwise.importDialog.cancelling': '正在取消',
-  'desktop.readwise.importDialog.import': '导入',
-  'desktop.readwise.importDialog.importing': '导入中',
   'desktop.readwise.previewSample.highlightMissing': '这条高亮没有在源主题正文中找到。'
 };

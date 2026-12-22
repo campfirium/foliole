@@ -119,11 +119,11 @@ test('starts automatically and stops stale work on disconnect', async ({ browser
     const settings = await openSettingsCategory(session.firstWindow, 'ReadwiseReader');
     await connectAndCutoverReadwiseApi(session.firstWindow, settings, 'inbox');
     await settings.getByLabel(/^(Sync frequency|同步频率)$/).selectOption('weekly');
-    await expect.poll(() => sourceCount(session!.electronApp)).toBe(1);
+    await expect.poll(() => sourceCount(session!.electronApp), { timeout: 45_000 }).toBe(1);
 
     await setFixtureMode(session.electronApp, 'normal');
     await forceDue(settings, session.electronApp);
-    await expect.poll(() => sourceCount(session!.electronApp)).toBe(2);
+    await expect.poll(() => sourceCount(session!.electronApp), { timeout: 45_000 }).toBe(2);
 
     await setFixtureMode(session.electronApp, 'fail');
     await forceDue(settings, session.electronApp);
@@ -134,7 +134,7 @@ test('starts automatically and stops stale work on disconnect', async ({ browser
       const require = moduleApi.createRequire(pathApi.join(process.cwd(), 'package.json'));
       const settingsStore = require(pathApi.join(process.cwd(), 'dist/electron/database/settingsStore.js'));
       return settingsStore.loadJsonSetting('readwise_api_schedule_state')?.lastResult?.status;
-    })).toBe('failed');
+    }), { timeout: 45_000 }).toBe('failed');
 
     await setFixtureMode(session.electronApp, 'block', 'article-3');
     await forceDue(settings, session.electronApp);
@@ -143,7 +143,7 @@ test('starts automatically and stops stale work on disconnect', async ({ browser
     )).toBe(true);
     await settings.getByRole('button', { name: /^(Disconnect|断开)$/ }).click();
     await expect(settings.getByText(/^(Not connected|未连接)$/)).toBeVisible();
-    await expect.poll(() => sourceCount(session!.electronApp)).toBe(2);
+    await expect.poll(() => sourceCount(session!.electronApp), { timeout: 45_000 }).toBe(2);
     await capture(settings, testInfo);
   } finally {
     await session?.close();

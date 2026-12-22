@@ -1,7 +1,5 @@
 import { useTranslation, type Translate } from '../../../shared/localization/LocalizationProvider';
 import { resolveSystemEntryId } from '../../../shared/localization/systemEntryNames';
-import { mergeRuntimeReadwiseTopicHighlights } from '../../../shared/platform/readwiseTopicMerge';
-import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 import type { NodeDismissTargets } from '../model/nodeDismissTargets';
 import { canNodeBeMoved } from '../model/nodeMovementRules';
 import { isHomeNode, isProtectedRootNode, isTrashNode, isVirtualNode, isVirtualRootNode } from '../model/specialNodes';
@@ -73,7 +71,6 @@ function buildMenuState(props: NodeListTreeMenuProps) {
     primaryTarget,
     primaryTargetId,
     showDeleteAction: isSingleNodeTarget ? !isProtectedRootNode(primaryTarget) : contextTargets.length > 0,
-    showMergeHighlightsIntoTopicAction: showNodeImportActions,
     showAddToVirtualFolderAction: contextTargets.length > 0 && contextTargets.every((nodeId) => {
       const node = props.nodesById[nodeId];
       return node?.kind === 'topic' ||
@@ -108,25 +105,6 @@ function createMoveToNodeHandler(props: NodeListTreeMenuProps, primaryTargetId: 
   };
 }
 
-function createMergeHighlightsIntoTopicHandler(args: {
-  closeContextMenu: () => void;
-  primaryTargetId: string | null;
-  t: Translate;
-}) {
-  return () => {
-    if (!args.primaryTargetId) {
-      args.closeContextMenu();
-      return;
-    }
-    void mergeRuntimeReadwiseTopicHighlights(args.primaryTargetId).then((result) => {
-      if (!result || result.status === 'error') {
-        showAppRuntimeNotice(args.t('desktop.feedback.mergeFailed'));
-      }
-    });
-    args.closeContextMenu();
-  };
-}
-
 function buildNodeListActionHandlers(
   props: NodeListTreeMenuProps,
   menuState: ReturnType<typeof buildMenuState>,
@@ -139,11 +117,6 @@ function buildNodeListActionHandlers(
       props.contextMenu.closeContextMenu
     ),
     onDismissNode: createDismissNodeAction(menuState.primaryTargetId, props.dismissNode, props.contextMenu.closeContextMenu),
-    onMergeHighlightsIntoTopic: createMergeHighlightsIntoTopicHandler({
-      closeContextMenu: props.contextMenu.closeContextMenu,
-      primaryTargetId: menuState.primaryTargetId,
-      t
-    }),
     onMoveToNode: createMoveToNodeHandler(props, menuState.primaryTargetId),
     onOpenReviewScheduling: createOptionalNodeMenuHandler(menuState.primaryTargetId, props.onOpenReviewScheduling, props.contextMenu.closeContextMenu),
     onOpenPostponeTopic: createOptionalNodeMenuHandler(menuState.primaryTargetId, props.onOpenPostponeTopic, props.contextMenu.closeContextMenu),
@@ -169,7 +142,6 @@ function buildNodeListMenuVisibility(
     showAddToVirtualFolderAction: menuState.showAddToVirtualFolderAction && Boolean(props.onAddToVirtualFolder),
     showDismissAction: menuState.isNotesMenu && !showDismissEntireTopicAction && hasDismissTargets(menuState.primaryTargetId ? [menuState.primaryTargetId] : [], props.nodesById),
     showDismissEntireTopicAction,
-    showMergeHighlightsIntoTopicAction: menuState.showMergeHighlightsIntoTopicAction,
     showMoveToNodeAction: menuState.showMoveToNodeAction,
     showCreateTopicFromClipboardAction: resolveCreateCommands(menuState).some((command) => command.kind === 'topic') && Boolean(props.onCreateTopicFromClipboard),
     showRenameAction: menuState.showRenameAction,

@@ -17,10 +17,6 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 
-import { loadNodeBodyResolution } from '../../lib/core/database/nodeBodyResolution.js';
-import { buildReadwiseBookPlaceholderNodeId } from '../import/readwiseBookNodes.js';
-import { refreshReadwiseBookPlaceholderNode } from '../import/readwiseBookPlaceholderRefresh.js';
-import type { ReadwiseBookInventoryItem } from '../import/readwiseBooksInventory.js';
 import { applyEpubSequentialReadingMode } from '../ipc/epubSequentialReading.js';
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
@@ -52,32 +48,6 @@ function readBody(nodeId: string) {
   return openDatabaseConnection().driver.queryOne<{ content: string; sync_dirty: number }>(
     'SELECT content, sync_dirty FROM nodes WHERE id = ?', [nodeId]);
 }
-
-it('normalizes a Readwise placeholder using its complete owned body', () => {
-  const book = {
-    annotationStatus: 'has_highlights', bodyState: 'unloaded', bookKey: 'book-one', downloadUrl: null,
-    epubPath: null, epubStatus: 'missing', fullDocumentMarkdownPath: null,
-    generatedNodeId: buildReadwiseBookPlaceholderNodeId('book-one'), highlightCount: 0,
-    highlightMarkdownPath: null, highlightState: null, highlights: [], highlightUnmatchedCount: null,
-    importStatus: 'completed', metadataFrontmatter: '', nodeStatus: 'generated', summary: null, title: 'Book One'
-  } satisfies ReadwiseBookInventoryItem;
-  seedNode(book.generatedNodeId, 'Old placeholder');
-  openDatabaseConnection().driver.execute('UPDATE nodes SET content = ? WHERE id = ?', ['', book.generatedNodeId]);
-
-  openDatabaseConnection().sqlite.exec('DELETE FROM content_blob_data; DELETE FROM content_blobs');
-  refreshReadwiseBookPlaceholderNode(book);
-
-  const body = loadNodeBodyResolution(openDatabaseConnection().driver, book.generatedNodeId);
-  expect(body?.status).toBe('resolved');
-  if (body?.status !== 'resolved') throw new Error('placeholder body unavailable');
-  expect(body.content).toContain('## Current status');
-  expect(openDatabaseConnection().driver.queryOne<{ sync_dirty: number }>(
-    'SELECT sync_dirty FROM nodes WHERE id = ?', [book.generatedNodeId])?.sync_dirty).toBe(1);
-  expect(openDatabaseConnection().driver.queryAll('SELECT * FROM content_blob_data')).toEqual([]);
-  refreshReadwiseBookPlaceholderNode({ ...book, annotationStatus: 'no_highlights' });
-  expect(readBody(book.generatedNodeId)?.content).toContain('## Current status');
-
-});
 
 it('uses complete owned EPUB bodies for free and sequential reading', () => {
   seedNode('epub-source', 'Source');

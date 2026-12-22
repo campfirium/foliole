@@ -19,7 +19,6 @@ export type WorkspaceRefreshSource =
   | 'import-overview-reset'
   | 'library-path-change'
   | 'managed-inbox'
-  | 'merge-highlights'
   | 'queued'
   | 'readwise-auto-import'
   | 'readwise-book-load'

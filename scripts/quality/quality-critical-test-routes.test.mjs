@@ -20,8 +20,8 @@ const HOSTED_QUALITY_GAP_ROUTES = [
   ['current source reimport', ['lib/core/database/nodeBodyMutation.ts'], [
     'electron/import/currentSourceReimport.test.ts'
   ]],
-  ['Readwise topic merge', ['lib/core/database/importHighlightBodyMatching.ts'], [
-    'electron/import/readwiseTopicMerge.test.ts'
+  ['Readwise highlight placement', ['lib/core/database/importHighlightBodyMatching.ts'], [
+    'electron/database/importPipeline.readwiseHighlights.test.ts'
   ]],
   ['mouse gesture settings search', [
     'src/features/settings/components/sections/SettingsMouseGestureBindings.tsx',

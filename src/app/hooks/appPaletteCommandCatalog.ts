@@ -36,7 +36,6 @@ export interface BuildAppPaletteItemsOptions extends ReviewPaletteCommandOptions
   canSplitCurrentTopic?: boolean;
   canImportFile: boolean;
   canImportFolder: boolean;
-  canMergeHighlightsIntoTopic: boolean;
   canRepairTable: boolean;
   canCleanFormatting?: boolean;
   canAnnotateSelection: boolean;
@@ -144,9 +143,6 @@ function isEditorCommandEnabled(id: string, options: BuildAppPaletteItemsOptions
   }
   if (id === APP_COMMAND_IDS.splitTopic) {
     return Boolean(options.canSplitCurrentTopic);
-  }
-  if (id === APP_COMMAND_IDS.mergeHighlightsIntoTopic) {
-    return options.canMergeHighlightsIntoTopic;
   }
   if (
     id === APP_COMMAND_IDS.createSelectionHighlight ||

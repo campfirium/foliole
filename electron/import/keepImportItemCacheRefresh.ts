@@ -25,40 +25,26 @@ function createPreviewFolder(directoryPath: string): NativeExternalSearchFolder 
   };
 }
 
-function resolveCachedTitle(config: KeepImportRuleConfig, source: DirectoryImportSourceDescriptor, prepared: Awaited<ReturnType<typeof loadPreparedKeepImportRecord>>) {
-  if (config.sourceType === 'readwise') {
-    return prepared.nodeTitle;
-  }
-  return resolveImportedNodeTitle({
-    content: prepared.content,
-    sourceName: source.sourceName,
-    titleStrategy: 'heading'
-  });
-}
-
 function canReuseExistingCache(existing: NonNullable<ReturnType<typeof readKeepImportItemCache>>, source: DirectoryImportSourceDescriptor) {
   return existing.source_mtime_ms === source.mtimeMs && existing.source_size_bytes === source.sizeBytes;
-}
-
-export async function hasCurrentKeepImportItemCache(config: KeepImportRuleConfig, source: DirectoryImportSourceDescriptor) {
-  const existing = await runWithDatabaseConnectionOwner(() =>
-    readKeepImportItemCache(config.ruleId, source.sourceName));
-  return Boolean(existing && canReuseExistingCache(existing, source));
 }
 
 export async function refreshKeepImportItemCache(
   config: KeepImportRuleConfig,
   source: DirectoryImportSourceDescriptor,
-  refreshedAt: string,
-  options: { force?: boolean; requireTracking?: boolean } = {}
+  refreshedAt: string
 ) {
   const existing = await runWithDatabaseConnectionOwner(() =>
     readKeepImportItemCache(config.ruleId, source.sourceName));
-  if (!options.force && existing && canReuseExistingCache(existing, source)) {
+  if (existing && canReuseExistingCache(existing, source)) {
     return;
   }
   const prepared = await loadPreparedKeepImportRecord(config, source, refreshedAt);
-  const title = resolveCachedTitle(config, source, prepared);
+  const title = resolveImportedNodeTitle({
+    content: prepared.content,
+    sourceName: source.sourceName,
+    titleStrategy: 'heading'
+  });
   const previewContent = rewriteExternalPreviewContent(
     prepared.content,
     source.filePath,
@@ -73,5 +59,5 @@ export async function refreshKeepImportItemCache(
     sourcePath: source.sourceName,
     sourceSizeBytes: source.sizeBytes,
     title
-  }, { requireTracking: options.requireTracking === true }));
+  }));
 }

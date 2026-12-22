@@ -19,9 +19,6 @@ const { acceptPendingIncomingUpdate, dismissPendingIncomingUpdate, importPending
 const { notifyManagedInboxUpdated } = vi.hoisted(() => ({
   notifyManagedInboxUpdated: vi.fn()
 }));
-const { mergeReadwiseTopicHighlights } = vi.hoisted(() => ({
-  mergeReadwiseTopicHighlights: vi.fn()
-}));
 const { loadImportManagerSettings } = vi.hoisted(() => ({
   loadImportManagerSettings: vi.fn()
 }));
@@ -66,7 +63,6 @@ vi.mock('../import/incomingUpdateActions.js', () => ({
 }));
 vi.mock('../import/managedInboxEvents.js', () => ({ notifyManagedInboxUpdated }));
 vi.mock('../import/nodeSourceUpdatePreview.js', () => ({ loadNodeSourceUpdatePreview }));
-vi.mock('../import/readwiseTopicMerge.js', () => ({ mergeReadwiseTopicHighlights }));
 vi.mock('../import/keepImportMonitor.js', () => ({ refreshKeepImportMonitorFromSettings: vi.fn() }));
 vi.mock('../import/managedInboxMonitor.js', () => ({ refreshManagedInboxMonitorFromSettings: vi.fn() }));
 vi.mock('./storage.js', () => ({
@@ -195,20 +191,4 @@ it('imports mismatched incoming updates as new topics and notifies refresh chann
 
   expect(importPendingIncomingUpdateAsNewTopic).toHaveBeenCalledWith('incoming-update-1');
   expect(notifyManagedInboxUpdated).toHaveBeenCalledWith('incoming-update-1');
-});
-
-it('passes the current window into merge highlights command handling', async () => {
-  const mockWindow = { id: 1 } as never;
-  mergeReadwiseTopicHighlights.mockResolvedValue({
-    merged_highlight_count: 1,
-    node_id: 'node-1',
-    status: 'merged'
-  });
-
-  await expect(handleStorageCommand('merge_readwise_topic_highlights', { node_id: 'node-1' }, mockWindow)).resolves.toEqual({
-    merged_highlight_count: 1,
-    node_id: 'node-1',
-    status: 'merged'
-  });
-  expect(mergeReadwiseTopicHighlights).toHaveBeenCalledWith('node-1', mockWindow);
 });

@@ -10,11 +10,8 @@ vi.mock('../ipc/paths.js', () => ({
   resolveAppPaths: () => ({ app_data_dir: root, app_config_dir: path.join(root, 'config'),
     app_cache_dir: path.join(root, 'cache'), app_log_dir: path.join(root, 'logs') })
 }));
-vi.mock('../import/keepImportRunnerOwner.js', () => ({
-  hasActiveReadwiseKeepImportRuns: () => runs.active
-}));
 vi.mock('../import/readwiseApiImportRun.js', () => ({
-  cancelReadwiseApiImport: () => undefined, isReadwiseApiImportActive: () => false
+  cancelReadwiseApiImport: () => undefined, isReadwiseApiImportActive: () => runs.active
 }));
 
 import { createSyncGroupDeviceIdentity } from '../../lib/platform/syncGroupUnifiedContract.js';

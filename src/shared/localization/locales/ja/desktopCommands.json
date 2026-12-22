@@ -37,7 +37,6 @@
   "desktop.command.publishToDiscourse": "Publish to Discourse",
   "desktop.command.publishToWordPress": "Publish to WordPress",
   "desktop.command.splitTopic": "トピックの分割",
-  "desktop.command.mergeHighlights": "ハイライトを結合",
   "desktop.command.highlightSelection": "選択範囲を強調表示",
   "desktop.command.clozeSelection": "選択範囲を閉じる",
   "desktop.command.annotateSelection": "選択範囲に注釈を付ける",

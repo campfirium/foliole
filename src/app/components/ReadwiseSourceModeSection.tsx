@@ -17,9 +17,9 @@ import {
   type ReadwiseApiModeSettings
 } from './ReadwiseApiModeSettingsRows';
 import { useReadwiseApiTaskStatus } from './ReadwiseApiTaskStatus';
-import { ReadwiseBehaviorSection } from './ReadwiseFolderSettingsSections';
 import { ReadwiseMigrationFailures } from './ReadwiseMigrationFailures';
 import { ReadwiseMigrationProgress } from './ReadwiseMigrationProgress';
+import { ReadwiseBehaviorSection } from './ReadwiseReaderImportBehavior';
 import { useReadwiseSourceMigration } from './useReadwiseSourceMigration';
 
 type PolicyField = Exclude<keyof ReadwiseAutoImportPolicy, 'version'>;
@@ -180,7 +180,6 @@ function ReadwiseApiSettingsSections(props: {
         onChange={state.changePolicy}
         onChangeImportTag={(value) => state.changePolicy('importTag', value)}
         policy={state.preparingApi ? state.apiDraft : state.savedPolicy}
-        sourceMode="api"
       />
       <SettingsSection ariaLabel={t('desktop.readwise.api.connection.title')}>
         <ReadwiseApiConnectionRow

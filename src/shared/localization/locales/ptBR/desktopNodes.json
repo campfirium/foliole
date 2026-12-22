@@ -51,7 +51,6 @@
   "desktop.nodeList.menu.deletePermanently": "Excluir permanentemente",
   "desktop.nodeList.menu.pasteAsTopic": "Colar como tópico",
   "desktop.nodeList.menu.rename": "Renomear",
-  "desktop.nodeList.menu.mergeHighlights": "Mesclar destaques",
   "desktop.nodeList.menu.useOriginalEpub": "Reconstruir a partir do EPUB",
   "desktop.nodeList.menu.exportOriginalEpub": "Exportar EPUB original…",
   "desktop.nodeList.exportOriginalEpub.exporting": "Exportando EPUB original…",

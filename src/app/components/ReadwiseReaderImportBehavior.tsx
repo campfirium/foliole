@@ -16,7 +16,8 @@ import {
   AppInput,
   SettingsChoiceMatrix,
   SettingsControlSlot,
-  SettingsRow
+  SettingsRow,
+  SettingsSection
 } from '../../shared/ui';
 
 type PolicyField = ReadwiseAutoImportPolicyField;
@@ -29,11 +30,6 @@ const API_ROWS = [
   ['email', 'desktop.readwise.behavior.email.title'],
   ['video', 'desktop.readwise.behavior.video.title'],
   ['tweet', 'desktop.readwise.behavior.tweet.title']
-] as const;
-
-const FOLDER_ROWS = [
-  ['article', 'desktop.readwise.behavior.article.title', 'article'],
-  ['epub', 'desktop.readwise.behavior.book.title', 'book']
 ] as const;
 
 function ImportDestinationControl(props: {
@@ -78,13 +74,14 @@ function ImportDestinationControl(props: {
   );
 }
 
-export function ReadwiseReaderImportBehavior(props: {
+interface ReadwiseImportBehaviorProps {
   disabled?: boolean;
   onChange: (field: PolicyField, value: ReadwiseImportDestination) => void;
   onChangeImportTag: (value: string) => void;
   policy: ReadwiseAutoImportPolicy;
-  sourceMode: 'api' | 'folder';
-}) {
+}
+
+function ReadwiseImportBehaviorRows(props: ReadwiseImportBehaviorProps) {
   const t = useTranslation();
   function control(field: PolicyField, ariaLabel: string) {
     return (
@@ -96,24 +93,17 @@ export function ReadwiseReaderImportBehavior(props: {
       />
     );
   }
-  function row(
-    category: ReadwiseAutoImportCategory,
-    labelKey: typeof API_ROWS[number][1] | typeof FOLDER_ROWS[number][1],
-    ariaCategory: ReadwiseAutoImportCategory | 'book' = category
-  ) {
+  function row(category: ReadwiseAutoImportCategory, labelKey: typeof API_ROWS[number][1]) {
     const withHighlights = `${category}WithHighlights` as PolicyField;
     const withoutHighlights = `${category}WithoutHighlights` as PolicyField;
     return {
       cells: [
-        control(withHighlights, t(`desktop.readwise.behavior.${ariaCategory}.withHighlights.aria`)),
-        control(withoutHighlights, t(`desktop.readwise.behavior.${ariaCategory}.withoutHighlights.aria`))
+        control(withHighlights, t(`desktop.readwise.behavior.${category}.withHighlights.aria`)),
+        control(withoutHighlights, t(`desktop.readwise.behavior.${category}.withoutHighlights.aria`))
       ] as [ReactNode, ReactNode],
       label: t(labelKey)
     };
   }
-  const rows = props.sourceMode === 'api'
-    ? API_ROWS.map(([category, label]) => row(category, label))
-    : FOLDER_ROWS.map(([category, label, ariaCategory]) => row(category, label, ariaCategory));
   return <>
     <SettingsChoiceMatrix
       ariaLabel={t('desktop.readwise.section.behavior.aria')}
@@ -121,9 +111,9 @@ export function ReadwiseReaderImportBehavior(props: {
         t('desktop.readwise.behavior.withHighlights.title'),
         t('desktop.readwise.behavior.withoutHighlights.title')
       ]}
-      rows={rows}
+      rows={API_ROWS.map(([category, label]) => row(category, label))}
     />
-    {props.sourceMode === 'api' ? <ReadwiseImportTagRow {...props} /> : null}
+    <ReadwiseImportTagRow {...props} />
   </>;
 }
 
@@ -152,5 +142,18 @@ function ReadwiseImportTagRow(props: {
         </div>
       </SettingsControlSlot>
     </SettingsRow>
+  );
+}
+
+export function ReadwiseBehaviorSection(props: ReadwiseImportBehaviorProps) {
+  const t = useTranslation();
+  return (
+    <SettingsSection
+      ariaLabel={t('desktop.readwise.section.behavior.aria')}
+      description={t('desktop.readwise.section.behavior.description')}
+      title={t('desktop.readwise.section.behavior.title')}
+    >
+      <ReadwiseImportBehaviorRows {...props} />
+    </SettingsSection>
   );
 }

@@ -1,13 +1,4 @@
 {
-  "desktop.readwise.importDialog.blockedTitle": "Prévisualisez d'abord l'importation",
-  "desktop.readwise.importDialog.ok": "OK",
-  "desktop.readwise.importDialog.title": "Readwise importation",
-  "desktop.readwise.importDialog.previewTitle": "Readwise aperçu de l'importation",
-  "desktop.readwise.importDialog.preparing": "Préparation de l'aperçu...",
-  "desktop.readwise.importDialog.cancel": "Annuler",
-  "desktop.readwise.importDialog.cancelling": "Annulation",
-  "desktop.readwise.importDialog.import": "Importer",
-  "desktop.readwise.importDialog.importing": "Importation",
   "desktop.readwise.previewSample.highlightMissing": "Ce surlignage n'a pas été trouvé dans le sujet source.",
   "desktop.superMemoDrafts.title": "Import SuperMemo",
   "desktop.superMemoDrafts.searchTerms": "Aperçu de l’import SuperMemo",

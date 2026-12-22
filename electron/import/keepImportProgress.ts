@@ -2,8 +2,6 @@ type KeepImportProgressPhase = 'indexing' | 'scanning' | 'writing' | 'source_com
 
 export interface KeepImportProgressEvent {
   currentSourcePath: string | null;
-  highlightProcessedCount?: number;
-  highlightTotalCount?: number;
   importWriteElapsedMs?: number;
   indexFailedCount?: number;
   indexElapsedMs?: number;
@@ -16,17 +14,6 @@ export interface KeepImportProgressEvent {
 }
 
 export type KeepImportProgressSink = (event: KeepImportProgressEvent) => void;
-
-export function countPreparedImportHighlights(input: {
-  matchedHighlights?: unknown[];
-  sourceProfile?: string;
-  unmatchedHighlights?: unknown[];
-}) {
-  if (input.sourceProfile !== 'body_with_highlight_sidecar') {
-    return 0;
-  }
-  return (input.matchedHighlights?.length ?? 0) + (input.unmatchedHighlights?.length ?? 0);
-}
 
 export function throwIfKeepImportAborted(signal?: AbortSignal) {
   if (signal?.aborted) {

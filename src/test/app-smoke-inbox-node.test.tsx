@@ -117,9 +117,6 @@ it('routes import from the left toolbar through the runtime bridge', async () =>
     if (command === 'load_node_backlinks') {
       return [];
     }
-    if (command === 'load_readwise_books_inventory') {
-      return { books: [] };
-    }
     return resolveInboxSmokeStartupCommand(command);
   });
   window.electronAPI = {

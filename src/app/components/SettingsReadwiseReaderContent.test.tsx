@@ -10,10 +10,8 @@ import { createDefaultReadwiseReaderConfig } from '../../../lib/core/import/read
 import type { ReadwiseReaderConfig } from '../../../lib/core/import/readwiseReaderSettings';
 import { LocalizationProvider } from '../../shared/localization/LocalizationProvider';
 
-import { createReadwiseImportSources } from './importSourceWorkspaceModel';
 import {
   createEnabledReadwiseConfig,
-  createReadwiseImportPreview,
   createReadwiseImportRunResult
 } from './readwiseReaderSettingsTestSupport';
 import { SettingsReadwiseReaderContent } from './SettingsReadwiseReaderContent';
@@ -25,31 +23,26 @@ function renderReadwiseSettingsHarness(input: {
 } = {}) {
   const onSave = vi.fn();
   const onChangePolicy = vi.fn();
-  const onPreviewSync = vi.fn().mockResolvedValue(createReadwiseImportPreview());
   const onRunSync = vi.fn().mockResolvedValue(createReadwiseImportRunResult());
   const config = input.config ?? createDefaultReadwiseReaderConfig();
-  const readwiseSources = createReadwiseImportSources('/Readwise');
 
   render(
     <LocalizationProvider>
       <SettingsReadwiseReaderContent
         config={config}
         onChangePolicy={onChangePolicy}
-        onPreviewSync={onPreviewSync}
         onRunSync={onRunSync}
         onSave={onSave}
         policy={input.policy ?? createDefaultReadwiseAutoImportPolicy()}
-        readwiseRootPath="/Readwise"
         {...(input.readwiseSourceMode ? { readwiseSourceMode: input.readwiseSourceMode } : {})}
-        readwiseSources={readwiseSources}
       />
     </LocalizationProvider>
   );
-  return { onChangePolicy, onPreviewSync, onRunSync, onSave };
+  return { onChangePolicy, onRunSync, onSave };
 }
 
-it('runs manual Readwise sync without opening the preview confirmation', async () => {
-  const { onPreviewSync, onRunSync, onSave } = renderReadwiseSettingsHarness({
+it('runs manual Readwise sync with the current config and saves nothing', async () => {
+  const { onRunSync, onSave } = renderReadwiseSettingsHarness({
     config: createEnabledReadwiseConfig(), readwiseSourceMode: 'api'
   });
 
@@ -59,7 +52,7 @@ it('runs manual Readwise sync without opening the preview confirmation', async (
     expect(onRunSync).toHaveBeenCalledTimes(1);
   });
   expect(screen.queryByRole('dialog', { name: 'Readwise import preview' })).not.toBeInTheDocument();
-  expect(onPreviewSync).not.toHaveBeenCalled();
+  expect(onRunSync).toHaveBeenCalledWith(createEnabledReadwiseConfig());
   expect(onSave).not.toHaveBeenCalled();
   expect(screen.getByText('Readwise sync completed.')).toBeInTheDocument();
 });

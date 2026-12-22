@@ -24,9 +24,7 @@ vi.mock('../ipc/paths.js', () => ({
 import { buildNodeBodyContentSql } from '../../lib/core/database/nodeBodySql.js';
 import { applyParentContentChange } from '../../lib/core/database/parentContentMutation.js';
 import { createPreparedDesktopTextImport } from '../../lib/core/import/fingerprint.js';
-import { createDefaultReadwiseReaderConfig } from '../../lib/core/import/readwiseReaderSettings.js';
 import { resetRemoteImagePipelineForTests } from '../attachments/remoteImagePipeline.js';
-import { loadPreparedReadwiseImportRecord } from '../import/readwisePreparedImport.js';
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { runPreparedImport } from './importPipeline.js';
@@ -89,36 +87,15 @@ it('keeps imported sidecar highlight locators aligned after local image rewrite'
   expect(locator ? nodeRow.content.slice(locator.from, locator.to) : null).toBe('大罗SEO target sentence.');
 });
 
-async function createReadwiseImageFixture(readwiseRoot: string) {
-  const fullDir = path.join(readwiseRoot, 'Full Document Contents', 'Articles');
-  const highlightDir = path.join(readwiseRoot, 'Articles');
-  await fs.mkdir(fullDir, { recursive: true });
-  await fs.mkdir(highlightDir, { recursive: true });
-  await fs.writeFile(
-    path.join(fullDir, 'list.md'),
-    ['# Article', '', 'GitHubDaily unrelated.', '', '![Avatar](https://cdn.example.com/avatar.png)', '', '大罗SEO target sentence.'].join('\n')
-  );
-  await fs.writeFile(
-    path.join(highlightDir, 'list.md'),
-    ['# Article', '', '## Highlights', '', '- ![Avatar](https://cdn.example.com/avatar.png)', '  大罗SEO target sentence.'].join('\n')
-  );
-  return { fullDir, highlightDir };
-}
-
-async function loadPreparedReadwiseFixture(fullDir: string, highlightDir: string) {
-  return loadPreparedReadwiseImportRecord({
-    adapterId: 'markdown_directory',
-    filePath: path.join(fullDir, 'list.md'),
-    kind: 'markdown',
-    mtimeMs: 1,
-    sizeBytes: 1,
-    sourceName: 'list.md'
-  }, {
-    highlightDirectoryPath: highlightDir,
-    highlightPolicy: 'reference_only',
+function prepareReadwiseImport(name: string, body: string, highlight: string) {
+  return createPreparedDesktopTextImport({
+    content: body,
+    fileName: name,
+    filePath: path.join(tempRoot, name),
+    highlightSidecar: [{ text: highlight }],
     importedAt: '2026-05-13T00:00:00.000Z',
-    kind: 'articles',
-    readwiseConfig: createDefaultReadwiseReaderConfig()
+    kind: 'markdown',
+    sourceProfile: 'body_with_highlight_sidecar'
   });
 }
 
@@ -128,11 +105,12 @@ function seedAvatarAttachment(nodeId: string, storageKey: string) {
   });
 }
 
-it('matches readwise highlights before remote image localization and remaps after image rewrite', async () => {
-  const readwiseRoot = await fs.mkdtemp(path.join(tempRoot, 'readwise-images-'));
-  const { fullDir, highlightDir } = await createReadwiseImageFixture(readwiseRoot);
-
-  const imported = runPreparedImport(await loadPreparedReadwiseFixture(fullDir, highlightDir));
+it('matches readwise highlights before remote image localization and remaps after image rewrite', () => {
+  const imported = runPreparedImport(prepareReadwiseImport(
+    'list.md',
+    ['# Article', '', 'GitHubDaily unrelated.', '', '![Avatar](https://cdn.example.com/avatar.png)', '', '大罗SEO target sentence.'].join('\n'),
+    '![Avatar](https://cdn.example.com/avatar.png)\n大罗SEO target sentence.'
+  ));
   const nodeRow = openDatabaseConnection().sqlite
     .prepare(`SELECT ${buildNodeBodyContentSql('nodes')} AS content FROM nodes LEFT JOIN content_blob_data cbd ON cbd.hash = nodes.body_blob_hash WHERE nodes.id = ?`)
     .get(imported.nodeId as string) as { content: string };
@@ -190,33 +168,10 @@ it('matches readwise highlights before remote image localization and remaps afte
   ]);
 });
 
-it('imports image-only readwise highlights with a locator on the image markdown', async () => {
-  const readwiseRoot = await fs.mkdtemp(path.join(tempRoot, 'readwise-image-only-'));
-  const fullDir = path.join(readwiseRoot, 'Full Document Contents', 'Articles');
-  const highlightDir = path.join(readwiseRoot, 'Articles');
-  await fs.mkdir(fullDir, { recursive: true });
-  await fs.mkdir(highlightDir, { recursive: true });
-  await fs.writeFile(path.join(fullDir, 'image.md'), '# Image\n\n![](https://cdn.example.com/cover.jpg)\n', 'utf8');
-  await fs.writeFile(
-    path.join(highlightDir, 'image.md'),
-    '# Image\n\n## Highlights\n- ![](https://cdn.example.com/cover.jpg) ([View Highlight](https://read.readwise.io/read/01image))\n',
-    'utf8'
+it('imports image-only readwise highlights with a locator on the image markdown', () => {
+  const prepared = prepareReadwiseImport(
+    'image.md', '# Image\n\n![](https://cdn.example.com/cover.jpg)\n', '![](https://cdn.example.com/cover.jpg)'
   );
-
-  const prepared = await loadPreparedReadwiseImportRecord({
-    adapterId: 'markdown_directory',
-    filePath: path.join(fullDir, 'image.md'),
-    kind: 'markdown',
-    mtimeMs: 1,
-    sizeBytes: 1,
-    sourceName: 'image.md'
-  }, {
-    highlightDirectoryPath: highlightDir,
-    highlightPolicy: 'reference_only',
-    importedAt: '2026-05-17T00:00:00.000Z',
-    kind: 'articles',
-    readwiseConfig: createDefaultReadwiseReaderConfig()
-  });
   const imported = runPreparedImport(prepared);
   const childRow = openDatabaseConnection().sqlite
     .prepare(`SELECT title, ${buildNodeBodyContentSql('nodes')} AS content, anchor_link FROM nodes LEFT JOIN content_blob_data cbd ON cbd.hash = nodes.body_blob_hash WHERE parent_id = ?`)

@@ -160,7 +160,6 @@ it('runs only through a ready API connection and never from an old export folder
   expect(canCurrentHostRunReadwise()).toBe(true);
   apiState.mode = 'off';
   expect(canCurrentHostRunReadwise()).toBe(false);
-  expect(canCurrentHostRunReadwise('relay')).toBe(false);
 });
 
 it('fails closed while the stored Readwise settings conflict', () => {
@@ -184,5 +183,5 @@ it('blocks ordinary API execution while migration is in progress', () => {
   });
   apiState.ready = true;
 
-  expect(canCurrentHostRunReadwise('api')).toBe(false);
+  expect(canCurrentHostRunReadwise()).toBe(false);
 });

@@ -22,7 +22,7 @@ import { isStoredReadwiseApiConnectionReady } from './readwiseApiConnectionState
 import type { ReadwiseApiFetchDependencies } from './readwiseApiImportFetch.js';
 import { readCutoverDownloadProgress } from './readwiseCutoverDownload.js';
 import { recoverReadwiseCutoverFailures } from './readwiseCutoverRecovery.js';
-import type { ReadwiseImportProgressWindow } from './readwiseReaderRunAccumulator.js';
+import type { ReadwiseImportProgressWindow } from './readwiseImportProgressWindow.js';
 import {
   completeReadwiseSourceCutoverMigration,
   requireReadwiseSourceCutoverV2

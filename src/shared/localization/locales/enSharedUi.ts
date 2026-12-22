@@ -13,7 +13,6 @@ export const EN_SHARED_UI_TRANSLATIONS = {
   'desktop.feedback.retry': 'Retry',
   'desktop.feedback.moveToTrashFailed': 'Could not move to Trash. Please try again.',
   'desktop.feedback.permanentDeleteFailed': 'Could not delete from Trash. Please try again.',
-  'desktop.feedback.mergeFailed': 'Merge failed.',
   'shared.breadcrumb.aria': 'Breadcrumb',
   'shared.breadcrumb.expand': 'Expand breadcrumb path',
   'shared.breadcrumb.location': 'Location',

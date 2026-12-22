@@ -39,7 +39,7 @@ async function resolveSourceState(config: KeepImportRuleConfig, source: Director
   const notImported = !existingItem?.last_node_id &&
     (existingItem?.last_status === 'discovered' || existingItem?.last_status === 'failed');
   const primaryChanged = hasPrimarySourceChanged(existingItem, sourceSignature);
-  const tracksHighlightSidecar = config.sourceType === 'readwise' || config.highlightMode === 'split';
+  const tracksHighlightSidecar = config.highlightMode === 'split';
   const highlightChanged = tracksHighlightSidecar ? hasHighlightSourceChanged(existingItem, sourceSignature) : false;
   const status: KeepImportPreviewStatus =
     existingItem && !notImported && !deleted && !primaryChanged && !highlightChanged
@@ -104,8 +104,8 @@ export async function classifySource(
 }
 
 // A run needs only status and detail, so an already settled source is judged from file
-// metadata alone. Readwise still reads its files to pick a destination, delete mode must
-// not trash a file it could not read, and a recorded failure keeps being reported.
+// metadata alone. Delete mode must not trash a file it could not read, and a recorded
+// failure keeps being reported.
 export async function classifySourceForRun(
   config: KeepImportRuleConfig,
   source: DirectoryImportSourceDescriptor,
@@ -115,7 +115,7 @@ export async function classifySourceForRun(
   const settled =
     (state.status === 'unchanged' || state.status === 'blocked_deleted') &&
     state.existingItem?.last_status !== 'failed';
-  if (settled && !options.forceTopicImport && config.sourceType !== 'readwise' && config.actionMode !== 'delete') {
+  if (settled && !options.forceTopicImport && config.actionMode !== 'delete') {
     return state;
   }
   return readSourcePreview(config, source, state);

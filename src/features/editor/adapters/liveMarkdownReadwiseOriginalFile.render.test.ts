@@ -1,9 +1,16 @@
 import { fireEvent, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { APP_SETTINGS_STORAGE_KEYS } from '../../../shared/config/appSettings';
 
 import { CodeMirrorEditorAdapter } from './CodeMirrorEditorAdapter';
+
+const { openExternalUrl } = vi.hoisted(() => ({ openExternalUrl: vi.fn() }));
+
+vi.mock('../../../shared/platform/runtimeExternalNavigation', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../shared/platform/runtimeExternalNavigation')>(),
+  openExternalUrl
+}));
 
 function createAdapterHost(initialContent: string) {
   const host = document.createElement('div');
@@ -36,18 +43,12 @@ describe('live markdown Readwise original file rendering', () => {
       expect(attachment?.textContent).toContain('Original file not imported · PDF');
       expect(attachment?.textContent).toContain('readwise.io/reader/document_raw_content/1');
       expect(attachment?.querySelector('button[aria-label="Download original file"]')).not.toBeNull();
-      expect(attachment?.querySelector('button[aria-label="Load original file"]')).not.toBeNull();
-      expect(attachment?.querySelector('button[aria-label="Original file help"]')).not.toBeNull();
+      expect(attachment?.querySelectorAll('button')).toHaveLength(1);
     });
 
-    const help = host.querySelector<HTMLButtonElement>('button[aria-label="Original file help"]');
-    const detail = host.querySelector<HTMLElement>('.cm-md-readwise-original-file-detail');
-    expect(help?.getAttribute('aria-expanded')).toBe('false');
-    expect(detail?.hidden).toBe(true);
-    if (help) fireEvent.click(help);
-    expect(help?.getAttribute('aria-expanded')).toBe('true');
-    expect(detail?.hidden).toBe(false);
-    expect(detail?.textContent).toContain('Download opens Readwise');
+    const download = host.querySelector<HTMLButtonElement>('button[aria-label="Download original file"]');
+    if (download) fireEvent.click(download);
+    expect(openExternalUrl).toHaveBeenCalledWith('https://readwise.io/reader/document_raw_content/1');
 
     adapter.destroy();
   });
@@ -72,6 +73,7 @@ describe('live markdown Readwise original file rendering', () => {
       const attachment = host.querySelector('.cm-md-readwise-original-file');
       expect(attachment).not.toBeNull();
       expect(attachment?.textContent).toContain('Original file not imported · EPUB');
+      expect(attachment?.querySelector('button')).toBeNull();
       expect(host.textContent).not.toContain('Current status');
     });
 

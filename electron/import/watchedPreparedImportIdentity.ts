@@ -16,7 +16,6 @@ export function applyWatchedPreparedImportIdentity(
   source: DirectoryImportSourceDescriptor,
   prepared: PreparedImportRecord
 ) {
-  if (config.sourceType === 'readwise') return prepared;
   const binding = resolveExecutableWatchedBinding(config.ruleId, config.directoryPath);
   if (!binding.bindingId) return prepared;
   if (!binding.executable) throw new Error('source_not_owned_by_current_host');

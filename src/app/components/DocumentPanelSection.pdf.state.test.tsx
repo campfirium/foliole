@@ -11,7 +11,6 @@ vi.mock('../../features/settings/context/AppearanceSettingsProvider', () => ({
   useAppearanceSettings: () => ({ editorDisplayMode: 'preview' as const, toggleEditorDisplayMode: vi.fn() })
 }));
 vi.mock('./DocumentPanelBody', () => ({ DocumentPanelBody: () => <div data-testid="document-panel-body">Document body</div> }));
-vi.mock('./ReadwiseBookActionsPanel', () => ({ ReadwiseBookActionsPanel: () => null }));
 vi.mock('./useNodeSourceUpdatePreview', () => ({ useNodeSourceUpdatePreview: () => ({ isLoading: false, value: null }) }));
 
 vi.mock('../../shared/platform/import/readwisePdfOriginalRuntimeRepository', () => ({

@@ -22,9 +22,8 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 
 import { buildNodeBodyContentSql } from '../../lib/core/database/nodeBodySql.js';
-import { createDefaultReadwiseReaderConfig } from '../../lib/core/import/readwiseReaderSettings.js';
+import { createPreparedDesktopTextImport } from '../../lib/core/import/fingerprint.js';
 import { resetRemoteImagePipelineForTests } from '../attachments/remoteImagePipeline.js';
-import { loadPreparedReadwiseImportRecord } from '../import/readwisePreparedImport.js';
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { runPreparedImport } from './importPipeline.js';
@@ -53,32 +52,15 @@ function parseAnchorLink(value: string | null) {
 }
 
 it('projects a localized image-only highlight into a full-image region', async () => {
-  const readwiseRoot = await fs.mkdtemp(path.join(tempRoot, 'readwise-local-image-only-'));
-  const fullDir = path.join(readwiseRoot, 'Full Document Contents', 'Articles');
-  const highlightDir = path.join(readwiseRoot, 'Articles');
-  await fs.mkdir(fullDir, { recursive: true });
-  await fs.mkdir(highlightDir, { recursive: true });
-  await fs.writeFile(path.join(fullDir, 'cover.png'), PNG_BYTES);
-  await fs.writeFile(path.join(fullDir, 'image.md'), '# Image\n\n![Cover](cover.png)\n', 'utf8');
-  await fs.writeFile(
-    path.join(highlightDir, 'image.md'),
-    '# Image\n\n## Highlights\n- ![Cover](cover.png) ([View Highlight](https://read.readwise.io/read/01image))\n',
-    'utf8'
-  );
-
-  const prepared = await loadPreparedReadwiseImportRecord({
-    adapterId: 'markdown_directory',
-    filePath: path.join(fullDir, 'image.md'),
-    kind: 'markdown',
-    mtimeMs: 1,
-    sizeBytes: 1,
-    sourceName: 'image.md'
-  }, {
-    highlightDirectoryPath: highlightDir,
-    highlightPolicy: 'reference_only',
+  await fs.writeFile(path.join(tempRoot, 'cover.png'), PNG_BYTES);
+  const prepared = createPreparedDesktopTextImport({
+    content: '# Image\n\n![Cover](cover.png)\n',
+    fileName: 'image.md',
+    filePath: path.join(tempRoot, 'image.md'),
+    highlightSidecar: [{ text: '![Cover](cover.png)' }],
     importedAt: '2026-05-13T00:00:00.000Z',
-    kind: 'articles',
-    readwiseConfig: createDefaultReadwiseReaderConfig()
+    kind: 'markdown',
+    sourceProfile: 'body_with_highlight_sidecar'
   });
   const imported = runPreparedImport(prepared);
   const nodeRow = openDatabaseConnection().sqlite

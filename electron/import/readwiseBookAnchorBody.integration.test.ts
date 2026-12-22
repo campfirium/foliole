@@ -15,11 +15,9 @@ vi.mock('../ipc/paths.js', () => ({ resolveAppPaths: () => ({
 import { initializeDatabaseConnection } from '../../lib/core/database/index.js';
 import { writeNodeBody } from '../../lib/core/database/nodeBodyMutation.js';
 import { loadNodeBodyResolution } from '../../lib/core/database/nodeBodyResolution.js';
-import { createDefaultReadwiseReaderConfig } from '../../lib/core/import/readwiseReaderSettings.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDesktopDeviceProfileFixture } from '../database/deviceIdentityTestSupport.js';
 
-import { placeReadwiseBookHighlights } from './readwiseBookHighlightPlacement.js';
 import { captureReadwiseBookRootTexts, relocateReadwiseBookLocalAnchors } from './readwiseBookLocalAnchors.js';
 import { captureReadwiseSourceLocalAnchors, relocateReadwiseSourceLocalAnchors } from './readwiseSourceResyncLocalAnchors.js';
 
@@ -72,27 +70,6 @@ it('remaps source-local anchors using the complete root body', async () => {
     from: content.indexOf('Exact excerpt'), originalText: 'Exact excerpt', to: content.indexOf('Exact excerpt') + 'Exact excerpt'.length
   } });
 
-});
-
-it('places file sidecar highlights using complete owned chapter bodies', async () => {
-  seedNode('book', null, 'Root');
-  seedNode('one', 'book', 'First chapter keeps the early remembered quote in place.');
-  seedNode('two', 'book', 'Second chapter saves the later insight for a different section.');
-  openDatabaseConnection().sqlite.exec('DELETE FROM content_blob_data; DELETE FROM content_blobs');
-  const highlightMarkdownPath = path.join(root, 'highlights.md');
-  await fs.writeFile(highlightMarkdownPath, '# Book\n\n## Highlights\nearly remembered quote [...] (https://example.com/1)\n\nlater insight [...] (https://example.com/2)');
-  const input = { highlightMarkdownPath, importedAt, readwiseConfig: createDefaultReadwiseReaderConfig(), rootNodeId: 'book' };
-  await expect(placeReadwiseBookHighlights(input)).resolves.toEqual({ matchedCount: 2, unmatchedCount: 0 });
-  const { driver, sqlite } = openDatabaseConnection();
-  const readHighlights = () => driver.queryAll<{ id: string; parent_id: string; anchor_link: string }>(
-    'SELECT id, parent_id, anchor_link FROM nodes WHERE anchor_link IS NOT NULL ORDER BY parent_id'
-  );
-  const before = readHighlights();
-  expect(before.map((row) => loadNodeBodyResolution(driver, row.id)))
-    .toEqual([expect.objectContaining({ content: 'early remembered quote' }), expect.objectContaining({ content: 'later insight' })]);
-  expect(before.map((row) => JSON.parse(row.anchor_link).locator.originalText)).toEqual(['early remembered quote', 'later insight']);
-
-  expect(sqlite.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
 });
 
 function seedNode(id: string, parentId: string | null, content: string, originalText?: string) {

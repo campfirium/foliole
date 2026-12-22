@@ -26,10 +26,6 @@ vi.mock('./DocumentPanelBody', () => ({
 
 vi.mock('../../features/formula-cloze/model/formulaClozePresentation', () => formulaClozePresentation);
 
-vi.mock('./ReadwiseBookActionsPanel', () => ({
-  ReadwiseBookActionsPanel: () => null
-}));
-
 vi.mock('./useNodeSourceUpdatePreview', () => ({
   useNodeSourceUpdatePreview: () => ({
     isLoading: false,

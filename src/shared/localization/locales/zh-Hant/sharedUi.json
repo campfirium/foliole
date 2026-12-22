@@ -13,7 +13,6 @@
   "desktop.feedback.retry": "重試",
   "desktop.feedback.moveToTrashFailed": "無法移至垃圾桶，請重試。",
   "desktop.feedback.permanentDeleteFailed": "無法從垃圾桶永久刪除，請重試。",
-  "desktop.feedback.mergeFailed": "合併失敗。",
   "shared.breadcrumb.aria": "麵包屑",
   "shared.breadcrumb.expand": "展開麵包屑路徑",
   "shared.breadcrumb.location": "所在位置",

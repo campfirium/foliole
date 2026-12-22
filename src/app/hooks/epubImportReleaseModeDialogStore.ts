@@ -61,23 +61,6 @@ export function requestEpubImportChoice(file: RuntimeImportedTextFile) {
   });
 }
 
-export async function requestReadwiseBookEpubImportReleaseMode(input: {
-  fileName: string;
-  hasHighlights: boolean;
-}) {
-  const choice = await requestEpubImportReleaseModeSnapshot({
-    file: {
-      content: '',
-      fileName: input.fileName,
-      filePath: '',
-      kind: 'epub'
-    },
-    hasHighlights: input.hasHighlights,
-    recommendedMode: input.hasHighlights ? 'free' : 'sequential'
-  });
-  return choice?.mode ?? null;
-}
-
 function requestEpubImportReleaseModeSnapshot(input: {
   file: RuntimeImportedTextFile;
   hasHighlights: boolean;

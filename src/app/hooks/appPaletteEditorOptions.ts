@@ -62,7 +62,6 @@ export function buildEditorPaletteOptions(args: EditorPaletteSource) {
       canExportCurrentArticle: false,
       canFindInCurrentTopic: false,
       canOpenComparisonView: false,
-      canMergeHighlightsIntoTopic: false,
       canPublishToFoliole: false,
       canPublishToDiscourse: false,
       canPublishToWordPress: false,
@@ -92,7 +91,6 @@ export function buildEditorPaletteOptions(args: EditorPaletteSource) {
       isReviewOnly: args.isReviewOnly ?? false,
       isTrashViewOpen: args.isViewingTrashNode
     }),
-    canMergeHighlightsIntoTopic: canUseCurrentTopic,
     canPublishToFoliole: canUseCurrentTopic,
     canPublishToDiscourse: canUseCurrentTopic,
     canPublishToWordPress: canUseCurrentTopic,

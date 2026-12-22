@@ -1,7 +1,6 @@
 import { syncGroupLocalPublicationBlockReason } from '../../lib/core/sync/syncGroupLocalAdoption.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
-import { canCurrentHostRunReadwise } from '../database/readwiseHostAssignment.js';
 import { resolveExecutableWatchedBinding } from '../database/watchedFolderBindings.js';
 
 import { loadImportManagerSettings } from './importManagerSettings.js';
@@ -12,9 +11,7 @@ import { watchKeepImportDirectory } from './keepImportWatch.js';
 function createDefaultKeepImportMonitorDeps(): KeepImportMonitorDeps {
   return {
     canRunConfig(config) {
-      return config.sourceType === 'readwise'
-        ? canCurrentHostRunReadwise('relay')
-        : resolveExecutableWatchedBinding(config.sourceId, config.directoryPath).executable;
+      return resolveExecutableWatchedBinding(config.sourceId, config.directoryPath).executable;
     },
     debounceMs: 250,
     loadSettings: loadImportManagerSettings,

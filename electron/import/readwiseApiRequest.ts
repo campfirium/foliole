@@ -89,7 +89,7 @@ export function assertReadwiseApiEligible(
   allowFolderMode = false
 ) {
   if (signal?.aborted) throw new DOMException('Readwise import cancelled', 'AbortError');
-  if (!(canCurrentHostRunReadwise('api') || (allowFolderMode && loadReadwiseHostAssignment().is_active))) {
+  if (!(canCurrentHostRunReadwise() || (allowFolderMode && loadReadwiseHostAssignment().is_active))) {
     throw new Error('readwise_execution_eligibility_lost');
   }
   if (connectionRef && loadReadwiseRemoteSource()?.connectionRef !== connectionRef) {
@@ -98,7 +98,7 @@ export function assertReadwiseApiEligible(
 }
 
 export function canRunReadwiseApiRequest(dependencies: ReadwiseApiFetchDependencies) {
-  return canCurrentHostRunReadwise('api') || (
+  return canCurrentHostRunReadwise() || (
     dependencies.allowFolderModeForCutover === true && loadReadwiseHostAssignment().is_active
   );
 }

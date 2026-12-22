@@ -46,11 +46,11 @@ async function seedDeletedBook(app: ElectronApplication, root: string) {
           'blocked_deleted','old','old','old')`, [rule.id]);
       driver.execute(`INSERT INTO keep_import_item_cache
         (rule_id,source_path,title,content,source_mtime_ms,source_size_bytes,refreshed_at)
-        VALUES (?,'Sample.md','Sample',?,1,1,'old')`, [rule.id,
+        VALUES (?,'Sample.md','A permanently deleted sample book',?,1,1,'old')`, [rule.id,
         '[Download original file](https://readwise.io/reader/document_raw_content/33661889)']);
       driver.execute(`INSERT INTO source_disposition_states
         (source_kind,source_scope,original_title,disposition,updated_at)
-        VALUES ('readwise',?,'Sample','hard_deleted','old')`, [`${rule.id}:.`]);
+        VALUES ('readwise',?,'A permanently deleted sample book','hard_deleted','old')`, [`${rule.id}:.`]);
     });
   }, root);
 }
@@ -67,7 +67,7 @@ function runDeletedBookCutover(app: ElectronApplication) {
       const document = {
         category: 'epub', html_content: '<p>Remote body.</p>', id: 'document-1',
         raw_source_url: 'https://bucket.s3.amazonaws.com/ParsedDocument33661889.epub',
-        title: 'Sample'
+        title: 'A permanently deleted sample book'
       };
       const fetchImpl = async (input: string | URL | Request) => {
         const url = new URL(String(input));

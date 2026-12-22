@@ -13,7 +13,6 @@
   "desktop.feedback.retry": "Erneut versuchen",
   "desktop.feedback.moveToTrashFailed": "Verschieben in den Papierkorb fehlgeschlagen. Bitte erneut versuchen.",
   "desktop.feedback.permanentDeleteFailed": "Löschen aus dem Papierkorb fehlgeschlagen. Bitte erneut versuchen.",
-  "desktop.feedback.mergeFailed": "Zusammenführen fehlgeschlagen.",
   "shared.breadcrumb.aria": "Breadcrumb",
   "shared.breadcrumb.expand": "Breadcrumb-Pfad erweitern",
   "shared.breadcrumb.location": "Position",

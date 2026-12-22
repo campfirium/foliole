@@ -17,7 +17,6 @@ vi.mock('./DocumentPanelBody', () => ({
   DocumentPanelBody: (props: ComponentProps<typeof DocumentPanelBody>) => <div data-testid="body"
     data-answer-pane={String(props.hasAnswerSection)} data-follows={String(props.answerFollowsQuestion === true)} data-fit-images={String(props.fitBlockImagesToViewport)} />
 }));
-vi.mock('./ReadwiseBookActionsPanel', () => ({ ReadwiseBookActionsPanel: () => null }));
 vi.mock('./useNodeSourceUpdatePreview', () => ({ useNodeSourceUpdatePreview: () => ({ isLoading: false, value: null }) }));
 
 const image = `![Cover](asset://${hash}.png)`;

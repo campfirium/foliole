@@ -59,7 +59,7 @@ export function isReadwiseOriginalEpubRuntimeReady(target: ReadwiseOriginalEpubT
 }
 
 export function readReadwiseOriginalEpubRuntimeStatus(target: ReadwiseOriginalEpubTarget) {
-  if (!canCurrentHostRunReadwise('api')) return 'source_inactive' as const;
+  if (!canCurrentHostRunReadwise()) return 'source_inactive' as const;
   if (!isStoredReadwiseApiConnectionReady()) return 'reconnect_required' as const;
   return loadReadwiseRemoteSource()?.connectionRef === target.connectionRef
     ? 'ready' as const
@@ -86,7 +86,7 @@ export function captureReadwiseOriginalEpubSnapshot(target: ReadwiseOriginalEpub
   );
   return createHash('sha256').update(JSON.stringify({
     connectionRef: loadReadwiseRemoteSource()?.connectionRef ?? null,
-    hostReady: canCurrentHostRunReadwise('api'),
+    hostReady: canCurrentHostRunReadwise(),
     rows,
     source
   })).digest('hex');

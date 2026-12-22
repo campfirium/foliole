@@ -37,7 +37,6 @@
   "desktop.command.publishToDiscourse": "Publish to Discourse",
   "desktop.command.publishToWordPress": "Publish to WordPress",
   "desktop.command.splitTopic": "주제 분할",
-  "desktop.command.mergeHighlights": "하이라이트 병합",
   "desktop.command.highlightSelection": "하이라이트 선택",
   "desktop.command.clozeSelection": "클로즈 셀렉션",
   "desktop.command.annotateSelection": "선택 항목에 주석 달기",

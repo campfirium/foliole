@@ -6,7 +6,6 @@ import {
   CircleOff,
   Clipboard,
   Eye,
-  GitMerge,
   ListPlus,
   ListMinus,
   MoveRight,
@@ -58,7 +57,6 @@ function shouldShowEditGroup(props: NoteMenuItemsProps) {
   return Boolean(
     (props.showRenameAction && props.onRenameNode) ||
     (!props.showRootCreateOnly && (
-    (props.showMergeHighlightsIntoTopicAction && props.onMergeHighlightsIntoTopic) ||
     (props.showPasteIntoNodeAction && props.onPasteIntoNode) ||
     props.onAddToDive ||
     (props.showAddToVirtualFolderAction && props.onAddToVirtualFolder) ||
@@ -110,7 +108,6 @@ function renderEditItems(t: Translate, props: NoteMenuItemsProps, helpEnabled: b
   return (
     <>
       {props.showRenameAction && props.onRenameNode ? <NodeRenameContextMenuItem onSelect={props.onRenameNode} /> : null}
-      {!props.showRootCreateOnly && props.showMergeHighlightsIntoTopicAction && props.onMergeHighlightsIntoTopic ? <NodeContextMenuItem {...helpProps(NODE_LIST_CONTEXT_ACTION_HELP.mergeHighlights)} icon={GitMerge} onSelect={props.onMergeHighlightsIntoTopic}>{t('desktop.nodeList.menu.mergeHighlights')}</NodeContextMenuItem> : null}
       {!props.showRootCreateOnly && props.showPasteIntoNodeAction && props.onPasteIntoNode ? <NodeContextMenuItem {...helpProps(NODE_LIST_CONTEXT_ACTION_HELP.pasteClipboardTopic)} icon={Clipboard} onSelect={props.onPasteIntoNode}>{t('desktop.nodeList.menu.pasteAsTopic')}</NodeContextMenuItem> : null}
       {!props.showRootCreateOnly && props.showMoveToNodeAction && props.onMoveToNode ? <NodeContextMenuItem icon={MoveRight} onSelect={props.onMoveToNode}>{t('desktop.nodeList.menu.moveTo')}</NodeContextMenuItem> : null}
       {!props.showRootCreateOnly && props.onAddToDive ? (
@@ -206,7 +203,6 @@ export function NodeListContextMenuItems(props: NodeListContextMenuProps) {
       onDeleteNode={props.onDeleteNode}
       {...(props.onDismissEntireTopic ? { onDismissEntireTopic: props.onDismissEntireTopic } : {})}
       {...(props.onDismissNode ? { onDismissNode: props.onDismissNode } : {})}
-      {...(props.onMergeHighlightsIntoTopic ? { onMergeHighlightsIntoTopic: props.onMergeHighlightsIntoTopic } : {})}
       {...(props.onMoveToNode ? { onMoveToNode: props.onMoveToNode } : {})}
       {...(props.onOpenReviewScheduling ? { onOpenReviewScheduling: props.onOpenReviewScheduling } : {})}
       {...(props.onOpenPostponeTopic ? { onOpenPostponeTopic: props.onOpenPostponeTopic } : {})}
@@ -222,7 +218,6 @@ export function NodeListContextMenuItems(props: NodeListContextMenuProps) {
       {...(props.showCreateTopicFromClipboardAction !== undefined ? { showCreateTopicFromClipboardAction: props.showCreateTopicFromClipboardAction } : {})}
       {...(props.showDismissEntireTopicAction !== undefined ? { showDismissEntireTopicAction: props.showDismissEntireTopicAction } : {})}
       {...(props.showDismissAction !== undefined ? { showDismissAction: props.showDismissAction } : {})}
-      {...(props.showMergeHighlightsIntoTopicAction !== undefined ? { showMergeHighlightsIntoTopicAction: props.showMergeHighlightsIntoTopicAction } : {})}
       {...(props.showMoveToNodeAction !== undefined ? { showMoveToNodeAction: props.showMoveToNodeAction } : {})}
       {...(props.showReviewSchedulingAction !== undefined ? { showReviewSchedulingAction: props.showReviewSchedulingAction } : {})}
       {...(props.showPostponeTopicAction !== undefined ? { showPostponeTopicAction: props.showPostponeTopicAction } : {})}

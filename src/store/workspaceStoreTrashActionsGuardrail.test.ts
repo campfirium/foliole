@@ -18,12 +18,6 @@ function expectCommandsOnly(invoke: ReturnType<typeof vi.fn>, expected: string) 
   expect(commands).not.toContain('save_workspace_state');
 }
 
-function expectCommandsWithoutWorkspacePersist(invoke: ReturnType<typeof vi.fn>, expected: string[]) {
-  const commands = invoke.mock.calls.map((call) => call[0]);
-  expect(commands).toEqual(expected);
-  expect(commands).not.toContain('save_workspace_state');
-}
-
 function createRuntimeInvoke(
   handler: (command: string, payload?: Record<string, unknown>) => Promise<unknown> | unknown
 ) {
@@ -95,6 +89,6 @@ describe('workspace trash runtime guardrail', () => {
     vi.clearAllMocks();
     await actions.deleteNodePermanently(rootNodeId);
 
-    expectCommandsWithoutWorkspacePersist(invoke, ['delete_nodes_permanently', 'refresh_removed_source_caches']);
+    expectCommandsOnly(invoke, 'delete_nodes_permanently');
   });
 });

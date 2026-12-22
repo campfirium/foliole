@@ -3,7 +3,6 @@ import { loadReadwiseHostAssignment } from '../database/readwiseHostAssignment.j
 import { loadReadwiseOwnerGuard, saveReadwiseOwnerGuard } from '../database/readwiseOwnerGuard.js';
 import { loadReadwiseCompletionId } from '../database/readwiseSourceMode.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
-import { hasActiveReadwiseKeepImportRuns } from '../import/keepImportRunnerOwner.js';
 import { cancelReadwiseApiImport, isReadwiseApiImportActive } from '../import/readwiseApiImportRun.js';
 import { beginReadwiseExecutionStop, endReadwiseExecutionStop } from '../import/readwiseExecutionBarrier.js';
 
@@ -86,7 +85,7 @@ export function handleReadwiseOwnerStop(bodyText: string, senderId: string) {
     ownerId: request.ownerId, targetId: request.targetId };
   beginReadwiseExecutionStop(group.group_id);
   cancelReadwiseApiImport();
-  if (isReadwiseApiImportActive() || hasActiveReadwiseKeepImportRuns()) {
+  if (isReadwiseApiImportActive()) {
     renewPendingStopExpiry();
     return { status: 'pending' as const, requestId: request.requestId };
   }

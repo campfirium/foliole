@@ -93,6 +93,9 @@ async function installAuthFixture(desktopApp: ElectronApplication) {
     const scope = globalThis as typeof globalThis & { __t178AuthCalls?: number };
     scope.__t178AuthCalls = 0;
     scope.fetch = async (input, init) => {
+      if (['/api/v2/export/', '/api/v3/list/'].includes(new URL(String(input)).pathname)) {
+        return Response.json({ count: 0, nextPageCursor: null, results: [] });
+      }
       if (String(input) !== fixture.authUrl || init?.method !== 'GET') {
         throw new Error('unexpected_readwise_auth_request');
       }
@@ -139,7 +142,9 @@ async function setRemoteActiveHost(desktopApp: ElectronApplication) {
       );
       insertDevice('t178-2-current', currentHost, process.platform);
       insertDevice('t178-2-remote', 'Other Desktop', process.platform === 'win32' ? 'darwin' : 'win32');
-      settings.saveJsonSetting('readwise_active_host', { host_name: 'Other Desktop' });
+      settings.saveJsonSetting('readwise_active_host', {
+        device_identity_key: 't178-2-remote', epoch: 0, host_name: 'Other Desktop'
+      });
     });
   }, process.cwd());
 }
@@ -184,7 +189,7 @@ test('connects, restores, disconnects, and hides API controls on a non-active Ho
     await expectWorkspaceShell(restarted.firstWindow);
     const remoteDialog = await openSettingsCategory(restarted.firstWindow, 'ReadwiseReader');
     await expect(remoteDialog.getByRole('button', {
-      name: /^(Switch to this host|切换到此主机)$/
+      name: /^(Switch to this device|切换到此设备)$/
     })).toBeVisible();
     await expect(remoteDialog.getByRole('button', {
       name: /^(Connect Readwise|连接 Readwise)$/

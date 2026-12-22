@@ -179,7 +179,6 @@ const STORAGE_COMMANDS_WITH_INTERNAL_COORDINATION = new Set<string>([
   // Takes the connection once per batch.
   NATIVE_COMMANDS.mergeLibrary,
   NATIVE_COMMANDS.connectReadwiseApiFromClipboard,
-  NATIVE_COMMANDS.previewReadwiseIdentityBindings,
   NATIVE_COMMANDS.resolveReadwiseJoinDecision,
   NATIVE_COMMANDS.restoreSqliteDatabase,
   // Both wait in the extra-copy queue, whose earlier entry needs the connection to finish.

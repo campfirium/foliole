@@ -1,10 +1,5 @@
-import type { WorkspaceRefreshScope } from '../../lib/core/database/workspaceSnapshotRefresh.js';
-import type { PreparedImportRecord } from '../../lib/core/import/contract.js';
-import { runWithDatabaseConnectionOwner } from '../database/connection.js';
+import type { PersistedImportRecord, PreparedImportRecord } from '../../lib/core/import/contract.js';
 import { runPreparedImport } from '../database/importPipeline.js';
-import { linkImportImages, stageImportDataImages } from '../database/importPipelineDataImages.js';
-import { canCurrentHostRunReadwise } from '../database/readwiseHostAssignment.js';
-import { recordReadwiseImportSourceMapping } from '../database/readwiseSourceMapping.js';
 import {
   recordWatchedImportSourceMapping,
   resolveExecutableWatchedBinding
@@ -15,12 +10,8 @@ import type { DirectoryImportSourceDescriptor } from '../ipc/importSourcePipelin
 import { persistAutomaticDuplicateNoop } from './keepImportDuplicateNoop.js';
 import { assertKeepImportSourceCanRun } from './keepImportExecutionGuard.js';
 import { processSearchIndexForKeepImportSource } from './keepImportIndexingProgress.js';
-import { runPreparedImportInWorkerWithSignal } from './keepImportPreparedImportWorkerClient.js';
 import type { KeepImportProgressSink } from './keepImportProgress.js';
-import {
-  countPreparedImportHighlights,
-  throwIfKeepImportAborted
-} from './keepImportProgress.js';
+import { throwIfKeepImportAborted } from './keepImportProgress.js';
 import type { KeepImportRuleConfig } from './keepImportService.js';
 import { persistKeepImportState } from './keepImportServiceState.js';
 import { applySuccessfulSourceHandling } from './keepImportSourceHandling.js';
@@ -29,100 +20,37 @@ import {
   resolveKeepImportResultStatus
 } from './keepImportSourceUpdateState.js';
 
-function publishHighlightWriteProgress(input: {
-  highlightProcessedCount: number;
-  highlightTotalCount: number;
-  importWriteElapsedMs?: number;
-  onProgress: KeepImportProgressSink | undefined;
-  sourceName: string;
-}) {
+function publishSourceProgress(
+  input: Parameters<typeof runLoadedPreparedImportAttempt>[0],
+  phase: 'source_completed' | 'writing',
+  importWriteElapsedMs?: number
+) {
   input.onProgress?.({
-    currentSourcePath: input.sourceName,
-    highlightProcessedCount: input.highlightProcessedCount,
-    highlightTotalCount: input.highlightTotalCount,
-    ...(typeof input.importWriteElapsedMs === 'number' ? { importWriteElapsedMs: input.importWriteElapsedMs } : {}),
-    phase: 'writing',
+    currentSourcePath: input.source.sourceName,
+    ...(importWriteElapsedMs === undefined ? {} : { importWriteElapsedMs }),
+    phase,
     sourceProcessedCount: 0,
     sourceTotalCount: 0
   });
 }
 
-function publishNoopHighlightProgress(input: {
-  highlightTotalCount: number;
-  onProgress: KeepImportProgressSink | undefined;
-  sourceName: string;
-}) {
-  input.onProgress?.({
-    currentSourcePath: input.sourceName,
-    highlightProcessedCount: input.highlightTotalCount,
-    highlightTotalCount: input.highlightTotalCount,
-    phase: 'source_completed',
-    sourceProcessedCount: 0,
-    sourceTotalCount: 0
-  });
-}
-
-async function runPreparedImportWithResponsiveBoundary(prepared: PreparedImportRecord, signal?: AbortSignal) {
-  throwIfKeepImportAborted(signal);
-  if (
-    prepared.sourceProfile === 'body_with_highlight_sidecar' &&
-    countPreparedImportHighlights(prepared) >= 300
-  ) {
-    return runWithDatabaseConnectionOwner(async () => {
-      const staged = stageImportDataImages(prepared);
-      const record = await runPreparedImportInWorkerWithSignal({ prepared: staged.prepared, ...(signal ? { signal } : {}) });
-      linkImportImages(record, staged);
-      return record;
-    });
-  }
-  const record = runPreparedImport(prepared, { });
-  throwIfKeepImportAborted(signal);
-  return record;
-}
-
-async function runPreparedImportWithIndexProgress(input: {
-  highlightTotalCount: number;
-  onProgress: KeepImportProgressSink | undefined;
-  prepared: PreparedImportRecord;
-  signal?: AbortSignal;
-  sourceName: string;
-}) {
-  throwIfKeepImportAborted(input.signal);
-  publishHighlightWriteProgress({
-    highlightTotalCount: input.highlightTotalCount,
-    highlightProcessedCount: 0,
-    onProgress: input.onProgress,
-    sourceName: input.sourceName
-  });
+function runPreparedImportWithIndexProgress(input: Parameters<typeof runLoadedPreparedImportAttempt>[0]) {
+  publishSourceProgress(input, 'writing');
   const writeStartedAt = Date.now();
-  const record = await runPreparedImportWithResponsiveBoundary(input.prepared, input.signal);
-  publishHighlightWriteProgress({
-    highlightTotalCount: input.highlightTotalCount,
-    highlightProcessedCount: input.highlightTotalCount,
-    importWriteElapsedMs: Date.now() - writeStartedAt,
-    onProgress: input.onProgress,
-    sourceName: input.sourceName
-  });
+  const record = runPreparedImport(input.prepared, { });
+  throwIfKeepImportAborted(input.signal);
+  publishSourceProgress(input, 'writing', Date.now() - writeStartedAt);
   return processSearchIndexForKeepImportSource({
     onProgress: input.onProgress,
     record,
-    sourceName: input.sourceName
+    sourceName: input.source.sourceName
   });
 }
 
 function recordWatchedMapping(
   input: Parameters<typeof runLoadedPreparedImportAttempt>[0],
-  record: Awaited<ReturnType<typeof runPreparedImportWithIndexProgress>>
+  record: PersistedImportRecord
 ) {
-  if (input.config.sourceType === 'readwise') {
-    recordReadwiseImportSourceMapping({
-      relativePath: input.source.sourceName,
-      ruleId: input.config.ruleId,
-      sourceFingerprint: record.sourceFingerprint,
-      updatedAt: record.importedAt
-    });
-    return;
-  }
   recordWatchedImportSourceMapping({
     directoryPath: input.config.directoryPath,
     relativePath: input.source.sourceName,
@@ -132,16 +60,8 @@ function recordWatchedMapping(
   });
 }
 
-function assertReadwiseOwner(config: KeepImportRuleConfig, signal?: AbortSignal) {
-  throwIfKeepImportAborted(signal);
-  if (config.sourceType === 'readwise' && !canCurrentHostRunReadwise('relay')) {
-    throw new Error('readwise_host_not_active');
-  }
-}
-
 function assertCurrentImportOwner(config: KeepImportRuleConfig, signal?: AbortSignal) {
-  assertReadwiseOwner(config, signal);
-  if (config.sourceType === 'readwise') return;
+  throwIfKeepImportAborted(signal);
   if (config.sourceType === 'generic') assertKeepImportSourceCanRun(config);
   const binding = resolveExecutableWatchedBinding(config.ruleId, config.directoryPath);
   if (binding.bindingId && !canRunWatchedFolderConflictSource(binding.bindingId)) {
@@ -173,16 +93,10 @@ export async function runLoadedPreparedImportAttempt(input: {
   };
 }) {
   assertCurrentImportOwner(input.config, input.signal);
-  const highlightTotalCount = countPreparedImportHighlights(input.prepared);
   const duplicateNoop = readAutomaticDuplicate(input);
   if (duplicateNoop) {
-    assertReadwiseOwner(input.config);
     const cleanupDetail = await applySuccessfulSourceHandling(input.config, input.source);
-    publishNoopHighlightProgress({
-      highlightTotalCount,
-      onProgress: input.onProgress,
-      sourceName: input.source.sourceName
-    });
+    publishSourceProgress(input, 'source_completed');
     return {
       detail: cleanupDetail ?? 'No content changes detected since the last import.',
       failureReason: null,
@@ -191,33 +105,21 @@ export async function runLoadedPreparedImportAttempt(input: {
       noOp: true
     };
   }
-  const indexedRecord = await runPreparedImportWithIndexProgress({
-    highlightTotalCount,
-    onProgress: input.onProgress,
-    prepared: input.prepared,
-    ...(input.signal ? { signal: input.signal } : {}),
-    sourceName: input.source.sourceName
-  });
-  return finishLoadedImport(input, indexedRecord);
+  return finishLoadedImport(input, runPreparedImportWithIndexProgress(input));
 }
 
 async function finishLoadedImport(
   input: Parameters<typeof runLoadedPreparedImportAttempt>[0],
-  indexedRecord: Awaited<ReturnType<typeof runPreparedImportWithIndexProgress>>
+  indexedRecord: PersistedImportRecord
 ) {
-  assertReadwiseOwner(input.config);
   const importStatus = resolveKeepImportResultStatus(indexedRecord);
   persistKeepImportState(input.config, input.source, input.sourceSignature, indexedRecord, importStatus, input.hasSourceUpdate);
   recordWatchedMapping(input, indexedRecord);
-  assertReadwiseOwner(input.config);
   const cleanupDetail = await applySuccessfulSourceHandling(input.config, input.source);
   return {
     detail: cleanupDetail ?? resolveKeepImportResultDetail(indexedRecord, importStatus),
     failureReason: indexedRecord.failureReason,
     importId: indexedRecord.importId,
-    importStatus,
-    ...(input.config.sourceType === 'readwise' ? { workspaceScope: indexedRecord.nodeId
-      ? { kind: 'nodes', nodeIds: [indexedRecord.nodeId], structure: true } satisfies WorkspaceRefreshScope
-      : { kind: 'nodes', nodeIds: [] } satisfies WorkspaceRefreshScope } : {})
+    importStatus
   };
 }

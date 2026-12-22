@@ -4,8 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const DOCUMENT_SUPPLEMENT_FILES = [
-  'src/app/components/ExternalDocumentPreviewPanel.tsx',
-  'src/app/components/ReadwiseBookActionsPanel.tsx'
+  'src/app/components/ExternalDocumentPreviewPanel.tsx'
 ];
 
 function readWorkspaceFile(path: string) {

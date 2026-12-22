@@ -7,13 +7,11 @@ import { useImportSourceWorkspaceState } from './useImportSourceWorkspaceState';
 export type KeepPreviewDialogState = {
   open: boolean;
   preview: KeepImportPreviewSummary | null;
-  scope: 'readwiseSources' | 'sources';
   sourceId: string;
 };
 
 export type KeepDisableDialogState = {
   open: boolean;
-  scope: 'readwiseSources' | 'sources';
   sourceId: string;
 };
 
@@ -21,17 +19,15 @@ export function useKeepPreviewDialog(props: {
   handleConfirmKeepImport: ReturnType<typeof useImportSourceWorkspaceState>['handleConfirmKeepImport'];
   handleDisableKeepImport: ReturnType<typeof useImportSourceWorkspaceState>['handleDisableKeepImport'];
   handlePreviewKeepImport: ReturnType<typeof useImportSourceWorkspaceState>['handlePreviewKeepImport'];
-  readwiseSources: ReturnType<typeof useImportSourceWorkspaceState>['readwiseSources'];
   sources: ReturnType<typeof useImportSourceWorkspaceState>['sources'];
 }) {
   const [keepPreviewDialog, setKeepPreviewDialog] = useState<KeepPreviewDialogState | null>(null);
   const [keepDisableDialog, setKeepDisableDialog] = useState<KeepDisableDialogState | null>(null);
-  const allSources = [...props.readwiseSources, ...props.sources];
   const previewSource = keepPreviewDialog
-    ? allSources.find((source) => source.id === keepPreviewDialog.sourceId) ?? null
+    ? props.sources.find((source) => source.id === keepPreviewDialog.sourceId) ?? null
     : null;
   const disableSource = keepDisableDialog
-    ? allSources.find((source) => source.id === keepDisableDialog.sourceId) ?? null
+    ? props.sources.find((source) => source.id === keepDisableDialog.sourceId) ?? null
     : null;
 
   return {
@@ -44,15 +40,15 @@ export function useKeepPreviewDialog(props: {
         setKeepDisableDialog(null);
       }
     },
-    async handleOpenKeepPreview(sourceId: string, scope: 'readwiseSources' | 'sources') {
-      const preview = await props.handlePreviewKeepImport(sourceId, scope);
+    async handleOpenKeepPreview(sourceId: string) {
+      const preview = await props.handlePreviewKeepImport(sourceId);
       if (!preview) {
         return;
       }
-      setKeepPreviewDialog({ open: true, preview, scope, sourceId });
+      setKeepPreviewDialog({ open: true, preview, sourceId });
     },
-    handleRequestKeepDisable(sourceId: string, scope: 'readwiseSources' | 'sources') {
-      setKeepDisableDialog({ open: true, scope, sourceId });
+    handleRequestKeepDisable(sourceId: string) {
+      setKeepDisableDialog({ open: true, sourceId });
     },
     handleKeepPreviewOpenChange(nextOpen: boolean) {
       if (!nextOpen) {
@@ -63,14 +59,14 @@ export function useKeepPreviewDialog(props: {
       if (!keepPreviewDialog) {
         return;
       }
-      props.handleConfirmKeepImport(keepPreviewDialog.sourceId, keepPreviewDialog.scope);
+      props.handleConfirmKeepImport(keepPreviewDialog.sourceId);
       setKeepPreviewDialog(null);
     },
     handleConfirmKeepDisable() {
       if (!keepDisableDialog) {
         return;
       }
-      props.handleDisableKeepImport(keepDisableDialog.sourceId, keepDisableDialog.scope);
+      props.handleDisableKeepImport(keepDisableDialog.sourceId);
       setKeepDisableDialog(null);
     }
   };

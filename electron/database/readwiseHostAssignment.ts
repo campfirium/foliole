@@ -178,10 +178,8 @@ export function canPrepareReadwiseOnThisHost() {
   return isStoredReadwiseApiConnectionReady();
 }
 
-/** Folder imports are retired, so callers that still ask about `relay` never run. */
-export function canCurrentHostRunReadwise(mode: 'api' | 'relay' = 'api') {
-  return mode === 'api'
-    && loadReadwiseSourceModeState().mode === 'api'
+export function canCurrentHostRunReadwise() {
+  return loadReadwiseSourceModeState().mode === 'api'
     && loadReadwiseHostAssignment().is_active
     && canPrepareReadwiseOnThisHost();
 }

@@ -19,7 +19,6 @@ export { createSmokeRuntimeInvoke } from './app-smoke-runtime-mock';
 
 const smokeBridgeMocks = vi.hoisted(() => ({
   loadRuntimePdfImportsInventory: vi.fn(async () => ({ items: [] })),
-  loadRuntimeReadwiseBooksInventory: vi.fn(async () => ({ books: [] })),
   loadRuntimeNodeBacklinks: vi.fn(async () => null),
   useNodeSourceDetails: vi.fn(() => ({
     isLoading: false,
@@ -41,15 +40,10 @@ vi.mock('../shared/platform/runtimeInvoke', async () => {
 
 export const loadRuntimeNodeBacklinksMock = smokeBridgeMocks.loadRuntimeNodeBacklinks;
 export const loadRuntimePdfImportsInventoryMock = smokeBridgeMocks.loadRuntimePdfImportsInventory;
-export const loadRuntimeReadwiseBooksInventoryMock = smokeBridgeMocks.loadRuntimeReadwiseBooksInventory;
 export const useNodeSourceDetailsMock = smokeBridgeMocks.useNodeSourceDetails;
 export const useNodeSourceUpdatePreviewMock = smokeBridgeMocks.useNodeSourceUpdatePreview;
 
 vi.mock('../features/editor/components/MarkdownEditor', () => import('./app-smoke-editor-mock'));
-
-vi.mock('../app/components/ReadwiseBookActionsPanel', () => ({
-  ReadwiseBookActionsPanel: () => null
-}));
 
 vi.mock('../app/components/WorkspaceSettingsOverlay', () => ({
   prewarmWorkspaceSettingsOverlay: vi.fn(() => Promise.resolve()),
@@ -80,16 +74,6 @@ vi.mock('../shared/platform/nodeBacklinksBridge', () => ({
 vi.mock('../shared/platform/pdfImportsBridge', () => ({
   loadRuntimePdfImportsInventory: smokeBridgeMocks.loadRuntimePdfImportsInventory
 }));
-
-vi.mock('../shared/platform/readwiseBooksBridge', async () => {
-  const actual = await vi.importActual<typeof import('../shared/platform/readwiseBooksBridge')>(
-    '../shared/platform/readwiseBooksBridge'
-  );
-  return {
-    ...actual,
-    loadRuntimeReadwiseBooksInventory: smokeBridgeMocks.loadRuntimeReadwiseBooksInventory
-  };
-});
 
 export const FIXED_TIMESTAMP = '2026-02-25T00:00:00.000Z';
 
@@ -170,8 +154,6 @@ beforeEach(() => {
   loadRuntimeNodeBacklinksMock.mockResolvedValue(null);
   loadRuntimePdfImportsInventoryMock.mockReset();
   loadRuntimePdfImportsInventoryMock.mockResolvedValue({ items: [] });
-  loadRuntimeReadwiseBooksInventoryMock.mockReset();
-  loadRuntimeReadwiseBooksInventoryMock.mockResolvedValue({ books: [] });
   useNodeSourceDetailsMock.mockReset();
   useNodeSourceDetailsMock.mockReturnValue({
     isLoading: false,

@@ -66,7 +66,6 @@ export function resolveDocumentPanelContentBody(args: {
 
 function renderRegularDocumentContent(args: Parameters<typeof resolveDocumentPanelContentBody>[0]) {
   return renderPdfOrBodyContent({
-    activeNodeId: args.activeNodeId,
     bodyProps: args.bodyProps,
     contentAreaRef: args.contentAreaRef,
     isActivePdfCachedVisible: args.isActivePdfCachedVisible,

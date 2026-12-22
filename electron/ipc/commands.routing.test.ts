@@ -60,7 +60,6 @@ const HIGH_IMPACT_COMMANDS = [
   NATIVE_COMMANDS.saveSyncPeers,
   NATIVE_COMMANDS.restoreSourceDispositions,
   NATIVE_COMMANDS.resetSourceDispositions,
-  NATIVE_COMMANDS.runReadwiseImportCleanup,
   NATIVE_COMMANDS.runReadwiseReaderImport,
   NATIVE_COMMANDS.runClipboardImport,
   NATIVE_COMMANDS.runDirectoryImport,

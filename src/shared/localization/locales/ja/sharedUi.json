@@ -13,7 +13,6 @@
   "desktop.feedback.retry": "再試行",
   "desktop.feedback.moveToTrashFailed": "ゴミ箱に移動できませんでした。もう一度お試しください。",
   "desktop.feedback.permanentDeleteFailed": "ゴミ箱から削除できませんでした。もう一度お試しください。",
-  "desktop.feedback.mergeFailed": "結合できませんでした。",
   "shared.breadcrumb.aria": "ブレッドクラム",
   "shared.breadcrumb.expand": "パンくずリストのパスを展開します",
   "shared.breadcrumb.location": "場所",

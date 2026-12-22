@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import type {
   ReadwiseReaderConfig,
   ReadwiseSyncFrequency
@@ -48,7 +46,6 @@ function ReadwiseSyncStatusMessage(props: { status: ReadwiseManualSyncStatus }) 
 export function ReadwiseReaderSyncRow(props: {
   actionLabel?: string | undefined;
   config: ReadwiseReaderConfig;
-  detail?: ReactNode;
   disabled: boolean;
   isSyncing?: boolean;
   loadingLabel?: string | undefined;
@@ -60,7 +57,6 @@ export function ReadwiseReaderSyncRow(props: {
   const description = (
     <>
       {t('desktop.readwise.sync.description')}
-      {props.detail ? <span className="mt-1 block">{props.detail}</span> : null}
       {props.status ? <ReadwiseSyncStatusMessage status={props.status} /> : null}
     </>
   );

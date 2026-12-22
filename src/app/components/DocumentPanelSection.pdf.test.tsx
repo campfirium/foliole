@@ -26,9 +26,6 @@ vi.mock('../../features/settings/context/AppearanceSettingsProvider', () => ({
 vi.mock('./DocumentPanelBody', () => ({
   DocumentPanelBody: () => <div data-testid="document-panel-body">Document body</div>
 }));
-vi.mock('./ReadwiseBookActionsPanel', () => ({
-  ReadwiseBookActionsPanel: () => null
-}));
 vi.mock('./useNodeSourceUpdatePreview', () => ({
   useNodeSourceUpdatePreview: () => ({
     isLoading: false,

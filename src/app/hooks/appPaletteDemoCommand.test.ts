@@ -1,7 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
-import { mergeRuntimeReadwiseTopicHighlights } from '../../shared/platform/readwiseTopicMerge';
 import { saveNodeOpenStateToRuntime } from '../../shared/platform/runtime/nodeOpenStateRuntimeRepository';
 import { showDemoOperationNotice } from '../../shared/ui/DemoOperationNotice';
 
@@ -14,16 +13,14 @@ afterEach(() => vi.clearAllMocks());
 
 it('shows the Demo notice only for commands the Demo cannot run', () => {
   const t = vi.fn();
-  expect(runDemoCommandPreview(APP_COMMAND_IDS.mergeHighlightsIntoTopic, t)).toBe(true);
+  expect(runDemoCommandPreview(APP_COMMAND_IDS.exportCurrentArticle, t)).toBe(true);
   expect(showDemoOperationNotice).toHaveBeenCalledTimes(1);
   for (const id of [APP_COMMAND_IDS.splitTopic, APP_COMMAND_IDS.openReviewCalendar, APP_COMMAND_IDS.openMaterialHistory]) {
     expect(runDemoCommandPreview(id, t)).toBe(false);
   }
 });
 
-it('records Demo open times for History and treats Readwise merges as nothing to merge', async () => {
+it('records Demo open times for History', async () => {
   await expect(saveNodeOpenStateToRuntime('node-1', '2026-12-08T00:00:00.000Z'))
     .resolves.toEqual({ nodeId: 'node-1', lastOpenedAt: '2026-12-08T00:00:00.000Z' });
-  await expect(mergeRuntimeReadwiseTopicHighlights('node-1'))
-    .resolves.toEqual({ node_id: 'node-1', merged_highlight_count: 0, status: 'noop' });
 });

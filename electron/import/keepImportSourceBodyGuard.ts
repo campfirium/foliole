@@ -1,7 +1,7 @@
 import { NodeBodyUnavailableError } from '../../lib/core/database/nodeBodyResolution.js';
 import type { DirectoryImportSourceDescriptor } from '../ipc/importSourcePipeline.js';
 
-import type { KeepImportRunEntry } from './keepImportReadwiseLogging.js';
+import type { KeepImportRunEntry } from './keepImportRunEntry.js';
 
 export async function guardKeepImportSourceBody<T extends KeepImportRunEntry>(
   source: DirectoryImportSourceDescriptor,

@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { createCoalescedRefresh } from '../../shared/lib/coalescedRefresh';
-import { loadRuntimeNodeSourceDetails, type RuntimeNodeSourceDetails } from '../../shared/platform/nodeSourceRuntimeRepository';
-import { updateSourceDetailsCacheStats } from '../../shared/platform/performanceDiagnosticsProbe';
-import { subscribeRuntimeStateChanged } from '../../shared/platform/runtime/runtimeStateEvents';
-
 import {
   READWISE_ORIGINAL_FILE_LOADED_EVENT,
   type ReadwiseOriginalFileLoadedEventDetail
-} from './readwiseBookActionState';
+} from '../../shared/platform/import/readwiseOriginalFileLoadedEvent';
+import { loadRuntimeNodeSourceDetails, type RuntimeNodeSourceDetails } from '../../shared/platform/nodeSourceRuntimeRepository';
+import { updateSourceDetailsCacheStats } from '../../shared/platform/performanceDiagnosticsProbe';
+import { subscribeRuntimeStateChanged } from '../../shared/platform/runtime/runtimeStateEvents';
 
 interface NodeSourceDetailsState {
   errorMessage: string;

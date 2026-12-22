@@ -10,6 +10,7 @@ import { launchDesktopSession } from '../../scripts/desktop/playwright-desktop-h
 import { expect, test, type DesktopSession } from './harness/fixtures';
 import { freePort } from './harness/freePort';
 import { expectWorkspaceShell } from './harness/settings';
+import { createT178ApiAcceptanceSession, type T178AcceptanceSession as RuntimeSession } from './harness/t178ApiAcceptanceSession';
 
 const GROUP_ID = 't204-two-runtime-group';
 const OLD_ANCHOR = '11111111-1111-4111-8111-111111111111';
@@ -21,15 +22,12 @@ const NEW_ID = createSyncGroupDeviceIdentity({ device_anchor: NEW_ANCHOR,
 const RECEIPT_PATH = path.resolve('.tmp/artifacts/desktop-acceptance/t204/two-runtime-handoff.json');
 
 async function seed(app: ElectronApplication, input: {
-  groupKey: string; isOld: boolean; sourceRoot: string; unassigned?: boolean;
+  groupKey: string; isOld: boolean; unassigned?: boolean;
 }) {
   await app.evaluate(async (_electron, fixture) => {
-    const fs = process.getBuiltinModule('fs')!;
     const pathApi = process.getBuiltinModule('path')!;
     const require = process.getBuiltinModule('module')!.createRequire(pathApi.join(process.cwd(), 'package.json'));
     const connection = require(pathApi.join(process.cwd(), 'dist/electron/database/connection.js'));
-    const imports = require(pathApi.join(process.cwd(), 'dist/electron/import/importManagerSettings.js'));
-    const defaults = require(pathApi.join(process.cwd(), 'dist/lib/core/import/importManagerSettings.js'));
     const settings = require(pathApi.join(process.cwd(), 'dist/electron/database/settingsStore.js'));
     await connection.runWithDatabaseConnectionOwner(() => {
       const driver = connection.openDatabaseConnection().driver;
@@ -49,13 +47,6 @@ async function seed(app: ElectronApplication, input: {
           VALUES (?,?,?,?,?,'macOS','active','now',NULL,'now','now')`,
         [fixture.groupId, id, anchor, libraryPath, name]);
       }
-      const current = imports.loadImportManagerSettings();
-      const sources = defaults.applyReadwiseRootPath(current.readwiseSources, fixture.sourceRoot);
-      fs.mkdirSync(sources[0].primaryPath, { recursive: true });
-      fs.mkdirSync(sources[0].highlightPath, { recursive: true });
-      imports.saveImportManagerSettings({ ...current, readwiseRootPath: fixture.sourceRoot,
-        readwiseSources: sources.map((source: Record<string, unknown>, index: number) =>
-          index === 0 ? { ...source, keepState: 'enabled' } : source) });
       if (!fixture.unassigned) settings.saveJsonSetting('readwise_active_host', {
         device_identity_key: fixture.oldId, epoch: 0, host_name: 'Old Desktop'
       });
@@ -84,7 +75,7 @@ async function facts(app: ElectronApplication) {
   }, GROUP_ID);
 }
 
-async function startServer(session: DesktopSession) {
+async function startServer(session: RuntimeSession) {
   await session.firstWindow.evaluate(async () =>
     globalThis.window?.electronAPI?.invoke('enable_companion_sync'));
   await expect.poll(async () => {
@@ -94,19 +85,40 @@ async function startServer(session: DesktopSession) {
   }).toBe('running');
 }
 
+// Leaves a real migration waiting on Readwise, so the old computer is busy when the stop arrives.
 async function holdOldRunner(app: ElectronApplication) {
-  await app.evaluate(() => {
+  await app.evaluate(async () => {
     const pathApi = process.getBuiltinModule('path')!;
     const require = process.getBuiltinModule('module')!.createRequire(pathApi.join(process.cwd(), 'package.json'));
-    const runner = require(pathApi.join(process.cwd(), 'dist/electron/import/keepImportRunnerOwner.js'));
-    void runner.requestKeepImportRun({ ruleId: 't204-held-run', sourceType: 'readwise' },
-      () => new Promise<void>((resolve) => { (globalThis as typeof globalThis & {
-        __t204Release?: () => void
-      }).__t204Release = resolve; }));
+    const load = (name: string) => require(pathApi.join(process.cwd(), `dist/electron/${name}.js`));
+    const state = globalThis as typeof globalThis & { __t204Release?: () => void };
+    const originalFetch = globalThis.fetch;
+    let requested = () => undefined as void;
+    const waiting = new Promise<void>((resolve) => { requested = resolve; });
+    globalThis.fetch = (input, init) => new URL(String(input)).hostname !== 'readwise.io'
+      ? originalFetch(input, init)
+      : new Promise((resolve) => {
+        state.__t204Release = () => resolve(Response.json({ count: 0, nextPageCursor: null, results: [] }));
+        requested();
+      });
+    await load('database/connection').runWithDatabaseConnectionOwner(() => {
+      const identity = load('database/readwiseRemoteIdentity');
+      const now = '2026-09-10T00:00:00.000Z';
+      const source = identity.createReadwiseRemoteSource(now);
+      const secretRef = 'readwise-api-00000000-0000-4000-8000-000000000204.bin';
+      load('import/readwiseApiSecret').writeReadwiseApiSecret(secretRef, 't204-token');
+      identity.saveReadwiseConnectionState({ secretRef, state: 'connected', verifiedAt: now }, source, now);
+      load('import/readwiseSourceCutoverReset').restartIncompleteReadwiseSourceCutover({
+        connectionRef: source.connectionRef, sourceHost: 'Old Desktop', startedAt: now,
+        policy: load('import/importManagerSettings').loadImportManagerSettings().readwiseAutoImportPolicy
+      });
+    });
+    void load('import/readwiseApiImportRun').runReadwiseApiImport().catch(() => undefined);
+    await waiting;
   });
 }
 
-async function handoffWithHeldRunner(old: DesktopSession, candidate: DesktopSession) {
+async function handoffWithHeldRunner(old: RuntimeSession, candidate: DesktopSession) {
   await holdOldRunner(old.electronApp);
   await candidate.firstWindow.evaluate(() => {
     const state = globalThis as typeof globalThis & {
@@ -142,21 +154,19 @@ test('hands off between independent runtimes only after the old runner drains', 
   test.info().annotations.push({ type: 'calibrated-ms', description: String(180_000) });
   const [oldPort, newPort] = await Promise.all([freePort(), freePort()]);
   const groupKey = randomBytes(32).toString('base64url');
-  const oldEnv = { ...process.env, FOLIOLE_COMPANION_SYNC_PORT: String(oldPort),
-    FOLIOLE_ELECTRON_TEST_STATE_ROOT: testInfo.outputPath('old-state') };
+  const oldStateRoot = testInfo.outputPath('old-state');
+  const oldEnv = { ...process.env, FOLIOLE_COMPANION_SYNC_PORT: String(oldPort) };
   const newEnv = { ...process.env, FOLIOLE_COMPANION_SYNC_PORT: String(newPort),
     FOLIOLE_ELECTRON_TEST_STATE_ROOT: testInfo.outputPath('new-state') };
-  let old: DesktopSession | null = null;
+  let old: RuntimeSession | null = null;
   let candidate: DesktopSession | null = null;
   try {
-    old = await launchDesktopSession({ env: oldEnv }) as DesktopSession;
+    old = await createT178ApiAcceptanceSession(oldStateRoot, undefined, oldEnv);
     candidate = await launchDesktopSession({ env: newEnv }) as DesktopSession;
     await expectWorkspaceShell(old.firstWindow);
     await expectWorkspaceShell(candidate.firstWindow);
-    await seed(old.electronApp, { groupKey, isOld: true,
-      sourceRoot: path.join(old.target.runtimeStateRoot, 'readwise') });
-    await seed(candidate.electronApp, { groupKey, isOld: false,
-      sourceRoot: path.join(candidate.target.runtimeStateRoot, 'readwise') });
+    await seed(old.electronApp, { groupKey, isOld: true });
+    await seed(candidate.electronApp, { groupKey, isOld: false });
     expect((await facts(old.electronApp)).canRun).toBe(true);
     expect((await facts(candidate.electronApp)).canRun).toBe(false);
     await startServer(old);
@@ -180,7 +190,7 @@ test('hands off between independent runtimes only after the old runner drains', 
     expect(staleOwner).toMatchObject({ active_device_identity_key: OLD_ID, is_active: false });
     await old.close();
     old = null;
-    old = await launchDesktopSession({ env: oldEnv }) as DesktopSession;
+    old = await createT178ApiAcceptanceSession(oldStateRoot, undefined, oldEnv);
     await expectWorkspaceShell(old.firstWindow);
     // Group sync replaces the stale owner soon after the restart, sometimes before the first read.
     await expect.poll(async () => (await facts(old!.electronApp)).assignment.active_device_identity_key).toBe(NEW_ID);
@@ -212,10 +222,8 @@ test('serializes simultaneous bootstrap candidates in two independent runtimes',
   try {
     old = await launchDesktopSession({ env: oldEnv }) as DesktopSession;
     candidate = await launchDesktopSession({ env: newEnv }) as DesktopSession;
-    await seed(old.electronApp, { groupKey, isOld: true, unassigned: true,
-      sourceRoot: path.join(old.target.runtimeStateRoot, 'readwise') });
-    await seed(candidate.electronApp, { groupKey, isOld: false, unassigned: true,
-      sourceRoot: path.join(candidate.target.runtimeStateRoot, 'readwise') });
+    await seed(old.electronApp, { groupKey, isOld: true, unassigned: true });
+    await seed(candidate.electronApp, { groupKey, isOld: false, unassigned: true });
     await Promise.all([startServer(old), startServer(candidate)]);
     await expect.poll(async () => (await facts(old!.electronApp)).peerIds.includes(NEW_ID)).toBe(true);
     await expect.poll(async () => (await facts(candidate!.electronApp)).peerIds.includes(OLD_ID)).toBe(true);

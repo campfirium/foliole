@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const DIALOG_SURFACE_FILES = [
-  'src/app/components/ReadwiseReaderConfigDialogSurface.tsx',
   'src/app/components/DocumentSourceUpdatePanel.tsx',
   'src/app/components/ExternalSearchPreviewDialog.tsx',
   'src/app/components/KeepImportPreviewDialog.tsx',

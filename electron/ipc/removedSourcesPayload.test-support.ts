@@ -1,8 +1,7 @@
-import { loadRemovedSourceDocument, loadRemovedSources, refreshRemovedSourceCaches } from './removedSourcesPayload.js';
+import { loadRemovedSourceDocument, loadRemovedSources } from './removedSourcesPayload.js';
 
-/** What the pre-T983 single call returned: refreshed caches, the list, and every body. */
+/** The Removed list with the body of every entry, as the panel shows them after selection. */
 export async function loadRemovedSourcesWithBodies() {
-  await refreshRemovedSourceCaches();
   const result = await loadRemovedSources();
   return {
     ...result,

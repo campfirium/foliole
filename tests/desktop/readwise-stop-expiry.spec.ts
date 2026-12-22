@@ -12,7 +12,7 @@ test('releases an abandoned Readwise stop without changing its persisted owner',
     const guards = load('electron/database/readwiseOwnerGuard');
     const assignment = load('electron/database/readwiseHostAssignment');
     const stops = load('electron/sync/readwiseOwnerStop');
-    const runs = load('electron/import/keepImportRunnerOwner');
+    const runs = load('electron/import/readwiseApiImportRun');
     const identity = load('lib/platform/syncGroupUnifiedContract');
     const local = identity.createSyncGroupDeviceIdentity({ group_id: 'stop-expiry',
       device_anchor: '11111111-1111-4111-8111-111111111111', library_path: '/old', path_flavor: 'posix' });
@@ -22,24 +22,24 @@ test('releases an abandoned Readwise stop without changing its persisted owner',
       load('electron/import/readwiseApiScheduler').stopReadwiseApiScheduler();
       groups.createDesktopSyncGroup({ device: local, deviceName: 'Old', platform: 'darwin' });
       groups.registerSyncGroupDevice({ device: target, deviceName: 'New', platform: 'win32' });
-      settings.saveJsonSetting('readwise_source_mode', { mode: 'relay', version: 1 });
+      settings.saveJsonSetting('readwise_source_mode', { mode: 'off', version: 1 });
       settings.saveJsonSetting('readwise_active_host', { device_identity_key: local.identity_key,
         host_name: 'Old', epoch: 2 });
       guards.saveReadwiseOwnerGuard({ epoch: 2, groupId: 'stop-expiry',
         ownerId: local.identity_key, state: 'active', targetId: null });
     });
-    let release = () => {};
-    const work = new Promise<void>(resolve => { release = resolve; });
-    const running = runs.requestKeepImportRun({ ruleId: 'native-held-import', sourceType: 'readwise',
-      directoryPath: '/unused', highlightPolicy: 'adopt' }, () => work);
+    let running: Promise<unknown> = Promise.resolve();
     try {
-      const pending = await connection.runWithDatabaseConnectionOwner(() => ({
+      const pending = await connection.runWithDatabaseConnectionOwner(() => {
+        // The import waits for this database turn to end, so it is still running when the stop arrives.
+        running = runs.runReadwiseApiImport().catch(() => undefined);
+        return {
         response: stops.handleReadwiseOwnerStop(JSON.stringify({ epoch: 2, groupId: 'stop-expiry',
           completionId: null, ownerId: local.identity_key, requestId: 'native-attempt',
           targetId: target.identity_key }), target.identity_key),
         active: assignment.loadReadwiseHostAssignment().is_active
-      }));
-      release();
+        };
+      });
       await running;
       await new Promise(resolve => setTimeout(resolve, 31_000));
       const recovered = await connection.runWithDatabaseConnectionOwner(() => ({
@@ -48,7 +48,6 @@ test('releases an abandoned Readwise stop without changing its persisted owner',
       }));
       return { pending, recovered };
     } finally {
-      release();
       await running;
       stops.resumeReadwiseExecutionAfterActivation();
     }

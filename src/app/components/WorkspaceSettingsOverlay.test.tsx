@@ -8,7 +8,6 @@ const workspaceSettingsOverlayMocks = vi.hoisted(() => ({ isDemo: false, transla
 
 function createDefaultOverlayImportSettings() {
   return {
-    cancelReadwiseReaderImport: () => undefined,
     handleChangeAction: () => undefined,
     handleChangeSource: () => undefined,
     handleChangeTitleStrategy: () => undefined,
@@ -18,13 +17,8 @@ function createDefaultOverlayImportSettings() {
     handleDeleteSource: () => undefined,
     handleDisableKeepImport: () => undefined,
     handlePreviewKeepImport: async () => null,
-    handleSaveReadwiseReaderSetup: () => undefined,
-    previewReadwiseImportCleanup: async () => null,
-    previewReadwiseReaderImport: async () => null,
+    handleSaveReadwiseReaderConfig: () => undefined,
     readwiseReaderConfig: null,
-    readwiseRootPath: '',
-    readwiseSources: [],
-    runReadwiseImportCleanup: async () => null,
     runReadwiseReaderImport: async () => null,
     sources: [],
     titleStrategy: 'file_name'
@@ -61,7 +55,6 @@ function createOpenOverlayImportSettings(
   handleChangeAction = vi.fn()
 ) {
   return {
-    cancelReadwiseReaderImport: () => undefined,
     handleChangeAction,
     handleChangeSource: () => undefined,
     handleChangeTitleStrategy: () => undefined,
@@ -71,13 +64,8 @@ function createOpenOverlayImportSettings(
     handleDeleteSource: () => undefined,
     handleDisableKeepImport: () => undefined,
     handlePreviewKeepImport,
-    handleSaveReadwiseReaderSetup: () => undefined,
-    previewReadwiseImportCleanup: async () => null,
-    previewReadwiseReaderImport: async () => null,
+    handleSaveReadwiseReaderConfig: () => undefined,
     readwiseReaderConfig: null,
-    readwiseRootPath: '',
-    readwiseSources: [],
-    runReadwiseImportCleanup: async () => null,
     runReadwiseReaderImport: async () => null,
     sources: [{
       actionMode: 'keep',
@@ -196,7 +184,7 @@ it('opens the keep import preview dialog from the watch folders table', { meta: 
   await vi.dynamicImportSettled();
   fireEvent.click(await screen.findByRole('button', { name: 'desktop.importSource.preview source-1' }));
 
-  await waitFor(() => expect(handlePreviewKeepImport).toHaveBeenCalledWith('source-1', 'sources'));
+  await waitFor(() => expect(handlePreviewKeepImport).toHaveBeenCalledWith('source-1'));
   expect(await screen.findByRole('dialog', { name: 'desktop.keepImport.preview.title' })).toBeInTheDocument();
   expect(screen.queryByText('/demo/merged')).not.toBeInTheDocument();
   expect(screen.queryByText('desktop.keepImport.preview.resultPreview')).not.toBeInTheDocument();

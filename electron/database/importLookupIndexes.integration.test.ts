@@ -20,8 +20,6 @@ import { DATABASE_SCHEMA_VERSION, initializeDatabaseSchema } from '../../lib/cor
 import { loadNodeSourceDetails } from '../../lib/core/database/nodeSourceDetails.js';
 import type { PreparedImportRecord } from '../../lib/core/import/contract.js';
 import { resolveRemoteImageSourceOriginWithDriver } from '../attachments/remoteImageSourceContext.js';
-import { saveImportManagerSettings } from '../import/importManagerSettings.js';
-import { clearReadwiseTracking } from '../import/readwiseImportCleanupTracking.js';
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { readSchemaShape } from './localDerivedIndexMigration.testSupport.js';
@@ -109,18 +107,4 @@ it('upgrades a 210 library to the indexes a new library gets, keeping its import
   expect(sqlite.pragma('user_version', { simple: true })).toBe(DATABASE_SCHEMA_VERSION);
   expect(readSchemaShape(sqlite)).toEqual(fresh);
   expect(sqlite.prepare('SELECT id FROM import_runs').pluck().all()).toEqual(['run']);
-});
-
-it('clears Readwise tracking node by node without reading whole import tables', () => {
-  saveImportManagerSettings({
-    readwiseRootPath: path.join(stateRoot, 'readwise'),
-    readwiseSources: [{
-      highlightMode: 'split', highlightPath: '', id: 'readwise-rule',
-      keepState: 'enabled', kind: 'articles', primaryPath: path.join(stateRoot, 'readwise')
-    }]
-  });
-  const statements = recordStatements(() => clearReadwiseTracking({ deletedNodeIds: ['gone'], detachedNodeIds: ['kept'] }))
-    .filter((sql) => sql.startsWith('DELETE'));
-  expect(statements).toHaveLength(6);
-  expect(scanningStatements(statements)).toEqual([]);
 });

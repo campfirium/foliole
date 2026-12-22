@@ -91,9 +91,6 @@ describe('check-layer-dependency-boundary platform subdomains', () => {
     expect(resolvePlatformSubdomain('src/shared/platform/readwiseReaderImportRuntimeRepository.ts')).toBe(
       'import-runtime'
     );
-    expect(resolvePlatformSubdomain('src/shared/platform/readwiseImportCleanupRuntimeRepository.ts')).toBe(
-      'import-runtime'
-    );
     expect(resolvePlatformSubdomain('src/shared/platform/removedSourcesRuntimeRepository.ts')).toBe(
       'import-runtime'
     );

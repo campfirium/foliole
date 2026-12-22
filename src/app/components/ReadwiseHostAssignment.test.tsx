@@ -59,19 +59,16 @@ function assignment(overrides: Partial<NativeReadwiseHostAssignment> = {}): Nati
 
 it('shows the dynamic import device and one switch action on another desktop', async () => {
   load.mockResolvedValue(assignment());
-  const settings = { ...createDefaultImportManagerSettings(), readwiseRootPath: 'D:\\Readwise Reader' };
+  const settings = createDefaultImportManagerSettings();
   renderWithLocalization(
     <SettingsReadwiseReaderContent
       config={settings.readwiseReaderConfig}
       onSave={vi.fn()}
-      readwiseRootPath={settings.readwiseRootPath}
-      readwiseSources={settings.readwiseSources}
     />
   );
 
   await screen.findByText('Office PC');
   expect(screen.getByText('Import device')).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Readwise root folder' })).not.toBeInTheDocument();
   expect(screen.queryByText('This Mac')).not.toBeInTheDocument();
   expect(screen.queryByRole('radio', { name: 'API mode' })).not.toBeInTheDocument();
   expect(screen.queryByText('Both desktops must be available to switch.')).not.toBeInTheDocument();
@@ -87,8 +84,7 @@ it('shows the ordinary setup before this device has an API connection', async ()
   }));
   const settings = createDefaultImportManagerSettings();
   renderWithLocalization(
-    <SettingsReadwiseReaderContent config={settings.readwiseReaderConfig} onSave={vi.fn()}
-      readwiseRootPath={settings.readwiseRootPath} readwiseSources={settings.readwiseSources} />
+    <SettingsReadwiseReaderContent config={settings.readwiseReaderConfig} onSave={vi.fn()} />
   );
   expect(await screen.findByRole('radio', { name: 'API mode' })).toBeInTheDocument();
   expect(screen.queryByText('Import device')).not.toBeInTheDocument();
@@ -106,7 +102,6 @@ it('offers the existing switch action for a connected legacy library without an 
   const settings = createDefaultImportManagerSettings();
   renderWithLocalization(
     <SettingsReadwiseReaderContent config={settings.readwiseReaderConfig} onSave={vi.fn()}
-      readwiseRootPath={settings.readwiseRootPath} readwiseSources={settings.readwiseSources}
       readwiseSourceMode="api" />
   );
   expect(await screen.findByText('No device selected')).toBeInTheDocument();
@@ -120,8 +115,7 @@ it('keeps automatic activation disabled after a local handoff survives library r
     legacy_unassigned: true, activation_blocked_reason: 'guard-history' }));
   const settings = createDefaultImportManagerSettings();
   renderWithLocalization(
-    <SettingsReadwiseReaderContent config={settings.readwiseReaderConfig} onSave={vi.fn()}
-      readwiseRootPath={settings.readwiseRootPath} readwiseSources={settings.readwiseSources} />
+    <SettingsReadwiseReaderContent config={settings.readwiseReaderConfig} onSave={vi.fn()} />
   );
   expect(await screen.findByText(/previous handoff is recorded/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Switch to this device' })).toBeDisabled();
@@ -131,8 +125,7 @@ it('keeps showing the previous import device while the switch is pending', async
   load.mockResolvedValue(assignment({ handoff_pending: true }));
   const settings = createDefaultImportManagerSettings();
   renderWithLocalization(
-    <SettingsReadwiseReaderContent config={settings.readwiseReaderConfig} onSave={vi.fn()}
-      readwiseRootPath={settings.readwiseRootPath} readwiseSources={settings.readwiseSources} />
+    <SettingsReadwiseReaderContent config={settings.readwiseReaderConfig} onSave={vi.fn()} />
   );
   expect(await screen.findByText('Office PC')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Switching…' })).toBeDisabled();
@@ -145,7 +138,6 @@ it('hides local API controls until the switch completes', async () => {
   const settings = createDefaultImportManagerSettings();
   renderWithLocalization(
     <SettingsReadwiseReaderContent config={settings.readwiseReaderConfig} onSave={vi.fn()}
-      readwiseRootPath={settings.readwiseRootPath} readwiseSources={settings.readwiseSources}
       readwiseSourceMode="api" />
   );
   expect(await screen.findByRole('button', { name: 'Switch to this device' })).toBeInTheDocument();
@@ -162,7 +154,6 @@ it('opens the ordinary settings after switching to this device', async () => {
   const settings = createDefaultImportManagerSettings();
   renderWithLocalization(
     <SettingsReadwiseReaderContent config={settings.readwiseReaderConfig} onSave={vi.fn()}
-      readwiseRootPath={settings.readwiseRootPath} readwiseSources={settings.readwiseSources}
       readwiseSourceMode="api" />
   );
   fireEvent.click(await screen.findByRole('button', { name: 'Switch to this device' }));
@@ -178,8 +169,6 @@ it('keeps the original settings page when this library is not in an active workg
     <SettingsReadwiseReaderContent
       config={settings.readwiseReaderConfig}
       onSave={vi.fn()}
-      readwiseRootPath={settings.readwiseRootPath}
-      readwiseSources={settings.readwiseSources}
     />
   );
 

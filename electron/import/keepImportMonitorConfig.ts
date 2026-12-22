@@ -13,7 +13,7 @@ export interface KeepImportConfig {
   highlightDirectoryPath?: string;
   highlightMode: ImportManagerSourceDraft['highlightMode'];
   highlightPolicy: ImportHighlightPolicy;
-  sourceType: 'generic' | 'readwise';
+  sourceType: 'generic';
   watchPaths: string[];
 }
 

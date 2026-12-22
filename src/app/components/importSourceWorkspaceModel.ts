@@ -1,10 +1,7 @@
 import {
-  applyReadwiseRootPath,
   createDefaultGenericImportSources,
   createDraftImportSource,
   createNextImportSourceIndex,
-  createReadwiseImportSources,
-  formatReadwiseSourceLabel,
   type ImportManagerSourceDraft as DraftImportSource
 } from '../../../lib/core/import/importManagerSettings';
 import { appSurfaceControlClassName } from '../../shared/ui';
@@ -61,10 +58,7 @@ export function updateDraftImportSource(
 }
 
 export {
-  applyReadwiseRootPath,
   createDefaultGenericImportSources,
   createDraftImportSource,
-  createNextImportSourceIndex,
-  createReadwiseImportSources,
-  formatReadwiseSourceLabel
+  createNextImportSourceIndex
 };

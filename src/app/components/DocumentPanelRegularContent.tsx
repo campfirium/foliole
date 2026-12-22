@@ -12,7 +12,6 @@ import { resolvePdfDocumentSurface, renderPdfDocumentSurface } from './documentP
 import { LazyLinkPanelStack } from './LazyLinkPanelStack';
 import type { LinkPanelRecord } from './linkPanelState';
 import type { PdfHighlightLocator } from './pdfHighlightLocators';
-import { ReadwiseBookDocumentGate } from './ReadwiseBookDocumentGate';
 
 function renderPdfLoadingSurface(t: Translate) {
   return (
@@ -31,12 +30,10 @@ function renderPdfLoadingSurface(t: Translate) {
   );
 }
 
-function renderDocumentBody(activeNodeId: string | null, bodyProps: ComponentProps<typeof DocumentPanelBody>) {
+function renderDocumentBody(bodyProps: ComponentProps<typeof DocumentPanelBody>) {
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="document-panel-content-body">
-      <ReadwiseBookDocumentGate activeContent={bodyProps.editorContent} activeNodeId={activeNodeId}>
-        <DocumentPanelBody {...bodyProps} />
-      </ReadwiseBookDocumentGate>
+      <DocumentPanelBody {...bodyProps} />
     </div>
   );
 }
@@ -52,7 +49,6 @@ function renderPdfOrBodyShell(contentAreaRef: RefObject<HTMLDivElement | null>, 
 }
 
 export function renderPdfOrBodyContent(args: {
-  activeNodeId: string | null;
   bodyProps: ComponentProps<typeof DocumentPanelBody>;
   contentAreaRef: RefObject<HTMLDivElement | null>;
   isActivePdfCachedVisible: boolean;
@@ -83,7 +79,7 @@ export function renderPdfOrBodyContent(args: {
   if (!args.pdfDocumentSurface) {
     const content = args.shouldHideEditorBodyDuringSourceLoad
       ? renderPdfLoadingSurface(args.t)
-      : renderDocumentBody(args.activeNodeId, args.bodyProps);
+      : renderDocumentBody(args.bodyProps);
     return renderPdfOrBodyShell(args.contentAreaRef, args.pdfCache, content, panelStack);
   }
 

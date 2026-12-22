@@ -37,7 +37,6 @@ interface RunAppCommandActions {
   findInTopic: () => void;
   toggleComparisonView?: () => void;
   reviewSourceUpdate?: () => void;
-  mergeHighlightsIntoTopic: () => boolean | void | Promise<boolean | void>;
   createSelectionHighlight: () => void;
   createSelectionCloze: () => void;
   addSelectionNote: () => void;
@@ -163,7 +162,6 @@ function createWorkspaceCommandHandlers(
     [APP_COMMAND_IDS.findInTopic]: actions.findInTopic,
     [APP_COMMAND_IDS.toggleComparisonView]: actions.toggleComparisonView ?? (() => false),
     [APP_COMMAND_IDS.reviewSourceUpdate]: actions.reviewSourceUpdate ?? (() => false),
-    [APP_COMMAND_IDS.mergeHighlightsIntoTopic]: actions.mergeHighlightsIntoTopic,
     [APP_COMMAND_IDS.createSelectionHighlight]: actions.createSelectionHighlight,
     [APP_COMMAND_IDS.createSelectionCloze]: actions.createSelectionCloze,
     [APP_COMMAND_IDS.addSelectionNote]: actions.addSelectionNote,

@@ -41,7 +41,6 @@
   "desktop.command.publishToDiscourse": "Publish to Discourse",
   "desktop.command.publishToWordPress": "Publish to WordPress",
   "desktop.command.splitTopic": "विषय बाँटें",
-  "desktop.command.mergeHighlights": "हाइलाइट मिलाएँ",
   "desktop.command.highlightSelection": "चुना हुआ टेक्स्ट हाइलाइट करें",
   "desktop.command.clozeSelection": "चुने हुए टेक्स्ट से खाली जगह वाला प्रश्न बनाएँ",
   "desktop.command.annotateSelection": "चुने हुए टेक्स्ट पर टिप्पणी करें",

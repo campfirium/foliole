@@ -1,13 +1,4 @@
 {
-  "desktop.readwise.importDialog.blockedTitle": "먼저 가져오기 미리보기",
-  "desktop.readwise.importDialog.ok": "알았어",
-  "desktop.readwise.importDialog.title": "Readwise 가져오기",
-  "desktop.readwise.importDialog.previewTitle": "Readwise 가져오기 미리보기",
-  "desktop.readwise.importDialog.preparing": "미리보기 준비 중...",
-  "desktop.readwise.importDialog.cancel": "취소",
-  "desktop.readwise.importDialog.cancelling": "취소 중",
-  "desktop.readwise.importDialog.import": "가져오기",
-  "desktop.readwise.importDialog.importing": "가져오기",
   "desktop.readwise.previewSample.highlightMissing": "이 하이라이트는 소스 항목에서 찾을 수 없습니다.",
   "desktop.superMemoDrafts.title": "SuperMemo 가져오기",
   "desktop.superMemoDrafts.searchTerms": "SuperMemo 가져오기 미리보기",

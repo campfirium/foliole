@@ -37,14 +37,6 @@ describe('runAppCommand import and document actions', () => {
     expect(exportCurrentArticle).toHaveBeenCalledTimes(1);
   });
 
-  it('runs merge highlights into topic through the shared command handler', () => {
-    const mergeHighlightsIntoTopic = vi.fn();
-
-    expectCommandRuns(APP_COMMAND_IDS.mergeHighlightsIntoTopic, { mergeHighlightsIntoTopic });
-
-    expect(mergeHighlightsIntoTopic).toHaveBeenCalledTimes(1);
-  });
-
   it('runs find in topic through the shared command handler', () => {
     const findInTopic = vi.fn();
 

@@ -13,7 +13,7 @@ import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation
 import { AppButton, SETTINGS_ACTION_BUTTON_WIDTH_CLASS_NAME, SETTINGS_AUTO_CONTROL_WIDTH_CLASS_NAME, SettingsControlSlot, SettingsRow } from '../../shared/ui';
 
 import { readwiseApiTaskPresentation } from './ReadwiseApiTaskStatus';
-import { ReadwiseCommonRows } from './ReadwiseFolderSettingsSections';
+import { ReadwiseReaderSyncRow } from './ReadwiseReaderSyncControls';
 import type { ReadwiseManualSyncStatus } from './useReadwiseManualSync';
 
 const READWISE_TOKEN_URL = 'https://readwise.io/access_token';
@@ -145,15 +145,15 @@ export function ReadwiseApiOperationsRows(props: {
   const task = readwiseApiTaskPresentation(props.taskStatus, t);
   const migrationActive = props.migrationActive;
   return (
-    <ReadwiseCommonRows
+    <ReadwiseReaderSyncRow
       config={props.settings.config}
       onChange={(_field, value) => props.settings.onChangeFrequency(value as ReadwiseSyncFrequency)}
       onSync={props.settings.onSync}
-      syncActionLabel={task.actionLabel}
-      syncDisabled={props.settings.syncDisabled || migrationActive || task.running}
-      syncIsRunning={!migrationActive && (props.settings.syncIsRunning || task.running)}
-      syncLoadingLabel={task.loadingLabel}
-      syncStatus={migrationActive || props.settings.syncIsRunning || task.running
+      actionLabel={task.actionLabel}
+      disabled={props.settings.syncDisabled || migrationActive || task.running}
+      isSyncing={!migrationActive && (props.settings.syncIsRunning || task.running)}
+      loadingLabel={task.loadingLabel}
+      status={migrationActive || props.settings.syncIsRunning || task.running
         ? IDLE_SYNC_STATUS : props.settings.syncStatus}
     />
   );

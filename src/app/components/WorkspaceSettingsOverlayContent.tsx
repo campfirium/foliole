@@ -45,7 +45,6 @@ export function WorkspaceSettingsOverlayContent({
     handleConfirmKeepImport: importSettings.handleConfirmKeepImport,
     handleDisableKeepImport: importSettings.handleDisableKeepImport,
     handlePreviewKeepImport: importSettings.handlePreviewKeepImport,
-    readwiseSources: importSettings.readwiseSources,
     sources: importSettings.sources
   });
 
@@ -118,10 +117,10 @@ function ImportCategoryContent(props: {
       onCopySource={importSettings.handleCopySource}
       onDeleteSource={importSettings.handleDeleteSource}
       onDisableKeepImport={(sourceId) =>
-        importSettings.handleDisableKeepImport(sourceId, 'sources')
+        importSettings.handleDisableKeepImport(sourceId)
       }
       onPreviewKeepImport={(sourceId) =>
-        void keepPreview.handleOpenKeepPreview(sourceId, 'sources')
+        void keepPreview.handleOpenKeepPreview(sourceId)
       }
       sources={importSettings.sources}
       titleStrategy={importSettings.titleStrategy}
@@ -138,17 +137,11 @@ function ReadwiseReaderCategoryContent(props: { importSettings: ImportSettingsSt
       onChangePolicy={importSettings.handleChangeReadwiseAutoImportPolicy}
       onCommitApiPolicy={importSettings.handleCommitReadwiseApiPolicy}
       onChangeSourceMode={importSettings.handleChangeReadwiseSourceMode}
-      onSave={importSettings.handleSaveReadwiseReaderSetup}
-      onCancelSync={importSettings.cancelReadwiseReaderImport}
-      onPreviewSync={importSettings.previewReadwiseReaderImport}
-      onPreviewCleanup={importSettings.previewReadwiseImportCleanup}
-      onRunCleanup={importSettings.runReadwiseImportCleanup}
+      onSave={importSettings.handleSaveReadwiseReaderConfig}
       onRunSync={importSettings.runReadwiseReaderImport}
-      readwiseRootPath={importSettings.readwiseRootPath}
       readwiseSourceMode={importSettings.readwiseSourceMode}
       readwiseApiMigrationCompleted={importSettings.readwiseApiMigrationCompleted}
       readwiseSourceModeConflict={importSettings.readwiseSourceModeConflict}
-      readwiseSources={importSettings.readwiseSources}
     />
   );
 }

@@ -5,13 +5,7 @@ import type { DirectoryImportSourceDescriptor } from '../ipc/importSourcePipelin
 import { persistDetectedSourceUpdate } from './keepImportDetectedSourceUpdate.js';
 import { resolveKeepImportSourceSignature } from './keepImportPreparedRecord.js';
 import type { KeepImportProgressSink } from './keepImportProgress.js';
-import {
-  resolveReadwiseKeepImportDestination,
-  runReadwiseExternalDocumentImport,
-  shouldRunUnchangedReadwiseDestination
-} from './keepImportReadwiseDestination.js';
-import type { KeepImportRunEntry } from './keepImportReadwiseLogging.js';
-import { shouldDeferReadwiseToSourceUpdate } from './keepImportReadwiseSourceUpdate.js';
+import type { KeepImportRunEntry } from './keepImportRunEntry.js';
 import type { KeepImportRuleConfig } from './keepImportService.js';
 import { persistBlockedKeepImportState } from './keepImportServiceState.js';
 import { guardKeepImportSourceBody } from './keepImportSourceBodyGuard.js';
@@ -110,7 +104,7 @@ async function runImportAttempt(
   previewStatus: KeepImportRunEntry['previewStatus']
 ): Promise<KeepImportRunEntry> {
   const result = await runKeepImportSourceImportAttempt(config, source, {
-    automaticDuplicateNoop: !options.forceTopicImport && !(config.sourceType === 'readwise' && previewStatus === 'updated'),
+    automaticDuplicateNoop: !options.forceTopicImport,
     clearSourceUpdateOnSuccess: Boolean(options.forceTopicImport),
     onProgress: options.onProgress
   });
@@ -124,7 +118,6 @@ async function runImportAttempt(
   }
   notifyKeepImportUpdated(result.importId, options.notifyUpdate);
   return {
-    ...('workspaceScope' in result ? { workspaceScope: result.workspaceScope } : {}),
     action: 'import_attempted',
     detail: result.detail,
     failureReason: result.failureReason,
@@ -141,10 +134,7 @@ async function runSingleKeepImportSourceResolved(
 ): Promise<KeepImportRunEntry> {
   const notifyUpdate = options.notifyUpdate ?? true;
   const preview = await classifySourceForRun(config, source, options);
-  if (
-    !options.forceTopicImport && preview.status === 'unchanged' &&
-    !(await shouldRunUnchangedReadwiseDestination(config, source))
-  ) {
+  if (!options.forceTopicImport && preview.status === 'unchanged') {
     const cleanupDetail = await applySuccessfulSourceHandling(config, source);
     await notifyPendingSourceUpdate(config, source.sourceName);
     return createSkippedKeepImportEntry({
@@ -165,22 +155,10 @@ async function runSingleKeepImportSourceResolved(
   if (preview.status === 'blocked_deleted') {
     return persistBlockedDeletedKeepImport(config, source, preview.detail, preview.status, notifyUpdate);
   }
-  if (config.sourceType === 'readwise' && !options.forceTopicImport) {
-    const readwiseResult = await runReadwiseDestination(config, source, preview.status);
-    if (readwiseResult) {
-      return readwiseResult;
-    }
-  }
-  const readwiseHighlightUpdate = config.sourceType === 'readwise' && preview.status === 'updated';
-  if (preview.status === 'updated' && !options.forceTopicImport && await shouldDeferReadwiseToSourceUpdate(config, source)) {
+  if (preview.status === 'updated' && !options.forceTopicImport) {
     return skipDetectedSourceUpdate(config, source, preview.status);
   }
-  return runImportAttempt(
-    config,
-    source,
-    { ...options, forceTopicImport: options.forceTopicImport || readwiseHighlightUpdate, notifyUpdate },
-    preview.status
-  );
+  return runImportAttempt(config, source, { ...options, notifyUpdate }, preview.status);
 }
 
 export async function runSingleKeepImportSource(
@@ -189,35 +167,4 @@ export async function runSingleKeepImportSource(
   options: { forceTopicImport?: boolean; notifyUpdate?: boolean; onProgress?: KeepImportProgressSink | undefined } = {}
 ): Promise<KeepImportRunEntry> {
   return guardKeepImportSourceBody(source, () => runSingleKeepImportSourceResolved(config, source, options));
-}
-
-async function runReadwiseDestination(
-  config: KeepImportRuleConfig,
-  source: DirectoryImportSourceDescriptor,
-  previewStatus: KeepImportRunEntry['previewStatus']
-): Promise<KeepImportRunEntry | null> {
-  const destination = await resolveReadwiseKeepImportDestination(config, source);
-  if (destination === 'off') {
-    return {
-      action: 'skipped',
-      detail: 'Skipped by current Readwise import behavior.',
-      failureReason: null,
-      importStatus: null,
-      previewStatus,
-      sourcePath: source.sourceName
-    };
-  }
-  if (destination !== 'external') {
-    return null;
-  }
-  const result = await runReadwiseExternalDocumentImport(config, source);
-  return {
-    workspaceScope: { kind: 'nodes', nodeIds: [] },
-    action: 'import_attempted',
-    detail: result.detail,
-    failureReason: result.failureReason,
-    importStatus: result.importStatus,
-    previewStatus,
-    sourcePath: source.sourceName
-  };
 }

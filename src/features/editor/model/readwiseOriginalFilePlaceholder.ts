@@ -1,4 +1,5 @@
 export interface ReadwiseOriginalFilePlaceholderRange {
+  downloadUrl: string | null;
   from: number;
   hiddenRanges: Array<{ from: number; to: number }>;
   kind: string;
@@ -67,6 +68,7 @@ function buildPlaceholderRange(
   kind: string
 ): ReadwiseOriginalFilePlaceholderRange {
   const to = from + (lines[index]?.text.length ?? 0);
+  let sourceUrl: string | null = null;
   let sourceLabel = 'Readwise original file';
   const hiddenRanges: Array<{ from: number; to: number }> = [];
   for (let cursor = index + 1; cursor < lines.length && cursor <= index + 3; cursor += 1) {
@@ -76,13 +78,14 @@ function buildPlaceholderRange(
     }
     const downloadUrl = DOWNLOAD_RE.exec(line.text)?.[1] ?? RAW_CONTENT_RE.exec(line.text)?.[1] ?? null;
     if (downloadUrl) {
+      sourceUrl = downloadUrl;
       sourceLabel = formatSourceLabel(downloadUrl);
       hiddenRanges.push({ from: line.from, to: line.from + line.text.length });
       break;
     }
     if (line.text.trim()) break;
   }
-  return { from, hiddenRanges, kind, sourceLabel, to };
+  return { downloadUrl: sourceUrl, from, hiddenRanges, kind, sourceLabel, to };
 }
 
 function buildLegacyBookPlaceholderRange(
@@ -122,6 +125,7 @@ function buildLegacyBookPlaceholderRange(
     return null;
   }
   return {
+    downloadUrl: null,
     from: line.from,
     hiddenRanges,
     kind: 'EPUB',

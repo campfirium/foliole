@@ -51,7 +51,6 @@
   "desktop.nodeList.menu.deletePermanently": "영구적으로 삭제",
   "desktop.nodeList.menu.pasteAsTopic": "주제로 붙여넣기",
   "desktop.nodeList.menu.rename": "이름 바꾸기",
-  "desktop.nodeList.menu.mergeHighlights": "하이라이트 병합",
   "desktop.nodeList.menu.useOriginalEpub": "EPUB에서 다시 만들기",
   "desktop.nodeList.menu.exportOriginalEpub": "원본 EPUB 내보내기…",
   "desktop.nodeList.exportOriginalEpub.exporting": "원본 EPUB 내보내는 중…",

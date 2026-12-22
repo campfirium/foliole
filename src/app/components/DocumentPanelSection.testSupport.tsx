@@ -33,10 +33,6 @@ vi.mock('./DocumentPanelBody', () => ({
   }
 }));
 
-vi.mock('./ReadwiseBookActionsPanel', () => ({
-  ReadwiseBookActionsPanel: () => null
-}));
-
 const documentSourceUpdatePanelMocks = vi.hoisted(() => ({
   documentSourceUpdatePanelMock: vi.fn()
 }));

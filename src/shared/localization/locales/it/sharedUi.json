@@ -13,7 +13,6 @@
   "desktop.feedback.retry": "Riprova",
   "desktop.feedback.moveToTrashFailed": "Impossibile spostare nel cestino. Riprova.",
   "desktop.feedback.permanentDeleteFailed": "Impossibile eliminare dal cestino. Riprova.",
-  "desktop.feedback.mergeFailed": "Unione non riuscita.",
   "shared.breadcrumb.aria": "Pangrattato",
   "shared.breadcrumb.expand": "Espande il percorso breadcrumb",
   "shared.breadcrumb.location": "Posizione",

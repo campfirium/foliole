@@ -22,17 +22,17 @@ vi.mock('../import/managedInboxEvents.js', () => ({
 }));
 
 import { saveImportManagerSettings } from '../import/importManagerSettings.js';
-import { upsertReadwiseExternalDocument } from '../import/readwiseExternalDocuments.js';
-import { discoverDirectoryImportSources } from '../ipc/importSourcePipeline.js';
 import { runImportForFilePath } from '../ipc/importTextFile.js';
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
+import { upsertExternalDocuments } from './externalDocuments.js';
 import { refreshExternalSearchIndexes } from './externalSearchCache.js';
 import { loadExternalSearchBrowseEntries } from './externalSearchCacheRead.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
 import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
 import { deleteNodesPermanently, softDeleteNodes } from './nodeMutations.js';
+import { buildReadwiseExternalFolderId } from './readwiseManagedExternalDocuments.js';
 
 let tempRoot = '';
 
@@ -125,39 +125,27 @@ it('keeps Windows path casing differences occupied for external search visibilit
 
 it('hides a Readwise document kept from a folder import while its imported Topic is active', async () => {
   const fullDocumentDir = path.join(tempRoot, 'readwise', 'Full Document Contents', 'Articles');
-  const highlightDir = path.join(tempRoot, 'readwise', 'Articles');
   await fs.mkdir(fullDocumentDir, { recursive: true });
-  await fs.mkdir(highlightDir, { recursive: true });
   const filePath = path.join(fullDocumentDir, 'Plain.md');
-  await fs.writeFile(filePath, '# Plain\n\nvisible body\n', 'utf8');
+  const content = '# Plain\n\nvisible body\n';
+  await fs.writeFile(filePath, content, 'utf8');
+  const indexedAt = '2026-05-11T00:00:00.000Z';
   saveImportManagerSettings({
-    readwiseAutoImportPolicy: {
-      articleWithHighlights: 'inbox', articleWithoutHighlights: 'external',
-      bookWithHighlights: 'inbox', bookWithoutHighlights: 'inbox', version: 1
-    },
-    readwiseReaderConfig: {
-      highlightsHeading: '## Highlights',
-      importScope: 'highlights_only',
-      validatedAt: '2026-05-11T00:00:00.000Z'
-    },
+    readwiseReaderConfig: { highlightsHeading: '## Highlights', importScope: 'highlights_only', validatedAt: indexedAt },
     readwiseRootPath: path.join(tempRoot, 'readwise'),
-    readwiseSources: [
-      {
-        highlightMode: 'split',
-        highlightPath: highlightDir,
-        id: 'draft-import-source-1',
-        keepPreview: null,
-        keepState: 'enabled',
-        kind: 'articles',
-        primaryPath: fullDocumentDir
-      }
-    ]
+    readwiseSources: [{
+      highlightMode: 'split', highlightPath: path.join(tempRoot, 'readwise', 'Articles'), id: 'draft-import-source-1',
+      keepPreview: null, keepState: 'enabled', kind: 'articles', primaryPath: fullDocumentDir
+    }]
   });
-  const [source] = await discoverDirectoryImportSources(fullDocumentDir);
-  upsertReadwiseExternalDocument({
-    content: '# Plain\n\nvisible body\n', indexedAt: '2026-05-11T00:00:00.000Z',
-    kind: 'articles', primaryPath: fullDocumentDir, source: source!
-  });
+  upsertExternalDocuments({
+    attachment_mode: 'document_relative_first_then_fixed_root', attachment_root_path: null, created_at: indexedAt,
+    document_count: 0, excluded_dirs: [], folder_path: fullDocumentDir, id: buildReadwiseExternalFolderId('articles'),
+    indexed_at: indexedAt, last_error: null, status: 'ready', updated_at: indexedAt
+  }, [{
+    absolutePath: filePath, content, extension: 'md', fileName: 'Plain.md', modifiedAt: indexedAt,
+    modifiedMs: Date.parse(indexedAt), relativePath: 'Plain.md', sizeBytes: content.length
+  }], indexedAt);
 
   const nodeId = await importDocument(filePath);
   const importedEntry = loadExternalSearchBrowseEntries('readwise-reader-import-articles').find((entry) => entry.absolute_path === filePath);

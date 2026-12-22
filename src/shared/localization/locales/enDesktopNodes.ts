@@ -53,7 +53,6 @@ export const EN_DESKTOP_NODES_TRANSLATIONS = {
   'desktop.nodeList.menu.deletePermanently': 'Delete Permanently',
   'desktop.nodeList.menu.pasteAsTopic': 'Paste as Topic',
   'desktop.nodeList.menu.rename': 'Rename',
-  'desktop.nodeList.menu.mergeHighlights': 'Merge highlights',
   'desktop.nodeList.menu.useOriginalEpub': 'Rebuild from EPUB',
   'desktop.nodeList.menu.exportOriginalEpub': 'Export original EPUB…',
   'desktop.nodeList.exportOriginalEpub.exporting': 'Exporting original EPUB…',

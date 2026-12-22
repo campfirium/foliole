@@ -113,7 +113,6 @@ vi.mock('./importDirectory.js', () => ({ runDirectoryImport: vi.fn() }));
 vi.mock('./importTextFile.js', () => ({ runTextFileImport: vi.fn(), selectImportTextFile: vi.fn() }));
 vi.mock('./importClipboard.js', () => ({ runClipboardImport: vi.fn() }));
 vi.mock('./fonts.js', () => ({ listSystemFonts: vi.fn() }));
-vi.mock('./readwiseReaderSetup.js', () => ({ inspectReadwiseReaderSetup: vi.fn() }));
 vi.mock('../attachments/resourceResolver.js', () => ({ resolveAttachmentResource }));
 vi.mock('../attachments/attachmentImageActions.js', () => ({ copyAttachmentImageToClipboard, exportAttachmentImage }));
 vi.mock('../attachments/importLocalImageAttachment.js', () => ({ importLocalImageAttachment }));

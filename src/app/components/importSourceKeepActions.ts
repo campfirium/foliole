@@ -34,27 +34,27 @@ function toKeepPreviewSummary(
 
 export function createKeepImportActions(settings: ImportManagerSettings, setSettings: SetSettings) {
   return {
-    handleConfirmKeepImport(sourceId: string, scope: 'readwiseSources' | 'sources') {
+    handleConfirmKeepImport(sourceId: string) {
       setSettings((current) => ({
         ...current,
-        [scope]: replaceSource(current[scope], sourceId, (source) =>
+        sources: replaceSource(current.sources, sourceId, (source) =>
           source.keepPreview && !isGenericSplitImportSourceUnsupported(source)
             ? { ...source, keepState: 'enabled' }
             : source
         )
       }));
     },
-    handleDisableKeepImport(sourceId: string, scope: 'readwiseSources' | 'sources') {
+    handleDisableKeepImport(sourceId: string) {
       setSettings((current) => ({
         ...current,
-        [scope]: replaceSource(current[scope], sourceId, (source) => ({
+        sources: replaceSource(current.sources, sourceId, (source) => ({
           ...source,
           keepState: source.keepPreview ? 'previewed' : 'draft'
         }))
       }));
     },
-    async handlePreviewKeepImport(sourceId: string, scope: 'readwiseSources' | 'sources') {
-      const source = settings[scope].find((entry) => entry.id === sourceId);
+    async handlePreviewKeepImport(sourceId: string) {
+      const source = settings.sources.find((entry) => entry.id === sourceId);
       if (
         !source?.primaryPath.trim() ||
         (source.highlightMode === 'split' && !source.highlightPath.trim()) ||
@@ -66,10 +66,10 @@ export function createKeepImportActions(settings: ImportManagerSettings, setSett
         directoryPath: source.primaryPath,
         highlightMode: source.highlightMode,
         highlightPolicy:
-          scope === 'sources' && source.highlightMode === 'merged' ? 'adopt' : 'reference_only',
+          source.highlightMode === 'merged' ? 'adopt' : 'reference_only',
         highlightPath: source.highlightPath,
         ruleId: source.id,
-        sourceType: scope === 'readwiseSources' ? 'readwise' : 'generic'
+        sourceType: 'generic'
       });
       if (!result) {
         return null;
@@ -77,7 +77,7 @@ export function createKeepImportActions(settings: ImportManagerSettings, setSett
       const preview = toKeepPreviewSummary(result);
       setSettings((current) => ({
         ...current,
-        [scope]: replaceSource(current[scope], sourceId, (entry) => ({
+        sources: replaceSource(current.sources, sourceId, (entry) => ({
           ...entry,
           keepPreview: preview,
           keepState: 'previewed'

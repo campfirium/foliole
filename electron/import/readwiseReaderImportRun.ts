@@ -3,8 +3,8 @@ import type { NativeReadwiseImportRunResult } from '../../lib/platform/nativeImp
 import { currentLibraryScope } from '../database/attachmentResourceDescription.js';
 
 import { loadImportManagerSettings } from './importManagerSettings.js';
-import { cancelReadwiseApiImport, runReadwiseApiImport } from './readwiseApiImportRun.js';
-import type { ReadwiseImportProgressWindow } from './readwiseReaderRunAccumulator.js';
+import { runReadwiseApiImport } from './readwiseApiImportRun.js';
+import type { ReadwiseImportProgressWindow } from './readwiseImportProgressWindow.js';
 
 export async function runReadwiseReaderImport(input?: {
   settings?: unknown;
@@ -25,8 +25,4 @@ export async function runReadwiseReaderImport(input?: {
     status: 'completed',
     workspace_scope: { kind: 'nodes', nodeIds: [] }
   };
-}
-
-export function cancelReadwiseReaderImport() {
-  return cancelReadwiseApiImport();
 }

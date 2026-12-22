@@ -111,7 +111,7 @@ async function fetchPage(
 }
 
 function requireConnectionRef() {
-  if (!canCurrentHostRunReadwise('api')) throw new Error('readwise_api_reconcile_not_ready');
+  if (!canCurrentHostRunReadwise()) throw new Error('readwise_api_reconcile_not_ready');
   const source = loadReadwiseRemoteSource();
   if (!source) throw new Error('readwise_api_source_missing');
   return source.connectionRef;
@@ -119,7 +119,7 @@ function requireConnectionRef() {
 
 function assertEligible(signal: AbortSignal) {
   if (signal.aborted) throw new DOMException('Readwise reconcile cancelled', 'AbortError');
-  if (!canCurrentHostRunReadwise('api')) throw new Error('readwise_execution_eligibility_lost');
+  if (!canCurrentHostRunReadwise()) throw new Error('readwise_execution_eligibility_lost');
 }
 
 function incompleteResult(status: 'cancelled' | 'failed'): NativeReadwiseReconcileResult {

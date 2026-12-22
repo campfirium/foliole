@@ -14,8 +14,6 @@ export const NATIVE_SOURCE_CONNECTION_COMMANDS = {
   loadReadwiseApiScheduleStatus: 'load_readwise_api_schedule_status',
   previewReadwiseSourceCutover: 'preview_readwise_source_cutover',
   runReadwiseSourceCutover: 'run_readwise_source_cutover',
-  previewReadwiseIdentityBindings: 'preview_readwise_identity_bindings',
-  confirmReadwiseIdentityBindings: 'confirm_readwise_identity_bindings',
   loadWatchedFolderBindings: 'load_watched_folder_bindings',
   previewWatchedFolderReconnect: 'preview_watched_folder_reconnect',
   previewExternalSearchFolderReconnect: 'preview_external_search_folder_reconnect',

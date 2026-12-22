@@ -5,7 +5,6 @@ import type { CommandPaletteItem } from '../../shared/commands/types';
 import type { Translate } from '../../shared/localization/LocalizationProvider';
 import { exportCurrentArticleMirror } from '../../shared/platform/articleMirrorExport';
 import { selectLocalFileToOpen } from '../../shared/platform/localFileRuntimeRepository';
-import { mergeRuntimeReadwiseTopicHighlights } from '../../shared/platform/readwiseTopicMerge';
 import { openFolioleReleaseLink } from '../../shared/platform/releaseLinks';
 import {
   checkForFolioleUpdates,
@@ -13,7 +12,6 @@ import {
 } from '../../shared/platform/updateCheck';
 import { toggleMainWindowDevTools } from '../../shared/platform/windowControls';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
-import { refreshWorkspaceState } from '../../store/workspaceRefreshScheduler';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 import { requestImmersiveReadingToggle } from '../components/immersiveReadingRequests';
 import type { WorkspaceLayoutProps } from '../components/WorkspaceLayout';
@@ -50,26 +48,6 @@ function createExportCurrentArticleCommand(args: {
     if (!await args.runtime.flushPendingEditorDraftImmediately()) return false;
     const result = await exportCurrentArticleMirror(nodeId);
     return result?.status === 'saved';
-  };
-}
-
-function createMergeHighlightsIntoTopicCommand(args: {
-  t: Translate;
-  ws: ReturnType<typeof useWorkspaceSelectors>;
-}) {
-  return async () => {
-    if (!args.ws.activeNodeId) {
-      return false;
-    }
-    const result = await mergeRuntimeReadwiseTopicHighlights(args.ws.activeNodeId);
-    if (!result || result.status === 'error') {
-      showAppRuntimeNotice(args.t('desktop.feedback.mergeFailed'));
-      return false;
-    }
-    if (result.status === 'merged') {
-      await refreshWorkspaceState('merge-highlights');
-    }
-    return true;
   };
 }
 
@@ -191,7 +169,6 @@ export function createPaletteRunnerArgs(args: PaletteRunnerArgs) {
     ...createPublishingPaletteActions(args),
     ...createPaletteDocumentActions(),
     ...createPaletteDocumentScrollActions(args.runtime.editorRef),
-    mergeHighlightsIntoTopic: createMergeHighlightsIntoTopicCommand({ ws: args.ws, t: args.demoOperationTranslate }),
     openSplitTopicDialog: createSplitTopicCommand(args),
     ...createPaletteNavigationActions(args),
     ...createPaletteImportActions(args.formalImport),

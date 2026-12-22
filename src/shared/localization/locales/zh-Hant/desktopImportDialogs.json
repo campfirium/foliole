@@ -1,13 +1,4 @@
 {
-  "desktop.readwise.importDialog.blockedTitle": "首先預覽導入",
-  "desktop.readwise.importDialog.ok": "好的",
-  "desktop.readwise.importDialog.title": "Readwise導入",
-  "desktop.readwise.importDialog.previewTitle": "Readwise導入預覽",
-  "desktop.readwise.importDialog.preparing": "正在準備預覽...",
-  "desktop.readwise.importDialog.cancel": "取消",
-  "desktop.readwise.importDialog.cancelling": "取消",
-  "desktop.readwise.importDialog.import": "進口",
-  "desktop.readwise.importDialog.importing": "導入",
   "desktop.readwise.previewSample.highlightMissing": "在源主題中未找到此突出顯示。",
   "desktop.superMemoDrafts.title": "SuperMemo 匯入",
   "desktop.superMemoDrafts.searchTerms": "SuperMemo 匯入預覽",

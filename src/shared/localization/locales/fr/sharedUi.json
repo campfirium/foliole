@@ -13,7 +13,6 @@
   "desktop.feedback.retry": "Réessayer",
   "desktop.feedback.moveToTrashFailed": "Impossible de déplacer vers la corbeille. Réessayez.",
   "desktop.feedback.permanentDeleteFailed": "Impossible de supprimer de la corbeille. Réessayez.",
-  "desktop.feedback.mergeFailed": "Échec de la fusion.",
   "shared.breadcrumb.aria": "Fil d'Ariane",
   "shared.breadcrumb.expand": "Développer le fil d'Ariane",
   "shared.breadcrumb.location": "Emplacement",

@@ -13,7 +13,6 @@
   "desktop.feedback.retry": "다시 시도",
   "desktop.feedback.moveToTrashFailed": "휴지통으로 이동하지 못했습니다. 다시 시도하세요.",
   "desktop.feedback.permanentDeleteFailed": "휴지통에서 삭제하지 못했습니다. 다시 시도하세요.",
-  "desktop.feedback.mergeFailed": "병합하지 못했습니다.",
   "shared.breadcrumb.aria": "탐색경로",
   "shared.breadcrumb.expand": "탐색경로 경로 확장",
   "shared.breadcrumb.location": "위치",

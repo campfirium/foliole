@@ -20,7 +20,7 @@ test('activates Readwise after the old owner is explicitly removed', async ({ de
       });
       groups.createDesktopSyncGroup({ device: identity, deviceName: 'Candidate', platform: 'darwin' });
       groups.registerSyncGroupDevice({ device: old, deviceName: 'Old', platform: 'darwin' });
-      settings.saveJsonSetting('readwise_source_mode', { mode: 'relay', version: 1 });
+      settings.saveJsonSetting('readwise_source_mode', { mode: 'off', version: 1 });
       settings.saveJsonSetting('readwise_active_host', { device_identity_key: old.identity_key, host_name: 'Old', epoch: 4 });
       return identity;
     });

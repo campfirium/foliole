@@ -25,7 +25,6 @@ export const APP_COMMAND_IDS = {
   splitTopic: 'document.splitTopic',
   reviewSourceUpdate: 'document.reviewSourceUpdate',
   enterPriorityMode: 'nodes.enterPriorityMode',
-  mergeHighlightsIntoTopic: 'workspace.mergeHighlightsIntoTopic',
   createSelectionHighlight: 'editor.createSelectionHighlight',
   createSelectionCloze: 'editor.createSelectionCloze',
   addSelectionNote: 'editor.addSelectionNote',

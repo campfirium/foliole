@@ -5,9 +5,6 @@ import { beforeEach, expect, it, vi } from 'vitest';
 const { loadImportOverview } = vi.hoisted(() => ({
   loadImportOverview: vi.fn()
 }));
-const { loadReadwiseBooksInventory } = vi.hoisted(() => ({
-  loadReadwiseBooksInventory: vi.fn()
-}));
 const { loadPdfImportsInventory } = vi.hoisted(() => ({
   loadPdfImportsInventory: vi.fn()
 }));
@@ -83,52 +80,6 @@ const IMPORT_OVERVIEW_PAYLOAD = {
   recent_runs: []
 };
 
-const READWISE_BOOKS_INVENTORY_RECORD = {
-  books: [
-    {
-      annotationStatus: 'has_highlights',
-      bodyState: 'loaded',
-      bookKey: 'book-a',
-      epubPath: '/tmp/Book A.epub',
-      epubStatus: 'received',
-      fullDocumentMarkdownPath: '/tmp/Book A.md',
-      generatedNodeId: 'node-book-a',
-      highlightState: 'placed',
-      highlightMarkdownPath: '/tmp/Book A Highlights.md',
-      highlightUnmatchedCount: 0,
-      importStatus: 'completed',
-      nodeStatus: 'generated',
-      title: 'Book A'
-    }
-  ],
-  fullDocumentDirectoryPath: '/tmp/books',
-  highlightDirectoryPath: '/tmp/highlights',
-  scannedAt: '2026-04-03T10:00:00.000Z'
-};
-
-const READWISE_BOOKS_INVENTORY_PAYLOAD = {
-  books: [
-    {
-      annotation_status: 'has_highlights',
-      body_state: 'loaded',
-      book_key: 'book-a',
-      epub_path: '/tmp/Book A.epub',
-      epub_status: 'received',
-      full_document_markdown_path: '/tmp/Book A.md',
-      generated_node_id: 'node-book-a',
-      highlight_state: 'placed',
-      highlight_markdown_path: '/tmp/Book A Highlights.md',
-      highlight_unmatched_count: 0,
-      import_status: 'completed',
-      node_status: 'generated',
-      title: 'Book A'
-    }
-  ],
-  full_document_directory_path: '/tmp/books',
-  highlight_directory_path: '/tmp/highlights',
-  scanned_at: '2026-04-03T10:00:00.000Z'
-};
-
 const PDF_IMPORTS_INVENTORY_RECORD = [
   {
     lastImportedAt: '2026-04-04T01:00:00.000Z',
@@ -159,7 +110,6 @@ const PDF_IMPORTS_INVENTORY_PAYLOAD = {
 };
 
 vi.mock('../database/importOverview.js', () => ({ loadImportOverview }));
-vi.mock('../import/readwiseBooksInventoryLoad.js', () => ({ loadReadwiseBooksInventory }));
 vi.mock('../database/pdfImportsInventory.js', () => ({ loadPdfImportsInventory }));
 vi.mock('../database/importMaintenance.js', () => ({ resetImportData }));
 vi.mock('../database/nodeMutations.js', () => ({
@@ -203,12 +153,6 @@ it('serializes persisted import overview to native payload', async () => {
   loadImportOverview.mockReturnValue(IMPORT_OVERVIEW_RECORD);
 
   await expect(handleStorageCommand('load_import_overview', {})).resolves.toEqual(IMPORT_OVERVIEW_PAYLOAD);
-});
-
-it('serializes readwise books inventory to native payload', async () => {
-  loadReadwiseBooksInventory.mockResolvedValue(READWISE_BOOKS_INVENTORY_RECORD);
-
-  await expect(handleStorageCommand('load_readwise_books_inventory', {})).resolves.toEqual(READWISE_BOOKS_INVENTORY_PAYLOAD);
 });
 
 it('serializes pdf imports inventory to native payload', async () => {

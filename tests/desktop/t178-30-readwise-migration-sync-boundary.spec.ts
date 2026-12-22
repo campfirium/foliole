@@ -12,7 +12,6 @@ import {
 } from './harness/t178ApiAcceptanceSession';
 
 const ARTIFACT_DIR = path.resolve('.tmp/artifacts/desktop-acceptance/t178-30');
-const LEGACY_DOCUMENT_ID = 'legacy-document';
 
 async function seedLegacySource(app: ElectronApplication, stateRoot: string) {
   await app.evaluate((_electron, input) => {
@@ -69,7 +68,7 @@ async function installFixture(app: ElectronApplication) {
       scope.__t178Boundary!.requests.push(url.toString());
       const phase = scope.__t178Boundary!.phase;
       if (url.pathname === '/api/v2/export/') return Response.json({
-        nextPageCursor: null,
+        count: 1, nextPageCursor: null,
         results: [{
           external_id: 'legacy-document', source: 'reader', highlights: phase === 'initial'
             ? [{ external_id: 'highlight-legacy', text: 'remembered phrase' }]
@@ -77,13 +76,19 @@ async function installFixture(app: ElectronApplication) {
         }]
       });
       const category = url.searchParams.get('category');
+      if (!category && !url.searchParams.has('id')) {
+        const results = [document('legacy-document', true), document('new-category-document', true),
+          { category: 'highlight', id: 'highlight-legacy', parent_id: 'legacy-document',
+            updated_at: '2026-09-16T00:00:00.000Z' }];
+        return Response.json({ count: results.length, nextPageCursor: null, results });
+      }
       if (category) {
         const results = category === 'highlight'
           ? [{ category: 'highlight', id: phase === 'initial' ? 'highlight-legacy' : 'highlight-incremental',
             parent_id: 'legacy-document', updated_at: '2026-09-16T00:00:00.000Z' }]
           : category === 'article' && phase === 'initial'
             ? [document('legacy-document', false), document('new-category-document', false)] : [];
-        return Response.json({ nextPageCursor: null, results });
+        return Response.json({ count: results.length, nextPageCursor: null, results });
       }
       const id = url.searchParams.get('id');
       if (id === 'highlight-legacy' || id === 'highlight-incremental') {
@@ -171,17 +176,10 @@ test('separates exact legacy migration, first discovery, and checkpointed increm
     });
 
     const initial = await fixtureState(session.electronApp);
-    const firstScope = initial.requests.findIndex((value) => new URL(value).searchParams.has('category'));
-    expect(firstScope).toBeGreaterThan(0);
-    expect(initial.requests.slice(0, firstScope).every((value) => {
-      const url = new URL(value);
-      return url.pathname === '/api/v3/list/' && url.searchParams.has('id');
-    })).toBe(true);
-    expect(initial.requests.filter((value) => {
-      const url = new URL(value);
-      return url.searchParams.get('id') === LEGACY_DOCUMENT_ID
-        && url.searchParams.has('withHtmlContent');
-    })).toHaveLength(1);
+    const fullLists = initial.requests.map((value) => new URL(value)).filter((url) =>
+      url.pathname === '/api/v3/list/' && !url.searchParams.has('id') && !url.searchParams.has('category'));
+    expect(fullLists).toHaveLength(1);
+    expect(new URL(initial.requests[0]!).searchParams.has('withHtmlContent')).toBe(true);
 
     const incrementalStart = initial.requests.length;
     expect(await runIncremental(session.electronApp)).toMatchObject({ status: 'completed' });
@@ -193,11 +191,8 @@ test('separates exact legacy migration, first discovery, and checkpointed increm
     const incremental = finalState.requests.slice(incrementalStart).map((value) => new URL(value));
     expect(incremental.filter((url) => url.pathname === '/api/v2/export/' || url.searchParams.has('category'))
       .every((url) => url.searchParams.has('updatedAfter'))).toBe(true);
-    expect(finalState.requests.filter((value) => {
-      const url = new URL(value);
-      return url.searchParams.get('id') === LEGACY_DOCUMENT_ID
-        && url.searchParams.has('withHtmlContent');
-    })).toHaveLength(1);
+    expect(incremental.some((url) => url.pathname === '/api/v3/list/'
+      && !url.searchParams.has('id') && !url.searchParams.has('updatedAfter'))).toBe(false);
 
     await mkdir(ARTIFACT_DIR, { recursive: true });
     const screenshot = path.join(ARTIFACT_DIR, 'migration-sync-boundary.png');

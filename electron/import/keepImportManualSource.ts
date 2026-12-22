@@ -1,11 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import {
-  loadDesktopSourceByConfig,
-  resolveDesktopSourceAddress,
-  upsertDesktopSource
-} from '../database/desktopSources.js';
+import { resolveDesktopSourceAddress } from '../database/desktopSources.js';
 import { loadLocalWatchedSourceByRuleId } from '../database/watchedLocalSource.js';
 import { resolveImportKind, type DirectoryImportSourceDescriptor } from '../ipc/importSourcePipeline.js';
 
@@ -14,18 +10,6 @@ import type { KeepImportRuleConfig } from './keepImportService.js';
 
 export function resolveKeepImportRuleConfig(ruleId: string): KeepImportRuleConfig | null {
   const settings = loadImportManagerSettings();
-  const readwiseRule = settings.readwiseSources.find((entry) => entry.id === ruleId);
-  if (readwiseRule?.primaryPath.trim()) {
-    return {
-      actionMode: readwiseRule.actionMode,
-      directoryPath: readwiseRule.primaryPath.trim(),
-      highlightDirectoryPath: readwiseRule.highlightPath.trim(),
-      highlightMode: readwiseRule.highlightMode,
-      highlightPolicy: 'reference_only',
-      ruleId,
-      sourceType: 'readwise'
-    };
-  }
   const genericRule = settings.sources.find((entry) => entry.id === ruleId);
   if (!genericRule?.primaryPath.trim()) {
     return null;
@@ -45,16 +29,7 @@ export async function buildKeepImportSourceDescriptor(
   config: KeepImportRuleConfig,
   sourcePath: string
 ): Promise<DirectoryImportSourceDescriptor> {
-  const sourceType = config.sourceType === 'readwise' ? 'readwise' : 'watched';
-  const persisted = sourceType === 'watched'
-    ? loadLocalWatchedSourceByRuleId(config.ruleId)
-    : loadDesktopSourceByConfig(sourceType, config.ruleId) ?? upsertDesktopSource({
-      configRef: config.ruleId,
-      rootPath: config.directoryPath,
-      sourceType,
-      typeSettings: { highlightDirectoryPath: config.highlightDirectoryPath ?? '' },
-      updatedAt: new Date().toISOString()
-    });
+  const persisted = loadLocalWatchedSourceByRuleId(config.ruleId);
   if (!persisted) throw new Error('watched_folder_not_connected');
   const location = path.isAbsolute(sourcePath) ? path.relative(config.directoryPath, sourcePath) : sourcePath;
   const filePath = resolveDesktopSourceAddress(persisted.source_ref, location);

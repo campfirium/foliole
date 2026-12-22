@@ -245,14 +245,5 @@ export const EN_DESKTOP_IMPORT_DIALOG_TRANSLATIONS = {
   'desktop.superMemoDrafts.importResult': 'Imported {imported} · skipped {skipped} · {unresolvedImages} unresolved image references',
   'desktop.superMemoDrafts.close': 'Close',
   ...EN_DESKTOP_EPUB_IMPORT_TRANSLATIONS,
-  'desktop.readwise.importDialog.blockedTitle': 'Preview the import first',
-  'desktop.readwise.importDialog.ok': 'OK',
-  'desktop.readwise.importDialog.title': 'Readwise import',
-  'desktop.readwise.importDialog.previewTitle': 'Readwise import preview',
-  'desktop.readwise.importDialog.preparing': 'Preparing preview...',
-  'desktop.readwise.importDialog.cancel': 'Cancel',
-  'desktop.readwise.importDialog.cancelling': 'Cancelling',
-  'desktop.readwise.importDialog.import': 'Import',
-  'desktop.readwise.importDialog.importing': 'Importing',
   'desktop.readwise.previewSample.highlightMissing': 'This highlight was not found in the source topic.'
 } as const;

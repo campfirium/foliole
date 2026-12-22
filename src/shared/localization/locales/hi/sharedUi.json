@@ -13,7 +13,6 @@
   "desktop.feedback.retry": "फिर कोशिश करें",
   "desktop.feedback.moveToTrashFailed": "ट्रैश में नहीं भेजा जा सका। फिर कोशिश करें।",
   "desktop.feedback.permanentDeleteFailed": "ट्रैश से हमेशा के लिए नहीं मिटाया जा सका। फिर कोशिश करें।",
-  "desktop.feedback.mergeFailed": "मिलाया नहीं जा सका।",
   "shared.breadcrumb.aria": "नेविगेशन पाथ",
   "shared.breadcrumb.expand": "पूरा नेविगेशन पाथ दिखाएँ",
   "shared.breadcrumb.location": "स्थान",

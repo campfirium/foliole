@@ -70,15 +70,6 @@ export function invalidateRuntimeRemovedSources() {
   emitRemovedSourcesChange();
 }
 
-/** Re-reads removed Readwise sources inside the main process so search and previews stay current. No bodies are returned. */
-export async function refreshRuntimeRemovedSourceCaches(): Promise<void> {
-  const runtimeInvoke = getRuntimeInvoke();
-  if (!runtimeInvoke) {
-    return;
-  }
-  await runtimeInvoke(NATIVE_COMMANDS.refreshRemovedSourceCaches);
-}
-
 /** Body of a single removed source, read when it is selected. */
 export async function loadRuntimeRemovedSourceDocument(
   entry: Pick<RuntimeRemovedSourceEntry, 'ruleId' | 'sourcePath'>

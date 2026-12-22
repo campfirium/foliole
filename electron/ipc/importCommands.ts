@@ -11,12 +11,6 @@ import { previewKeepImportRule, type KeepImportRuleConfig } from '../import/keep
 import { promoteReadwiseApiExternalDocument } from '../import/readwiseApiExternalPromotion.js';
 import { cancelReadwiseApiReconcile, runReadwiseApiReconcile } from '../import/readwiseApiReconcile.js';
 import {
-  previewReadwiseImportCleanup,
-  runReadwiseImportCleanup
-} from '../import/readwiseImportCleanup.js';
-import { cancelReadwiseReaderImport } from '../import/readwiseReaderImportRun.js';
-import { previewReadwiseReaderImport } from '../import/readwiseSyncPreview.js';
-import {
   persistSecurityScopedBookmark,
   shouldRequestSecurityScopedBookmarks
 } from '../securityScopedBookmarks.js';
@@ -32,7 +26,6 @@ import { runImportForFilePath, runImportForMirrorDocument, runTextFileImport, se
 import { pickSuperMemoSource, selectSuperMemoCollection } from './readSuperMemoSource.js';
 import { handleReadwiseBookActionCommand } from './readwiseBookActionCommands.js';
 import { runReadwiseImportCommand } from './readwiseImportCommandRun.js';
-import { inspectReadwiseReaderSetup } from './readwiseReaderSetup.js';
 import { handleSuperMemoImportCommand } from './superMemoImportCommands.js';
 import { activateSavedSuperMemoSource, clearSuperMemoSourceSelection, getSuperMemoSourceSelection, handleSuperMemoSource } from './superMemoSourceLink.js';
 import { notifyWorkspaceContentChanged } from './workspaceContentChangedEvents.js';
@@ -43,10 +36,6 @@ function resolveNativeHighlightPolicy(value: unknown) {
 
 function resolveNativeHighlightMode(value: unknown) {
   return value === 'split' ? 'split' : 'merged';
-}
-
-function resolveKeepImportSourceType(value: unknown) {
-  return value === 'readwise' ? 'readwise' : 'generic';
 }
 
 function resolveTargetWindow(context?: InvokeContext) {
@@ -137,7 +126,7 @@ export async function handleImportCommand(request: InvokeRequest, context?: Invo
       highlightPolicy: resolveNativeHighlightPolicy(args.highlight_policy),
       ...(typeof args.highlight_path === 'string' ? { highlightDirectoryPath: args.highlight_path } : {}),
       ruleId: asString(args.rule_id, 'rule_id'),
-      sourceType: resolveKeepImportSourceType(args.source_type)
+      sourceType: 'generic'
     };
     assertKeepImportSourceCanRun(input);
     return previewKeepImportRule(input);
@@ -153,34 +142,15 @@ async function handleReadwiseImportCommand(
   args: Record<string, unknown>,
   context?: InvokeContext
 ) {
-  if (request.command === NATIVE_COMMANDS.inspectReadwiseReaderSetup) {
-    return inspectReadwiseReaderSetup(args as Parameters<typeof inspectReadwiseReaderSetup>[0]);
-  }
-  if (request.command === NATIVE_COMMANDS.previewReadwiseReaderImport) {
-    return previewReadwiseReaderImport(args.settings);
-  }
   if (request.command === NATIVE_COMMANDS.runReadwiseReaderImport) {
     const origin = resolveTargetWindow(context);
     return runReadwiseImportCommand({ ...args, window: origin });
-  }
-  if (request.command === NATIVE_COMMANDS.cancelReadwiseReaderImport) {
-    return cancelReadwiseReaderImport();
   }
   if (request.command === NATIVE_COMMANDS.runReadwiseApiReconcile) {
     return runReadwiseApiReconcile();
   }
   if (request.command === NATIVE_COMMANDS.cancelReadwiseApiReconcile) {
     return cancelReadwiseApiReconcile();
-  }
-  if (request.command === NATIVE_COMMANDS.previewReadwiseImportCleanup) {
-    return runWithDatabaseConnectionOwner(previewReadwiseImportCleanup);
-  }
-  if (request.command === NATIVE_COMMANDS.runReadwiseImportCleanup) {
-    const result = await runWithDatabaseConnectionOwner(runReadwiseImportCleanup);
-    if (result.deleted_count > 0) {
-      notifyWorkspaceContentChanged();
-    }
-    return result;
   }
   const bookAction = await handleReadwiseBookActionCommand(request, args, resolveTargetWindow(context));
   if (bookAction !== undefined) return bookAction;

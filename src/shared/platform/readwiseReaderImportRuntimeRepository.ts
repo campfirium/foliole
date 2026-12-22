@@ -1,23 +1,10 @@
 import type { ImportManagerSettings } from '../../../lib/core/import/importManagerSettings';
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
-import type { NativeReadwiseImportRunResult, NativeReadwiseSyncPreviewResult } from '../../../lib/platform/nativeContract';
-import type {
-  NativeReadwiseImportCancelResult,
-  NativeReadwiseApiScheduleStatus
-} from '../../../lib/platform/nativeReadwiseApiImportContract';
+import type { NativeReadwiseImportRunResult } from '../../../lib/platform/nativeContract';
+import type { NativeReadwiseApiScheduleStatus } from '../../../lib/platform/nativeReadwiseApiImportContract';
 
 import { refreshRuntimeExternalSearchFolders } from './externalSearchRuntimeRepository';
 import { getRuntimeInvoke } from './runtimeInvoke';
-
-export async function previewReadwiseReaderImportInRuntime(
-  settings: ImportManagerSettings
-): Promise<NativeReadwiseSyncPreviewResult | null> {
-  const runtimeInvoke = getRuntimeInvoke();
-  if (!runtimeInvoke) {
-    return null;
-  }
-  return runtimeInvoke(NATIVE_COMMANDS.previewReadwiseReaderImport, { settings });
-}
 
 export async function runReadwiseReaderImportInRuntime(
   settings: ImportManagerSettings
@@ -31,14 +18,6 @@ export async function runReadwiseReaderImportInRuntime(
     await refreshRuntimeExternalSearchFolders();
   }
   return result;
-}
-
-export async function cancelReadwiseReaderImportInRuntime(): Promise<NativeReadwiseImportCancelResult | null> {
-  const runtimeInvoke = getRuntimeInvoke();
-  if (!runtimeInvoke) {
-    return null;
-  }
-  return runtimeInvoke(NATIVE_COMMANDS.cancelReadwiseReaderImport);
 }
 
 export async function loadReadwiseApiScheduleStatusInRuntime(): Promise<NativeReadwiseApiScheduleStatus | null> {

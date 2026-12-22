@@ -28,10 +28,6 @@ function reblockRemovedSource(ruleId: string, sourcePath: string, restoredAt: st
   requestSearchIndexInvalidationProcessing();
 }
 
-function shouldForceRemovedSourceTopicImport(config: NonNullable<ReturnType<typeof resolveKeepImportRuleConfig>>) {
-  return config.sourceType !== 'readwise';
-}
-
 function isSuccessfulRemovedSourceImport(status: Awaited<ReturnType<typeof runSingleKeepImportSource>>['importStatus']) {
   return Boolean(status && status !== 'failed');
 }
@@ -46,7 +42,7 @@ export async function restoreRemovedSource(ruleId: string, sourcePath: string, o
     const source = await buildKeepImportSourceDescriptor(config, sourcePath);
     unblockRemovedSource(ruleId, source.sourceName, restoredAt);
     const result = await runSingleKeepImportSource(config, source, {
-      forceTopicImport: options.forceTopicImport ?? shouldForceRemovedSourceTopicImport(config)
+      forceTopicImport: options.forceTopicImport ?? true
     });
     if (result.importStatus === 'failed' || !result.importStatus) {
       reblockRemovedSource(ruleId, source.sourceName, restoredAt);

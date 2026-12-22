@@ -43,12 +43,9 @@ it('keeps sync without cleanup alongside import rules', async () => {
     <LocalizationProvider>
       <SettingsReadwiseReaderContent
         config={createDefaultReadwiseReaderConfig()}
-        onPreviewSync={vi.fn()}
         onRunSync={vi.fn()}
         onSave={vi.fn()}
-        readwiseRootPath=""
         readwiseSourceMode="api"
-        readwiseSources={[]}
       />
     </LocalizationProvider>
   );
@@ -86,9 +83,7 @@ it('saves the API import frequency on the active desktop host', async () => {
       <SettingsReadwiseReaderContent
         config={createDefaultReadwiseReaderConfig()}
         onSave={onSave}
-        readwiseRootPath=""
         readwiseSourceMode="api"
-        readwiseSources={[]}
       />
     </LocalizationProvider>
   );
@@ -96,7 +91,5 @@ it('saves the API import frequency on the active desktop host', async () => {
   fireEvent.change(await screen.findByRole('combobox', { name: 'Sync frequency' }), {
     target: { value: 'daily' }
   });
-  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
-    config: expect.objectContaining({ syncFrequency: 'daily' })
-  }));
+  expect(onSave).toHaveBeenCalledWith({ ...createDefaultReadwiseReaderConfig(), syncFrequency: 'daily' });
 });

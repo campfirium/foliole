@@ -1,17 +1,9 @@
 import { useState } from 'react';
 
+import type { ReadwiseReaderConfig } from '../../../lib/core/import/readwiseReaderSettings';
 import type { NativeReadwiseImportRunResult } from '../../../lib/platform/nativeImportContract';
 import { useTranslation, type Translate } from '../../shared/localization/LocalizationProvider';
 import { refreshWorkspaceAfterReadwiseImport } from '../hooks/readwiseWorkspaceRefresh';
-
-import type { useReadwiseSetupDraft } from './useReadwiseSetupDraft';
-import {
-  createReadwiseSetupPayload,
-  enableReadwiseImportSource,
-  type ReadwiseSetupPayload
-} from './useReadwiseSyncPreviewFlow';
-
-type ReadwiseSetupDraft = ReturnType<typeof useReadwiseSetupDraft>;
 
 interface ReadwiseManualSyncFailedSource {
   reason: string;
@@ -76,8 +68,8 @@ function formatSyncResult(result: NativeReadwiseImportRunResult | null, t: Trans
 }
 
 export function useReadwiseManualSync(input: {
-  draft: ReadwiseSetupDraft;
-  onRunSync?: (input: ReadwiseSetupPayload) => Promise<NativeReadwiseImportRunResult | null>;
+  config: ReadwiseReaderConfig;
+  onRunSync?: ((config: ReadwiseReaderConfig) => Promise<NativeReadwiseImportRunResult | null>) | undefined;
 }) {
   const t = useTranslation();
   const [isSyncing, setIsSyncing] = useState(false);
@@ -87,11 +79,6 @@ export function useReadwiseManualSync(input: {
     if (!input.onRunSync || isSyncing) {
       return;
     }
-    const payload = createReadwiseSetupPayload(
-      input.draft,
-      { ...input.draft.draftConfig, enabled: true },
-      enableReadwiseImportSource(input.draft.draftSources)
-    );
     setIsSyncing(true);
     setStatus({
       failedSources: [],
@@ -99,7 +86,7 @@ export function useReadwiseManualSync(input: {
       tone: 'normal'
     });
     try {
-      const result = await input.onRunSync(payload);
+      const result = await input.onRunSync({ ...input.config, enabled: true });
       await refreshWorkspaceAfterReadwiseImport(result);
       setStatus(formatSyncResult(result, t));
     } catch {

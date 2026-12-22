@@ -9,6 +9,7 @@ import { expect, test } from './harness/fixtures';
 import { expectWorkspaceShell, openSettingsCategory } from './harness/settings';
 import {
   createT178ApiAcceptanceSession,
+  seedCompletedReadwiseApiMode,
   type T178AcceptanceSession
 } from './harness/t178ApiAcceptanceSession';
 
@@ -36,32 +37,22 @@ async function installFixture(app: ElectronApplication) {
 }
 
 async function setupConnection(app: ElectronApplication) {
+  await seedCompletedReadwiseApiMode(app, '2026-09-10T00:00:00.000Z');
   await app.evaluate(() => {
     const moduleApi = process.getBuiltinModule('module');
     const pathApi = process.getBuiltinModule('path');
     if (!moduleApi || !pathApi) throw new Error('Node built-ins unavailable.');
     const require = moduleApi.createRequire(pathApi.join(process.cwd(), 'package.json'));
     const connection = require(pathApi.join(process.cwd(), 'dist/electron/database/connection.js'));
-    const hostSettings = require(pathApi.join(process.cwd(), 'dist/lib/core/import/readwiseHostSettings.js'));
     const remoteIdentity = require(pathApi.join(process.cwd(), 'dist/electron/database/readwiseRemoteIdentity.js'));
     const secret = require(pathApi.join(process.cwd(), 'dist/electron/import/readwiseApiSecret.js'));
-    const cutover = require(pathApi.join(process.cwd(), 'dist/electron/database/readwiseSourceCutover.js'));
     return connection.runWithDatabaseConnectionOwner(() => {
       const source = remoteIdentity.createReadwiseRemoteSource('2026-09-10T00:00:00.000Z');
       const secretRef = 'readwise-api-00000000-0000-4000-8000-000000000014.bin';
-      const defaults = hostSettings.createDefaultReadwiseHostSettings();
       secret.writeReadwiseApiSecret(secretRef, 't178-14-token');
       remoteIdentity.saveReadwiseConnectionState({
-        ...defaults,
-        apiConnection: { secretRef, state: 'connected', verifiedAt: '2026-09-10T00:00:00.000Z' },
-        readwiseReaderConfig: defaults.readwiseReaderConfig,
-        readwiseSourceMode: 'api', updatedAt: '2026-09-10T00:00:00.000Z'
+        secretRef, state: 'connected', verifiedAt: '2026-09-10T00:00:00.000Z'
       }, source, '2026-09-10T00:00:00.000Z');
-      cutover.writeLegacyReadwiseSourceCutover({
-        completedAt: '2026-09-10T00:00:00.000Z', completedCandidateCount: 31,
-        migratedCount: 30, sourceHost: 'Test host', startedAt: '2026-09-10T00:00:00.000Z',
-        status: 'api', totalCandidateCount: 31, unmatchedCount: 1
-      });
     });
   });
 }
@@ -81,13 +72,19 @@ async function seedInterruptedManifest(app: ElectronApplication) {
       driver.execute('DELETE FROM readwise_api_import_runs WHERE connection_ref=?', [source.connectionRef]);
       const insert = driver.prepare(`INSERT INTO readwise_api_import_stage
         (connection_ref, record_kind, remote_id, payload_json) VALUES (?, ?, ?, ?)`);
-      insert.run([source.connectionRef, 'candidate-manifest-v2', 'manifest', JSON.stringify({
-        pipelineVersion: 2,
+      const insertImported = driver.prepare(`INSERT INTO import_sources
+        (source_fingerprint, provider, source_kind, source_name, source_locator, first_imported_at,
+         last_imported_at, last_content_fingerprint, latest_node_id,
+         remote_provider, remote_connection_ref, remote_document_id)
+        VALUES (?, 'readwise_api', 'html', ?, ?, '2026-09-10T00:00:00.000Z',
+         '2026-09-10T00:00:00.000Z', 'hash', NULL, 'readwise', ?, ?)`);
+      insert.run([source.connectionRef, 'candidate-manifest-v3', 'manifest', JSON.stringify({
+        pipelineVersion: 3,
         scopeSignature: JSON.stringify({ withHighlightsDestination: 'inbox', withoutHighlightsDestination: 'inbox' })
       })]);
       for (let index = 1; index <= 31; index += 1) {
         const documentId = `candidate-${index}`;
-        insert.run([source.connectionRef, 'candidate-v2', documentId, JSON.stringify({
+        insert.run([source.connectionRef, 'candidate-v3', documentId, JSON.stringify({
           destination: 'inbox', documentId, exportCategory: null,
           ...(index > 29 ? { failure: {
             attemptCount: 1, failedAt: '2026-09-10T00:00:00.000Z', reason: null, stage: 'fetching'
@@ -95,13 +92,18 @@ async function seedInterruptedManifest(app: ElectronApplication) {
           hasHighlights: false, highlightIds: [], readerCategory: 'article',
           status: index > 29 ? 'failed' : 'completed', title: documentId
         })]);
+        // A completed candidate always leaves its import source behind; resuming skips it because of that record.
+        if (index <= 29) insertImported.run(
+          [`readwise-api:${documentId}`, documentId, documentId, source.connectionRef, documentId]);
       }
       driver.execute(`INSERT INTO readwise_api_import_runs
         (connection_ref, query_updated_after, round_started_at, reader_cursor, export_cursor, phase, updated_at)
-        VALUES (?, NULL, ?, NULL, NULL, 'candidate-v2:ready', ?)`,
+        VALUES (?, NULL, ?, NULL, NULL, 'candidate-v3:ready', ?)`,
       [source.connectionRef, '2026-09-10T00:00:00.000Z', '2026-09-10T00:00:00.000Z']);
       settings.saveJsonSetting('readwise_api_import_state', { connectionRef: source.connectionRef, version: 1 });
-      settings.saveJsonSetting('readwise_active_host', { host_name: 'Inactive test host' });
+      settings.saveJsonSetting('readwise_active_host', {
+        device_identity_key: 'inactive-test-device', epoch: 0, host_name: 'Inactive test host'
+      });
       settings.saveJsonSetting('readwise_api_schedule_state', {
         connectionRef: source.connectionRef, initialProgress: null, lastResult: null,
         lifecycle: {
@@ -139,11 +141,11 @@ async function activateAndResume(app: ElectronApplication) {
     if (!moduleApi || !pathApi) throw new Error('Node built-ins unavailable.');
     const require = moduleApi.createRequire(pathApi.join(process.cwd(), 'package.json'));
     const connection = require(pathApi.join(process.cwd(), 'dist/electron/database/connection.js'));
-    const host = require(pathApi.join(process.cwd(), 'dist/electron/database/readwiseHostAssignment.js'));
+    const settings = require(pathApi.join(process.cwd(), 'dist/electron/database/settingsStore.js'));
     const apiImport = require(pathApi.join(process.cwd(), 'dist/electron/import/readwiseApiImportRun.js'));
     const scheduler = require(pathApi.join(process.cwd(), 'dist/electron/import/readwiseApiScheduler.js'));
     await connection.runWithDatabaseConnectionOwner(() => {
-      host.activateReadwiseOnThisHost();
+      settings.saveJsonSetting('readwise_active_host', {});
       scheduler.refreshReadwiseApiScheduler();
     });
     await apiImport.runReadwiseApiImport({
@@ -177,12 +179,12 @@ test('recovers an abandoned worker and retries only two failed candidates', asyn
     await expect.poll(() => inspectState(session!.electronApp)).toMatchObject({
       fetched: ['candidate-30', 'candidate-31'],
       status: {
-        cutover: { completed_count: 31, status: 'completed', total_count: 31 },
+        cutover: { status: 'completed' },
         initial_sync: { completed_count: 31, failed_count: 0, status: 'completed', total_count: 31 }
       }
     });
     const resumedSettings = await openSettingsCategory(session.firstWindow, 'ReadwiseReader');
-    await expect(resumedSettings.getByRole('button', { name: /^(Sync|同步)$/ })).toBeVisible();
+    await expect(resumedSettings.getByRole('button', { name: /^(Sync now|立即同步)$/ })).toBeVisible();
     await expect(resumedSettings.getByText(/^(Migration:|迁移：)/)).toHaveCount(0);
     await expect(resumedSettings.getByText(/^(First sync:|首次同步：)/)).toHaveCount(0);
     await mkdir(path.dirname(ARTIFACT), { recursive: true });

@@ -20,7 +20,7 @@ import type { runReadwiseApiImport } from './readwiseApiImportRun.js';
 import { beginReadwiseApiTrackedRun, completeReadwiseApiTrackedRun, failReadwiseApiTrackedRun,
   updateReadwiseApiTrackedRunProgress, updateReadwiseApiTrackedRunStage } from './readwiseApiScheduleState.js';
 import { assertReadwiseApiScopeAllowed } from './readwiseApiScopeGate.js';
-import type { ReadwiseImportProgressWindow } from './readwiseReaderRunAccumulator.js';
+import type { ReadwiseImportProgressWindow } from './readwiseImportProgressWindow.js';
 
 export async function runReadwiseApiImportNow(
   input: Parameters<typeof runReadwiseApiImport>[0], signal: AbortSignal
@@ -121,7 +121,7 @@ function shouldSkipApiDocument(connectionRef: string, candidate: ReadwiseApiCand
 }
 
 export function requireConnectionRef() {
-  if (!canCurrentHostRunReadwise('api')) throw new Error('readwise_api_import_not_ready');
+  if (!canCurrentHostRunReadwise()) throw new Error('readwise_api_import_not_ready');
   const source = loadReadwiseRemoteSource();
   if (!source) throw new Error('readwise_api_source_missing');
   return source.connectionRef;
@@ -129,7 +129,7 @@ export function requireConnectionRef() {
 
 export function assertEligible(signal: AbortSignal, connectionRef: string) {
   if (signal.aborted) throw new DOMException('Readwise import cancelled', 'AbortError');
-  if (!canCurrentHostRunReadwise('api')) throw new Error('readwise_execution_eligibility_lost');
+  if (!canCurrentHostRunReadwise()) throw new Error('readwise_execution_eligibility_lost');
   if (loadReadwiseRemoteSource()?.connectionRef !== connectionRef) {
     throw new Error('readwise_execution_connection_changed');
   }

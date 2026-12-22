@@ -1,5 +1,3 @@
-import { runWorkspaceContentCommand } from '../../store/workspaceContentCommands';
-
 export interface PaletteEditorCommandRunnerArgs {
   cleanFormatting: () => void;
   configureCleanFormatting: () => void;
@@ -10,7 +8,6 @@ export interface PaletteEditorCommandRunnerArgs {
   sendToEdge: () => Promise<boolean>;
   exportCurrentArticle: () => Promise<boolean>;
   findInTopic: () => void;
-  mergeHighlightsIntoTopic: () => Promise<boolean>;
   toggleComparisonView: () => void;
   reviewSourceUpdate: () => void;
   publishToFoliole: () => Promise<boolean>;
@@ -30,7 +27,6 @@ export function createPaletteEditorCommandActions(args: PaletteEditorCommandRunn
     sendToEdge: () => void args.sendToEdge(),
     exportCurrentArticle: () => void args.exportCurrentArticle(),
     findInTopic: args.findInTopic,
-    mergeHighlightsIntoTopic: () => runWorkspaceContentCommand(() => args.mergeHighlightsIntoTopic()),
     toggleComparisonView: args.toggleComparisonView,
     reviewSourceUpdate: args.reviewSourceUpdate,
     publishToFoliole: () => void args.publishToFoliole(),

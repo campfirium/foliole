@@ -1,13 +1,4 @@
 {
-  "desktop.readwise.importDialog.blockedTitle": "Visualize a importação primeiro",
-  "desktop.readwise.importDialog.ok": "OK",
-  "desktop.readwise.importDialog.title": "Importação de Readwise",
-  "desktop.readwise.importDialog.previewTitle": "Visualização da importação de Readwise",
-  "desktop.readwise.importDialog.preparing": "Preparando visualização...",
-  "desktop.readwise.importDialog.cancel": "Cancelar",
-  "desktop.readwise.importDialog.cancelling": "Cancelando",
-  "desktop.readwise.importDialog.import": "Importar",
-  "desktop.readwise.importDialog.importing": "Importando",
   "desktop.readwise.previewSample.highlightMissing": "Este destaque não foi encontrado no tópico de origem.",
   "desktop.superMemoDrafts.title": "Importação do SuperMemo",
   "desktop.superMemoDrafts.searchTerms": "Pré-visualização da importação do SuperMemo",

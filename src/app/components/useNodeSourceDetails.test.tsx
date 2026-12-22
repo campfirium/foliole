@@ -1,9 +1,9 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { READWISE_ORIGINAL_FILE_LOADED_EVENT } from '../../shared/platform/import/readwiseOriginalFileLoadedEvent';
 import type { RuntimeNodeSourceDetails } from '../../shared/platform/nodeSourceRuntimeRepository';
 
-import { READWISE_ORIGINAL_FILE_LOADED_EVENT } from './readwiseBookActionState';
 import { useNodeSourceDetails } from './useNodeSourceDetails';
 
 const { loadRuntimeNodeSourceDetails } = vi.hoisted(() => ({

@@ -94,7 +94,6 @@ export function createImportedNodeRuntimeInvoke(options?: {
     if (command === 'load_workspace_list_snapshot') return workspaceSnapshot;
     if (command === 'load_reading_progress') return { activeNodeId: 'special-inbox', nodeViewStateById: {} };
     if (command === 'load_node_backlinks') return [];
-    if (command === 'load_readwise_books_inventory') return { books: [] };
     if (command === 'select_import_text_file') {
       return [{
         content: '',

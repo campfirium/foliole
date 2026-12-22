@@ -125,7 +125,6 @@ vi.mock('../../features/settings/context/MouseGestureSettingsProvider', () => ({
   })
 }));
 
-vi.mock('./ReadwiseBookActionsPanel', () => ({ ReadwiseBookActionsPanel: () => null }));
 vi.mock('./useNodeSourceUpdatePreview', () => ({
   useNodeSourceUpdatePreview: () => ({ isLoading: false, value: null })
 }));

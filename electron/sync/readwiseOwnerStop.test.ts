@@ -4,7 +4,6 @@ const state = vi.hoisted(() => ({
   apiActive: false,
   guard: null as null | { epoch: number; groupId: string;
     ownerId: string; state: 'active' | 'relinquished'; targetId: string | null },
-  keepActive: false,
   completionId: 'batch|done' as string | null,
   ownerId: 'old-device' as string | null,
   ownerEpoch: 0
@@ -29,9 +28,6 @@ vi.mock('../database/syncGroupStore.js', () => ({
       { device_identity_key: 'new-device', platform: 'Windows 11', state: 'active' },
       { device_identity_key: 'third-device', platform: 'Windows 11', state: 'active' }] })
 }));
-vi.mock('../import/keepImportRunnerOwner.js', () => ({
-  hasActiveReadwiseKeepImportRuns: () => state.keepActive
-}));
 vi.mock('../import/readwiseApiImportRun.js', () => ({
   cancelReadwiseApiImport: cancel,
   isReadwiseApiImportActive: () => state.apiActive
@@ -48,7 +44,6 @@ function request(targetId = 'new-device', completionId = state.completionId) {
 
 beforeEach(() => {
   state.apiActive = false;
-  state.keepActive = false;
   state.guard = null;
   state.completionId = 'batch|done';
   state.ownerId = 'old-device';
@@ -57,17 +52,15 @@ beforeEach(() => {
   resumeReadwiseExecutionAfterActivation();
 });
 
-it('blocks admission, waits for both runner classes, then persists relinquishment before ACK', () => {
+it('blocks admission, waits for the running import, then persists relinquishment before ACK', () => {
   state.apiActive = true;
-  state.keepActive = true;
   expect(handleReadwiseOwnerStop(request(), 'new-device')).toEqual({
     status: 'pending', requestId: 'request-one'
   });
   expect(isReadwiseExecutionStopping()).toBe(true);
   expect(state.guard).toBeNull();
-  state.apiActive = false;
   expect(handleReadwiseOwnerStop(request(), 'new-device')).toMatchObject({ status: 'pending' });
-  state.keepActive = false;
+  state.apiActive = false;
   expect(handleReadwiseOwnerStop(request(), 'new-device')).toMatchObject({
     status: 'stopped', oldDeviceId: 'old-device', targetId: 'new-device', epoch: 0
   });
@@ -77,7 +70,7 @@ it('blocks admission, waits for both runner classes, then persists relinquishmen
 });
 
 it('rejects a competing candidate and a sender other than the target', () => {
-  state.keepActive = true;
+  state.apiActive = true;
   handleReadwiseOwnerStop(request(), 'new-device');
   expect(() => handleReadwiseOwnerStop(request('third-device'), 'third-device'))
     .toThrow('readwise_stop_competing_request');

@@ -55,7 +55,6 @@ const EXPLICIT_FILE_SUBDOMAINS = new Map([
   ['src/shared/platform/localFileRuntimeRepository.ts', 'desktop-runtime-repository'],
   ['src/shared/platform/loginItemSettings.ts', 'desktop-runtime-repository'],
   ['src/shared/platform/macOsFontSmoothing.ts', 'runtime-core'],
-  ['src/shared/platform/readwiseOriginalFileWidgetEvents.ts', 'import-runtime'],
   ['src/shared/platform/releaseLinks.ts', 'runtime-core'],
   ['src/shared/platform/remoteImageSourceRecovery.ts', 'external-runtime'],
   ['src/shared/platform/reviewEditorEscape.ts', 'runtime-core'],
@@ -83,7 +82,7 @@ const FILE_SUBDOMAIN_RULES = [
   ['companion-sync-writer', /^companion(?:ContentBlobSync|AttachmentResourceSync)\.tsx?$|^companionSync(?:WriterQueue|StateWriters|ReviewLogApply)\.tsx?$/],
   ['companion-sync-reader', /^companionSync(?:Cursors|WebCursors|NodeVersions|StateObjects|StateObjectIdentity|PushProtocol|EventSemantics)\.tsx?$/],
   ['companion-runtime-plugin', /^companion(?:AppData|Bootstrap|Browse|Readable|External|Handoff|Pairing|Workspace)\w*\.tsx?$/],
-  ['import-runtime', /^(?:import|keepImport|pdfImports|readwiseBooks|readwiseReaderSetup|readwiseReaderImport|readwiseImportCleanup|removedSources|nodeBacklinks|nodeSource)\w*\.tsx?$/],
+  ['import-runtime', /^(?:import|keepImport|pdfImports|readwiseBooks|readwiseReaderImport|removedSources|nodeBacklinks|nodeSource)\w*\.tsx?$/],
   ['external-runtime', /^(?:external|linkPanel|articleMirror|readwiseTopic|remoteImageLocalization)\w*\.tsx?$/],
   ['diagnostics', /^(?:diagnosticBundle|desktopDebugProbe|performance|rendererErrorDiagnostics|workspaceSyncDebug)\w*\.tsx?$/],
   ['desktop-runtime-repository', /^(?:appRuntimeCommandRepository|attachment|commandMenu|databaseBackup|desktopCompanionPairing|devReimportSelectedTopic|folderSelection|libraryPaths|native|readingPositionTrace|reviewScheduler|settings|useDesktopCompanionPairingRequests|windowControls|workspace)\w*\.tsx?$/]

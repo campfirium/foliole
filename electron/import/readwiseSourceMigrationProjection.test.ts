@@ -44,7 +44,6 @@ vi.mock('../attachments/remoteImagePipeline.js', () => ({
 import { initializeDatabaseConnection } from '../../lib/core/database/index.js';
 import { writeNodeBody } from '../../lib/core/database/nodeBodyMutation.js';
 import { buildNodeBodyContentSql } from '../../lib/core/database/nodeBodySql.js';
-import { createDefaultReadwiseReaderConfig } from '../../lib/core/import/readwiseReaderSettings.js';
 import type { PreparedReadwiseApiDocument } from '../../lib/core/readwise/readwiseApiImport.js';
 import {
   clearAttachmentLibraryPathSnapshot,
@@ -54,13 +53,11 @@ import { closeDatabaseConnection, openDatabaseConnection } from '../database/con
 import { upsertDesktopSource } from '../database/desktopSources.js';
 import { initializeDesktopDeviceProfileFixture } from '../database/deviceIdentityTestSupport.js';
 
-import { readwiseKeepAdapter } from './readwiseKeepAdapter.js';
+import { ImageLocalizationContext } from './imageLocalizationContext.js';
 import {
   applyReadwiseSourceProjection,
   mergeLegacyReadwiseAnnotations
 } from './readwiseSourceMigrationProjection.js';
-import { localizeReadwiseSourceContent } from './readwiseTopicMergeLocalization.js';
-import { resolveReadwiseTopicMergeSource } from './readwiseTopicMergeSource.js';
 
 beforeEach(async () => {
   tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-readwise-projection-'));
@@ -155,16 +152,7 @@ async function seedLocalizedSource() {
     first_imported_at,last_imported_at,last_content_fingerprint,latest_node_id,source_ref,source_location) VALUES
     ('source-1','desktop_text_file','markdown','Sample.md',?,'old','old','hash','topic-1','readwise:local','Sample.md')`,
   [sourceFile]);
-  const merge = await resolveReadwiseTopicMergeSource('topic-1');
-  if (!merge) throw new Error('missing merge source');
-  const prepared = await readwiseKeepAdapter.loadPreparedRecord(merge.descriptor, {
-    highlightDirectoryPath: merge.readwiseSource.highlightPath,
-    highlightPolicy: 'reference_only',
-    importedAt: 'old',
-    kind: merge.readwiseSource.kind,
-    readwiseConfig: createDefaultReadwiseReaderConfig()
-  });
-  const localized = await localizeReadwiseSourceContent(prepared.content);
+  const localized = await new ImageLocalizationContext().localizeMarkdown('Legacy ![](https://images.example/remote.png) body.');
   writeNodeBody({ content: localized.text, driver, nodeId: 'topic-1', title: 'Sample', updatedAt: 'old' });
 }
 

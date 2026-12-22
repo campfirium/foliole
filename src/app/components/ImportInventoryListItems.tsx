@@ -8,7 +8,6 @@ import { renderImportDate, renderImportMeta, renderImportOpening, renderImportTi
 import {
   buildImportNodePresentation
 } from './importNodePresentation';
-export { ReadwiseBookInventoryItem } from './ReadwiseBookInventoryItem';
 
 type ImportInventoryTranslate = ReturnType<typeof useTranslation>;
 

@@ -10,33 +10,18 @@ import type {
   ReadwiseReaderConfig,
   ReadwiseSyncFrequency
 } from '../../../lib/core/import/readwiseReaderSettings';
-import type {
-  NativeReadwiseCleanupPreviewResult,
-  NativeReadwiseCleanupRunResult,
-  NativeReadwiseImportRunResult,
-  NativeReadwiseSyncPreviewResult
-} from '../../../lib/platform/nativeImportContract';
+import type { NativeReadwiseImportRunResult } from '../../../lib/platform/nativeImportContract';
 import { useActiveSyncGroup } from '../../shared/platform/external/useActiveSyncGroup';
 
-import type { DraftImportSource } from './importSourceWorkspaceModel';
 import type { ReadwiseApiModeSettings } from './ReadwiseApiModeSettingsRows';
 import { ReadwiseHostAssignmentRow, useReadwiseHostAssignment } from './ReadwiseHostAssignmentRow';
 import { ReadwiseSourceModeSection } from './ReadwiseSourceModeSection';
-import { ReadwiseSyncPreviewDialog } from './ReadwiseSyncPreviewDialog';
-import {
-  useReadwiseSetupController,
-  type ReadwiseSetupPayload
-} from './useReadwiseSetupController';
-import { createReadwiseSetupPayload } from './useReadwiseSyncPreviewFlow';
+import { useReadwiseManualSync } from './useReadwiseManualSync';
 
 interface SettingsReadwiseReaderContentProps {
   config: ReadwiseReaderConfig;
-  onPreviewCleanup?: () => Promise<NativeReadwiseCleanupPreviewResult | null>;
-  onPreviewSync?: (input: ReadwiseSetupPayload) => Promise<NativeReadwiseSyncPreviewResult | null>;
-  onCancelSync?: () => Promise<unknown>;
-  onRunCleanup?: () => Promise<NativeReadwiseCleanupRunResult | null>;
-  onRunSync?: (input: ReadwiseSetupPayload) => Promise<NativeReadwiseImportRunResult | null>;
-  onSave: (input: ReadwiseSetupPayload) => void;
+  onRunSync?: (config: ReadwiseReaderConfig) => Promise<NativeReadwiseImportRunResult | null>;
+  onSave: (config: ReadwiseReaderConfig) => void;
   onChangeSourceMode?: (mode: ReadwiseSourceMode) => void;
   onChangePolicy?: (
     field: Exclude<keyof ReadwiseAutoImportPolicy, 'version'>,
@@ -44,67 +29,37 @@ interface SettingsReadwiseReaderContentProps {
   ) => void;
   onCommitApiPolicy?: (policy: ReadwiseAutoImportPolicy) => Promise<void> | void;
   policy?: ReadwiseAutoImportPolicy;
-  readwiseRootPath: string;
   readwiseSourceMode?: ReadwiseSourceMode;
   readwiseSourceModeConflict?: string[];
   readwiseApiMigrationCompleted?: boolean;
-  readwiseSources: DraftImportSource[];
-}
-
-function createApiModeSettings(
-  setup: ReturnType<typeof useReadwiseSetupController>,
-  onChangeFrequency: (frequency: ReadwiseSyncFrequency) => void,
-  syncAvailable: boolean
-): ReadwiseApiModeSettings {
-  return {
-    config: setup.draft.draftConfig,
-    onChangeFrequency,
-    onSync: () => void setup.handleRunSync(),
-    syncDisabled: !syncAvailable || setup.syncIsRunning,
-    syncIsRunning: setup.syncIsRunning,
-    syncStatus: setup.manualSyncStatus
-  };
 }
 
 function ReadwiseLocalSettingsContent(props: SettingsReadwiseReaderContentProps) {
-  const setup = useReadwiseSetupController(props);
+  const sync = useReadwiseManualSync({ config: props.config, onRunSync: props.onRunSync });
   const committedMode = props.readwiseSourceMode ?? 'off';
   const [sourceMode, setSourceMode] = useState(committedMode);
   useEffect(() => setSourceMode(committedMode), [committedMode]);
-  function saveApiFrequency(syncFrequency: ReadwiseSyncFrequency) {
-    const draft = setup.draft;
-    const config = { ...draft.draftConfig, syncFrequency };
-    draft.updateConfig('syncFrequency', syncFrequency);
-    props.onSave(createReadwiseSetupPayload(draft, config, draft.draftSources));
-  }
-  const apiSettings = createApiModeSettings(setup, saveApiFrequency, Boolean(props.onRunSync));
+  const apiSettings: ReadwiseApiModeSettings = {
+    config: props.config,
+    onChangeFrequency: (syncFrequency: ReadwiseSyncFrequency) => props.onSave({ ...props.config, syncFrequency }),
+    onSync: () => void sync.runManualSync(),
+    syncDisabled: !props.onRunSync || sync.isManualSyncing,
+    syncIsRunning: sync.isManualSyncing,
+    syncStatus: sync.manualSyncStatus
+  };
   return (
-    <>
-      <ReadwiseSourceModeSection
-        apiMigrationCompleted={props.readwiseApiMigrationCompleted ?? false}
-        committedMode={committedMode}
-        conflictReasons={props.readwiseSourceModeConflict ?? []}
-        apiSettings={apiSettings}
-        mode={sourceMode}
-        onChange={setSourceMode}
-        {...(props.onChangePolicy ? { onChangePolicy: props.onChangePolicy } : {})}
-        {...(props.onCommitApiPolicy ? { onCommitApiPolicy: props.onCommitApiPolicy } : {})}
-        policy={props.policy ?? createDefaultReadwiseAutoImportPolicy()}
-        {...(props.onChangeSourceMode ? { onCommitMode: props.onChangeSourceMode } : {})}
-      />
-      <ReadwiseSyncPreviewDialog
-        error={setup.syncError}
-        isCancelling={setup.isCancellingSync}
-        isPreviewing={setup.isSyncPreviewing}
-        isStarting={setup.isStartingSync}
-        notice={setup.syncNotice}
-        onCancel={setup.closeSyncPreview}
-        onStart={setup.startSync}
-        open={setup.syncIntent !== null}
-        progress={setup.syncProgress}
-        preview={setup.syncPreview}
-      />
-    </>
+    <ReadwiseSourceModeSection
+      apiMigrationCompleted={props.readwiseApiMigrationCompleted ?? false}
+      committedMode={committedMode}
+      conflictReasons={props.readwiseSourceModeConflict ?? []}
+      apiSettings={apiSettings}
+      mode={sourceMode}
+      onChange={setSourceMode}
+      {...(props.onChangePolicy ? { onChangePolicy: props.onChangePolicy } : {})}
+      {...(props.onCommitApiPolicy ? { onCommitApiPolicy: props.onCommitApiPolicy } : {})}
+      policy={props.policy ?? createDefaultReadwiseAutoImportPolicy()}
+      {...(props.onChangeSourceMode ? { onCommitMode: props.onChangeSourceMode } : {})}
+    />
   );
 }
 

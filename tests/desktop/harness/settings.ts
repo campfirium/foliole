@@ -127,9 +127,7 @@ export async function connectAndCutoverReadwiseApi(
   await waitForVisible(settingsDialog.getByText(/^(Connected|已连接)$/));
   await settingsDialog.getByRole('button', { name: /^(Enable API mode…|启用 API 模式…)$/ }).click();
   const confirmation = windowPage.getByRole('dialog', { name: /^(Enable API mode|启用 API 模式)$/ });
-  const completed = settingsDialog.getByRole('radio', {
-    name: /^(Obsidian relay|Obsidian 中转)$/, disabled: true
-  });
+  const completed = settingsDialog.getByLabel(/^(Sync frequency|同步频率)$/);
   await expect(confirmation.or(completed)).toBeVisible({ timeout: 90_000 });
   if (await confirmation.isVisible()) {
     await confirmation.getByRole('button', { name: /^(Enable and sync|启用并同步)$/ }).click();

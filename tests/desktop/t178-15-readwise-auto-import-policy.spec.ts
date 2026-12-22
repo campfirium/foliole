@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
@@ -30,39 +30,6 @@ async function captureMatrix(dialog: Locator, testInfo: TestInfo, name: string) 
   const target = path.join(ARTIFACT_DIR, `${name}-${process.platform}.png`);
   await matrix.screenshot({ path: target });
   await testInfo.attach(name, { contentType: 'image/png', path: target });
-}
-
-async function createFolderSettings(root: string) {
-  const articles = path.join(root, 'Full Document Contents', 'Articles');
-  const articleHighlights = path.join(root, 'Articles');
-  const books = path.join(root, 'Full Document Contents', 'Books');
-  const bookHighlights = path.join(root, 'Books');
-  for (const directory of [articles, articleHighlights, books, bookHighlights]) {
-    await mkdir(directory, { recursive: true });
-  }
-  await writeFile(path.join(articles, 'Article Highlighted.md'), '# Article Highlighted\n\narticle quote\n');
-  await writeFile(path.join(articleHighlights, 'Article Highlighted.md'), '# Article Highlighted\n\n## Highlights\narticle quote\n');
-  await writeFile(path.join(articles, 'Article Plain.md'), '# Article Plain\n\nplain article\n');
-  await writeFile(path.join(books, 'Book Highlighted.md'), [
-    '# Book Highlighted', '## Metadata', '- Download URL: https://readwise.example/book-highlighted.epub',
-    '## Full Document', 'Full text omitted because this document is an EPUB.'
-  ].join('\n'));
-  await writeFile(path.join(bookHighlights, 'Book Highlighted.md'), '# Book Highlighted\n\n## Highlights\nbook quote\n');
-  await writeFile(path.join(books, 'Book Plain.md'), [
-    '# Book Plain', '## Metadata', '- Download URL: https://readwise.example/book-plain.epub',
-    '## Full Document', 'Full text omitted because this document is an EPUB.'
-  ].join('\n'));
-  await writeFile(path.join(bookHighlights, 'Book Plain.md'), '# Book Plain\n\n## Highlights\n');
-  const next = createDefaultImportManagerSettings();
-  return { ...next, readwiseAutoImportPolicy: POLICY,
-    readwiseReaderConfig: { ...next.readwiseReaderConfig, enabled: true,
-      validatedAt: '2026-09-10T00:00:00.000Z' }, readwiseRootPath: root,
-    readwiseSources: [
-      { highlightMode: 'split' as const, highlightPath: articleHighlights, id: 'articles',
-        keepState: 'enabled' as const, kind: 'articles' as const, primaryPath: articles },
-      { highlightMode: 'split' as const, highlightPath: bookHighlights, id: 'books',
-        keepState: 'enabled' as const, kind: 'books' as const, primaryPath: books }
-    ] };
 }
 
 async function installApiFixture(app: ElectronApplication) {
@@ -146,53 +113,40 @@ async function inspectProjection(app: ElectronApplication) {
   }, process.cwd());
 }
 
-test('routes four representative folder and API inputs through the same policy', async ({ browserName }, testInfo) => {
+test('routes four representative API inputs through the import policy', async ({ browserName }, testInfo) => {
   void browserName;
   test.info().annotations.push({ type: 'calibrated-ms', description: String(120_000) });
-  for (const mode of ['folder', 'api'] as const) {
-    const stateRoot = await mkdtemp(path.join(os.tmpdir(), `foliole-t178-15-${mode}-`));
-    let session: T178AcceptanceSession | null = null;
-    try {
-      session = await createT178ApiAcceptanceSession(stateRoot);
-      await expectWorkspaceShell(session.firstWindow);
-      const settings = mode === 'folder'
-        ? await createFolderSettings(path.join(stateRoot, 'Readwise'))
-        : { ...createDefaultImportManagerSettings(), readwiseAutoImportPolicy: POLICY,
-          readwiseSourceMode: 'api' as const };
-      if (mode === 'api') {
-        await installApiFixture(session.electronApp);
-        await runApiFixture(session.electronApp);
-        await seedCompletedReadwiseApiMode(session.electronApp);
+  const stateRoot = await mkdtemp(path.join(os.tmpdir(), 'foliole-t178-15-'));
+  let session: T178AcceptanceSession | null = null;
+  try {
+    session = await createT178ApiAcceptanceSession(stateRoot);
+    await expectWorkspaceShell(session.firstWindow);
+    const settings = { ...createDefaultImportManagerSettings(), readwiseAutoImportPolicy: POLICY,
+      readwiseSourceMode: 'api' as const };
+    await installApiFixture(session.electronApp);
+    await runApiFixture(session.electronApp);
+    await seedCompletedReadwiseApiMode(session.electronApp);
+    await expect.poll(async () => {
+      try {
+        await session!.firstWindow.evaluate((nextSettings) => (
+          window.electronAPI.invoke('run_readwise_reader_import', { settings: nextSettings })
+        ), settings);
+        return 'completed';
+      } catch (error) {
+        if (String(error).includes('sqlite connection is owned')) return 'waiting';
+        throw error;
       }
-      await expect.poll(async () => {
-        try {
-          await session!.firstWindow.evaluate(async ({ mode: nextMode, settings: nextSettings }) => {
-            if (nextMode === 'folder') {
-              await window.electronAPI.invoke('save_import_manager_settings', { settings: nextSettings });
-            }
-            return window.electronAPI.invoke('run_readwise_reader_import', { settings: nextSettings });
-          }, { mode, settings });
-          return 'completed';
-        } catch (error) {
-          if (String(error).includes('sqlite connection is owned')) return 'waiting';
-          throw error;
-        }
-      }, { timeout: 90_000 }).toBe('completed');
-      const result = await inspectProjection(session.electronApp);
-      expect(result).toEqual(mode === 'folder' ? {
-        external: [{ title: 'Book Highlighted' }],
-        inbox: [{ title: 'Article Highlighted' }, { title: 'Book Plain' }]
-      } : {
-        external: [{ title: 'API Book Highlighted' }],
-        inbox: [{ title: 'API Article Highlighted' }, { title: 'API Book Plain' }]
-      });
-      await session.firstWindow.reload();
-      await expectWorkspaceShell(session.firstWindow);
-      const dialog = await openSettingsCategory(session.firstWindow, 'ReadwiseReader');
-      await captureMatrix(dialog, testInfo, `t178-15-${mode}-policy`);
-    } finally {
-      await session?.close().catch(() => undefined);
-      await rm(stateRoot, { force: true, recursive: true });
-    }
+    }, { timeout: 90_000 }).toBe('completed');
+    expect(await inspectProjection(session.electronApp)).toEqual({
+      external: [{ title: 'API Book Highlighted' }],
+      inbox: [{ title: 'API Article Highlighted' }, { title: 'API Book Plain' }]
+    });
+    await session.firstWindow.reload();
+    await expectWorkspaceShell(session.firstWindow);
+    const dialog = await openSettingsCategory(session.firstWindow, 'ReadwiseReader');
+    await captureMatrix(dialog, testInfo, 't178-15-api-policy');
+  } finally {
+    await session?.close().catch(() => undefined);
+    await rm(stateRoot, { force: true, recursive: true });
   }
 });

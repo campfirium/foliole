@@ -13,7 +13,6 @@
   "desktop.feedback.retry": "Tentar novamente",
   "desktop.feedback.moveToTrashFailed": "Não foi possível mover para a lixeira. Tente novamente.",
   "desktop.feedback.permanentDeleteFailed": "Não foi possível excluir da lixeira. Tente novamente.",
-  "desktop.feedback.mergeFailed": "Não foi possível mesclar.",
   "shared.breadcrumb.aria": "Pão ralado",
   "shared.breadcrumb.expand": "Expandir caminho de navegação",
   "shared.breadcrumb.location": "Localização",

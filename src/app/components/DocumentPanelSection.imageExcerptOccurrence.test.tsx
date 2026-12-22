@@ -15,7 +15,6 @@ vi.mock('../../features/settings/context/AppearanceSettingsProvider', () => ({
 }));
 vi.mock('../../features/image-cloze/model/imageClozePresentation', () => presentation);
 vi.mock('./DocumentPanelBody', () => ({ DocumentPanelBody: () => <div /> }));
-vi.mock('./ReadwiseBookActionsPanel', () => ({ ReadwiseBookActionsPanel: () => null }));
 vi.mock('./useNodeSourceUpdatePreview', () => ({ useNodeSourceUpdatePreview: () => ({ isLoading: false, value: null }) }));
 
 beforeEach(() => presentation.registerImageClozeEditorPresentation.mockClear());

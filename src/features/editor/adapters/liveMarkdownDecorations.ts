@@ -176,7 +176,7 @@ export function buildPreviewDecorationSet(
   const data = collectPreviewDecorationData(view, parsed, context);
 
   addTableDecorations(ranges, data.viewportTablePlans, view.state.doc);
-  addReadwiseOriginalFileDecorations(ranges, data.readwiseOriginalFilePlaceholders, context.nodeId);
+  addReadwiseOriginalFileDecorations(ranges, data.readwiseOriginalFilePlaceholders);
   addOrphanTableScaffoldDecorations(ranges, data.viewportPlans, data.viewportTablePlans);
   addForumTitleLinkDecorations(ranges, data.forumTitleLinks);
   addPreviewBlockDecorations(ranges, { codeFenceProjection: data.codeFenceProjection, context, mathRanges: data.mathRanges, source: data.source, view });

@@ -11,7 +11,6 @@ export const ALLOWED_SPECIALIZED_SURFACE_FILES = [
   'src/app/components/EditorInputDiagnosticsPanel.tsx',
   'src/app/components/PdfDocumentPageRender.tsx',
   'src/app/components/PdfPageCanvas.tsx',
-  'src/app/components/ReadwiseReaderSetupParts.tsx',
   'src/app/components/documentPanelPdfView.tsx',
   'src/features/attachments/manager/BatchCompressDialogs.tsx',
   'src/shared/ui/ListSurface.tsx'

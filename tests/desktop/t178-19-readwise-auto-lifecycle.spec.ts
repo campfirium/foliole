@@ -44,6 +44,12 @@ async function seedIncompleteMigration(app: ElectronApplication) {
   });
 }
 
+async function installEmptyTransport(app: ElectronApplication) {
+  await app.evaluate(() => {
+    globalThis.fetch = async () => Response.json({ count: 0, nextPageCursor: null, results: [] });
+  });
+}
+
 async function installBlockedTransport(app: ElectronApplication) {
   await app.evaluate(() => {
     const runtime = globalThis as typeof globalThis & { __t17819Requested?: boolean };
@@ -126,6 +132,7 @@ test('restores the credential and completes a pending migration after startup', 
   let session: T178AcceptanceSession | null = null;
   try {
     session = await createT178ApiAcceptanceSession(stateRoot);
+    await installEmptyTransport(session.electronApp);
     await seedIncompleteMigration(session.electronApp);
     await setRendererOnline(session);
     await session.firstWindow.reload();
@@ -134,6 +141,7 @@ test('restores the credential and completes a pending migration after startup', 
     await session.close();
 
     session = await createT178ApiAcceptanceSession(stateRoot);
+    await installEmptyTransport(session.electronApp);
     await setRendererOnline(session);
     await expectCompletedMigration(session);
     await expectStorageResponsive(session);
@@ -185,7 +193,7 @@ test('keeps API preparation selected after navigating away', async ({ browserNam
     settings = await openSettingsCategory(session.firstWindow, 'ReadwiseReader');
     await expect(settings.getByRole('radio', { name: /^(API mode|API 模式)$/ })).toBeChecked();
     await expect(settings.getByRole('radio', {
-      name: /^(Obsidian relay|Obsidian 中转)$/
+      name: /^(Off|关闭)$/
     })).not.toBeChecked();
     await settings.screenshot({ path: path.join(ARTIFACT_DIR, 'api-mode-after-return.png') });
     await pause(session);

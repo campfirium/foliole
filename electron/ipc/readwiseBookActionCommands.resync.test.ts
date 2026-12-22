@@ -10,10 +10,6 @@ const mocks = vi.hoisted(() => ({
   resync: vi.fn()
 }));
 
-vi.mock('../import/readwiseBookImportReset.js', () => ({ resetReadwiseBookImport: vi.fn() }));
-vi.mock('../import/readwiseBookManualActions.js', () => ({
-  loadReadwiseBookEpub: vi.fn(), openReadwiseBookDownload: vi.fn()
-}));
 vi.mock('../import/readwiseOriginalEpubAction.js', () => ({
   loadReadwiseOriginalEpubActionState: vi.fn(), useReadwiseOriginalEpub: vi.fn()
 }));

@@ -29,7 +29,6 @@ import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { reconcileAutomaticDatabaseBackups } from '../database/backupRestore.js';
 import { closeDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
-import { prepareReadwiseIdentityBindingsForCutover } from '../import/readwiseIdentityBindingPreview.js';
 
 import { handleStorageCommand } from './storageCommands.js';
 
@@ -71,14 +70,6 @@ describe('internally coordinated storage commands while the database is busy', (
   it('connects the Readwise API from the clipboard', async () => {
     await expect(command(NATIVE_COMMANDS.connectReadwiseApiFromClipboard, { connection_intent: 'migration' }))
       .resolves.toMatchObject({ status: 'connected' });
-  });
-
-  it('previews Readwise identity bindings', async () => {
-    await expect(command(NATIVE_COMMANDS.previewReadwiseIdentityBindings))
-      .resolves.toMatchObject({ status: 'source_mode_mismatch' });
-    const fetchImpl = async () => Response.json({ results: [], nextPageCursor: null });
-    await expect(whileDatabaseStaysBusy(() => prepareReadwiseIdentityBindingsForCutover({ fetchImpl, minIntervalMs: 0 })))
-      .resolves.toMatchObject({ bindings: [] });
   });
 
   it('backs the database up', async () => {

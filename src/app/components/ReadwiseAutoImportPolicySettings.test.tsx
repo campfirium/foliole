@@ -5,7 +5,6 @@ import { createDefaultReadwiseAutoImportPolicy } from '../../../lib/core/import/
 import { createDefaultReadwiseReaderConfig } from '../../../lib/core/import/readwiseReaderSettings';
 import { LocalizationProvider } from '../../shared/localization/LocalizationProvider';
 
-import { createReadwiseImportSources } from './importSourceWorkspaceModel';
 import { SettingsReadwiseReaderContent } from './SettingsReadwiseReaderContent';
 
 function renderPolicy(sourceMode: 'api' | 'off') {
@@ -17,9 +16,7 @@ function renderPolicy(sourceMode: 'api' | 'off') {
         onChangePolicy={onChangePolicy}
         onSave={() => undefined}
         policy={createDefaultReadwiseAutoImportPolicy()}
-        readwiseRootPath="/Readwise"
         readwiseSourceMode={sourceMode}
-        readwiseSources={createReadwiseImportSources('/Readwise')}
       />
     </LocalizationProvider>
   );

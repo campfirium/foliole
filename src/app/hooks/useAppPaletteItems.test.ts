@@ -186,7 +186,6 @@ it('targets the active review-only item without enabling annotations or topic-on
   expect(state[APP_COMMAND_IDS.enterPriorityMode]).toBe(true);
   expect(state[APP_COMMAND_IDS.addSelectionNote]).toBe(false);
   expect(state[APP_COMMAND_IDS.findInTopic]).toBe(false);
-  expect(state[APP_COMMAND_IDS.mergeHighlightsIntoTopic]).toBe(false);
 });
 
 it('keeps the current-node command matrix distinct from topic-only editor commands', () => {
@@ -212,7 +211,6 @@ it('keeps the current-node command matrix distinct from topic-only editor comman
     APP_COMMAND_IDS.addSelectionNote,
     APP_COMMAND_IDS.findInTopic,
     APP_COMMAND_IDS.splitTopic,
-    APP_COMMAND_IDS.mergeHighlightsIntoTopic,
     APP_COMMAND_IDS.publishToFoliole,
     APP_COMMAND_IDS.publishToDiscourse,
     APP_COMMAND_IDS.publishToWordPress
@@ -229,7 +227,6 @@ it('removes every current-node target when a non-node surface owns the workspace
     APP_COMMAND_IDS.exportCurrentArticle,
     APP_COMMAND_IDS.findInTopic,
     APP_COMMAND_IDS.splitTopic,
-    APP_COMMAND_IDS.mergeHighlightsIntoTopic,
     APP_COMMAND_IDS.createSelectionHighlight,
     APP_COMMAND_IDS.createSelectionCloze,
     APP_COMMAND_IDS.addSelectionNote,
@@ -260,7 +257,6 @@ it('disables hidden Main editor, node, and history commands while Feed is open',
     APP_COMMAND_IDS.configureCleanFormatting,
     APP_COMMAND_IDS.repairTable,
     APP_COMMAND_IDS.splitTopic,
-    APP_COMMAND_IDS.mergeHighlightsIntoTopic,
     APP_COMMAND_IDS.findInTopic,
     APP_COMMAND_IDS.exportCurrentArticle,
     APP_COMMAND_IDS.publishToFoliole,

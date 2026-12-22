@@ -8,9 +8,9 @@ import { resolveImportKind, type DirectoryImportSourceDescriptor } from '../ipc/
 
 import { loadImportManagerSettings } from './importManagerSettings.js';
 import { loadPendingIncomingUpdate } from './incomingUpdates.js';
-import { loadPreparedKeepImportRecord, resolveKeepImportSourceSignature } from './keepImportPreparedRecord.js';
+import { loadPreparedKeepImportRecord } from './keepImportPreparedRecord.js';
 import type { KeepImportRuleConfig } from './keepImportService.js';
-import { readSourceNode, type SourceNodeRow } from './nodeSourcePreviewBody.js';
+import { readSourceNode } from './nodeSourcePreviewBody.js';
 import {
   normalizeComparableSourcePreviewContent,
   normalizeNodeSourcePreviewContent
@@ -66,18 +66,6 @@ function loadIncomingUpdatePreview(nodeId: string): NodeSourceUpdatePreview | nu
 
 function resolveRuleConfig(ruleId: string) {
   const settings = loadImportManagerSettings();
-  const readwiseRule = settings.readwiseSources.find((entry) => entry.id === ruleId);
-  if (readwiseRule?.primaryPath.trim()) {
-    return {
-      config: {
-        directoryPath: readwiseRule.primaryPath.trim(),
-        highlightPolicy: 'reference_only',
-        ruleId,
-        sourceType: 'readwise'
-      } satisfies KeepImportRuleConfig,
-      primaryPath: readwiseRule.primaryPath.trim()
-    };
-  }
   const genericRule = settings.sources.find((entry) => entry.id === ruleId);
   if (!genericRule?.primaryPath.trim()) {
     return null;
@@ -111,43 +99,6 @@ async function buildSourceDescriptor(primaryPath: string, sourcePath: string): P
   }
 }
 
-function hasSourceSignatureChanged(
-  keepImportItem: NonNullable<ReturnType<typeof readKeepImportItem>>,
-  sourceSignature: Awaited<ReturnType<typeof resolveKeepImportSourceSignature>>
-) {
-  return (
-    keepImportItem.source_mtime_ms !== sourceSignature.primary.mtimeMs ||
-    keepImportItem.source_size_bytes !== sourceSignature.primary.sizeBytes ||
-    (keepImportItem.highlight_source_mtime_ms ?? null) !== (sourceSignature.highlight?.mtimeMs ?? null) ||
-    (keepImportItem.highlight_source_size_bytes ?? null) !== (sourceSignature.highlight?.sizeBytes ?? null)
-  );
-}
-
-function shouldExposeReadwiseUpdate(input: {
-  comparableCurrentContent: string;
-  comparablePreparedContent: string;
-  keepImportItem: NonNullable<ReturnType<typeof readKeepImportItem>>;
-  preparedContentFingerprint: string;
-  sourceNode: SourceNodeRow;
-  sourceSignatureChanged: boolean;
-  storedSourceFingerprint: string | undefined;
-}) {
-  if (input.comparableCurrentContent === input.comparablePreparedContent) {
-    return false;
-  }
-  if (input.keepImportItem.has_source_update) {
-    return true;
-  }
-  if (input.sourceSignatureChanged) {
-    return true;
-  }
-  return (
-    input.storedSourceFingerprint === input.preparedContentFingerprint &&
-    input.keepImportItem.last_imported_at !== null &&
-    input.sourceNode.updated_at === input.keepImportItem.last_imported_at
-  );
-}
-
 async function loadDirectorySourceUpdatePreview(nodeId: string): Promise<NodeSourceUpdatePreview | null> {
   const sourceDetails = loadNodeSourceDetails(nodeId);
   if (!sourceDetails || sourceDetails.sourceNodeId !== nodeId || !sourceDetails.keepImportItem) {
@@ -172,27 +123,10 @@ async function loadDirectorySourceUpdatePreview(nodeId: string): Promise<NodeSou
   }
 
   const checkedAt = new Date().toISOString();
-  const [prepared, sourceSignature] = await Promise.all([
-    loadPreparedKeepImportRecord(rule.config, source, checkedAt),
-    resolveKeepImportSourceSignature(rule.config, source)
-  ]);
+  const prepared = await loadPreparedKeepImportRecord(rule.config, source, checkedAt);
   const comparableCurrentContent = normalizeComparableSourcePreviewContent(sourceNode.content);
   const comparablePreparedContent = normalizeComparableSourcePreviewContent(prepared.content);
-  const sourceSignatureChanged = hasSourceSignatureChanged(keepImportItem, sourceSignature);
-  const hasUpdate =
-    prepared.sourceProfile === 'body_with_highlight_sidecar'
-      ? shouldExposeReadwiseUpdate({
-          comparableCurrentContent,
-          comparablePreparedContent,
-          keepImportItem,
-          preparedContentFingerprint: prepared.contentFingerprint,
-          sourceNode,
-          sourceSignatureChanged,
-          storedSourceFingerprint: sourceDetails.importSource?.last_content_fingerprint
-        })
-      : comparableCurrentContent !== comparablePreparedContent && (sourceSignatureChanged || Boolean(keepImportItem.has_source_update));
-
-  if (!hasUpdate) {
+  if (comparableCurrentContent === comparablePreparedContent) {
     return null;
   }
 
