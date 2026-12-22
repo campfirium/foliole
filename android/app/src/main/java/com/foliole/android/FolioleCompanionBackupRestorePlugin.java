@@ -1,6 +1,7 @@
 package com.foliole.android;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import androidx.activity.result.ActivityResult;
@@ -21,12 +22,25 @@ public final class FolioleCompanionBackupRestorePlugin extends Plugin {
     private boolean running;
     private long lastProgress;
 
+    /** One swap at a time in this process, whichever page or activity asked for it. */
+    private static final Object SWAP_LOCK = new Object();
+
     /** Finish an interrupted library swap before the web layer opens any database. */
     @Override public void load() {
         try {
-            FolioleBackupRestoreSwap swap = swap();
-            if (swap.interrupted()) swap.commit(java.time.Instant.now().toString());
+            synchronized (SWAP_LOCK) {
+                FolioleBackupRestoreSwap swap = swap(getContext());
+                if (swap.interrupted()) swap.commit(java.time.Instant.now().toString());
+            }
         } catch (Exception error) { android.util.Log.e("FolioleBackupRestore", "Cannot finish interrupted restore", error); }
+    }
+
+    /**
+     * Every page load asks again before it opens the library: a reload does not load plugins anew.
+     * Throws while the library is out of its place, so no empty library is created in place of the real one.
+     */
+    static void finishBeforeOpening(Context context) throws Exception {
+        synchronized (SWAP_LOCK) { swap(context).finishBeforeOpening(java.time.Instant.now().toString()); }
     }
 
     @PluginMethod public void commit(PluginCall call) { replace(call, false); }
@@ -37,9 +51,11 @@ public final class FolioleCompanionBackupRestorePlugin extends Plugin {
         running = true;
         new Thread(() -> {
             try {
-                FolioleBackupRestoreSwap swap = swap();
-                String now = java.time.Instant.now().toString();
-                if (revert) swap.revert(now); else swap.commit(now);
+                synchronized (SWAP_LOCK) {
+                    FolioleBackupRestoreSwap swap = swap(getContext());
+                    String now = java.time.Instant.now().toString();
+                    if (revert) swap.revert(now); else swap.commit(now);
+                }
                 call.resolve();
             } catch (Exception error) { call.reject(error.getMessage(), error); }
             finally { finished(); }
@@ -48,7 +64,7 @@ public final class FolioleCompanionBackupRestorePlugin extends Plugin {
 
     @PluginMethod public void previous(PluginCall call) {
         try {
-            FolioleBackupRestoreSwap swap = swap();
+            FolioleBackupRestoreSwap swap = swap(getContext());
             String savedAt = swap.previousSavedAt();
             call.resolve(new JSObject().put("exists", savedAt != null).put("savedAt", savedAt == null ? org.json.JSONObject.NULL : savedAt)
                 .put("bytes", savedAt == null ? 0 : swap.previousBytes()));
@@ -61,7 +77,7 @@ public final class FolioleCompanionBackupRestorePlugin extends Plugin {
             running = true;
         }
         new Thread(() -> {
-            try { swap().deletePrevious(); call.resolve(); }
+            try { swap(getContext()).deletePrevious(); call.resolve(); }
             catch (Exception error) { call.reject(error.getMessage(), error); }
             finally { finished(); }
         }, "FolioleBackupRestoreDelete").start();
@@ -69,6 +85,8 @@ public final class FolioleCompanionBackupRestorePlugin extends Plugin {
 
     @PluginMethod public synchronized void stage(PluginCall call) {
         if (running) { call.reject("restore_already_running"); return; }
+        try { swap(getContext()).requireFinished(); }
+        catch (Exception error) { call.reject(error.getMessage(), error); return; }
         boolean zip = "zip".equals(call.getString("source"));
         Intent intent;
         if (zip) {
@@ -135,26 +153,29 @@ public final class FolioleCompanionBackupRestorePlugin extends Plugin {
 
     @PluginMethod public synchronized void discard(PluginCall call) {
         if (running) { call.reject("restore_already_running"); return; }
-        try {
-            new FolioleBackupRestoreStaging(stagingDatabase(), stagingAttachments(), () -> false, null).reset();
-            FolioleBackupRestoreStaging.deleteTree(stagingAttachments().getParentFile());
-            call.resolve();
-        } catch (Exception error) { call.reject(error.getMessage(), error); }
+        try { discardStaging(); call.resolve(); }
+        catch (Exception error) { call.reject(error.getMessage(), error); }
+    }
+
+    private void discardStaging() throws Exception {
+        swap(getContext()).requireFinished();
+        new FolioleBackupRestoreStaging(stagingDatabase(), stagingAttachments(), () -> false, null).reset();
+        FolioleBackupRestoreStaging.deleteTree(stagingAttachments().getParentFile());
     }
 
     private void discardQuietly() {
-        try {
-            new FolioleBackupRestoreStaging(stagingDatabase(), stagingAttachments(), () -> false, null).reset();
-            FolioleBackupRestoreStaging.deleteTree(stagingAttachments().getParentFile());
-        } catch (Exception error) { android.util.Log.w("FolioleBackupRestore", "Cannot discard restore staging", error); }
+        try { discardStaging(); }
+        catch (Exception error) { android.util.Log.w("FolioleBackupRestore", "Cannot discard restore staging", error); }
     }
 
     private synchronized void finished() { running = false; }
-    private FolioleBackupRestoreSwap swap() throws Exception {
-        String name = FolioleCompanionBridgeContractDefinitions.hostApiString(getContext(), "folderBackup", "databaseName");
-        return new FolioleBackupRestoreSwap(getContext().getDatabasePath(name + "SQLite.db"), stagingDatabase(),
-            getContext().getFilesDir(), stagingAttachments());
+    private static FolioleBackupRestoreSwap swap(Context context) throws Exception {
+        String name = FolioleCompanionBridgeContractDefinitions.hostApiString(context, "folderBackup", "databaseName");
+        return new FolioleBackupRestoreSwap(context.getDatabasePath(name + "SQLite.db"), stagingDatabase(context),
+            context.getFilesDir(), stagingAttachments(context));
     }
-    private File stagingDatabase() { return getContext().getDatabasePath(STAGING_DATABASE + "SQLite.db"); }
-    private File stagingAttachments() { return new File(new File(getContext().getFilesDir(), "restore-staging"), "attachments"); }
+    private File stagingDatabase() { return stagingDatabase(getContext()); }
+    private File stagingAttachments() { return stagingAttachments(getContext()); }
+    private static File stagingDatabase(Context context) { return context.getDatabasePath(STAGING_DATABASE + "SQLite.db"); }
+    private static File stagingAttachments(Context context) { return new File(new File(context.getFilesDir(), "restore-staging"), "attachments"); }
 }

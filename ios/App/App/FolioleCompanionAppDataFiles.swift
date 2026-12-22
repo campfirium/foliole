@@ -18,7 +18,7 @@ enum FolioleCompanionAppDataFiles {
         let manager = FileManager.default
         for name in [attachmentDirectory, attachmentDirectory + ".trash", "attachment-observations.json", "folder-database-backup.json", "SyncRequests",
                      // The library a restore set aside, and any unfinished restore reading, belong to the data being cleared.
-                     "restore-previous", "restore-previous.partial", "restore-staging"] {
+                     "restore-previous", "restore-previous.partial", "restore-staging", "restore-interrupted", "restore-commit"] {
             let file = support.appendingPathComponent(name)
             if manager.fileExists(atPath: file.path) { try manager.removeItem(at: file) }
         }

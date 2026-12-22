@@ -88,6 +88,16 @@ describe('companionBootstrap', () => {
 });
 
 describe('companionBootstrap native owner lifecycle', () => {
+  it.each(['android', 'ios'])('does not open a library on %s while a restore is unfinished', async (platform) => {
+    capacitorState.isNativePlatform.mockReturnValue(true);
+    capacitorState.getPlatform.mockReturnValue(platform);
+    loadBootstrap.mockRejectedValue(new Error('restore_swap_unfinished'));
+
+    const { loadCompanionBootstrapState } = await import('./companionBootstrap');
+    await expect(loadCompanionBootstrapState()).rejects.toThrow('restore_swap_unfinished');
+    expect(initializeDatabase).not.toHaveBeenCalled();
+  });
+
   it('reuses one owner across sync retries and foreground returns', async () => {
     capacitorState.isNativePlatform.mockReturnValue(true);
     capacitorState.getPlatform.mockReturnValue('android');

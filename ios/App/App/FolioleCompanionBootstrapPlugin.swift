@@ -100,6 +100,11 @@ public class FolioleCompanionBootstrapPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func loadBootstrap(_ call: CAPPluginCall) {
+        do { try FolioleCompanionBackupRestorePlugin.finishBeforeOpening() }
+        catch {
+            call.reject("restore_swap_unfinished", nil, error)
+            return
+        }
         call.resolve([
             "booted_at": ISO8601DateFormatter().string(from: Date()),
             "database_path": NSNull(),

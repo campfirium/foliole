@@ -166,6 +166,93 @@ public class FolioleBackupRestoreSwapTest {
         assertEquals("main-library", read(database));
     }
 
+    /** The library moved out completely and the app stopped there; nothing but the marker says so. */
+    private void stopAfterMovingTheLibraryOut(String phase) throws Exception {
+        write(new File(files, "restore-commit"), phase);
+        File previous = new File(files, "restore-previous");
+        write(new File(previous, "saved-at"), "then");
+        File slot = new File(previous, "database");
+        assertTrue(slot.mkdirs());
+        for (String suffix : new String[] { "", "-wal" }) {
+            assertTrue(new File(database.getPath() + suffix).renameTo(new File(slot, database.getName() + suffix)));
+        }
+        for (String name : new String[] { "attachments", "folder-database-backup.json" }) {
+            assertTrue(new File(files, name).renameTo(new File(previous, name)));
+        }
+    }
+
+    /** What the app leaves behind when it opens a library while the real one is set aside. */
+    private void openAnEmptyLibrary() throws Exception {
+        write(database, "stray-library");
+        write(new File(databases, "foliole-companionSQLite.db-wal"), "stray-wal");
+        write(new File(files, "attachments/stray.png"), "stray-image");
+    }
+
+    private void assertStrayKept() throws Exception {
+        File kept = new File(files, "restore-interrupted");
+        assertEquals("stray-library", read(new File(kept, "1/foliole-companionSQLite.db")));
+        assertEquals("stray-wal", read(new File(kept, "1/foliole-companionSQLite.db-wal")));
+        assertEquals("stray-image", read(new File(kept, "2/attachments/stray.png")));
+    }
+
+    @Test public void finishesWithoutWritingOnceTheLibraryHasMovedOut() throws Exception {
+        stopAfterMovingTheLibraryOut("move");
+        write(new File(files, "restore-commit.tmp/full"), "no file can be written here");
+        swap().commit("later");
+        assertSwapped();
+    }
+
+    @Test public void finishesOverALibraryCreatedDuringTheInterruption() throws Exception {
+        for (String phase : new String[] { "move", "install" }) {
+            stopAfterMovingTheLibraryOut(phase);
+            openAnEmptyLibrary();
+            swap().commit("later");
+            assertSwapped();
+            assertStrayKept();
+            deleteAll();
+            library();
+        }
+    }
+
+    @Test public void finishesWhenALibraryWasCreatedHalfwayThroughMovingOut() throws Exception {
+        write(new File(files, "restore-commit"), "move");
+        File partial = new File(files, "restore-previous.partial");
+        write(new File(partial, "saved-at"), "then");
+        File slot = new File(partial, "database");
+        assertTrue(slot.mkdirs());
+        for (String suffix : new String[] { "", "-wal" }) {
+            assertTrue(new File(database.getPath() + suffix).renameTo(new File(slot, database.getName() + suffix)));
+        }
+        assertTrue(new File(files, "attachments").renameTo(new File(partial, "attachments")));
+        openAnEmptyLibrary();
+        swap().commit("later");
+        assertSwapped();
+        assertStrayKept();
+    }
+
+    @Test public void putsTheLibraryBackWhenTheStagedOneIsGone() throws Exception {
+        stopAfterMovingTheLibraryOut("move");
+        assertTrue(staged.delete());
+        FolioleBackupRestoreStaging.deleteTree(stagedAttachments.getParentFile());
+        swap().commit("later");
+        assertEquals("spare-library", read(database));
+        assertEquals("spare-wal", read(new File(databases, "foliole-companionSQLite.db-wal")));
+        assertEquals("spare-image", read(new File(files, "attachments/spare.png")));
+        assertEquals("spare-backup-folder", read(new File(files, "folder-database-backup.json")));
+        assertFalse(swap().interrupted());
+        assertFalse(swap().hasPrevious());
+    }
+
+    @Test public void leavesTheLibraryAloneWhenTheSwapCannotBePrepared() throws Exception {
+        write(new File(files, "restore-previous.partial"), "blocks the folder");
+        try { swap().commit("now"); fail("expected restore_swap_unavailable"); }
+        catch (java.io.IOException error) { assertEquals("restore_swap_unavailable", error.getMessage()); }
+        assertFalse(swap().interrupted());
+        assertEquals("spare-library", read(database));
+        assertEquals("main-library", read(staged));
+        assertTrue(new File(files, "attachments/spare.png").isFile());
+    }
+
     private void deleteAll() throws Exception {
         FolioleBackupRestoreStaging.deleteTree(databases);
         FolioleBackupRestoreStaging.deleteTree(files);

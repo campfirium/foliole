@@ -111,6 +111,146 @@ final class FolioleBackupRestoreSwapTests: XCTestCase {
         XCTAssertEqual(try text(support.appendingPathComponent("restore-previous/database/foliole-companionSQLite.db")), "candidate")
     }
 
+    func testFinishesWithoutWritingOnceTheLibraryHasMovedOut() throws {
+        try stageCandidate()
+        try stopAfterMovingTheLibraryOut("move")
+        try write("no file can be written here", support.appendingPathComponent("restore-commit.tmp/full"))
+        try makeSwap().commit("later")
+        try assertInstalled()
+    }
+
+    func testFinishesOverALibraryCreatedDuringTheInterruption() throws {
+        for phase in ["move", "install"] {
+            try stageCandidate()
+            try stopAfterMovingTheLibraryOut(phase)
+            try openAnEmptyLibrary()
+            try makeSwap().commit("later")
+            try assertInstalled()
+            try assertStrayKept()
+            try FileManager.default.removeItem(at: root)
+            try setUpWithError()
+        }
+    }
+
+    func testFinishesWhenALibraryWasCreatedHalfwayThroughMovingOut() throws {
+        try stageCandidate()
+        try stopAfterMovingTheLibraryOut("move")
+        let previous = support.appendingPathComponent("restore-previous")
+        try FileManager.default.moveItem(at: previous.appendingPathComponent("folder-database-backup.json"),
+                                         to: support.appendingPathComponent("folder-database-backup.json"))
+        try FileManager.default.moveItem(at: previous, to: support.appendingPathComponent("restore-previous.partial"))
+        try openAnEmptyLibrary()
+        try makeSwap().commit("later")
+        try assertInstalled()
+        try assertStrayKept()
+    }
+
+    func testKeepsTheLibraryMadeAfterTheDataWasCleared() throws {
+        try stageCandidate()
+        try write("install", support.appendingPathComponent("restore-commit"))
+        try makeSwap().commit("later")
+        XCTAssertFalse(makeSwap().interrupted)
+        XCTAssertEqual(try text(database), "current")
+        XCTAssertFalse(exists(support.appendingPathComponent("restore-interrupted").path))
+    }
+
+    func testPutsBackALibraryThatNeverHadAttachments() throws {
+        try write("original", staged)
+        try FileManager.default.createDirectory(at: stagingRoot, withIntermediateDirectories: true)
+        try write("prepare", support.appendingPathComponent("restore-commit"))
+        try makeSwap().commit("later")
+        XCTAssertEqual(try text(database), "original")
+        XCTAssertTrue(makeSwap().hasPrevious)
+    }
+
+    func testReturnsTheOriginalWhenTheStagedBackupWasDiscardedMeanwhile() throws {
+        for phase in ["move", "install"] {
+            try stopAfterMovingTheLibraryOut(phase)
+            try openAnEmptyLibrary()
+            try makeSwap().commit("later")
+            XCTAssertEqual(try text(database), "current")
+            XCTAssertFalse(makeSwap().interrupted)
+        }
+        try assertStrayKept()
+    }
+
+    func testOpensTheUntouchedLibraryWhileTheOldSwapCannotStart() throws {
+        try stageCandidate()
+        try write("blocks the folder", support.appendingPathComponent("restore-previous.partial"))
+        try write("prepare", support.appendingPathComponent("restore-commit"))
+        XCTAssertThrowsError(try makeSwap().commit("later"))
+        try makeSwap().finishBeforeOpening("later")
+        XCTAssertTrue(makeSwap().interrupted)
+        XCTAssertEqual(try text(database), "current")
+    }
+
+    func testPutsTheLibraryBackWhenTheStagedOneIsGone() throws {
+        try stopAfterMovingTheLibraryOut("move")
+        try makeSwap().commit("later")
+        XCTAssertEqual(try text(database), "current")
+        XCTAssertEqual(try text(URL(fileURLWithPath: database.path + "-wal")), "current-wal")
+        XCTAssertEqual(try text(support.appendingPathComponent("attachments/current.png")), "current-file")
+        XCTAssertEqual(try text(support.appendingPathComponent("folder-database-backup.json")), "{\"current\":true}")
+        XCTAssertFalse(makeSwap().interrupted)
+        XCTAssertFalse(makeSwap().hasPrevious)
+    }
+
+    func testLeavesTheLibraryAloneWhenTheSwapCannotBePrepared() throws {
+        try stageCandidate()
+        try write("blocks the folder", support.appendingPathComponent("restore-previous.partial"))
+        XCTAssertThrowsError(try makeSwap().commit("now")) {
+            XCTAssertEqual(($0 as NSError).localizedDescription, "restore_swap_unavailable")
+        }
+        XCTAssertFalse(makeSwap().interrupted)
+        XCTAssertEqual(try text(database), "current")
+        XCTAssertEqual(try text(staged), "candidate")
+        XCTAssertEqual(try text(support.appendingPathComponent("attachments/current.png")), "current-file")
+    }
+
+    /// The library moved out completely and the app stopped there; nothing but the marker says so.
+    private func stopAfterMovingTheLibraryOut(_ phase: String) throws {
+        let previous = support.appendingPathComponent("restore-previous")
+        try write(phase, support.appendingPathComponent("restore-commit"))
+        try write("then", previous.appendingPathComponent("saved-at"))
+        let slot = previous.appendingPathComponent("database")
+        try FileManager.default.createDirectory(at: slot, withIntermediateDirectories: true)
+        for suffix in ["", "-wal"] {
+            try FileManager.default.moveItem(atPath: database.path + suffix,
+                                             toPath: slot.appendingPathComponent(database.lastPathComponent + suffix).path)
+        }
+        for name in ["attachments", "attachments.trash", "folder-database-backup.json"] {
+            try FileManager.default.moveItem(at: support.appendingPathComponent(name), to: previous.appendingPathComponent(name))
+        }
+    }
+
+    /// What the app leaves behind when it opens a library while the real one is set aside.
+    private func openAnEmptyLibrary() throws {
+        try write("stray", database)
+        try write("stray-wal", URL(fileURLWithPath: database.path + "-wal"))
+        try write("stray-file", support.appendingPathComponent("attachments/stray.png"))
+    }
+
+    private func assertInstalled() throws {
+        XCTAssertEqual(try text(database), "candidate")
+        XCTAssertFalse(exists(database.path + "-wal"))
+        XCTAssertEqual(try text(support.appendingPathComponent("attachments/new.png")), "candidate-file")
+        XCTAssertFalse(exists(support.appendingPathComponent("attachments/stray.png").path))
+        let previous = support.appendingPathComponent("restore-previous")
+        XCTAssertEqual(try text(previous.appendingPathComponent("database/foliole-companionSQLite.db")), "current")
+        XCTAssertEqual(try text(previous.appendingPathComponent("database/foliole-companionSQLite.db-wal")), "current-wal")
+        XCTAssertEqual(try text(previous.appendingPathComponent("attachments/current.png")), "current-file")
+        XCTAssertEqual(try text(previous.appendingPathComponent("folder-database-backup.json")), "{\"current\":true}")
+        XCTAssertFalse(exists(stagingRoot.path))
+        XCTAssertFalse(makeSwap().interrupted)
+    }
+
+    private func assertStrayKept() throws {
+        let kept = support.appendingPathComponent("restore-interrupted")
+        XCTAssertEqual(try text(kept.appendingPathComponent("1/foliole-companionSQLite.db")), "stray")
+        XCTAssertEqual(try text(kept.appendingPathComponent("1/foliole-companionSQLite.db-wal")), "stray-wal")
+        XCTAssertEqual(try text(kept.appendingPathComponent("2/attachments/stray.png")), "stray-file")
+    }
+
     private func stageCandidate() throws {
         try write("candidate", staged)
         try write("candidate-file", stagingRoot.appendingPathComponent("attachments/new.png"))

@@ -18,19 +18,34 @@ public final class FolioleCompanionBackupRestorePlugin: CAPPlugin, CAPBridgedPlu
     private var cancelledFlag = false
     private var lastProgress = Date.distantPast
 
+    /// One swap at a time in this process, whichever page asked for it.
+    private static let swapLock = NSLock()
+
     /// Finish an interrupted library swap before the web layer opens any database. The bridge
     /// loads registered plugins before it loads the page.
     override public func load() {
+        Self.swapLock.lock()
+        defer { Self.swapLock.unlock() }
         do {
             let swap = try FolioleBackupRestorePaths.current().swap()
             if swap.interrupted { try swap.commit(Self.now()) }
         } catch { NSLog("FolioleBackupRestore cannot finish interrupted restore: \(error.localizedDescription)") }
     }
 
+    /// Every page load asks again before it opens the library: a reload does not load plugins anew.
+    /// Throws while the library is out of its place, so no empty library is created in place of the real one.
+    static func finishBeforeOpening() throws {
+        swapLock.lock()
+        defer { swapLock.unlock() }
+        try FolioleBackupRestorePaths.current().swap().finishBeforeOpening(now())
+    }
+
     @objc func stage(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard !self.running else { call.reject("restore_already_running"); return }
             self.cancelled = false
+            do { try FolioleBackupRestorePaths.current().swap().requireFinished() }
+            catch { call.reject(error.localizedDescription); return }
             do { try self.presentPicker(call, folder: call.getString("source") != "zip") }
             catch { call.reject("restore_picker_unavailable") }
         }
@@ -78,13 +93,19 @@ public final class FolioleCompanionBackupRestorePlugin: CAPPlugin, CAPBridgedPlu
             self.running = true
             self.queue.async {
                 do {
-                    let swap = try FolioleBackupRestorePaths.current().swap()
-                    if revert { try swap.revert(Self.now()) } else { try swap.commit(Self.now()) }
+                    try Self.replaceLibrary(revert: revert)
                     call.resolve()
                 } catch { call.reject(error.localizedDescription) }
                 DispatchQueue.main.async { self.running = false }
             }
         }
+    }
+
+    private static func replaceLibrary(revert: Bool) throws {
+        swapLock.lock()
+        defer { swapLock.unlock() }
+        let swap = try FolioleBackupRestorePaths.current().swap()
+        if revert { try swap.revert(now()) } else { try swap.commit(now()) }
     }
 
     /// Reads the picked local source into a fresh staging area; runs on `queue`.
@@ -102,6 +123,7 @@ public final class FolioleCompanionBackupRestorePlugin: CAPPlugin, CAPBridgedPlu
 
     func discardStaging() throws {
         let paths = try FolioleBackupRestorePaths.current()
+        try paths.swap().requireFinished()
         try paths.staging(cancelled: { false }, progress: nil).reset()
         try FolioleBackupRestoreStaging.deleteTree(paths.stagingRoot)
     }

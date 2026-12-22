@@ -203,6 +203,11 @@ public class FolioleCompanionBootstrapPlugin extends Plugin {
 
     @PluginMethod
     public void loadBootstrap(PluginCall call) {
+        try { FolioleCompanionBackupRestorePlugin.finishBeforeOpening(getContext()); }
+        catch (Exception exception) {
+            call.reject("restore_swap_unfinished", exception);
+            return;
+        }
         try {
             FolioleCompanionBootstrapState state = new FolioleCompanionBootstrapState(
                 getContext(), Instant.now().toString(), null, false
