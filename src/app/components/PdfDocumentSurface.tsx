@@ -156,6 +156,7 @@ function renderPdfSelectionMenu(selectionState: ReturnType<typeof usePdfSelectio
       onCreateCloze={selectionState.handleCreateCloze}
       onCreateNote={selectionState.handleCreateNote}
       noteDraft={selectionState.noteDraft}
+      noteFailed={selectionState.noteFailed}
       noteOpen={selectionState.noteOpen}
       noteSaving={selectionState.noteSaving}
       setNoteDraft={selectionState.setNoteDraft}

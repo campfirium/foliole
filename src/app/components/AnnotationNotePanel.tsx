@@ -5,6 +5,7 @@ import { cn } from '../../shared/lib/utils';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { AppButton, appFloatingSurfaceClassName, appFocusSilentClassName } from '../../shared/ui';
 import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
+import { unsavedAnnotationNoteProps } from '../hooks/unsavedAnnotationNote';
 
 import { useAnnotationNotePanelPlacement } from './useAnnotationNotePanelPlacement';
 
@@ -42,6 +43,7 @@ export function AnnotationNotePanel(props: {
   onCancel: () => void;
   onChange: (value: string) => void;
   onSave: () => void;
+  savedNote?: string | null | undefined;
   saving?: boolean;
   top: number;
 }) {
@@ -55,6 +57,7 @@ export function AnnotationNotePanel(props: {
       aria-label={title}
       className={cn(appFloatingSurfaceClassName('popover'), 'fixed z-floating flex flex-col overflow-hidden p-0')}
       data-annotation-toolbar="true"
+      {...unsavedAnnotationNoteProps(props.draft, props.savedNote ?? '')}
       role="dialog"
       style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
     >

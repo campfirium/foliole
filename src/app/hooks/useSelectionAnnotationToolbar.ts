@@ -25,9 +25,12 @@ import {
 import {
   clearActiveHighlightElements,
   createSelectionToolbarDeletionHandler,
-  isEditorTarget
+  isAnnotationToolbarTarget,
+  isEditorTarget,
+  isHighlightRangeHandleTarget
 } from './selectionAnnotationToolbarLifecycle';
 import { findTextAnchorAtPosition } from './selectionHighlightToggleSupport';
+import { hasUnsavedAnnotationNote } from './unsavedAnnotationNote';
 import type { EditorContextMenuState } from './useEditorContextCommandHelpers';
 
 const ACTIVE_HIGHLIGHT_CLASS = 'cm-md-highlight-active';
@@ -35,14 +38,6 @@ const HIGHLIGHT_TARGET_SELECTOR = '.cm-md-highlight, .cm-md-highlight-overlap, .
 
 function getHighlightElement(target: EventTarget | null) {
   return target instanceof Element ? target.closest(HIGHLIGHT_TARGET_SELECTOR) : null;
-}
-
-function isAnnotationToolbarTarget(target: EventTarget | null) {
-  return target instanceof Element && target.closest('[data-annotation-toolbar="true"]') !== null;
-}
-
-function isHighlightRangeHandleTarget(target: EventTarget | null) {
-  return target instanceof Element && target.closest('[data-highlight-range-handle="true"]') !== null;
 }
 
 function isHighlightTarget(target: EventTarget | null) {
@@ -75,7 +70,7 @@ type ToolbarPointerState = { current: boolean; wholeImageHandled: boolean };
 function createAnnotationToolbarMouseDownHandler(args: SelectionAnnotationToolbarArgs, startedInToolbar: ToolbarPointerState) {
   return (event: MouseEvent | PointerEvent) => {
     startedInToolbar.wholeImageHandled = false;
-    startedInToolbar.current = isAnnotationToolbarTarget(event.target);
+    startedInToolbar.current = isAnnotationToolbarTarget(event.target) || hasUnsavedAnnotationNote();
     if (startedInToolbar.current || isHighlightRangeHandleTarget(event.target)) {
       return;
     }
@@ -205,7 +200,7 @@ function createAnnotationToolbarMouseUpHandler(args: SelectionAnnotationToolbarA
 function createWholeImageExcerptClickHandler(args: SelectionAnnotationToolbarArgs, pointerState: ToolbarPointerState) {
   return (event: MouseEvent) => {
     if (pointerState.wholeImageHandled) { pointerState.wholeImageHandled = false; return; }
-    if (!args.selectionToolbarEnabled || event.button !== 0 || args.isTrashViewOpen || !args.activeNodeId) return;
+    if (!args.selectionToolbarEnabled || event.button !== 0 || args.isTrashViewOpen || !args.activeNodeId || hasUnsavedAnnotationNote()) return;
     const target = getWholeImageExcerptTarget(event.target);
     if (!target) return;
     const surface = target.closest('.cm-md-image-surface');
@@ -220,7 +215,7 @@ function createPdfHighlightKeyDownHandler(args: SelectionAnnotationToolbarArgs) 
       return;
     }
     const target = getPdfHighlightTarget(event.target);
-    if (!target) {
+    if (!target || hasUnsavedAnnotationNote()) {
       return;
     }
     const rect = target.getBoundingClientRect();
@@ -240,7 +235,7 @@ function createPdfHighlightKeyDownHandler(args: SelectionAnnotationToolbarArgs) 
 
 export function useSelectionAnnotationToolbar(args: SelectionAnnotationToolbarArgs) {
   useEffect(() => {
-    if (args.selectionToolbarEnabled === false) {
+    if (args.selectionToolbarEnabled === false && !hasUnsavedAnnotationNote()) {
       args.setContextMenu(null);
     }
   }, [args.selectionToolbarEnabled, args.setContextMenu]);

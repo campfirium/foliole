@@ -86,6 +86,7 @@ function PdfNoteHarness() {
       }}>Draft note</button>
       <PdfSelectionContextMenu
         noteDraft={menu.noteDraft}
+        noteFailed={menu.noteFailed}
         noteOpen={menu.noteOpen}
         noteSaving={menu.noteSaving}
         onCreateCloze={menu.handleCreateCloze}

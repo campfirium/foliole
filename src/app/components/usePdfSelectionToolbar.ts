@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { MutableRefObject } from 'react';
 
+import { hasUnsavedAnnotationNote } from '../hooks/unsavedAnnotationNote';
+
 import { resolvePdfSelectionForEvent, type PdfSelectionSnapshot } from './pdfSelectionRuntime';
 import { resolvePdfSelectionToolbarPosition } from './pdfSelectionToolbarPosition';
 
@@ -13,6 +15,7 @@ interface PdfSelectionToolbarInput {
 
 function createToolbarHandlers(input: MutableRefObject<PdfSelectionToolbarInput>, surface: HTMLElement, interaction: MutableRefObject<PdfSelectionInteraction>) {
   const open = (event: MouseEvent | KeyboardEvent, selectionEvent: Event = event) => {
+    if (hasUnsavedAnnotationNote()) return;
     const snapshot = resolvePdfSelectionForEvent(surface, selectionEvent);
     if (snapshot) input.current.onOpen(snapshot, resolvePdfSelectionToolbarPosition(event));
   };
@@ -23,6 +26,7 @@ function createToolbarHandlers(input: MutableRefObject<PdfSelectionToolbarInput>
       if (event.button !== 0) return;
       blur();
       if (event.target instanceof Element && event.target.closest('[data-annotation-toolbar="true"]')) return;
+      if (hasUnsavedAnnotationNote()) return;
       if (event.target instanceof Node && surface.contains(event.target)) interaction.current = { kind: 'dragging' };
       input.current.onClose();
     },

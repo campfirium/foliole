@@ -16,6 +16,7 @@ import { resolveImageContextMenuState, type ImageContextMenuState } from '../edi
 
 import { resolveEditorRepairTableEdit, selectionFromRepairPayload } from './editorRepairTableCommand';
 import { refreshSelectionHighlight } from './selectionHighlightRefresh';
+import { hasUnsavedAnnotationNote } from './unsavedAnnotationNote';
 import { blurActiveKeyboardTarget } from './workspaceKeyboardTarget';
 
 export interface SelectionContextMenuState extends WorkspaceEditorContextMenu {
@@ -35,7 +36,11 @@ export function createSelectionCommandRunner(
 ) {
   return (onApplied: (payload: SelectionCommandPayload) => void, anchorKind: 'highlight' | 'cloze') => {
     void anchorKind;
-    const payload = args.contextMenu?.payload ?? (args.activeNodeId ? getSelectionCommandPayload(args.activeNodeId, editorRef.current) : null);
+    const livePayload = args.activeNodeId ? getSelectionCommandPayload(args.activeNodeId, editorRef.current) : null;
+    const payload = args.contextMenu?.payload ?? livePayload;
+    // A command for text selected after the note was opened must not act on the note's text or drop the note.
+    const isAnotherSelection = livePayload?.entries[0]?.locator.from !== args.contextMenu?.payload?.entries[0]?.locator.from;
+    if (livePayload && isAnotherSelection && hasUnsavedAnnotationNote()) return;
     if (!payload || !editorRef.current || payload.entries.length === 0) {
       return;
     }
@@ -56,7 +61,7 @@ export function createHandleEditorContextMenu(args: {
 }) {
   return (event: ReactMouseEvent<HTMLDivElement>) => {
     event.preventDefault();
-    if (args.isTrashViewOpen || !args.activeNodeId || !args.activeNode) {
+    if (args.isTrashViewOpen || !args.activeNodeId || !args.activeNode || hasUnsavedAnnotationNote()) {
       return;
     }
 

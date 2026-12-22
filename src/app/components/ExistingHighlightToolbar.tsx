@@ -18,6 +18,7 @@ function ExistingHighlightNotePanel(props: {
   onClosePanel: () => void;
   onDraftChange: (value: string) => void;
   onSave: () => Promise<void>;
+  savedNote: string | null | undefined;
   saving: boolean;
   top: number;
 }) {
@@ -29,6 +30,7 @@ function ExistingHighlightNotePanel(props: {
       onCancel={props.onClosePanel}
       onChange={props.onDraftChange}
       onSave={() => void props.onSave()}
+      savedNote={props.savedNote}
       saving={props.saving}
       top={props.top}
     />
@@ -123,6 +125,7 @@ export function ExistingHighlightToolbar(props: {
           onClosePanel={() => { setIsNoteOpen(false); noteSave.clearError(); }}
           onDraftChange={(value) => { setNoteDraft(value); noteSave.clearError(); }}
           onSave={noteSave.save}
+          savedNote={props.existingNote}
           saving={noteSave.saving}
           top={props.top + 42}
         />

@@ -7,10 +7,14 @@ import { formatHighlightCardContent } from '../../../lib/core/annotations/textAn
 import { getHighlightAnnotationPrefix } from '../../features/editor/model/highlightAnnotationPrefixSetting';
 import type { PdfSelectionLocator } from '../../features/nodes/model/nodeTypes';
 import { cn } from '../../shared/lib/utils';
+import { getStoredAppLocale } from '../../shared/localization/appLanguage';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
+import { translate } from '../../shared/localization/translations';
 import { appFloatingSurfaceClassName } from '../../shared/ui';
+import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 import { normalizeContextMenuPosition } from '../contextCommands';
+import { hasUnsavedAnnotationNote } from '../hooks/unsavedAnnotationNote';
 
 import { AnnotationNotePanel } from './AnnotationNotePanel';
 import { AnnotationToolbarButton } from './AnnotationToolbarButton';
@@ -35,9 +39,23 @@ function usePdfSelectionDocumentReset(nodeId: string | null, reset: () => void) 
   }, [nodeId]);
 }
 
+function usePdfNoteDraft() {
+  const [noteDraft, setDraft] = useState('');
+  const [noteOpen, setOpen] = useState(false);
+  const [noteFailed, setNoteFailed] = useState(false);
+  return {
+    noteDraft,
+    noteFailed,
+    noteOpen,
+    setNoteDraft: (value: string) => { setDraft(value); setNoteFailed(false); },
+    setNoteFailed,
+    setNoteOpen: (open: boolean) => { setOpen(open); setNoteFailed(false); }
+  };
+}
+
 function usePdfSelectionMenuState(nodeId: string | null) {
-  const [noteDraft, setNoteDraft] = useState('');
-  const [noteOpen, setNoteOpen] = useState(false);
+  const note = usePdfNoteDraft();
+  const { setNoteDraft, setNoteOpen } = note;
   const [selectionMenuState, setSelectionMenuState] = useState<PdfSelectionMenu | null>(null);
   const [liveSelectionOverlayLocator, setSelectionOverlayLocator] = useState<PdfSelectionLocator | undefined>(undefined);
   const selectionOverlayLocator = liveSelectionOverlayLocator ?? selectionMenuState?.locator;
@@ -70,6 +88,10 @@ function usePdfSelectionMenuState(nodeId: string | null) {
   useTrackPdfSelection(surfaceRef, preservedSelectionRef, setSelectionOverlayLocator);
   usePdfSelectionToolbar({ onClose: closeSelectionMenu, onOpen: openSelectionToolbar, surfaceRef });
   const handleContextMenu = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (hasUnsavedAnnotationNote()) {
+      event.preventDefault();
+      return;
+    }
     const fallbackSelection = resolveContextMenuSelection(surfaceRef.current, preservedSelectionRef.current);
     if (!fallbackSelection?.selectionText) {
       setSelectionMenuState(null);
@@ -81,16 +103,13 @@ function usePdfSelectionMenuState(nodeId: string | null) {
     openSelectionToolbar(fallbackSelection, position);
   };
   return {
+    ...note,
     closeSelectionMenu,
     handleContextMenu,
-    noteDraft,
-    noteOpen,
     openSelectionToolbar,
     preservedSelectionRef,
     selectionMenuState,
     selectionOverlayLocator,
-    setNoteDraft,
-    setNoteOpen,
     surfaceRef
   };
 }
@@ -101,37 +120,30 @@ function usePdfSelectionAnnotationActions(args: { menu: ReturnType<typeof usePdf
   const { menu } = args;
   const savingRef = useRef(false);
   const [noteSaving, setNoteSaving] = useState(false);
-  const finishCreation = (created: boolean) => {
+  const finishCreation = (kind: PdfSelectionAnnotationKind, created: boolean) => {
     if (created) {
       window.getSelection()?.removeAllRanges();
       menu.preservedSelectionRef.current = null;
+      menu.closeSelectionMenu();
+    } else if (kind === 'note') menu.setNoteFailed(true);
+    else showAppRuntimeNotice(translate(getStoredAppLocale(), 'desktop.annotation.saveFailed'));
+  };
+  const createAnnotation = async (kind: PdfSelectionAnnotationKind, nodeId: string, selection: Pick<PdfSelectionSnapshot, 'locator' | 'selectionText'>, note: string) => {
+    if (kind === 'highlight') return await args.onCreateHighlightFromSelection?.(selection.selectionText, selection.locator) ?? false;
+    const id = `pdf-${crypto.randomUUID()}`;
+    if (kind === 'cloze') {
+      return Boolean(await createCloze(nodeId, '[...]', selection.selectionText, id, { id, kind, locator: selection.locator }));
     }
-    if (created) menu.closeSelectionMenu();
+    const content = formatHighlightCardContent({ note, notePrefix: getHighlightAnnotationPrefix(), text: selection.selectionText });
+    return Boolean(await createHighlight(nodeId, content, id, { id, kind: 'highlight', locator: selection.locator }));
   };
   const applySelectionAnnotation = async (kind: PdfSelectionAnnotationKind, note = '') => {
     const selection = menu.selectionMenuState ?? resolveContextMenuSelection(menu.surfaceRef.current, menu.preservedSelectionRef.current);
     if (!selection?.selectionText || !args.nodeId || savingRef.current) return false;
     savingRef.current = true;
     if (kind === 'note') setNoteSaving(true);
-    const anchorId = `pdf-${crypto.randomUUID()}`;
-    const anchorLink = {
-      id: anchorId,
-      kind: kind === 'cloze' ? ('cloze' as const) : ('highlight' as const),
-      locator: selection.locator
-    };
     try {
-      if (kind === 'highlight') {
-        finishCreation(await args.onCreateHighlightFromSelection?.(selection.selectionText, selection.locator) ?? false);
-      } else if (kind === 'cloze') {
-        finishCreation(Boolean(await createCloze(args.nodeId, '[...]', selection.selectionText, anchorId, anchorLink)));
-      } else {
-        const content = formatHighlightCardContent({
-          note,
-          notePrefix: getHighlightAnnotationPrefix(),
-          text: selection.selectionText
-        });
-        finishCreation(Boolean(await createHighlight(args.nodeId, content, anchorId, anchorLink)));
-      }
+      finishCreation(kind, await createAnnotation(kind, args.nodeId, selection, note).catch(() => false));
       return true;
     } finally {
       savingRef.current = false;
@@ -140,6 +152,7 @@ function usePdfSelectionAnnotationActions(args: { menu: ReturnType<typeof usePdf
   };
   const requestAnnotation = (kind: PdfSelectionAnnotationKind) => {
     const selection = resolvePdfSelectionSnapshot(menu.surfaceRef.current) ?? menu.selectionMenuState;
+    if (hasUnsavedAnnotationNote()) return true;
     if (selection) {
       menu.openSelectionToolbar(selection, normalizeContextMenuPosition(window.innerWidth / 2, window.innerHeight / 3));
       if (kind === 'note') menu.setNoteOpen(true);
@@ -171,6 +184,7 @@ export function PdfSelectionContextMenu({
   onCreateCloze,
   onCreateNote,
   noteDraft,
+  noteFailed,
   noteOpen,
   noteSaving,
   setNoteDraft,
@@ -181,6 +195,7 @@ export function PdfSelectionContextMenu({
   onCreateCloze: () => void;
   onCreateNote: () => void;
   noteDraft: string;
+  noteFailed: boolean;
   noteOpen: boolean;
   noteSaving: boolean;
   setNoteDraft: (value: string) => void;
@@ -210,6 +225,7 @@ export function PdfSelectionContextMenu({
       {noteOpen ? (
         <AnnotationNotePanel
           draft={noteDraft}
+          error={noteFailed ? t('desktop.annotation.saveFailed') : null}
           left={state.left}
           onCancel={() => setNoteOpen(false)}
           onChange={setNoteDraft}

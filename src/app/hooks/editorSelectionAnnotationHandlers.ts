@@ -9,6 +9,7 @@ import { createOpenSelectionNotePanel } from './editorSelectionNotePanelCommand'
 import {
   createToggleSelectionHighlightFromPayloadHandler
 } from './selectionHighlightToggle';
+import { hasUnsavedAnnotationNote } from './unsavedAnnotationNote';
 import type { EditorContextMenuState } from './useEditorContextCommandHelpers';
 
 export function createSelectionAnnotationHandlers(args: {
@@ -35,7 +36,7 @@ export function createSelectionAnnotationHandlers(args: {
     trashedNodeIds: args.trashedNodeIds
   });
   return {
-    handleOpenSelectionNote: () => canCreateSelectionAnnotation(args.activeNodeId ? args.nodesById[args.activeNodeId] : null) && createOpenSelectionNotePanel({
+    handleOpenSelectionNote: () => !hasUnsavedAnnotationNote() && canCreateSelectionAnnotation(args.activeNodeId ? args.nodesById[args.activeNodeId] : null) && createOpenSelectionNotePanel({
       activeNodeId: args.activeNodeId,
       editorRef: args.editorRef,
       nodesById: args.nodesById,
