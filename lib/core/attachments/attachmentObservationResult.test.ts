@@ -39,7 +39,8 @@ function fixture(automatic = false) {
     withStableRevision: async (_, action) => action(),
     move: async (key, trash) => fs.renameSync(path.join(root, trash ? 'active' : 'trash', key),
       path.join(root, trash ? 'trash' : 'active', key)),
-    removeTrash: async key => fs.unlinkSync(path.join(root, 'trash', key))
+    removeTrash: async key => fs.unlinkSync(path.join(root, 'trash', key)),
+    idlePartials: async () => [], removeIdlePartial: async () => {}
   };
   return { port, write, inventories, state: () => state };
 }
