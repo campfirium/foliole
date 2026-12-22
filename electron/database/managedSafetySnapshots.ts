@@ -1,4 +1,4 @@
-import { promises as fs, rmSync } from 'node:fs';
+import { mkdirSync, promises as fs, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -15,6 +15,7 @@ import {
   createInternalDatabaseSnapshotWithBackup,
   type InternalDatabaseSnapshotResult
 } from './internalSnapshots.js';
+import { describeUpgradeBackupFailure, resolveUpgradeBackupOverride } from './upgradeBackupLocation.js';
 
 const require = createRequire(import.meta.url);
 const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
@@ -50,7 +51,8 @@ export async function createManagedSafetySnapshotWithBackup(
 }
 
 export function createManagedSafetySnapshotForMigration(options: SafetySnapshotOptions) {
-  const normalizedOptions = withStableSnapshotTimestamp(options);
+  const destinationDirectory = resolveUpgradeBackupOverride();
+  const normalizedOptions = withStableSnapshotTimestamp({ ...options, ...(destinationDirectory ? { destinationDirectory } : {}) });
   const protection = protectSnapshotPaths(normalizedOptions);
   try {
     const snapshot = createInternalDatabaseSnapshot(normalizedOptions);
@@ -60,7 +62,7 @@ export function createManagedSafetySnapshotForMigration(options: SafetySnapshotO
     // The path was free when it was reserved, so whatever is there is this unfinished copy.
     removeUnusedSnapshot(protection.currentPath);
     protection.release();
-    throw error;
+    throw describeUpgradeBackupFailure(error);
   }
 }
 
@@ -81,8 +83,11 @@ function removeUnusedSnapshot(filePath: string) {
 
 /** Reserve a pre-migration snapshot that the upgrade worker writes and verifies off the main thread. */
 export function reserveManagedMigrationSnapshot(sourcePath: string) {
-  const options = { now: new Date(), reason: 'pre-migration' as const, sourcePath };
-  ensureManagedBackupDirectory();
+  const destinationDirectory = resolveUpgradeBackupOverride();
+  const options = { now: new Date(), reason: 'pre-migration' as const, sourcePath,
+    ...(destinationDirectory ? { destinationDirectory } : {}) };
+  if (destinationDirectory) mkdirSync(destinationDirectory, { recursive: true });
+  else ensureManagedBackupDirectory();
   const protection = protectSnapshotPaths(options);
   const snapshot = { destinationPath: protection.currentPath, reason: options.reason, sourcePath: path.resolve(sourcePath) };
   return { destinationPath: snapshot.destinationPath, protection,

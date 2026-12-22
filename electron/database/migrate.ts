@@ -26,9 +26,8 @@ import { clearRetiredEditorOperationHistory } from './editorOperationHistory.js'
 import { migrateDesktopHostProfile } from './hostProfile.js';
 import {
   isDatabaseCorruptionError,
-  moveDatabaseToPreRebuildSnapshot,
-  recoverCorruptedDatabase,
-  verifyDatabaseIntegrity
+  LibraryFileDamagedError,
+  moveDatabaseToPreRebuildSnapshot
 } from './integrity.js';
 import { captureLegacyAttachmentTargets } from './legacyAttachmentReferenceMigration.js';
 import { runWithPreMigrationSnapshot } from './preMigrationSnapshot.js';
@@ -38,7 +37,7 @@ import { cleanAbandonedRequestSyncFiles } from './requestSyncTemporaryCleanup.js
 import { removeRetiredExternalSearchCache } from './retiredExternalSearchCache.js';
 import { resolveRuntimeDataPaths } from './runtimeDataPaths.js';
 import { rebindStartupMemberIdentity } from './startupMemberIdentity.js';
-import { loadUnfinishedBackupRestore } from './unfinishedBackupRestore.js';
+import { canRebindMemberIdentity } from './unfinishedBackupRestore.js';
 import { seedInitialWorkspace } from './workspaceBootstrap.js';
 
 export { DATABASE_SCHEMA_VERSION, initializeDatabaseSchema } from '../../lib/core/database/migrations.js';
@@ -105,8 +104,7 @@ function initializeSchemaWorkspaceAndSearch(
   const attachmentTargets = captureLegacyAttachmentTargets(connection);
   const initializedConnection = initializeDatabaseConnection(connection, {
     beforeVersionCommit: () => {
-      // An interrupted restore still holds the backup's identity; finishing it puts this device's own back.
-      const rebound = rebindMemberIdentity && !loadUnfinishedBackupRestore(connection.driver) ? rebindStartupMemberIdentity(connection.driver, connection.dbPath) : null;
+      const rebound = rebindMemberIdentity && canRebindMemberIdentity(connection.driver) ? rebindStartupMemberIdentity(connection.driver, connection.dbPath) : null;
       bindParentOrderWriter(connection.driver, loadDesktopLibraryWriterBinding(connection.dbPath));
       migrateDesktopHostProfile(connection, currentHostName, undefined, rebound?.previousDeviceId);
       runDesktopLibraryDataUpgrade(connection, { assetsDir: resolveRuntimeDataPaths().assetsDir,
@@ -125,38 +123,6 @@ function initializeSchemaWorkspaceAndSearch(
   });
   seedInitialWorkspace(initializedConnection);
   return deferSearchIndex ? initializedConnection : initializeWorkspaceSearchSidecar(initializedConnection);
-}
-
-function replaceCorruptedDatabase(error: Error, reportStage?: DatabaseInitStageReporter, deferSearchIndex = false) {
-  closeDatabaseConnection();
-  const recovery = recoverCorruptedDatabase(resolveDatabasePath());
-  console.error('[database] recovered corrupted sqlite database during startup', {
-    originalPath: recovery.originalPath,
-    recoveredPath: recovery.recoveredPath,
-    nextStep: 'restore from a known backup if application data is missing',
-    cause: error.message
-  });
-
-  reportStage?.('database_recovery_open_connection_start', {
-    databasePath: resolveDatabasePath()
-  });
-  const connection = openDatabaseConnection({
-    applyJournalMode: false,
-    reportFileNameMigration: (result) => reportDatabaseFileNameMigration(reportStage, result)
-  });
-  reportStage?.('database_recovery_open_connection_complete', {
-    dbPath: connection.dbPath
-  });
-  reportStage?.('database_recovery_integrity_check_start');
-  verifyDatabaseIntegrity(connection.sqlite);
-  reportStage?.('database_recovery_integrity_check_complete');
-  enableDatabaseWriteAheadLog(connection);
-  reportStage?.('database_recovery_schema_init_start');
-  const initializedConnection = initializeSchemaWorkspaceAndSearch(connection, resolveDesktopHostName(), deferSearchIndex);
-  clearRetiredEditorOperationHistory();
-  removeRetiredExternalSearchCache(connection.dbPath);
-  reportStage?.('database_recovery_schema_init_complete');
-  return initializedConnection;
 }
 
 function initializeDatabaseInternal(reportStage?: DatabaseInitStageReporter, options: { deferSearchIndex?: boolean; recovery?: 'startup' | 'fail'; rebindMemberIdentity?: boolean } = {}) {
@@ -194,12 +160,9 @@ function initializeDatabaseInternal(reportStage?: DatabaseInitStageReporter, opt
     if (isLegacyDatabaseRebuildRequiredError(error)) {
       return rebuildLegacyDevelopmentDatabase(databasePath, reportStage, options.deferSearchIndex);
     }
-    // A failed safety snapshot also reports corruption; only the library file itself may be replaced.
-    if (!corrupted || !isDatabaseFileDamaged(databasePath)) {
-      throw error;
-    }
-
-    return replaceCorruptedDatabase(error, reportStage, options.deferSearchIndex);
+    // A failed safety snapshot also reports corruption, so the library file is checked on its own.
+    if (corrupted && isDatabaseFileDamaged(databasePath)) throw new LibraryFileDamagedError(databasePath, error);
+    throw error;
   }
 }
 

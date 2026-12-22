@@ -3,7 +3,7 @@ import path from 'node:path';
 
 export type SqliteDatabase = import('better-sqlite3').Database;
 
-const SQLITE_RECOVERY_SUFFIXES = ['', '-shm', '-wal', '-journal'];
+export const SQLITE_RECOVERY_SUFFIXES = ['', '-shm', '-wal', '-journal'];
 const SQLITE_CORRUPTION_PATTERN =
   /SQLITE_CORRUPT|SQLITE_NOTADB|database disk image is malformed|file is encrypted or is not a database|file is not a database|malformed database schema|not a database/i;
 
@@ -11,6 +11,14 @@ export class DatabaseIntegrityError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'DatabaseIntegrityError';
+  }
+}
+
+/** The library file itself cannot be read. Startup stops here and never puts an empty library in its place. */
+export class LibraryFileDamagedError extends Error {
+  constructor(readonly databasePath: string, cause: unknown) {
+    super(`The library file is damaged: ${databasePath}`, { cause });
+    this.name = 'LibraryFileDamagedError';
   }
 }
 
@@ -41,14 +49,13 @@ export function recoverCorruptedDatabase(
   now = new Date()
 ): DatabaseRecoveryResult {
   const resolvedDatabasePath = path.resolve(databasePath);
-  const recoveryDir = path.join(path.dirname(resolvedDatabasePath), 'recovery');
-  const recoveredPath = path.join(recoveryDir, recoveryFileName(resolvedDatabasePath, now));
+  const recoveredPath = buildCorruptedDatabasePath(resolvedDatabasePath, now);
 
   if (!fs.existsSync(resolvedDatabasePath)) {
     throw new Error(`sqlite database does not exist: ${resolvedDatabasePath}`);
   }
 
-  fs.mkdirSync(recoveryDir, { recursive: true });
+  fs.mkdirSync(path.dirname(recoveredPath), { recursive: true });
   for (const suffix of SQLITE_RECOVERY_SUFFIXES) {
     moveIfPresent(`${resolvedDatabasePath}${suffix}`, `${recoveredPath}${suffix}`);
   }
@@ -57,6 +64,11 @@ export function recoverCorruptedDatabase(
     originalPath: resolvedDatabasePath,
     recoveredPath
   };
+}
+
+export function buildCorruptedDatabasePath(databasePath: string, now = new Date()) {
+  const resolvedDatabasePath = path.resolve(databasePath);
+  return path.join(path.dirname(resolvedDatabasePath), 'recovery', recoveryFileName(resolvedDatabasePath, now));
 }
 
 export function moveDatabaseToPreRebuildSnapshot(

@@ -9,10 +9,12 @@ const UNFINISHED_KEY = 'backup_restore_unfinished';
 
 /** Everything the replaced library knew that the restored one still needs before it can be used. */
 export interface BackupRestoreCompletion {
-  backupSettings: NativeBackupSettings;
+  /** Null when the replaced library was too damaged to read them; the backup's own then stay. */
+  backupSettings: NativeBackupSettings | null;
   convertImages: boolean;
   restoredAt: string;
-  selection: Awaited<ReturnType<typeof selectBackupRestoreSync>>;
+  /** Null when a damaged library was replaced: the backup's own group is kept, with sync paused. */
+  selection: Awaited<ReturnType<typeof selectBackupRestoreSync>> | null;
   wasLocalReadwiseOwner: boolean;
 }
 
@@ -32,6 +34,11 @@ export function markBackupRestoreUnfinished(databasePath: string, completion: Ba
 export function loadUnfinishedBackupRestore(driver: DatabaseDriver) {
   const row = driver.queryOne<{ value: string }>('SELECT value FROM settings WHERE key = ?', [UNFINISHED_KEY]);
   return row ? JSON.parse(row.value) as BackupRestoreCompletion : null;
+}
+
+/** An interrupted restore still holds the backup's identity; when a selection was saved, finishing it puts this device's own back. */
+export function canRebindMemberIdentity(driver: DatabaseDriver) {
+  return !loadUnfinishedBackupRestore(driver)?.selection;
 }
 
 export function clearUnfinishedBackupRestore(driver: DatabaseDriver) {

@@ -23,6 +23,7 @@ import { resolveInternalDatabaseSnapshotDirectory } from './internalSnapshots.js
 import { waitForManagedSafetySnapshotSettlements } from './managedSafetySnapshots.js';
 import { DATABASE_SCHEMA_VERSION, initializeDatabase } from './migrate.js';
 import { upsertNodeSnapshot } from './nodeMutations.js';
+import { UpgradeBackupFolderError } from './upgradeBackupLocation.js';
 
 beforeEach(async () => { root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-startup-safety-')); });
 afterEach(async () => {
@@ -123,6 +124,6 @@ it('reports the backup folder itself when it cannot be used for an upgrade', () 
   closeDatabaseConnection();
   rmSync(drive, { recursive: true, force: true });
   writeFileSync(drive, 'not a folder');
-  expect(startup).toThrow('failed to create pre-migration snapshot');
+  expect(startup).toThrow(UpgradeBackupFolderError);
   expect(keptTitle()).toBe('Kept topic');
 });

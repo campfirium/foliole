@@ -9,7 +9,11 @@ import { initializeDatabase } from './migrate.js';
 import { convertRestoredLibraryDataImages } from './restoredLibraryDataImages.js';
 import { rebuildRestoredLibrarySearchIndex } from './restoredLibrarySearchIndex.js';
 import { startSearchAliasMirror } from './searchAliasMirror.js';
-import { finishSyncGroupBackupRestore } from './syncGroupBackupRestore.js';
+import {
+  captureBackupRestoreHostSettings,
+  captureCurrentSyncGroupForBackupRestore,
+  finishSyncGroupBackupRestore
+} from './syncGroupBackupRestore.js';
 import {
   clearUnfinishedBackupRestore,
   loadUnfinishedBackupRestore,
@@ -20,7 +24,7 @@ import {
 export async function completeRestoredLibrary(completion: BackupRestoreCompletion) {
   const restored = await finishRestoredLibrary(completion);
   await rebuildRestoredLibrarySearchIndex(restored);
-  reapplyBackupSettingsAfterRestore(completion.backupSettings);
+  if (completion.backupSettings) reapplyBackupSettingsAfterRestore(completion.backupSettings);
   await startSearchAliasMirror('restore');
   retainReadwiseOwnerAfterBackupRestore(completion.wasLocalReadwiseOwner);
   clearUnfinishedBackupRestore(restored.driver);
@@ -36,8 +40,11 @@ export async function finishInterruptedBackupRestore() {
   return true;
 }
 
-async function finishRestoredLibrary({ convertImages, restoredAt, selection }: BackupRestoreCompletion) {
+async function finishRestoredLibrary({ convertImages, restoredAt, selection: saved }: BackupRestoreCompletion) {
   const restored = initializeRestoredLibrary();
+  // Read after the upgrade, so an older backup's group is already in the current format.
+  const selection = saved ?? { snapshot: captureCurrentSyncGroupForBackupRestore(restored.driver),
+    host: captureBackupRestoreHostSettings(restored.driver), mode: 'pause' as const };
   if (selection.snapshot) finishSyncGroupBackupRestore(restored.driver, selection.snapshot, restoredAt,
     selection.mode === 'pause' ? 'pause' : 'overwrite');
   else finishLocalOnlyBackupRestore(restored.driver, selection.host);

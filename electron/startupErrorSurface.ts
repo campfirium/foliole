@@ -5,7 +5,9 @@ import { appendBootEvent } from './ipc/boot.js';
 import { resolveAppPaths } from './ipc/paths.js';
 import type { StartupRendererView } from './rendererLoader.js';
 import { recoverStartupBackupDirectory } from './startupBackupDirectoryRecovery.js';
+import { recoverStartupDamagedLibrary } from './startupDamagedLibraryRecovery.js';
 import { recoverStartupLibraryAccess } from './startupLibraryAccessRecovery.js';
+import { recoverStartupUpgradeBackup } from './startupUpgradeBackupRecovery.js';
 
 type LoadMainWindow = (window: BrowserWindow, startupView?: StartupRendererView | null) => Promise<void>;
 
@@ -56,7 +58,10 @@ export async function loadStartupErrorSurface(args: {
     }
     if (args.moduleLabel === 'Database migration') {
       try {
-        if (!await recoverStartupLibraryAccess(args.window)) await recoverStartupBackupDirectory(args.error, args.window);
+        if (await recoverStartupLibraryAccess(args.window)) return;
+        if (await recoverStartupDamagedLibrary(args.error, args.window)) return;
+        if (await recoverStartupUpgradeBackup(args.error, args.window)) return;
+        await recoverStartupBackupDirectory(args.error, args.window);
       }
       catch (error) {
         await reportStartupRuntimeServicesFailure(error, args.moduleLabel);
