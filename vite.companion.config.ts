@@ -8,6 +8,7 @@ import { mergeConfig } from 'vite';
 
 import { createCapacitorConfig } from './capacitor.config';
 import { buildSourcePlugin } from './scripts/vite/buildSource.ts';
+import { companionContentSecurityPolicyPlugin } from './scripts/vite/companionContentSecurityPolicy';
 import { companionPreviewServerPlugin } from './scripts/vite/companionPreviewServer';
 import { companionTextScaleCss } from './scripts/vite/companionTextScaleCss';
 import { createSharedViteConfig } from './vite.shared';
@@ -68,6 +69,7 @@ export default mergeConfig(
     plugins: [
       buildSourcePlugin(PROJECT_ROOT),
       companionLegacyWebViewCssPlugin(),
+      companionContentSecurityPolicyPlugin(),
       companionPreviewServerPlugin(PROJECT_ROOT),
       {
         name: 'companion-android-startup-requirement',

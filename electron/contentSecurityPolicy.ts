@@ -2,27 +2,21 @@ import type { Session } from 'electron';
 
 import { EXT_DOC_IMAGE_PROTOCOL_SCHEME } from '../lib/platform/extDocImageProtocolUrl.js';
 import { REMOTE_IMAGE_PROTOCOL_SCHEME } from '../lib/platform/remoteImageProtocolUrl.js';
+import {
+  buildRendererContentSecurityPolicy,
+  RENDERER_CONNECT_ORIGINS,
+  RENDERER_SCRIPT_DIRECTIVE
+} from '../lib/platform/rendererContentSecurityPolicy.js';
 
 const CSP_HEADER = 'Content-Security-Policy';
 const EXT_DOC_IMAGE_PROTOCOL_SOURCE = `${EXT_DOC_IMAGE_PROTOCOL_SCHEME}:`;
 const REMOTE_IMAGE_PROTOCOL_SOURCE = `${REMOTE_IMAGE_PROTOCOL_SCHEME}:`;
-const UPDATE_MANIFEST_ORIGIN = 'https://campfirium.github.io';
-const FEEDBACK_ENDPOINT_ORIGIN = 'https://feedback.foliole.app';
-const MAIN_WINDOW_CSP = [
-  "default-src 'self'",
-  "base-uri 'self'",
-  "object-src 'none'",
-  "frame-ancestors 'none'",
-  "script-src 'self' 'wasm-unsafe-eval'",
-  "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: file: foliole-asset: ${EXT_DOC_IMAGE_PROTOCOL_SOURCE} ${REMOTE_IMAGE_PROTOCOL_SOURCE}`,
-  "font-src 'self' data:",
-  `connect-src 'self' foliole-asset: ${UPDATE_MANIFEST_ORIGIN} ${FEEDBACK_ENDPOINT_ORIGIN}`,
-  "worker-src 'self' blob:",
-  "frame-src 'none'",
-  "child-src 'none'",
-  "media-src 'self' data: blob: file: foliole-asset:"
-].join('; ');
+const MAIN_WINDOW_CSP = buildRendererContentSecurityPolicy({
+  connect: `'self' foliole-asset: ${RENDERER_CONNECT_ORIGINS}`,
+  headerOnly: ["frame-ancestors 'none'"],
+  img: `'self' data: blob: file: foliole-asset: ${EXT_DOC_IMAGE_PROTOCOL_SOURCE} ${REMOTE_IMAGE_PROTOCOL_SOURCE}`,
+  media: "'self' data: blob: file: foliole-asset:"
+});
 const MAIN_WINDOW_DEV_CSP = MAIN_WINDOW_CSP
   .replace(
     "base-uri 'self'",
@@ -33,7 +27,7 @@ const MAIN_WINDOW_DEV_CSP = MAIN_WINDOW_CSP
     `img-src 'self' data: blob: file: foliole-asset: ${EXT_DOC_IMAGE_PROTOCOL_SOURCE} ${REMOTE_IMAGE_PROTOCOL_SOURCE} http://localhost:* http://127.0.0.1:*`
   )
   .replace(
-    "script-src 'self' 'wasm-unsafe-eval'",
+    RENDERER_SCRIPT_DIRECTIVE,
     "script-src 'self' 'unsafe-eval' 'unsafe-inline' http://localhost:* http://127.0.0.1:*"
   )
   .replace(
@@ -41,8 +35,8 @@ const MAIN_WINDOW_DEV_CSP = MAIN_WINDOW_CSP
     "font-src 'self' data: http://localhost:* http://127.0.0.1:*"
   )
   .replace(
-    `connect-src 'self' foliole-asset: ${UPDATE_MANIFEST_ORIGIN} ${FEEDBACK_ENDPOINT_ORIGIN}`,
-    `connect-src 'self' foliole-asset: ${UPDATE_MANIFEST_ORIGIN} ${FEEDBACK_ENDPOINT_ORIGIN} http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*`
+    `connect-src 'self' foliole-asset: ${RENDERER_CONNECT_ORIGINS}`,
+    `connect-src 'self' foliole-asset: ${RENDERER_CONNECT_ORIGINS} http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*`
   );
 
 const installedSessions = new WeakSet<Session>();
