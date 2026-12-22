@@ -17,6 +17,7 @@ import { transferRequestSyncBatch } from '../../lib/core/sync/requestSyncBatchEx
 import { exchangeRequestSyncInventory } from '../../lib/core/sync/requestSyncDatabaseExchange.js';
 import { runRequestSyncDatabaseRound } from '../../lib/core/sync/requestSyncDatabaseRound.js';
 import { applyConvergentSyncNodesWithDbPort } from '../../lib/core/sync/syncNodeConvergence.js';
+import { mutateTopicText } from '../../lib/core/sync/topicTextMutation.js';
 import * as snapshots from '../database/requestSyncReadonlySnapshot.js';
 import { textBranch } from '../database/topicTextState.testSupport.js';
 
@@ -109,7 +110,7 @@ it.each(['signature', 'encrypted-frame'] as const)('rejects unauthenticated %s w
   } finally { await f.close(); }
 });
 
-it('prepares only the adopted conflict result and never the received alternative', async () => {
+it('prepares only the adopted conflict result, and the alternative once it is chosen as the body', async () => {
   sandbox.root = path.resolve('.tmp/artifacts/T626/conflict-http');
   const f = await preparationHttpFixture(sandbox.root);
   try {
@@ -129,6 +130,12 @@ it('prepares only the adopted conflict result and never the received alternative
       .not.toContain(imageKey(9));
     expect(await f.sourceDb.query('SELECT storage_key FROM attachment_pending ORDER BY storage_key'))
       .toEqual([1, 2].map(i => ({ storage_key: imageKey(i) })));
+    const [choice] = await f.sourceDb.query<{ alternative_id: string }>(
+      "SELECT alternative_id FROM node_text_alternatives WHERE node_id = 'topic' AND status = 'available'");
+    await f.host.write(db => mutateTopicText(db, { nodeId: 'topic', alternativeId: choice!.alternative_id,
+      action: 'promoted', now: new Date().toISOString(), versionId: 'promoted', hostName: 'local' }));
+    await parseChangedAttachmentArticles(f.host, () => false);
+    expect(await f.sourceDb.query('SELECT storage_key FROM attachment_pending')).toContainEqual({ storage_key: imageKey(9) });
   } finally { await f.close(); }
 });
 
