@@ -64,7 +64,7 @@ it('persists file errors without retrying on bookkeeping, and retries on foregro
   const f = await fixture(); await backUpCompanionDatabase();
   const item = await f.publish('permission failure'); f.copy.mockRejectedValueOnce(new Error('permission revoked'));
   await setCompanionAutomaticFolderBackup(true);
-  await vi.waitFor(() => expect(f.state.errorMessage).toBe('permission revoked'));
+  await vi.waitFor(() => expect(f.state.errorMessage).toBe('attachments: permission revoked'));
   expect((await f.readWork())[0]).toMatchObject({ last_error: 'permission revoked' });
   const failedRuns = f.backup.mock.calls.length;
   await new Promise(done => setTimeout(done, 350)); expect(f.backup).toHaveBeenCalledTimes(failedRuns);
@@ -72,7 +72,7 @@ it('persists file errors without retrying on bookkeeping, and retries on foregro
   await vi.waitFor(async () => expect(await f.readWork()).toEqual([]));
   f.copy.mockRejectedValueOnce(new Error('permission revoked again'));
   await f.publish('another failed original');
-  await vi.waitFor(() => expect(f.state.errorMessage).toBe('permission revoked again'));
+  await vi.waitFor(() => expect(f.state.errorMessage).toBe('attachments: permission revoked again'));
   runtime.resume(); await vi.waitFor(async () => expect(await f.readWork()).toEqual([]));
   expect(await readFile(path.join(f.target, item.key))).toEqual(item.bytes);
   expect(await readFile(path.join(f.target, later.key))).toEqual(later.bytes);
@@ -120,7 +120,7 @@ it('shows live unfinished work while automatic backup is off and retains its err
   f.copy.mockRejectedValueOnce(new Error('provider refused copy'));
   await backUpCompanionDatabase(); f.state.errorMessage = null;
   await f.reopen();
-  expect(await getCompanionFolderBackupState()).toMatchObject({ attachmentFilesPending: 1, pendingItems: 1, errorMessage: 'provider refused copy' });
+  expect(await getCompanionFolderBackupState()).toMatchObject({ attachmentFilesPending: 1, pendingItems: 1, errorMessage: 'attachments: provider refused copy' });
 });
 
 it('disconnects after safely finishing an in-flight file, retains backups and work, then initializes a replacement folder once', async () => {

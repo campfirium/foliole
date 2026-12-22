@@ -37,7 +37,7 @@ it('persists a failed copy and its error, then resumes the same target after reo
   f.port.copyAttachment.mockRejectedValueOnce(new Error('directory permission unavailable'));
   const failed = await f.run();
   expect(failed).toMatchObject({ databaseSavedAt: 'database committed', attachmentFilesPending: 1,
-    errorMessage: 'directory permission unavailable' });
+    errorMessage: 'attachments: directory permission unavailable' });
   expect(await f.exists(item.file)).toBe(false);
   await f.reopen();
   expect(f.rows()[0]).toMatchObject({ action: 'copy', stage: 'backup', last_error: 'directory permission unavailable' });
@@ -172,7 +172,7 @@ it('records a failed key in a batch and leaves keys a cancelled native batch did
   f.port.copyAttachments.mockImplementationOnce(async () => ({ results: [
     { storageKey: keys[0]!, copied: true }, { storageKey: keys[1]!, errorMessage: 'provider refused' }] }));
   const state = await f.run();
-  expect(state).toMatchObject({ attachmentFilesCopied: 1, attachmentFilesPending: 2, errorMessage: 'provider refused' });
+  expect(state).toMatchObject({ attachmentFilesCopied: 1, attachmentFilesPending: 2, errorMessage: 'attachments: provider refused' });
   expect(f.rows()).toEqual([expect.objectContaining({ storage_key: keys[1], last_error: 'provider refused' }),
     expect.objectContaining({ storage_key: keys[2], last_error: null })]);
 });

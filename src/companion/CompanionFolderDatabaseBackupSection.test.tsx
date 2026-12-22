@@ -24,24 +24,25 @@ beforeEach(() => {
 
 it('shows the last unfinished attachment result without presenting it as a complete backup', async () => {
   Object.assign(fixture.state, { phase: 'pending', databaseSavedAt: '2026-11-04T07:55:00Z',
-    attachmentFilesPending: 2, errorMessage: 'Directory permission unavailable.' });
+    attachmentFilesPending: 2, errorMessage: 'attachments: Directory permission unavailable.' });
   const view = render(<CompanionFolderDatabaseBackupSection />);
-  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Backup failed'));
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Attachment copy failed'));
   expect(screen.queryByText('All backed up')).not.toBeInTheDocument();
-  expect(screen.getByRole('status')).toHaveTextContent('Directory permission unavailable.');
+  expect(screen.getByRole('status')).toHaveTextContent("The backup folder can't be used (folder_backup_folder_unavailable)");
   expect(screen.getByRole('alert')).toHaveTextContent('Choose the backup folder again.');
   fireEvent.click(screen.getByRole('button', { name: 'Choose again…' }));
   await waitFor(() => expect(fixture.request).toHaveBeenCalledWith(true));
   view.unmount();
 });
 it.each([
-  ['Backup interrupted. Use Back up now to retry.', 'pending'],
-  ['confirm write refused', 'failed']
-] as const)('retries the same folder after a backup-stage error: %s', async (errorMessage, phase) => {
+  ['Backup interrupted. Use Back up now to retry.', 'pending', 'Backup failed: The backup was interrupted (folder_backup_interrupted)'],
+  ['confirm write refused', 'failed', 'Library backup failed: Try backing up again (folder_backup_failed)']
+] as const)('retries the same folder after a backup-stage error: %s', async (errorMessage, phase, shown) => {
   Object.assign(fixture.state, { phase, databaseSavedAt: '2026-11-04T07:55:00Z', attachmentFilesPending: 2, errorMessage });
   fixture.request.mockResolvedValue({ state: { ...fixture.state, phase: 'saved', errorMessage: null, pendingItems: 0, attachmentFilesPending: 0 } });
   const view = render(<CompanionFolderDatabaseBackupSection />);
-  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(errorMessage));
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(shown));
+  expect(screen.getByRole('status')).not.toHaveTextContent(errorMessage);
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Choose again…' })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
@@ -197,4 +198,19 @@ it('offers to replace a backup this library does not own instead of only asking 
   await waitFor(() => expect(fixture.request).toHaveBeenLastCalledWith(false, { replaceExisting: true }));
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('All backed up'));
   view.unmount();
+});
+
+it.each([
+  ['cannot write /storage/emulated/0/Private/Foliole.sqlite: No space left on device',
+    'Library backup failed: Not enough storage space (folder_backup_no_space)'],
+  ['attachments: /private/var/mobile/Private/Attachments/a.pdf could not be copied',
+    'Attachment copy failed: Try backing up again (folder_backup_failed)']
+])('names the failed step without the native message, also after reopening: %s', async (errorMessage, shown) => {
+  Object.assign(fixture.state, { phase: 'failed', errorMessage });
+  for (let opening = 0; opening < 2; opening += 1) {
+    const view = render(<CompanionFolderDatabaseBackupSection />);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(shown));
+    expect(document.body.textContent).not.toMatch(/Private|sqlite|\.pdf|cannot write|could not be copied/);
+    view.unmount();
+  }
 });

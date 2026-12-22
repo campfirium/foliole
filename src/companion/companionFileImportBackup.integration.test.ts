@@ -143,7 +143,7 @@ it('leaves a successful local import intact when its later backup fails, and ret
   expect(await importFile('pdf')).toHaveProperty('nodeId');
   const [key] = await sourceFiles();
   port.copyAttachment.mockRejectedValueOnce(new Error('Backup directory permission unavailable'));
-  expect(await runBackup()).toMatchObject({ attachmentFilesPending: 1, errorMessage: 'Backup directory permission unavailable' });
+  expect(await runBackup()).toMatchObject({ attachmentFilesPending: 1, errorMessage: 'attachments: Backup directory permission unavailable' });
   await expect(access(path.join(target, key!))).rejects.toThrow();
   expect(library.database.prepare('SELECT count(*) AS count FROM import_runs').get()).toEqual({ count: 1 });
   await reopenSearchLibrary(library.root, '2026-11-04T12:01:00Z');

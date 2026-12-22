@@ -104,18 +104,18 @@ const exits: Exit[] = [
   { name: 'an attachment copy fails', arrange: async round => {
     await round.f.receive('refused');
     round.f.port.copyAttachment.mockRejectedValueOnce(new Error('provider refused copy'));
-  }, phase: 'failed', error: 'provider refused copy', savedAt: 'commit 1' },
+  }, phase: 'failed', error: 'attachments: provider refused copy', savedAt: 'commit 1' },
   { name: 'folder permission is lost during attachments', arrange: async round => {
     await round.f.receive('unreachable');
     round.f.port.copyAttachments.mockRejectedValueOnce(new Error('Permission Denial: backup folder'));
-  }, phase: 'failed', error: 'Permission Denial: backup folder', savedAt: 'commit 1' },
+  }, phase: 'failed', error: 'attachments: Permission Denial: backup folder', savedAt: 'commit 1' },
   { name: 'the native finish fails on its own', arrange: round => {
     round.finishAttachments.mockImplementationOnce(async () => { round.fail('Backup folder changed.'); throw new Error('Backup folder changed.'); });
   }, phase: 'failed', error: 'Backup folder changed.', savedAt: 'commit 1' },
   { name: 'native work is cancelled with the owner', arrange: async round => {
     await round.f.receive('cancelled');
     round.f.port.copyAttachments.mockImplementationOnce(async () => ({ results: [] }));
-  }, phase: 'failed', error: 'Backup cancelled.', savedAt: 'commit 1' },
+  }, phase: 'failed', error: 'attachments: Backup cancelled.', savedAt: 'commit 1' },
   { name: 'automatic backup is turned off mid-round', arrange: async round => { await round.f.receive('left for later'); },
     run: () => { const stop = new AbortController(); stop.abort();
       return backUpCompanionDatabase(false, { automatic: true, continueWork: () => true, stopped: stop.signal }); },

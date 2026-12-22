@@ -4,6 +4,8 @@ import type { DbPort } from '../../../../../lib/core/sync/dbPort';
 import { COMPANION_FOLDER_ATTACHMENT_COPY_BATCH, type CompanionFolderAttachmentCopyResult,
   type CompanionFolderBackupPort } from '../../../../../lib/platform/companionFolderBackupContract';
 
+import { markCompanionFolderAttachmentFailure } from './companionFolderBackupFailure';
+
 interface Source {
   write<T>(execute: (db: DbPort) => Promise<T>): Promise<T>;
   inventory(): Promise<{ files?: { storageKey: string; sizeBytes: number }[] }>;
@@ -68,7 +70,10 @@ export async function consumeCompanionFolderAttachmentWork(port: CompanionFolder
     }
     pending = await source.write(db => countFolderAttachmentWork(db, input.profile));
   } catch (error) { errorMessage = message(error); }
-  return port.finishAttachments({ requestId: input.requestId, copied, pending, errorMessage });
+  try {
+    return await port.finishAttachments({ requestId: input.requestId, copied, pending,
+      errorMessage: errorMessage && markCompanionFolderAttachmentFailure(errorMessage) });
+  } catch (error) { throw new Error(markCompanionFolderAttachmentFailure(message(error)), { cause: error }); }
 }
 
 /** Copies one batch natively, then records its outcomes with one confirmation and one failure write.

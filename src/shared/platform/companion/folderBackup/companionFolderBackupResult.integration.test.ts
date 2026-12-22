@@ -92,7 +92,7 @@ it.each([false, true])('rebuilds a removed attachment directory (inventory fails
   expect(await f.exists(path.join(f.backup, 'Foliole.sqlite'))).toBe(true);
   if (failInventory) {
     f.inventory.mockRejectedValueOnce(new Error('source inventory unavailable'));
-    expect((await backUpCompanionDatabase()).state).toMatchObject({ phase: 'failed', errorMessage: 'source inventory unavailable' });
+    expect((await backUpCompanionDatabase()).state).toMatchObject({ phase: 'failed', errorMessage: 'attachments: source inventory unavailable' });
     expect(await f.exists(f.target)).toBe(false);
     await f.reopen();
   }
