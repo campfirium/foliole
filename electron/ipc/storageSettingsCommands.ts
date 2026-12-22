@@ -7,6 +7,7 @@ import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { resolveAttachmentAssetsDir } from '../attachments/resourceResolver.js';
 import { requestAutomaticBackupReconcile } from '../automaticBackupScheduler.js';
 import { loadBackupSettings, saveBackupSettings } from '../database/backupSettings.js';
+import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadReadwiseHostAssignment } from '../database/readwiseHostAssignment.js';
 import { ensureSearchAliasFile, searchAliasMirrorStatus, startSearchAliasMirror } from '../database/searchAliasMirror.js';
 import { restoreSourceDispositions } from '../database/sourceDispositionRestore.js';
@@ -152,7 +153,7 @@ async function handleReadwiseHostCommand(command: string, args: Record<string, u
     return selectReadwiseImportDevice(asString(args.device_id, 'device_id'));
   if (command === NATIVE_COMMANDS.activateReadwiseOnThisHost) {
     const result = await activateReadwiseWithHandoff();
-    refreshReadwiseApiScheduler();
+    await refreshReadwiseApiScheduler();
     return result;
   }
   if (command === NATIVE_COMMANDS.loadReadwiseApiConnection) return loadReadwiseApiConnection();
@@ -163,10 +164,10 @@ async function handleReadwiseHostCommand(command: string, args: Record<string, u
       args.connection_intent === 'migration' ? 'migration' : 'normal'
     );
     if (result.status === 'connected' && args.connection_intent !== 'migration' &&
-        loadReadwiseHostAssignment().legacy_unassigned) {
+        (await runWithDatabaseConnectionOwner(loadReadwiseHostAssignment)).legacy_unassigned) {
       await activateReadwiseWithHandoff();
     }
-    refreshReadwiseApiScheduler();
+    await refreshReadwiseApiScheduler();
     return result;
   }
   if (command === NATIVE_COMMANDS.disconnectReadwiseApi) {

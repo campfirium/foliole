@@ -16,7 +16,7 @@ export async function handleReadwiseCutoverCommand(command: string, window: Brow
   });
   if (result.status === 'completed') {
     await refreshKeepImportMonitorFromSettings();
-    refreshReadwiseApiScheduler();
+    await refreshReadwiseApiScheduler();
     notifyWorkspaceContentChanged();
   }
   return result;

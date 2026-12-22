@@ -10,6 +10,7 @@ import type {
   NativeReadwiseApiConnectionResult,
   NativeReadwiseConnectionIntent
 } from '../../lib/platform/nativeReadwiseApiConnectionContract.js';
+import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadReadwiseHostAssignment } from '../database/readwiseHostAssignment.js';
 import {
   createReadwiseRemoteSource,
@@ -80,6 +81,11 @@ export function loadReadwiseApiConnection() {
   return toPublicReadwiseApiConnection();
 }
 
+/** The connect command runs outside the database owner, so each of its database steps waits its turn. */
+function resultWhenFree(status: NativeReadwiseApiConnectionResult['status'], retryAfter?: number) {
+  return runWithDatabaseConnectionOwner(() => result(status, retryAfter));
+}
+
 function canPrepareLocalConnection() {
   const assignment = loadReadwiseHostAssignment();
   return assignment.is_active || assignment.legacy_unassigned || Boolean(loadReadwiseRemoteSource());
@@ -89,33 +95,42 @@ export async function connectReadwiseApiFromClipboard(
   dependencies: ConnectionDependencies = {},
   connectionIntent: NativeReadwiseConnectionIntent = 'normal'
 ): Promise<NativeReadwiseApiConnectionResult> {
-  if (!canPrepareLocalConnection()) return result('not_active_host');
-  const settings = loadStoredReadwiseHostSettings();
-  if (loadReadwiseSourceModeState().mode !== 'api' && connectionIntent !== 'migration') {
-    return result('source_mode_mismatch');
-  }
+  const start = await runWithDatabaseConnectionOwner(() => {
+    if (!canPrepareLocalConnection()) return { blocked: result('not_active_host') };
+    const settings = loadStoredReadwiseHostSettings();
+    if (loadReadwiseSourceModeState().mode !== 'api' && connectionIntent !== 'migration') {
+      return { blocked: result('source_mode_mismatch') };
+    }
+    return { settings };
+  });
+  if ('blocked' in start) return start.blocked;
+  const { settings } = start;
   try {
     ensureSecureStorageBackend('Readwise API token');
   } catch {
-    return result('secure_storage_unavailable');
+    return resultWhenFree('secure_storage_unavailable');
   }
   const clipboardValue = await Promise.resolve(
     (dependencies.readClipboard ?? (() => clipboard.readText()))()
   );
   const token = clipboardValue.trim();
-  if (!token) return result('token_missing');
+  if (!token) return resultWhenFree('token_missing');
   let response: Response;
   try {
     response = await authenticate(token, dependencies.fetchImpl ?? fetch);
   } catch {
-    return result('connection_failed');
+    return resultWhenFree('connection_failed');
   }
   if (response.status === 401 || response.status === 403) {
-    saveReconnectRequired(settings);
-    return result('reconnect_required');
+    await runWithDatabaseConnectionOwner(() => saveReconnectRequired(settings));
+    return resultWhenFree('reconnect_required');
   }
-  if (response.status === 429) return result('rate_limited', retryAfterSeconds(response));
-  if (response.status !== 204) return result('connection_failed');
+  if (response.status === 429) return resultWhenFree('rate_limited', retryAfterSeconds(response));
+  if (response.status !== 204) return resultWhenFree('connection_failed');
+  return runWithDatabaseConnectionOwner(() => storeConnection(settings, token));
+}
+
+function storeConnection(settings: ReadwiseHostSettings, token: string) {
   const remoteSource = loadReadwiseRemoteSource() ? undefined : createReadwiseRemoteSource();
   const secretRef = settings.apiConnection.secretRef ?? `readwise-api-${randomUUID()}.bin`;
   let previousToken: string;

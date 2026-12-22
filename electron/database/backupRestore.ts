@@ -112,7 +112,7 @@ export async function reconcileAutomaticDatabaseBackups(now = new Date()) {
   const cadence = finestEnabledFrequency(settings);
   const databasePath = await runWithDatabaseConnectionOwner(() => openDatabaseConnection().dbPath);
   const noCleanup = { deletedCount: 0, failedCount: 0, releasedBytes: 0 };
-  const backupDirectory = ensureManagedBackupDirectory(settings);
+  const backupDirectory = await runWithDatabaseConnectionOwner(() => ensureManagedBackupDirectory(settings));
   if (!cadence) return noCleanup;
   // An earlier extra copy that never landed is retried once per reconcile, even in a finished bucket.
   await retryPendingExtraBackup().catch((error) => {
@@ -149,7 +149,7 @@ export async function createApplicationDatabaseBackup(
   await runWithDatabaseConnectionOwner(() => initializeDatabase(undefined, { recovery: 'fail' }));
   const now = new Date();
   const settings = await runWithDatabaseConnectionOwner(loadBackupSettings);
-  const backupDirectory = ensureManagedBackupDirectory(settings);
+  const backupDirectory = await runWithDatabaseConnectionOwner(() => ensureManagedBackupDirectory(settings));
   const destinationPath =
     options.destinationPath ?? buildManagedBackupPath(now, backupDirectory);
   const sourcePath = await runWithDatabaseConnectionOwner(() => openDatabaseConnection().dbPath);

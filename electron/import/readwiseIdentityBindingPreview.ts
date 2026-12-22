@@ -11,7 +11,7 @@ import type {
   NativeReadwiseIdentityBindingPreview,
   NativeReadwiseIdentityBindingResult
 } from '../../lib/platform/nativeReadwiseIdentityContract.js';
-import { openDatabaseConnection } from '../database/connection.js';
+import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadReadwiseHostAssignment } from '../database/readwiseHostAssignment.js';
 import {
   confirmReadwiseIdentityBindings,
@@ -50,19 +50,17 @@ export async function previewReadwiseIdentityBindings(options: {
   fetchImpl?: typeof fetch;
   minIntervalMs?: number;
 } = {}): Promise<NativeReadwiseIdentityBindingPreview> {
-  const blocked = readinessResult(false);
+  const { blocked, settings, remoteSource } = await loadBindingContext(false);
   if (blocked) return blocked;
-  const settings = loadStoredReadwiseHostSettings();
-  const remoteSource = loadReadwiseRemoteSource();
   if (!remoteSource || !settings.apiConnection.secretRef) return empty('connection_missing');
   try {
-    const sources = await loadReadableSources(loadReadwiseHostAssignment().current_host_name);
+    const sources = await loadReadableSourcesWhenFree();
     const artifacts = await Promise.all(sources.map(readSourceArtifact));
     const ids = [...new Set(artifacts.flatMap((item) => item.ids))];
     const evidence = await fetchReadwiseIdentityEvidence({
       ...options, ids, token: readReadwiseApiSecret(settings.apiConnection.secretRef)
     });
-    const resolved = artifacts.map((artifact) => resolveBinding(artifact, evidence));
+    const resolved = await resolveBindingsWhenFree(artifacts, evidence);
     const bindings = resolved.flatMap((item) => item.binding ? [item.binding] : []);
     const previewId = `readwise-binding-${randomUUID()}`;
     previews.set(previewId, { bindings, connectionRef: remoteSource.connectionRef, createdAt: Date.now() });
@@ -84,12 +82,10 @@ export async function prepareReadwiseIdentityBindingsForCutover(options: {
   fetchImpl?: typeof fetch;
   minIntervalMs?: number;
 } = {}): Promise<PreparedReadwiseIdentityBindings> {
-  const blocked = readinessResult(true);
+  const { blocked, settings, remoteSource } = await loadBindingContext(true);
   if (blocked) throw new Error(blocked.status);
-  const settings = loadStoredReadwiseHostSettings();
-  const remoteSource = loadReadwiseRemoteSource();
   if (!remoteSource || !settings.apiConnection.secretRef) throw new Error('connection_missing');
-  const sources = await loadReadableSources(loadReadwiseHostAssignment().current_host_name);
+  const sources = await loadReadableSourcesWhenFree();
   const artifacts = await Promise.all(sources.map(readSourceArtifact));
   const ids = [...new Set(artifacts.flatMap((item) => item.ids))];
   const evidence = await fetchReadwiseIdentityEvidence({
@@ -97,7 +93,7 @@ export async function prepareReadwiseIdentityBindingsForCutover(options: {
     ids,
     token: readReadwiseApiSecret(settings.apiConnection.secretRef)
   });
-  const resolved = artifacts.map((artifact) => resolveBinding(artifact, evidence));
+  const resolved = await resolveBindingsWhenFree(artifacts, evidence);
   return {
     bindings: resolved.flatMap((item) => item.binding ? [item.binding] : []),
     conflictCount: resolved.filter((item) => item.reason === 'conflict').length,
@@ -128,6 +124,26 @@ function readinessResult(allowFolderMode: boolean): NativeReadwiseIdentityBindin
     return empty('source_mode_mismatch');
   }
   return isStoredReadwiseApiConnectionReady() ? null : empty('connection_missing');
+}
+
+// Preview and cutover preparation run outside the database owner: each database step waits its turn.
+function loadBindingContext(allowFolderMode: boolean) {
+  return runWithDatabaseConnectionOwner(() => ({
+    blocked: readinessResult(allowFolderMode),
+    settings: loadStoredReadwiseHostSettings(),
+    remoteSource: loadReadwiseRemoteSource()
+  }));
+}
+
+function loadReadableSourcesWhenFree() {
+  return runWithDatabaseConnectionOwner(() => loadReadableSources(loadReadwiseHostAssignment().current_host_name));
+}
+
+function resolveBindingsWhenFree(
+  artifacts: Awaited<ReturnType<typeof readSourceArtifact>>[],
+  evidence: Awaited<ReturnType<typeof fetchReadwiseIdentityEvidence>>
+) {
+  return runWithDatabaseConnectionOwner(() => artifacts.map((artifact) => resolveBinding(artifact, evidence)));
 }
 
 function loadReadableSources(hostName: string) {

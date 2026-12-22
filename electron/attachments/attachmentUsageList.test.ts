@@ -4,12 +4,13 @@ import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { setImmediate } from 'node:timers/promises';
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 let mockedAppDataDir = '/tmp/foliole-attachment-list-tests';
 
-vi.mock('electron', () => ({ app: { getPath: () => mockedAppDataDir } }));
+vi.mock('electron', () => ({ app: { getPath: () => mockedAppDataDir }, shell: { openPath: async () => '' } }));
 vi.mock('../ipc/paths.js', () => ({
   resolveAppPaths: () => ({
     app_data_dir: mockedAppDataDir,
@@ -19,11 +20,12 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 
-import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
+import { closeDatabaseConnection, openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { persistAttachmentFile } from '../database/importPipelineAttachments.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { persistNodeResourceReference } from '../database/nodeResources.js';
 
+import { openAttachmentFile } from './attachmentOpenFile.js';
 import { listUsedAttachments } from './attachmentUsageList.js';
 import { resolveAttachmentStoragePath } from './resourceResolver.js';
 
@@ -75,6 +77,32 @@ beforeEach(async () => {
 afterEach(async () => {
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
+});
+
+/** Runs a call while another task holds the database, and keeps a second one queued behind the call's own turn. */
+async function whileDatabaseIsBusy<T>(call: () => Promise<T>) {
+  const holds: (() => void)[] = [];
+  const hold = () => runWithDatabaseConnectionOwner(() => new Promise<void>(resolve => { holds.push(resolve); }));
+  const first = hold();
+  const settled = Promise.resolve().then(call).then(value => ({ value }), (error: unknown) => ({ error }));
+  await setImmediate();
+  const second = hold();
+  holds[0]?.();
+  await first;
+  await setImmediate();
+  holds[1]?.();
+  await second;
+  return settled;
+}
+
+it('waits its turn to list used files instead of failing while the database is busy', async () => {
+  await expect(whileDatabaseIsBusy(() => listUsedAttachments()))
+    .resolves.toMatchObject({ value: [{ name: 'SD-P1000.pdf' }, {}, {}] });
+});
+
+it('waits its turn to open a file instead of failing while the database is busy', async () => {
+  await expect(whileDatabaseIsBusy(() => openAttachmentFile(keyOf(BOOK, 'pdf'), false)))
+    .resolves.toEqual({ value: { status: 'opened' } });
 });
 
 it('lists each file live topics use once, largest first, with every live topic path', async () => {

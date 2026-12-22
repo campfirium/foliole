@@ -37,15 +37,16 @@ function fallbackName(path: string[] | undefined, storageKey: string) {
  * Trash use is not listed, nor one whose file is not on this device.
  */
 export async function listUsedAttachments(): Promise<NativeUsedAttachment[]> {
-  const { owners, paths, records } = await runWithDatabaseConnectionOwner(() => {
+  const { assetsDir, owners, paths, records } = await runWithDatabaseConnectionOwner(() => {
     const { dbPath, sqlite } = openDatabaseConnection();
     const rows = sqlite.prepare(OWNERS_SQL).all() as { id: string; resource_references: string }[];
     const titles = new Map<string, string[]>();
     const chain = sqlite.prepare(PATHS_SQL).all(JSON.stringify(rows.map((row) => row.id))) as { start: string; title: string }[];
     for (const step of chain) titles.set(step.start, [...(titles.get(step.start) ?? []), step.title]);
-    return { owners: rows, paths: titles, records: readPdfCompressOriginalRecords(dbPath) };
+    return { assetsDir: resolveRuntimeDataPaths().assetsDir, owners: rows, paths: titles,
+      records: readPdfCompressOriginalRecords(dbPath) };
   });
-  const sizes = new Map(inventoryAttachmentDirectory(resolveRuntimeDataPaths().assetsDir)
+  const sizes = new Map(inventoryAttachmentDirectory(assetsDir)
     .map((file) => [file.storageKey, file.sizeBytes]));
   const files = new Map<string, NativeUsedAttachment>();
   for (const owner of owners) {

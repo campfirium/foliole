@@ -221,6 +221,7 @@ const scheduler = createReadwiseApiScheduler({
 });
 
 export const loadReadwiseApiScheduleStatus = scheduler.loadStatus;
-export const refreshReadwiseApiScheduler = scheduler.refresh;
+// Commands that run outside the database owner call this too, so it waits its turn.
+export const refreshReadwiseApiScheduler = () => runWithDatabaseConnectionOwner(() => scheduler.refresh());
 export const startReadwiseApiScheduler = () => runWithDatabaseConnectionOwner(() => scheduler.refresh(true));
 export const stopReadwiseApiScheduler = scheduler.stop;
