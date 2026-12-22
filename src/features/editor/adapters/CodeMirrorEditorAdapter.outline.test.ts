@@ -3,11 +3,12 @@ import { EditorView } from '@codemirror/view';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import * as outlineModel from '../model/documentOutline';
+import { OUTLINE_TYPING_PAUSE_MS } from '../model/editorOutline';
 
 import { CodeMirrorEditorAdapter } from './CodeMirrorEditorAdapter';
 
 const editors: CodeMirrorEditorAdapter[] = [];
-afterEach(() => { editors.splice(0).forEach(editor => editor.destroy()); vi.restoreAllMocks(); });
+afterEach(() => { editors.splice(0).forEach(editor => editor.destroy()); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 function createEditor(content: string) {
   const host = document.createElement('div');
@@ -68,4 +69,43 @@ it.each([
   for (const item of current) {
     expect(item.text).toBe(original.find(previous => previous.id === item.id)!.text);
   }
+});
+
+it('parses the text once after a run of typed and deleted characters while the outline is shown', () => {
+  vi.useFakeTimers();
+  const editor = createEditor('# Title\n\n## Kept\nBody');
+  const view = (editor as unknown as { view: EditorView }).view;
+  const updated = vi.fn();
+  editor.outline.subscribe(() => { updated(); editor.outline.getSnapshot(); });
+  const kept = editor.outline.getSnapshot().items.find(item => item.text === 'Kept')!;
+  const parse = vi.spyOn(outlineModel, 'extractDocumentOutline');
+  for (let index = 0; index < 20; index += 1) {
+    view.dispatch({ changes: { from: 0, insert: 'x' }, userEvent: 'input.type' });
+    editor.outline.getSnapshot();
+  }
+  for (let index = 0; index < 20; index += 1) {
+    view.dispatch({ changes: { from: 0, to: 1 }, userEvent: 'delete.backward' });
+    editor.outline.getSnapshot();
+  }
+  view.dispatch({ changes: { from: kept.from, insert: 'Well ' }, userEvent: 'input.type' });
+  expect(parse).not.toHaveBeenCalled();
+
+  vi.advanceTimersByTime(OUTLINE_TYPING_PAUSE_MS);
+  expect(parse).toHaveBeenCalledTimes(1);
+  expect(updated).toHaveBeenCalledTimes(1);
+  expect(editor.outline.getSnapshot().items.find(item => item.text === 'Well Kept')?.id).toBe(kept.id);
+});
+
+it('shows a programmatic edit at once even while typed characters are still waiting', () => {
+  vi.useFakeTimers();
+  const editor = createEditor('# Title\n\nBody');
+  const view = (editor as unknown as { view: EditorView }).view;
+  const updated = vi.fn();
+  editor.outline.subscribe(updated);
+  editor.outline.getSnapshot();
+  view.dispatch({ changes: { from: editor.getContent().length, insert: 'x' }, userEvent: 'input.type' });
+  editor.replaceRange(9, 9, '## Added\n\n');
+  expect(editor.outline.getSnapshot().items.map(item => item.text)).toEqual(['Title', 'Added']);
+  vi.advanceTimersByTime(OUTLINE_TYPING_PAUSE_MS);
+  expect(updated).toHaveBeenCalledTimes(1);
 });

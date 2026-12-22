@@ -20,11 +20,19 @@ const outlinePlugin = ViewPlugin.fromClass(class {
 
   update(update: ViewUpdate) {
     const binding = update.state.facet(outlineBinding);
-    this.source.update(update.state.doc, createOutlinePositionMapper(update), binding.getNodeId(), binding.isApplyingExternalContent());
+    this.source.update(update.state.doc, createOutlinePositionMapper(update), binding.getNodeId(), {
+      external: binding.isApplyingExternalContent(),
+      typing: isTyping(update)
+    });
   }
 
   destroy() { this.source.destroy(); }
 });
+
+function isTyping(update: ViewUpdate) {
+  return update.transactions.every(transaction => !transaction.docChanged ||
+    transaction.isUserEvent('input') || transaction.isUserEvent('delete'));
+}
 
 export function createCodeMirrorOutlineExtension(binding: OutlineBinding) {
   return [outlineBinding.of(binding), outlinePlugin];
