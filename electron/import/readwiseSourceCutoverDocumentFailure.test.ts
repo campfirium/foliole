@@ -17,7 +17,7 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 vi.mock('../database/readwiseHostAssignment.js', () => ({
-  canCurrentHostRunReadwise: (mode = 'relay') => mode === 'relay',
+  canCurrentHostRunReadwise: () => false,
   loadReadwiseHostAssignment: () => ({ current_host_name: 'This Mac', is_active: true })
 }));
 vi.mock('./readwiseApiConnectionState.js', async () => {
@@ -72,7 +72,7 @@ beforeEach(async () => {
   ensureReadwiseRemoteSource(false, '2026-09-08T00:00:00.000Z');
   openDatabaseConnection().driver.execute(
     "INSERT OR REPLACE INTO settings (key,value,updated_at) VALUES " +
-    "('readwise_source_mode','{\"mode\":\"relay\",\"version\":1}','old')"
+    "('readwise_source_mode','{\"mode\":\"off\",\"version\":1}','old')"
   );
 });
 

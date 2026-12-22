@@ -43,7 +43,7 @@ async function makeLocalOwner(app: ElectronApplication) {
     const load = (name: string) => require(pathApi.join(process.cwd(), `dist/electron/database/${name}.js`));
     return load('connection').runWithDatabaseConnectionOwner(() => {
       const group = load('syncGroupStore').loadDesktopSyncGroup();
-      load('readwiseOwnerGuard').saveReadwiseOwnerGuard({ epoch: 4, groupId: group.group_id, mode: 'relay',
+      load('readwiseOwnerGuard').saveReadwiseOwnerGuard({ epoch: 4, groupId: group.group_id,
         ownerId: group.local_device_identity_key, state: 'active', targetId: null });
       load('settingsStore').saveJsonSetting('readwise_active_host', {
         device_identity_key: group.local_device_identity_key, host_name: 'This Mac', epoch: 4, selection_source: 'chosen'

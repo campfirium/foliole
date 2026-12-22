@@ -69,7 +69,7 @@ it('keeps this device responsible after restoring its own name-only backup', asy
   saveJsonSetting('readwise_active_host', { host_name: 'This Mac' });
   const backup = await createApplicationDatabaseBackup();
   const group = loadDesktopSyncGroup()!;
-  saveReadwiseOwnerGuard({ epoch: 7, groupId: group.group_id, mode: 'relay',
+  saveReadwiseOwnerGuard({ epoch: 7, groupId: group.group_id,
     ownerId: group.local_device_identity_key, state: 'active', targetId: null });
   saveJsonSetting('readwise_active_host', { device_identity_key: group.local_device_identity_key,
     host_name: 'This Mac', epoch: 7, selection_source: 'chosen' });

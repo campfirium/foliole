@@ -69,7 +69,7 @@ it('never gives a name-only legacy owner to a matching, renamed, or duplicate me
 it('keeps the selected member responsible across duplicate names, renames, and restart', () => {
   for (const index of [0, 1] as const) onDevice(index, () => {
     saveJsonSetting('readwise_active_host', { host_name: 'Old', device_identity_key: members[0].identity_key, epoch: 1 });
-    if (index === 0) saveReadwiseOwnerGuard({ epoch: 1, groupId: 'group', mode: 'relay',
+    if (index === 0) saveReadwiseOwnerGuard({ epoch: 1, groupId: 'group',
       ownerId: members[0].identity_key, state: 'active', targetId: null });
     const scenarios: [string, string][] = [['Old', 'Old'], ['Renamed', 'Old']];
     for (const names of scenarios) {

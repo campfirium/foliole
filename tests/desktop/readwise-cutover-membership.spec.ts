@@ -66,7 +66,7 @@ async function cutover(app: ElectronApplication) {
       load('import/readwiseApiSecret').writeReadwiseApiSecret(secretRef, 'membership-fixture');
       identity.saveReadwiseConnectionState({ secretRef, state: 'connected', verifiedAt: '2026-09-15T00:00:00.000Z' }, source, '2026-09-15T00:00:00.000Z');
       const driver = connection.openDatabaseConnection().driver;
-      load('database/readwiseSourceMode').writeReadwiseSourceMode(driver, 'relay', '2026-09-15T00:00:00.000Z');
+      load('database/readwiseSourceMode').writeReadwiseSourceMode(driver, 'off', '2026-09-15T00:00:00.000Z');
       driver.execute(`INSERT INTO desktop_sources
         (source_ref,source_type,config_ref,host_name,host_platform,root_path,path_flavor,type_settings_json,created_at,updated_at)
         VALUES ('readwise:membership','readwise','membership',?,'darwin','/missing','posix','{"kind":"articles"}','2026-09-15T00:00:00.000Z','2026-09-15T00:00:00.000Z')`, [host]);

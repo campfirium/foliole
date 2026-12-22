@@ -2,11 +2,15 @@ export const READWISE_SOURCE_MODE_KEY = 'readwise_source_mode';
 export const READWISE_SOURCE_MODE_CONFLICT_KEY = 'readwise_source_mode_conflict';
 export const READWISE_SOURCE_MODE_VERSION = 1;
 
-export type ReadwiseSourceMode = 'api' | 'off' | 'relay';
+export type ReadwiseSourceMode = 'api' | 'off';
+
+/** `relay` is the retired Obsidian folder import. It stays in stored settings and reads as `off`. */
+export type StoredReadwiseSourceMode = ReadwiseSourceMode | 'relay';
 
 export interface ReadwiseSourceModeSetting {
   completion?: ReadwiseSourceModeCompletion;
   mode: ReadwiseSourceMode;
+  storedMode: StoredReadwiseSourceMode;
   version: typeof READWISE_SOURCE_MODE_VERSION;
 }
 
@@ -24,14 +28,15 @@ export interface ReadwiseSourceModeConflict {
 
 export function normalizeReadwiseSourceMode(value: unknown): ReadwiseSourceModeSetting {
   const payload = record(value);
-  if (payload.version !== READWISE_SOURCE_MODE_VERSION || !isReadwiseSourceMode(payload.mode)) {
+  if (payload.version !== READWISE_SOURCE_MODE_VERSION || !isStoredReadwiseSourceMode(payload.mode)) {
     throw new Error('readwise_source_mode_invalid');
   }
   const completion = normalizeCompletion(payload.completion);
   if (payload.mode === 'api' && !completion) throw new Error('readwise_source_mode_completion_missing');
   return {
     ...(completion ? { completion } : {}),
-    mode: payload.mode,
+    mode: payload.mode === 'api' ? 'api' : 'off',
+    storedMode: payload.mode,
     version: READWISE_SOURCE_MODE_VERSION
   };
 }
@@ -51,24 +56,11 @@ export function normalizeReadwiseSourceModeConflict(value: unknown): ReadwiseSou
   return { reasons, version: 1 };
 }
 
-export function isReadwiseSourceMode(value: unknown): value is ReadwiseSourceMode {
+function isStoredReadwiseSourceMode(value: unknown): value is StoredReadwiseSourceMode {
   return value === 'api' || value === 'off' || value === 'relay';
 }
 
-export function canResolveReadwiseSourceModeConflict(input: {
-  currentMode: ReadwiseSourceMode;
-  hasCompletion: boolean;
-  reasons: string[];
-  targetMode: ReadwiseSourceMode;
-}) {
-  return input.hasCompletion
-    && input.currentMode === 'relay'
-    && input.targetMode !== 'relay'
-    && input.reasons.length > 0
-    && input.reasons.every((reason) => reason === 'completion_conflicts_with_mode');
-}
-
-export function normalizeLegacyReadwiseSourceMode(value: unknown): ReadwiseSourceMode | null {
+export function normalizeLegacyReadwiseSourceMode(value: unknown): StoredReadwiseSourceMode | null {
   if (value === 'folder' || value === 'relay') return 'relay';
   return value === 'api' || value === 'off' ? value : null;
 }

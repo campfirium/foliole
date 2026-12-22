@@ -39,7 +39,6 @@ vi.mock('./components/WorkspaceLayoutWithReviewQueueDialog', () => ({
 }));
 vi.mock('./components/workspaceRightSidebarPanelLoaders', () => ({ prewarmWorkspaceRightSidebarPanels }));
 vi.mock('./components/useGlobalCaptureNavigation', () => ({ useGlobalCaptureNavigation: () => undefined }));
-vi.mock('./hooks/useReadwiseAutoSync', () => ({ useReadwiseAutoSync: () => undefined }));
 vi.mock('./hooks/useWorkspaceSyncAppliedRefresh', () => ({
   useWorkspaceContentChangedRefresh: () => undefined,
   useWorkspaceSyncAppliedRefresh: () => undefined

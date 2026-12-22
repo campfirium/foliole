@@ -32,12 +32,12 @@ it('runs a reopened one-time migration at startup while the durable mode remains
       nextRunAt: null, version: 2 as const
     })),
     loadSettings: vi.fn(() => ({
-      ...createDefaultImportManagerSettings(), readwiseSourceMode: 'relay' as const
+      ...createDefaultImportManagerSettings(), readwiseSourceMode: 'off' as const
     })),
     loadSource: vi.fn(() => ({
       connectionRef: 'connection', createdAt: 'created', updatedAt: 'updated', version: 1 as const
     })),
-    loadSourceMode: vi.fn(() => ({ completion: null, conflictReasons: [], mode: 'relay' as const })),
+    loadSourceMode: vi.fn(() => ({ completion: null, conflictReasons: [], mode: 'off' as const })),
     now: () => 0,
     notifyChanged: vi.fn(),
     queueRun: vi.fn(),

@@ -73,7 +73,7 @@ it('shows the dynamic import device and one switch action on another desktop', a
   expect(screen.getByText('Import device')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Readwise root folder' })).not.toBeInTheDocument();
   expect(screen.queryByText('This Mac')).not.toBeInTheDocument();
-  expect(screen.queryByText('Readwise Reader Import')).not.toBeInTheDocument();
+  expect(screen.queryByRole('radio', { name: 'API mode' })).not.toBeInTheDocument();
   expect(screen.queryByText('Both desktops must be available to switch.')).not.toBeInTheDocument();
   const switchButton = screen.getByRole('button', { name: 'Switch to this device' });
   expect(switchButton).not.toBeDisabled();
@@ -90,7 +90,7 @@ it('shows the ordinary setup before this device has an API connection', async ()
     <SettingsReadwiseReaderContent config={settings.readwiseReaderConfig} onSave={vi.fn()}
       readwiseRootPath={settings.readwiseRootPath} readwiseSources={settings.readwiseSources} />
   );
-  expect(await screen.findByText('Readwise Reader Import')).toBeInTheDocument();
+  expect(await screen.findByRole('radio', { name: 'API mode' })).toBeInTheDocument();
   expect(screen.queryByText('Import device')).not.toBeInTheDocument();
 });
 
@@ -150,7 +150,7 @@ it('hides local API controls until the switch completes', async () => {
   );
   expect(await screen.findByRole('button', { name: 'Switch to this device' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Connect Readwise' })).not.toBeInTheDocument();
-  expect(screen.queryByText('Readwise Reader Import')).not.toBeInTheDocument();
+  expect(screen.queryByRole('radio', { name: 'API mode' })).not.toBeInTheDocument();
 });
 
 it('opens the ordinary settings after switching to this device', async () => {
@@ -183,6 +183,6 @@ it('keeps the original settings page when this library is not in an active workg
     />
   );
 
-  expect(await screen.findByText('Readwise Reader Import')).toBeInTheDocument();
+  expect(await screen.findByRole('radio', { name: 'API mode' })).toBeInTheDocument();
   expect(screen.queryByText('Import device')).not.toBeInTheDocument();
 });

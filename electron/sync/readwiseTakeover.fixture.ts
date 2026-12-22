@@ -17,7 +17,7 @@ export async function runReadwiseTakeoverFixture(action: string, args: Record<st
     }
     saveJsonSetting('readwise_active_host', { device_identity_key: owner, host_name: 'Owner', epoch: 4 });
     if (owner === group.local_device_identity_key) saveReadwiseOwnerGuard({
-      epoch: 4, groupId: group.group_id, mode: 'relay', ownerId: owner, state: 'active', targetId: null
+      epoch: 4, groupId: group.group_id, ownerId: owner, state: 'active', targetId: null
     });
   } else if (action === 'readwiseTakeover') await activateReadwiseWithHandoff();
   else if (action !== 'readwiseRead') throw new Error('unknown readwise fixture action');

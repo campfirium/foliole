@@ -75,7 +75,7 @@ async function facts(app: ElectronApplication) {
     const endpoints = require(pathApi.join(process.cwd(), 'dist/electron/sync/desktopSyncGroupMemberStateSession.js'));
     return connection.runWithDatabaseConnectionOwner(() => ({
       assignment: assignment.loadReadwiseHostAssignment(),
-      canRun: assignment.canCurrentHostRunReadwise('relay'),
+      canRun: assignment.loadReadwiseHostAssignment().is_active,
       guard: guard.loadReadwiseOwnerGuard(groupId),
       peerIds: endpoints.loadDesktopSyncGroupMemberEndpoints(groupId)
         .map((peer: { peer_device_id: string }) => peer.peer_device_id),
@@ -164,21 +164,27 @@ test('hands off between independent runtimes only after the old runner drains', 
     await expect.poll(async () => (await facts(candidate!.electronApp)).peerIds.includes(OLD_ID),
       { timeout: 30_000 }).toBe(true);
     await handoffWithHeldRunner(old, candidate);
-    await old.electronApp.evaluate((_electron, oldId) => {
+    const staleOwner = await old.electronApp.evaluate((_electron, oldId) => {
       const pathApi = process.getBuiltinModule('path')!;
       const require = process.getBuiltinModule('module')!.createRequire(pathApi.join(process.cwd(), 'package.json'));
       const connection = require(pathApi.join(process.cwd(), 'dist/electron/database/connection.js'));
       const settings = require(pathApi.join(process.cwd(), 'dist/electron/database/settingsStore.js'));
-      connection.runWithDatabaseConnectionOwner(() => settings.saveJsonSetting('readwise_active_host', {
-        device_identity_key: oldId, epoch: 0, host_name: 'Old Desktop'
-      }));
+      const assignment = require(pathApi.join(process.cwd(), 'dist/electron/database/readwiseHostAssignment.js'));
+      return connection.runWithDatabaseConnectionOwner(() => {
+        settings.saveJsonSetting('readwise_active_host', {
+          device_identity_key: oldId, epoch: 0, host_name: 'Old Desktop'
+        });
+        return assignment.loadReadwiseHostAssignment();
+      });
     }, OLD_ID);
+    expect(staleOwner).toMatchObject({ active_device_identity_key: OLD_ID, is_active: false });
     await old.close();
     old = null;
     old = await launchDesktopSession({ env: oldEnv }) as DesktopSession;
     await expectWorkspaceShell(old.firstWindow);
+    // Group sync replaces the stale owner soon after the restart, sometimes before the first read.
+    await expect.poll(async () => (await facts(old!.electronApp)).assignment.active_device_identity_key).toBe(NEW_ID);
     const restoredOld = await facts(old.electronApp);
-    expect(restoredOld.assignment.active_device_identity_key).toBe(OLD_ID);
     expect(restoredOld.guard).toMatchObject({ state: 'relinquished', targetId: NEW_ID });
     expect(restoredOld.canRun).toBe(false);
     expect((await facts(candidate.electronApp)).canRun).toBe(true);

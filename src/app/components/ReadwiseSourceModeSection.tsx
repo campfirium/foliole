@@ -7,7 +7,6 @@ import {
   type ReadwiseAutoImportPolicyField,
   type ReadwiseImportDestination
 } from '../../../lib/core/import/readwiseAutoImportPolicy';
-import { canResolveReadwiseSourceModeConflict } from '../../../lib/core/import/readwiseSourceMode';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { SettingsSection, SettingsSegmentedRow } from '../../shared/ui';
 
@@ -125,12 +124,6 @@ function ReadwiseSourceSelector(props: {
 }) {
   const t = useTranslation();
   const conflictReasons = props.props.conflictReasons ?? [];
-  const canResolveConflict = canResolveReadwiseSourceModeConflict({
-    currentMode: props.state.committedMode,
-    hasCompletion: Boolean(props.props.apiMigrationCompleted),
-    reasons: conflictReasons,
-    targetMode: 'api'
-  });
   async function chooseMode(mode: ReadwiseSourceMode) {
     if (mode === props.props.mode) return;
     if (mode === 'api' && props.state.committedMode !== 'api'
@@ -161,15 +154,11 @@ function ReadwiseSourceSelector(props: {
         controlAlignment="description"
         controlFooter={footer}
         description={<>{t('desktop.readwise.source.mode.description')}<span className="mt-4 block">{t('desktop.readwise.source.description')}</span></>}
-        disabled={Boolean(conflictReasons.length && !canResolveConflict) || props.state.migrationActive}
+        disabled={conflictReasons.length > 0 || props.state.migrationActive}
         label={t('desktop.readwise.source.mode.title')}
         onChange={(value) => void chooseMode(value as ReadwiseSourceMode)}
         options={[
           { label: t('desktop.readwise.source.mode.off'), value: 'off' },
-          {
-            disabled: Boolean(props.props.apiMigrationCompleted),
-            label: t('desktop.readwise.source.mode.folder'), value: 'relay'
-          },
           { label: t('desktop.readwise.source.mode.api'), value: 'api' }
         ]}
         value={props.props.mode}

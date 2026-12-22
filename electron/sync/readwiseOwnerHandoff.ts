@@ -4,8 +4,9 @@ import { isDesktopSyncGroupPlatform } from '../../lib/platform/syncGroupPlatform
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadReadwiseHostAssignment } from '../database/readwiseHostAssignment.js';
 import { loadReadwiseOwnerGuard, saveReadwiseOwnerGuard } from '../database/readwiseOwnerGuard.js';
-import { loadReadwiseSourceModeState } from '../database/readwiseSourceMode.js';
+import { loadReadwiseCompletionId, loadReadwiseSourceModeState } from '../database/readwiseSourceMode.js';
 import { saveJsonSetting } from '../database/settingsStore.js';
+import { isAwaitingMergedGroupSettings } from '../database/syncGroupMergeState.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
 
 import { createDesktopWorkgroupPost, readDesktopWorkgroupResponse } from './desktopSyncGroupHttp.js';
@@ -27,13 +28,13 @@ let activeHandoff: { intent: ReadwiseHandoffIntent;
 
 function resumePreparedActivation(intent: ReadwiseHandoffIntent) {
   const current = snapshot();
-  if (!current.group || current.group.group_id !== intent.groupId || current.mode !== intent.mode ||
+  if (!current.group || current.group.group_id !== intent.groupId ||
       current.group.local_device_identity_key !== intent.targetId ||
       current.assignment.active_owner_epoch !== intent.epoch) return null;
   const localId = current.group.local_device_identity_key;
   const guard = loadReadwiseOwnerGuard(current.group.group_id);
   if (!guard || guard.state !== 'active' || guard.ownerId !== localId ||
-      guard.mode !== current.mode || guard.epoch !== current.assignment.active_owner_epoch + 1) return null;
+      guard.epoch !== current.assignment.active_owner_epoch + 1) return null;
   const selectionSource = loadReadwiseHandoffIntent(current.group.group_id)?.selectionSource ?? 'chosen';
   saveJsonSetting('readwise_active_host', { device_identity_key: localId,
     epoch: guard.epoch, host_name: current.assignment.current_host_name,
@@ -57,16 +58,22 @@ function stopTargets(groupId: string, localId: string, ownerId: string | null) {
   return desktopIds.sort();
 }
 
+/** After joining by merge, the group may already have an import computer that this one has not heard of. */
+function assertGroupSettingsArrived(groupId: string) {
+  if (isAwaitingMergedGroupSettings(openDatabaseConnection().driver, groupId)) {
+    throw new Error('readwise_group_setup_settling');
+  }
+}
+
 function snapshot() {
   const group = loadDesktopSyncGroup();
   const assignment = loadReadwiseHostAssignment();
-  const sourceMode = loadReadwiseSourceModeState();
-  if (!group) return { assignment, dbPath: openDatabaseConnection().dbPath,
-    group: null, mode: sourceMode.mode };
-  if (sourceMode.conflictReasons.length || sourceMode.mode === 'off') {
+  const dbPath = openDatabaseConnection().dbPath;
+  if (!group) return { assignment, completionId: null, dbPath, group: null };
+  if (loadReadwiseSourceModeState().conflictReasons.length) {
     throw new Error('readwise_local_connection_unavailable');
   }
-  return { assignment, dbPath: openDatabaseConnection().dbPath, group, mode: sourceMode.mode };
+  return { assignment, completionId: loadReadwiseCompletionId(), dbPath, group };
 }
 
 async function requestRemoteStop(peer: DesktopSyncGroupPeer, request: ReadwiseStopRequest, library: ReadwiseHandoffLibrary) {
@@ -91,7 +98,7 @@ async function requestRemoteStop(peer: DesktopSyncGroupPeer, request: ReadwiseSt
 
 function validStopAck(value: Record<string, unknown>, request: ReadwiseStopRequest, deviceId: string) {
   return value.status === 'stopped' && value.groupId === request.groupId &&
-    value.mode === request.mode && value.epoch === request.epoch &&
+    value.completionId === request.completionId && value.epoch === request.epoch &&
     value.ownerId === request.ownerId && value.requestId === request.requestId &&
     value.targetId === request.targetId && value.oldDeviceId === deviceId;
 }
@@ -109,6 +116,7 @@ async function waitForStop(deviceId: string, peer: DesktopSyncGroupPeer | null,
       ? await requestRemoteStop(peer, request, library)
       : await library.run(() => handleReadwiseOwnerStop(JSON.stringify(request), request.targetId));
     if (validStopAck(response, request, deviceId)) return;
+    if (response.status === 'settings-behind') throw new Error('readwise_settings_behind');
     if (response.status !== 'pending' || response.requestId !== request.requestId) {
       throw new Error('readwise_stop_ack_invalid');
     }
@@ -124,12 +132,11 @@ function currentIntent(): ReadwiseHandoffIntent | null {
 
 function pendingResult(error: unknown) {
   return error instanceof Error && ['readwise_member_unreachable',
-    'readwise_stop_pending_retry'].includes(error.message);
+    'readwise_settings_behind', 'readwise_stop_pending_retry'].includes(error.message);
 }
 
 function sameIntent(left: ReadwiseHandoffIntent, right: ReadwiseHandoffIntent) {
   return left.dbPath === right.dbPath && left.groupId === right.groupId &&
-    left.mode === right.mode &&
     left.ownerId === right.ownerId && left.epoch === right.epoch &&
     left.targetId === right.targetId && left.selectionSource === right.selectionSource &&
     left.forceCurrent === right.forceCurrent;
@@ -172,9 +179,9 @@ export async function activateReadwiseWithHandoff(options: {
     return { initial: snapshot(), library: bindReadwiseHandoffLibrary() };
   });
   if (!initial.group || (initial.assignment.is_active && !options.forceCurrent)) return initial.assignment;
+  await library.run(() => assertGroupSettingsArrived(initial.group.group_id));
   const intent: ReadwiseHandoffIntent = { dbPath: initial.dbPath,
     groupId: initial.group.group_id,
-    mode: initial.mode as 'api' | 'relay',
     ownerId: initial.assignment.active_device_identity_key,
     epoch: initial.assignment.active_owner_epoch,
     targetId: initial.group.local_device_identity_key,
@@ -204,8 +211,7 @@ async function performHandoff(intent: ReadwiseHandoffIntent, library: ReadwiseHa
   const ownerId = initial.assignment.active_device_identity_key;
   if (intent.dbPath !== initial.dbPath || intent.groupId !== groupId ||
       intent.targetId !== localId ||
-      intent.ownerId !== ownerId || intent.epoch !== initial.assignment.active_owner_epoch ||
-      intent.mode !== initial.mode) throw new Error('readwise_handoff_state_changed');
+      intent.ownerId !== ownerId || intent.epoch !== initial.assignment.active_owner_epoch) throw new Error('readwise_handoff_state_changed');
   if (initial.assignment.activation_blocked_reason === 'handoff-in-progress') {
     const guard = await library.run(() => loadReadwiseOwnerGuard(groupId));
     if (ownerId !== localId || guard?.state !== 'relinquished' ||
@@ -218,7 +224,7 @@ async function performHandoff(intent: ReadwiseHandoffIntent, library: ReadwiseHa
     endpoints: new Map(loadDesktopSyncGroupMemberEndpoints(groupId).map((peer) => [peer.peer_device_id, peer]))
   }));
   const request: ReadwiseStopRequest = { epoch: initial.assignment.active_owner_epoch,
-    groupId, mode: initial.mode as 'api' | 'relay', ownerId,
+    groupId, completionId: initial.completionId, ownerId,
     requestId: randomUUID(), targetId: localId };
   for (const deviceId of targets) {
     const peer = deviceId === localId ? null : endpoints.get(deviceId);
@@ -227,7 +233,7 @@ async function performHandoff(intent: ReadwiseHandoffIntent, library: ReadwiseHa
   }
   return library.run(() => {
     const current = snapshot();
-    if (!current.group || current.group.group_id !== groupId || current.mode !== request.mode ||
+    if (!current.group || current.group.group_id !== groupId || current.completionId !== request.completionId ||
         current.group.local_device_identity_key !== localId ||
         current.assignment.active_device_identity_key !== ownerId ||
         current.assignment.active_owner_epoch !== request.epoch) throw new Error('readwise_handoff_state_changed');
@@ -235,7 +241,7 @@ async function performHandoff(intent: ReadwiseHandoffIntent, library: ReadwiseHa
       throw new Error('readwise_handoff_state_changed');
     }
     const nextEpoch = request.epoch + 1;
-    saveReadwiseOwnerGuard({ epoch: nextEpoch, groupId, mode: request.mode,
+    saveReadwiseOwnerGuard({ epoch: nextEpoch, groupId,
       ownerId: localId, state: 'active', targetId: null });
     saveJsonSetting('readwise_active_host', { device_identity_key: localId,
       epoch: nextEpoch, host_name: current.assignment.current_host_name,

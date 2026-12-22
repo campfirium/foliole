@@ -8,7 +8,7 @@ import { LocalizationProvider } from '../../shared/localization/LocalizationProv
 import { createReadwiseImportSources } from './importSourceWorkspaceModel';
 import { SettingsReadwiseReaderContent } from './SettingsReadwiseReaderContent';
 
-function renderPolicy(sourceMode: 'api' | 'relay') {
+function renderPolicy(sourceMode: 'api' | 'off') {
   const onChangePolicy = vi.fn();
   render(
     <LocalizationProvider>
@@ -30,22 +30,6 @@ function expectSelection(selectName: string, optionName: string) {
   const select = screen.getByRole('combobox', { name: selectName });
   expect(select).toHaveTextContent(optionName);
 }
-
-it('keeps the folder policy on article and book rows backed by article and EPUB fields', async () => {
-  const onChangePolicy = renderPolicy('relay');
-  expectSelection('Source articles with highlights destination', 'Inbox');
-  expectSelection('Source articles without highlights destination', "Don't import");
-  expectSelection('Books with highlights destination', 'Inbox');
-  expectSelection('Books without highlights destination', 'Inbox');
-
-  fireEvent.keyDown(screen.getByRole('combobox', {
-    name: 'Books without highlights destination'
-  }), { key: 'Enter' });
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'External document library' }));
-  expect(onChangePolicy).toHaveBeenCalledWith('epubWithoutHighlights', 'external');
-  expect(screen.queryByRole('textbox', { name: 'Reader document import tag' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('heading', { name: 'Manual import' })).not.toBeInTheDocument();
-});
 
 it('shows fourteen exact defaults across the seven API parent categories', async () => {
   const onChangePolicy = renderPolicy('api');

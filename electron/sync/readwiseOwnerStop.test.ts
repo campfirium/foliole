@@ -2,10 +2,10 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({
   apiActive: false,
-  guard: null as null | { epoch: number; groupId: string; mode: 'api' | 'relay';
+  guard: null as null | { epoch: number; groupId: string;
     ownerId: string; state: 'active' | 'relinquished'; targetId: string | null },
   keepActive: false,
-  mode: 'api' as 'api' | 'relay',
+  completionId: 'batch|done' as string | null,
   ownerId: 'old-device' as string | null,
   ownerEpoch: 0
 }));
@@ -21,7 +21,7 @@ vi.mock('../database/readwiseOwnerGuard.js', () => ({
   saveReadwiseOwnerGuard: (guard: typeof state.guard) => { state.guard = guard; }
 }));
 vi.mock('../database/readwiseSourceMode.js', () => ({
-  loadReadwiseSourceModeState: () => ({ mode: state.mode })
+  loadReadwiseCompletionId: () => state.completionId
 }));
 vi.mock('../database/syncGroupStore.js', () => ({
   loadDesktopSyncGroup: () => ({ group_id: 'group', local_device_identity_key: 'old-device',
@@ -41,8 +41,8 @@ import { isReadwiseExecutionStopping } from '../import/readwiseExecutionBarrier.
 
 import { handleReadwiseOwnerStop, resumeReadwiseExecutionAfterActivation } from './readwiseOwnerStop.js';
 
-function request(targetId = 'new-device') {
-  return JSON.stringify({ epoch: state.ownerEpoch, groupId: 'group', mode: state.mode,
+function request(targetId = 'new-device', completionId = state.completionId) {
+  return JSON.stringify({ epoch: state.ownerEpoch, groupId: 'group', completionId,
     ownerId: state.ownerId, requestId: 'request-one', targetId });
 }
 
@@ -50,7 +50,7 @@ beforeEach(() => {
   state.apiActive = false;
   state.keepActive = false;
   state.guard = null;
-  state.mode = 'api';
+  state.completionId = 'batch|done';
   state.ownerId = 'old-device';
   state.ownerEpoch = 0;
   cancel.mockReset();
@@ -92,3 +92,21 @@ it('allows an unassigned legacy group to stop a non-owner member without claimin
   });
   expect(state.guard).toMatchObject({ ownerId: 'old-device', state: 'relinquished' });
 });
+
+it('hands over before any migration has finished', () => {
+  state.completionId = null;
+  expect(handleReadwiseOwnerStop(request(), 'new-device')).toMatchObject({
+    status: 'stopped', completionId: null
+  });
+});
+
+it.each([['new-device missing the migration', 'batch|done', null], ['old-device missing it', null, 'batch|done']])(
+  'keeps the current import device running with %s', (_label, local, requested) => {
+    state.completionId = local;
+    expect(handleReadwiseOwnerStop(request('new-device', requested), 'new-device')).toEqual({
+      status: 'settings-behind', requestId: 'request-one'
+    });
+    expect(isReadwiseExecutionStopping()).toBe(false);
+    expect(cancel).not.toHaveBeenCalled();
+    expect(state.guard).toBeNull();
+  });

@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 let mockedAppDataDir = '/tmp/foliole-readwise-host-tests';
 const apiState = vi.hoisted(() => ({
-  conflictReasons: [] as string[], mode: 'relay' as 'api' | 'relay', ready: false
+  conflictReasons: [] as string[], mode: 'api' as 'api' | 'off', ready: false
 }));
 
 vi.mock('../ipc/paths.js', () => ({
@@ -44,7 +44,7 @@ import { saveJsonSetting } from './settingsStore.js';
 let tempRoot = '';
 
 beforeEach(async () => {
-  apiState.mode = 'relay';
+  apiState.mode = 'api';
   apiState.conflictReasons = [];
   apiState.ready = false;
   tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-readwise-host-'));
@@ -63,15 +63,6 @@ function expectOwnerSettingSynced() {
      JOIN setting_records r ON s.object_id = r.scope || ':' || r.platform || ':' || r.form_factor || ':' || r.host_name || ':' || r.key
      WHERE s.object_type = 'setting' AND r.key = 'readwise_active_host'`
   )).toEqual({ sync_dirty: 1 });
-}
-
-async function makeRelaySourceReady() {
-  const rootPath = path.join(tempRoot, 'Readwise');
-  await fs.mkdir(rootPath, { recursive: true });
-  upsertDesktopSource({
-    configRef: 'readwise-a', rootPath, sourceType: 'readwise',
-    typeSettings: { keepState: 'draft' }, updatedAt: 'now'
-  });
 }
 
 it('pauses an unassigned workgroup and rejects a switch without a handoff', async () => {
@@ -108,7 +99,7 @@ it('pauses an unassigned workgroup and rejects a switch without a handoff', asyn
     legacy_unassigned: true,
     activation_blocked_reason: 'connection-unavailable'
   });
-  await makeRelaySourceReady();
+  apiState.ready = true;
   expect(loadReadwiseHostAssignment()).toMatchObject({
     is_active: false, activation_blocked_reason: 'group-quiescence-required'
   });
@@ -129,7 +120,7 @@ it('pauses an unassigned workgroup and rejects a switch without a handoff', asyn
     current_host_name: currentHost, is_active: true, legacy_unassigned: false
   });
   expectOwnerSettingSynced();
-  saveReadwiseOwnerGuard({ epoch: 1, groupId: 'group', mode: 'relay',
+  saveReadwiseOwnerGuard({ epoch: 1, groupId: 'group',
     ownerId: 'device-this-mac', state: 'relinquished', targetId: 'device-office-pc' });
   expect(loadReadwiseHostAssignment()).toMatchObject({
     is_active: false, activation_blocked_reason: 'handoff-in-progress'
@@ -149,79 +140,37 @@ it('does not replace a newer local stop record after an unassigned library rollb
      platform, state, joined_at, left_at, last_seen_at, updated_at)
     VALUES ('group', 'device-this-mac', 'anchor', '/library/mac', 'This Mac',
       'macOS', 'active', 'now', NULL, 'now', 'now')`);
-  await makeRelaySourceReady();
-  saveReadwiseOwnerGuard({ epoch: 3, groupId: 'group', mode: 'relay',
+  apiState.ready = true;
+  saveReadwiseOwnerGuard({ epoch: 3, groupId: 'group',
     ownerId: 'device-this-mac', state: 'relinquished', targetId: 'other-device' });
   expect(() => activateReadwiseOnThisHost()).toThrow('readwise_guard-history');
   expect(loadReadwiseHostAssignment()).toMatchObject({ is_active: false,
     legacy_unassigned: true, activation_blocked_reason: 'guard-history' });
 });
 
-it('runs Readwise for the current Host when another enabled category directory is absent', async () => {
+it('runs only through a ready API connection and never from an old export folder', async () => {
   const rootPath = path.join(tempRoot, 'Readwise');
   await fs.mkdir(rootPath, { recursive: true });
   upsertDesktopSource({
     configRef: 'readwise-a', rootPath, sourceType: 'readwise', typeSettings: { keepState: 'enabled' }, updatedAt: 'now'
   });
-  upsertDesktopSource({
-    configRef: 'readwise-missing',
-    rootPath: path.join(tempRoot, 'Missing'),
-    sourceType: 'readwise',
-    typeSettings: { keepState: 'enabled' },
-    updatedAt: 'now'
-  });
-  expect(canCurrentHostRunReadwise()).toBe(true);
-  upsertDesktopSource({
-    configRef: 'readwise-remote',
-    ownerDeviceIdentityKey: 'other-device',
-    hostName: 'Other Mac',
-    rootPath,
-    sourceType: 'readwise',
-    typeSettings: { keepState: 'enabled' },
-    updatedAt: 'later'
-  });
-  expect(canCurrentHostRunReadwise()).toBe(true);
-  openDatabaseConnection().driver.execute(
-    "UPDATE desktop_sources SET host_name = 'Other Mac' WHERE source_type = 'readwise'"
-  );
-  expect(canCurrentHostRunReadwise()).toBe(true);
-  openDatabaseConnection().driver.execute(`UPDATE desktop_sources SET type_settings_json =
-    json_set(type_settings_json, '$.ownerDeviceIdentityKey', 'other-device') WHERE source_type = 'readwise'`);
-  expect(canCurrentHostRunReadwise()).toBe(false);
-});
-
-it('uses API readiness instead of folder readiness in explicit API mode', async () => {
-  const rootPath = path.join(tempRoot, 'Readwise');
-  await fs.mkdir(rootPath, { recursive: true });
-  upsertDesktopSource({
-    configRef: 'readwise-a', rootPath, sourceType: 'readwise', typeSettings: { keepState: 'enabled' }, updatedAt: 'now'
-  });
-  apiState.mode = 'api';
 
   expect(canCurrentHostRunReadwise()).toBe(false);
   apiState.ready = true;
   expect(canCurrentHostRunReadwise()).toBe(true);
-  apiState.mode = 'relay';
-  apiState.ready = false;
-  expect(canCurrentHostRunReadwise()).toBe(true);
+  apiState.mode = 'off';
+  expect(canCurrentHostRunReadwise()).toBe(false);
+  expect(canCurrentHostRunReadwise('relay')).toBe(false);
 });
 
-it('fails closed when a completed cutover conflicts with relay mode', () => {
-  saveJsonSetting('readwise_source_cutover', {
-    completedAt: '2026-09-08T00:00:00.000Z',
-    migratedCount: 12,
-    sourceHost: 'This Mac',
-    unmatchedCount: 0,
-    version: 1
-  });
-  apiState.mode = 'relay';
-  apiState.conflictReasons = ['completion_conflicts_with_mode'];
+it('fails closed while the stored Readwise settings conflict', () => {
+  apiState.conflictReasons = ['api_without_completion'];
   apiState.ready = true;
 
   expect(canCurrentHostRunReadwise()).toBe(false);
 });
 
-it('blocks ordinary relay and API execution while migration is in progress', () => {
+it('blocks ordinary API execution while migration is in progress', () => {
   saveJsonSetting('readwise_source_cutover', {
     completedAt: '2026-09-09T00:00:00.000Z',
     completedCandidateCount: 2,
@@ -233,9 +182,7 @@ it('blocks ordinary relay and API execution while migration is in progress', () 
     unmatchedCount: 0,
     version: 1
   });
-  apiState.mode = 'relay';
   apiState.ready = true;
 
-  expect(canCurrentHostRunReadwise('relay')).toBe(false);
   expect(canCurrentHostRunReadwise('api')).toBe(false);
 });

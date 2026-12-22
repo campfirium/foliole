@@ -4,7 +4,6 @@ import { resumeReadwiseExecutionAfterActivation } from '../sync/readwiseOwnerSto
 import { loadDesktopDeviceId } from './deviceIdentity.js';
 import { loadReadwiseHostAssignment, loadStoredReadwiseHost } from './readwiseHostAssignment.js';
 import { loadReadwiseOwnerGuard, saveReadwiseOwnerGuard } from './readwiseOwnerGuard.js';
-import { loadReadwiseSourceModeState } from './readwiseSourceMode.js';
 import { saveJsonSetting } from './settingsStore.js';
 import { loadDesktopSyncGroup } from './syncGroupStore.js';
 
@@ -26,7 +25,6 @@ export function retainReadwiseOwnerAfterBackupRestore(wasLocalOwner: boolean) {
   if (group) {
     saveReadwiseHandoffIntent(null, group.group_id);
     saveReadwiseOwnerGuard({ epoch, groupId: group.group_id,
-      mode: loadReadwiseSourceModeState().mode === 'api' ? 'api' : 'relay',
       ownerId: group.local_device_identity_key, state: 'active', targetId: null });
   }
   resumeReadwiseExecutionAfterActivation();

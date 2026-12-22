@@ -1,11 +1,11 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({
-  localId: 'new-device', mode: 'api' as 'api' | 'relay',
+  localId: 'new-device', mode: 'api' as 'api' | 'off', completionId: 'batch|done' as string | null, awaitingMerge: false,
   ownerId: 'old-device' as string | null, ownerEpoch: 0,
-  remoteReachable: true, stopStatus: 'stopped' as 'stopped' | 'pending',
+  remoteReachable: true, stopStatus: 'stopped' as 'stopped' | 'pending' | 'settings-behind',
   blockedReason: null as null | 'handoff-in-progress',
-  guard: null as null | { epoch: number; groupId: string; mode: 'api' | 'relay';
+  guard: null as null | { epoch: number; groupId: string;
     ownerId: string; state: 'active' | 'relinquished'; targetId: string | null }
 }));
 const writes = vi.hoisted(() => ({ guard: vi.fn(), owner: vi.fn(), resume: vi.fn() }));
@@ -31,7 +31,11 @@ vi.mock('../database/readwiseOwnerGuard.js', () => ({
   loadReadwiseOwnerGuard: () => state.guard,
   saveReadwiseOwnerGuard: (guard: typeof state.guard) => { state.guard = guard; writes.guard(guard); }
 }));
+vi.mock('../database/syncGroupMergeState.js', () => ({
+  isAwaitingMergedGroupSettings: () => state.awaitingMerge
+}));
 vi.mock('../database/readwiseSourceMode.js', () => ({
+  loadReadwiseCompletionId: () => state.completionId,
   loadReadwiseSourceModeState: () => ({ conflictReasons: [], mode: state.mode })
 }));
 vi.mock('../database/settingsStore.js', () => ({
@@ -86,6 +90,9 @@ beforeEach(() => {
   state.ownerEpoch = 0;
   state.remoteReachable = true;
   state.stopStatus = 'stopped';
+  state.mode = 'api';
+  state.completionId = 'batch|done';
+  state.awaitingMerge = false;
   state.blockedReason = null;
   state.guard = null;
   intent.current = null;
@@ -151,7 +158,7 @@ it('does not let a relinquished old owner reclaim itself while its ACK is usable
 it('can finish a local guard repair after a crash between self-stop and activation', async () => {
   state.ownerId = state.localId;
   state.blockedReason = 'handoff-in-progress';
-  state.guard = { epoch: 0, groupId: 'group', mode: 'api', ownerId: state.localId,
+  state.guard = { epoch: 0, groupId: 'group', ownerId: state.localId,
     state: 'relinquished', targetId: state.localId };
   await expect(activateReadwiseWithHandoff()).resolves.toMatchObject({ is_active: true });
   expect(writes.guard).toHaveBeenCalledWith(expect.objectContaining({
@@ -160,9 +167,34 @@ it('can finish a local guard repair after a crash between self-stop and activati
 });
 
 it('finishes a prepared activation after a crash without asking the old owner to stop again', async () => {
-  state.guard = { epoch: 1, groupId: 'group', mode: 'api', ownerId: 'new-device',
+  state.guard = { epoch: 1, groupId: 'group', ownerId: 'new-device',
     state: 'active', targetId: null };
   await expect(activateReadwiseWithHandoff()).resolves.toMatchObject({ is_active: true });
   expect(writes.owner).toHaveBeenCalledTimes(1);
   expect(lanPeerHttp.fetch).not.toHaveBeenCalled();
+});
+
+it('takes over while Readwise is off and nothing has been migrated yet', async () => {
+  state.mode = 'off';
+  state.completionId = null;
+  await expect(activateReadwiseWithHandoff()).resolves.toMatchObject({ is_active: true });
+  expect(writes.owner).toHaveBeenCalledTimes(1);
+});
+
+it('waits for the group settings to catch up and then finishes the switch by itself', async () => {
+  state.stopStatus = 'settings-behind';
+  await expect(activateReadwiseWithHandoff()).resolves.toMatchObject({ is_active: false });
+  expect(state.ownerId).toBe('old-device');
+  expect(writes.owner).not.toHaveBeenCalled();
+  expect(intent.current).toMatchObject({ targetId: 'new-device' });
+  state.stopStatus = 'stopped';
+  await expect(continuePendingReadwiseHandoff()).resolves.toMatchObject({ is_active: true });
+});
+
+it('does not ask any device to stop before a merged group has delivered its settings', async () => {
+  state.ownerId = null;
+  state.awaitingMerge = true;
+  await expect(activateReadwiseWithHandoff()).rejects.toThrow('readwise_group_setup_settling');
+  expect(stopOrder).toEqual([]);
+  expect(intent.current).toBeNull();
 });

@@ -25,7 +25,7 @@ test('releases an abandoned Readwise stop without changing its persisted owner',
       settings.saveJsonSetting('readwise_source_mode', { mode: 'relay', version: 1 });
       settings.saveJsonSetting('readwise_active_host', { device_identity_key: local.identity_key,
         host_name: 'Old', epoch: 2 });
-      guards.saveReadwiseOwnerGuard({ epoch: 2, groupId: 'stop-expiry', mode: 'relay',
+      guards.saveReadwiseOwnerGuard({ epoch: 2, groupId: 'stop-expiry',
         ownerId: local.identity_key, state: 'active', targetId: null });
     });
     let release = () => {};
@@ -35,7 +35,7 @@ test('releases an abandoned Readwise stop without changing its persisted owner',
     try {
       const pending = await connection.runWithDatabaseConnectionOwner(() => ({
         response: stops.handleReadwiseOwnerStop(JSON.stringify({ epoch: 2, groupId: 'stop-expiry',
-          mode: 'relay', ownerId: local.identity_key, requestId: 'native-attempt',
+          completionId: null, ownerId: local.identity_key, requestId: 'native-attempt',
           targetId: target.identity_key }), target.identity_key),
         active: assignment.loadReadwiseHostAssignment().is_active
       }));

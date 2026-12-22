@@ -9,7 +9,6 @@ import { isReadwiseExecutionStopping } from '../import/readwiseExecutionBarrier.
 import { loadReadwiseHandoffIntent } from '../sync/readwiseHandoffIntent.js';
 
 import { openDatabaseConnection } from './connection.js';
-import { isDesktopSourceExecutable, loadCurrentHostDesktopSources } from './desktopSources.js';
 import { loadDesktopDeviceId } from './deviceIdentity.js';
 import { loadOrCreateDesktopHostName } from './hostProfile.js';
 import { loadReadwiseOwnerGuard, saveReadwiseOwnerGuard } from './readwiseOwnerGuard.js';
@@ -162,9 +161,7 @@ export function activateReadwiseOnThisHost() {
   const group = activeGroupMembers();
   if (!group.groupId) throw new Error('readwise_group_unavailable');
   if (loadReadwiseOwnerGuard(group.groupId)) throw new Error('readwise_guard_history_requires_handoff');
-  const mode = loadReadwiseSourceModeState().mode;
-  if (mode === 'off') throw new Error('readwise_source_mode_off');
-  saveReadwiseOwnerGuard({ epoch: 1, groupId: group.groupId, mode,
+  saveReadwiseOwnerGuard({ epoch: 1, groupId: group.groupId,
     ownerId: assignment.current_device_identity_key, state: 'active', targetId: null });
   saveJsonSetting(READWISE_ACTIVE_HOST_KEY, {
     device_identity_key: assignment.current_device_identity_key,
@@ -178,21 +175,13 @@ export function canPrepareReadwiseOnThisHost() {
   const sourceMode = loadReadwiseSourceModeState();
   if (sourceMode.conflictReasons.length || sourceMode.mode === 'off') return false;
   if (loadReadwiseSourceCutover()?.status === 'migration-in-progress') return false;
-  if (sourceMode.mode === 'api') return isStoredReadwiseApiConnectionReady();
-  return loadCurrentHostDesktopSources('readwise').some(isDesktopSourceExecutable);
+  return isStoredReadwiseApiConnectionReady();
 }
 
-export function canCurrentHostRunReadwise(
-  mode: 'api' | 'relay' = loadReadwiseSourceModeState().mode === 'api' ? 'api' : 'relay'
-) {
-  if (!loadReadwiseHostAssignment().is_active) return false;
-  const sourceMode = loadReadwiseSourceModeState();
-  if (sourceMode.mode !== mode || !canPrepareReadwiseOnThisHost()) return false;
-  if (mode === 'api') return true;
-  return loadCurrentHostDesktopSources('readwise').some((source) => {
-    try {
-      return (JSON.parse(source.type_settings_json) as Record<string, unknown>).keepState === 'enabled'
-        && isDesktopSourceExecutable(source);
-    } catch { return false; }
-  });
+/** Folder imports are retired, so callers that still ask about `relay` never run. */
+export function canCurrentHostRunReadwise(mode: 'api' | 'relay' = 'api') {
+  return mode === 'api'
+    && loadReadwiseSourceModeState().mode === 'api'
+    && loadReadwiseHostAssignment().is_active
+    && canPrepareReadwiseOnThisHost();
 }

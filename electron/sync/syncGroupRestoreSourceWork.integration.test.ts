@@ -18,7 +18,6 @@ import { closeDatabaseConnection, openDatabaseConnection } from '../database/con
 import { rebuildExternalSearchIndexes, refreshExternalSearchIndexes } from '../database/externalSearchCache.js';
 import { saveExternalSearchFolders } from '../database/externalSearchFolders.js';
 import { initializeDatabase } from '../database/migrate.js';
-import { saveCurrentHostReadwiseSources } from '../database/readwiseSources.js';
 import { upsertChangedWatchedFolderSource } from '../database/watchedFolderBindings.js';
 import { runKeepImportRule } from '../import/keepImportService.js';
 
@@ -58,32 +57,24 @@ async function assertNoOldSourceContent() {
   expect(await fs.readFile(path.join(sourcePath, 'entry.md'), 'utf8')).toBe(original);
 }
 
-function configureKeepSource(sourceType: 'generic' | 'readwise') {
+function configureKeepSource() {
   const source = { id: 'source-work', primaryPath: sourcePath,
     highlightPath: '', archivePath: '', highlightMode: 'merged', actionMode: 'keep',
     keepPreview: null, keepState: 'enabled' } as const;
-  if (sourceType === 'generic') {
-    upsertChangedWatchedFolderSource(source, '2026-10-07T00:00:00.000Z');
-    return source.id;
-  }
-  return saveCurrentHostReadwiseSources([{ ...source, kind: 'articles' }],
-    '2026-10-07T00:00:00.000Z')[0]!.id;
+  upsertChangedWatchedFolderSource(source, '2026-10-07T00:00:00.000Z');
+  return source.id;
 }
 
-it.each(['generic', 'readwise'] as const)('does not finish an old %s import after its source configuration is cleared', async (sourceType) => {
-  const ruleId = configureKeepSource(sourceType);
+it('does not finish an old watched-folder import after its source configuration is cleared', async () => {
+  const ruleId = configureKeepSource();
   let reset: Promise<void> | undefined;
   const result = await runKeepImportRule({ directoryPath: sourcePath, ruleId,
-    sourceType, highlightPolicy: 'reference_only', onProgress: (event) => {
+    sourceType: 'generic', highlightPolicy: 'reference_only', onProgress: (event) => {
       if (event.phase === 'scanning' && !reset) reset = overwrite();
     } }).catch((error: unknown) => error);
   expect(reset).toBeDefined();
   await reset;
-  if (sourceType === 'generic') {
-    expect(result).toMatchObject({ message: 'source_not_owned_by_current_host' });
-  } else {
-    expect(result).toEqual([expect.objectContaining({ action: 'skipped', importStatus: null })]);
-  }
+  expect(result).toMatchObject({ message: 'source_not_owned_by_current_host' });
   await assertNoOldSourceContent();
 });
 
@@ -116,7 +107,7 @@ it('does not publish an external rebuild after its configuration is cleared', as
 });
 
 it('imports a configured watched source normally when no overwrite occurs', async () => {
-  const ruleId = configureKeepSource('generic');
+  const ruleId = configureKeepSource();
   await runKeepImportRule({ directoryPath: sourcePath, ruleId,
     sourceType: 'generic', highlightPolicy: 'reference_only' });
   expect(openDatabaseConnection().driver.queryAll('SELECT * FROM import_sources')).toHaveLength(1);

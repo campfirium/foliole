@@ -77,7 +77,7 @@ beforeEach(async () => {
   initializeDesktopDeviceProfileFixture('This Mac');
   openDatabaseConnection().driver.execute(
     "INSERT OR REPLACE INTO settings (key,value,updated_at) VALUES ('readwise_source_mode',?,'old')",
-    [JSON.stringify({ mode: 'relay', version: 1 })]
+    [JSON.stringify({ mode: 'off', version: 1 })]
   );
 });
 

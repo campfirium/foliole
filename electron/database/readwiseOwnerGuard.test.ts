@@ -23,9 +23,9 @@ afterEach(async () => { await fs.rm(root, { recursive: true, force: true }); });
 
 it('keeps relinquishment outside a restored library and separates library identities', () => {
   expect(loadReadwiseOwnerGuard('group')).toBeNull();
-  saveReadwiseOwnerGuard({ epoch: 2, groupId: 'group', mode: 'api',
+  saveReadwiseOwnerGuard({ epoch: 2, groupId: 'group',
     ownerId: 'old-device', state: 'active', targetId: null });
-  saveReadwiseOwnerGuard({ epoch: 2, groupId: 'group', mode: 'api',
+  saveReadwiseOwnerGuard({ epoch: 2, groupId: 'group',
     ownerId: 'old-device', state: 'relinquished', targetId: 'new-device' });
   dbPath = '/library/restored-elsewhere.db';
   expect(loadReadwiseOwnerGuard('group')).toBeNull();
@@ -39,14 +39,14 @@ it('rejects a corrupt registry instead of recreating an active guard', async () 
   await fs.mkdir(path.join(root, 'config'));
   await fs.writeFile(path.join(root, 'config', 'readwise-owner-guard-v1.json'), '{invalid');
   expect(() => loadReadwiseOwnerGuard('group')).toThrow('readwise_owner_guard_invalid');
-  expect(() => saveReadwiseOwnerGuard({ epoch: 1, groupId: 'group', mode: 'api',
+  expect(() => saveReadwiseOwnerGuard({ epoch: 1, groupId: 'group',
     ownerId: 'new-device', state: 'active', targetId: null })).toThrow('readwise_owner_guard_invalid');
 });
 
 it('does not overwrite a newer local checkpoint with a rolled-back epoch', () => {
-  saveReadwiseOwnerGuard({ epoch: 4, groupId: 'group', mode: 'relay',
+  saveReadwiseOwnerGuard({ epoch: 4, groupId: 'group',
     ownerId: 'old-device', state: 'relinquished', targetId: 'new-device' });
-  expect(() => saveReadwiseOwnerGuard({ epoch: 2, groupId: 'group', mode: 'relay',
+  expect(() => saveReadwiseOwnerGuard({ epoch: 2, groupId: 'group',
     ownerId: 'old-device', state: 'active', targetId: null }))
     .toThrow('readwise_owner_guard_epoch_regressed');
   expect(loadReadwiseOwnerGuard('group')).toMatchObject({ epoch: 4, state: 'relinquished' });

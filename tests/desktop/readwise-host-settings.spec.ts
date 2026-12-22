@@ -62,7 +62,7 @@ async function readOwnerFacts(app: ElectronApplication) {
     const guard = require(pathApi.join(process.cwd(), 'dist/electron/database/readwiseOwnerGuard.js'));
     return connection.runWithDatabaseConnectionOwner(() => ({
       assignment: assignment.loadReadwiseHostAssignment(),
-      canRun: assignment.canCurrentHostRunReadwise('relay'),
+      canRun: assignment.loadReadwiseHostAssignment().is_active,
       guard: guard.loadReadwiseOwnerGuard(groupId)
     }));
   }, GROUP_ID);
@@ -81,7 +81,7 @@ test('shows the import device and keeps an offline switch pending', async ({
   const host = dialog.getByRole('region', { name: /^(Import device|导入设备)$/ });
   await expect(host.getByText('Offline Desktop')).toBeVisible();
   await expect(dialog.getByRole('button', { name: /^(Readwise root folder|Readwise 根文件夹)$/ })).toHaveCount(0);
-  await expect(dialog.getByText(/^(Readwise Reader Import|Readwise Reader 导入)$/)).toHaveCount(0);
+  await expect(dialog.getByRole('radio', { name: /^(API mode|API 模式)$/ })).toHaveCount(0);
   await host.getByRole('button', { name: /^(Switch to this device|切换到此设备)$/ }).click();
   await expect(host.getByRole('button', { name: /^(Switching…|切换中…)$/ })).toBeDisabled();
   expect((await readOwnerFacts(desktopApp)).assignment.active_device_identity_key).toBe(REMOTE_ID);
@@ -93,7 +93,7 @@ test('shows the import device and keeps an offline switch pending', async ({
   await dialog.screenshot({ path: path.join(ARTIFACT_DIR, 'readwise-switch-pending.png') });
 });
 
-test('asks for an import device instead of trusting a v0.7.14 device name', async ({
+test('offers the ordinary setup instead of trusting a v0.7.14 device name', async ({
   desktopApp, desktopSession, desktopWindow
 }) => {
   test.info().annotations.push({ type: 'calibrated-ms', description: String(180_000) });
@@ -105,9 +105,9 @@ test('asks for an import device instead of trusting a v0.7.14 device name', asyn
   expect(await readOwnerFacts(desktopApp)).toMatchObject({ canRun: false, guard: null, assignment: {
     active_host_name: null, active_device_identity_key: null, is_active: false, legacy_unassigned: true
   } });
-  const chooser = desktopWindow.getByRole('dialog', { name: /^(Readwise import device|Readwise 导入设备)$/ });
-  await expect(chooser).toBeVisible();
-  await expect(chooser.getByText('Offline Desktop')).toHaveCount(0);
+  const dialog = await openSettingsCategory(desktopWindow, 'ReadwiseReader');
+  await expect(dialog.getByText('Offline Desktop')).toHaveCount(0);
+  await expect(dialog.getByRole('radio', { name: /^(API mode|API 模式)$/ })).toBeVisible();
   await mkdir(ARTIFACT_DIR, { recursive: true });
-  await chooser.screenshot({ path: path.join(ARTIFACT_DIR, 'readwise-legacy-name-owner.png') });
+  await dialog.screenshot({ path: path.join(ARTIFACT_DIR, 'readwise-legacy-name-owner.png') });
 });

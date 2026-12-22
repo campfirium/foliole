@@ -34,7 +34,7 @@ function identity(anchor: string, libraryPath: string) {
     library_path: libraryPath, path_flavor: 'posix' });
 }
 function stop() {
-  return handleReadwiseOwnerStop(JSON.stringify({ epoch: 2, groupId: 'group', mode: 'relay',
+  return handleReadwiseOwnerStop(JSON.stringify({ epoch: 2, groupId: 'group', completionId: null,
     ownerId: local.identity_key, requestId: 'attempt', targetId: target.identity_key }), target.identity_key);
 }
 
@@ -46,7 +46,7 @@ beforeEach(async () => {
   saveJsonSetting('readwise_source_mode', { mode: 'relay', version: 1 });
   saveJsonSetting('readwise_active_host', { device_identity_key: local.identity_key,
     host_name: 'Old', epoch: 2 });
-  saveReadwiseOwnerGuard({ epoch: 2, groupId: 'group', mode: 'relay', ownerId: local.identity_key,
+  saveReadwiseOwnerGuard({ epoch: 2, groupId: 'group', ownerId: local.identity_key,
     state: 'active', targetId: null });
   runs.active = true;
   vi.useFakeTimers();

@@ -19,10 +19,13 @@ vi.mock('../ipc/paths.js', () => ({
 
 import { closeDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
-import { saveJsonSetting } from '../database/settingsStore.js';
+import { loadJsonSetting, saveJsonSetting } from '../database/settingsStore.js';
 
 import { loadImportManagerSettings, saveImportManagerSettings } from './importManagerSettings.js';
 
+const COMPLETION = {
+  batchId: 'batch-1', completedAt: 'done', sourceHost: 'This Mac', startedAt: 'start'
+};
 let tempRoot = '';
 
 beforeEach(async () => {
@@ -42,10 +45,10 @@ it('does not let a historical cutover override the library source mode', () => {
     sourceHost: 'This Mac', unmatchedCount: 0, version: 1
   });
 
-  const saved = saveImportManagerSettings({ readwiseSourceMode: 'relay' });
-  expect(saved.readwiseSourceMode).toBe('relay');
+  const saved = saveImportManagerSettings({ readwiseSourceMode: 'off' });
+  expect(saved.readwiseSourceMode).toBe('off');
   expect(loadImportManagerSettings()).toMatchObject({
-    readwiseSourceMode: 'relay',
+    readwiseSourceMode: 'off',
     readwiseSourceModeConflict: []
   });
 });
@@ -79,31 +82,64 @@ it('keeps completion proof while API mode is disabled and enables it again witho
   });
 });
 
-it('resolves a proved relay conflict when the user selects API mode', () => {
-  const completion = {
-    batchId: 'batch-1', completedAt: 'done', sourceHost: 'This Mac', startedAt: 'start'
-  };
-  saveJsonSetting('readwise_source_cutover_v2', {
-    annotations: [], batchId: completion.batchId, cohortDocumentIds: [],
-    completedAt: completion.completedAt, completionVersion: 7, documents: [], phase: null,
-    retiredNodeIds: [], sourceHost: completion.sourceHost, startedAt: completion.startedAt,
-    status: 'api', version: 2
+it('starts a new library with Readwise off', () => {
+  expect(loadImportManagerSettings()).toMatchObject({
+    readwiseSourceMode: 'off', readwiseSourceModeConflict: []
   });
-  saveJsonSetting('readwise_source_mode', { completion, mode: 'relay', version: 1 });
+});
+
+it('reads a stored folder mode as off and keeps the stored value until the mode changes', () => {
+  saveJsonSetting('readwise_source_mode', { mode: 'relay', version: 1 });
+
+  const loaded = loadImportManagerSettings();
+  expect(loaded).toMatchObject({ readwiseSourceMode: 'off', readwiseSourceModeConflict: [] });
+  saveImportManagerSettings({ ...loaded, detailsOpen: false });
+
+  expect(loadJsonSetting('readwise_source_mode')).toEqual({ mode: 'relay', version: 1 });
+});
+
+it.each([
+  ['a stale conflict from an earlier version', { completion: COMPLETION, mode: 'relay', version: 1 }],
+  ['no copy of the completion', { mode: 'off', version: 1 }],
+  ['an outdated copy of the completion', {
+    completion: { ...COMPLETION, completedAt: 'older' }, mode: 'off', version: 1
+  }]
+])('turns API mode back on without migrating again despite %s', (_case, stored) => {
+  saveCompletedCutover();
+  saveJsonSetting('readwise_source_mode', stored);
   saveJsonSetting('readwise_source_mode_conflict', {
     reasons: ['completion_conflicts_with_mode'], version: 1
   });
 
-  const resolved = saveImportManagerSettings({
-    ...loadImportManagerSettings(), readwiseSourceMode: 'api'
+  expect(loadImportManagerSettings()).toMatchObject({
+    readwiseApiMigrationCompleted: true, readwiseSourceMode: 'off', readwiseSourceModeConflict: []
   });
+  saveImportManagerSettings({ ...loadImportManagerSettings(), readwiseSourceMode: 'api' });
 
-  expect(resolved).toMatchObject({
-    readwiseApiMigrationCompleted: true,
-    readwiseSourceMode: 'api',
-    readwiseSourceModeConflict: []
-  });
   expect(loadImportManagerSettings()).toMatchObject({
     readwiseSourceMode: 'api', readwiseSourceModeConflict: []
   });
+  expect(loadJsonSetting('readwise_source_mode')).toEqual({
+    completion: COMPLETION, mode: 'api', version: 1
+  });
 });
+
+it('treats an unfinished migration as off without reporting a conflict', () => {
+  saveJsonSetting('readwise_source_cutover_v2', {
+    annotations: [], batchId: 'batch-1', cohortDocumentIds: [], completedAt: 'started',
+    documents: [], phase: 'indexing', retiredNodeIds: [], sourceHost: 'This Mac',
+    startedAt: 'start', status: 'migration-in-progress', version: 2
+  });
+  expect(loadImportManagerSettings()).toMatchObject({
+    readwiseApiMigrationCompleted: false, readwiseSourceMode: 'off', readwiseSourceModeConflict: []
+  });
+});
+
+function saveCompletedCutover() {
+  saveJsonSetting('readwise_source_cutover_v2', {
+    annotations: [], batchId: COMPLETION.batchId, cohortDocumentIds: [],
+    completedAt: COMPLETION.completedAt, completionVersion: 7, documents: [], phase: null,
+    retiredNodeIds: [], sourceHost: COMPLETION.sourceHost, startedAt: COMPLETION.startedAt,
+    status: 'api', version: 2
+  });
+}

@@ -25,8 +25,8 @@ function normalizeKeepDirectoryPath(path: string) {
   return path.trim();
 }
 
-function resolveSourceHighlightPolicy(source: ImportManagerSourceDraft, sourceType: 'generic' | 'readwise'): ImportHighlightPolicy {
-  if (sourceType === 'generic' && source.highlightMode === 'merged') {
+function resolveSourceHighlightPolicy(source: ImportManagerSourceDraft): ImportHighlightPolicy {
+  if (source.highlightMode === 'merged') {
     return 'adopt';
   }
   return 'reference_only';
@@ -34,7 +34,6 @@ function resolveSourceHighlightPolicy(source: ImportManagerSourceDraft, sourceTy
 
 function toKeepImportConfig(
   source: ImportManagerSourceDraft,
-  sourceType: 'generic' | 'readwise',
   unsafePathCandidates: SafetyPathCandidate[] = []
 ): KeepImportSourceConfig | null {
   const directoryPath = normalizeKeepDirectoryPath(source.primaryPath);
@@ -49,10 +48,7 @@ function toKeepImportConfig(
   if (source.highlightMode === 'split' && highlightPath && highlightPath !== directoryPath) {
     watchPaths.push(highlightPath);
   }
-  const protectedCandidates = sourceType === 'readwise'
-    ? unsafePathCandidates.filter((candidate) => candidate.label !== 'Readwise Reader folder')
-    : unsafePathCandidates;
-  if (protectedCandidates.some((candidate) => watchPaths.some((watchPath) => doPathsOverlap(watchPath, candidate.path)))) {
+  if (unsafePathCandidates.some((candidate) => watchPaths.some((watchPath) => doPathsOverlap(watchPath, candidate.path)))) {
     return null;
   }
   return {
@@ -61,20 +57,15 @@ function toKeepImportConfig(
     directoryPath,
     ...(highlightPath ? { highlightDirectoryPath: highlightPath } : {}),
     highlightMode: source.highlightMode,
-    highlightPolicy: resolveSourceHighlightPolicy(source, sourceType),
+    highlightPolicy: resolveSourceHighlightPolicy(source),
     sourceId: source.id,
-    sourceType,
+    sourceType: 'generic',
     watchPaths
   };
 }
 
 export function resolveKeepImportConfigs(settings: ImportManagerSettings, options: { unsafePathCandidates?: SafetyPathCandidate[] } = {}): KeepImportSourceConfig[] {
-  return [
-    ...settings.sources
-      .map((source) => toKeepImportConfig(source, 'generic', options.unsafePathCandidates))
-      .filter((config): config is KeepImportSourceConfig => config !== null),
-    ...settings.readwiseSources
-      .map((source) => toKeepImportConfig(source, 'readwise', options.unsafePathCandidates))
-      .filter((config): config is KeepImportSourceConfig => config !== null)
-  ];
+  return settings.sources
+    .map((source) => toKeepImportConfig(source, options.unsafePathCandidates))
+    .filter((config): config is KeepImportSourceConfig => config !== null);
 }

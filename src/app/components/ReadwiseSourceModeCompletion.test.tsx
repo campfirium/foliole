@@ -99,30 +99,6 @@ it('turns a completed API source off and enables it again without migration', ()
     apiMigrationCompleted committedMode="off" mode="off"
     onChange={onChange} onCommitMode={onCommitMode}
   /></LocalizationProvider>);
-  expect(screen.getByRole('radio', { name: 'Obsidian relay' })).toBeDisabled();
-  fireEvent.click(screen.getByRole('radio', { name: 'API mode' }));
-  expect(onChange).toHaveBeenCalledWith('api');
-  expect(onCommitMode).toHaveBeenCalledWith('api');
-  expect(cutover.run).not.toHaveBeenCalled();
-});
-
-it('lets a completed library resolve a relay conflict through the source selector', async () => {
-  const onChange = vi.fn();
-  const onCommitMode = vi.fn();
-  render(<LocalizationProvider><ReadwiseSourceModeSection
-    apiMigrationCompleted
-    committedMode="relay"
-    conflictReasons={['completion_conflicts_with_mode']}
-    mode="relay"
-    onChange={onChange}
-    onCommitMode={onCommitMode}
-  /></LocalizationProvider>);
-
-  expect(await screen.findByText(
-    'Readwise settings do not match this library. Choose Off or API mode to continue.'
-  ))
-    .toBeInTheDocument();
-  expect(screen.getByRole('radio', { name: 'Obsidian relay' })).toBeDisabled();
   fireEvent.click(screen.getByRole('radio', { name: 'API mode' }));
   expect(onChange).toHaveBeenCalledWith('api');
   expect(onCommitMode).toHaveBeenCalledWith('api');
@@ -131,9 +107,9 @@ it('lets a completed library resolve a relay conflict through the source selecto
 
 it('keeps unresolved library conflicts disabled', async () => {
   render(<LocalizationProvider><ReadwiseSourceModeSection
-    committedMode="relay"
+    committedMode="off"
     conflictReasons={['legacy_mode_conflict']}
-    mode="relay"
+    mode="off"
     onChange={() => undefined}
   /></LocalizationProvider>);
 

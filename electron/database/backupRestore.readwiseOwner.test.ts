@@ -72,7 +72,7 @@ function group(id: string) {
 
 function makeLocalOwner(epoch = 7) {
   const current = loadDesktopSyncGroup()!;
-  saveReadwiseOwnerGuard({ epoch, groupId: current.group_id, mode: 'relay',
+  saveReadwiseOwnerGuard({ epoch, groupId: current.group_id,
     ownerId: current.local_device_identity_key, state: 'active', targetId: null });
   saveJsonSetting('readwise_active_host', { device_identity_key: current.local_device_identity_key,
     host_name: 'This Mac', epoch, selection_source: 'chosen' });
@@ -125,10 +125,10 @@ for (const missing of [null, {}, { host_name: 'Invalid owner', epoch: -1 }, { ho
 it('uses this device in the restored group even when that group differs from the current group', async () => {
   const old = group('backup');
   const backup = await createApplicationDatabaseBackup();
-  saveReadwiseOwnerGuard({ epoch: 12, groupId: 'backup', mode: 'relay',
+  saveReadwiseOwnerGuard({ epoch: 12, groupId: 'backup',
     ownerId: old.group.local_device_identity_key, state: 'relinquished',
     targetId: old.group.local_device_identity_key });
-  saveReadwiseHandoffIntent({ dbPath: openDatabaseConnection().dbPath, groupId: 'backup', mode: 'relay',
+  saveReadwiseHandoffIntent({ dbPath: openDatabaseConnection().dbPath, groupId: 'backup',
     ownerId: null, epoch: 0, targetId: old.group.local_device_identity_key }, 'backup');
   openDatabaseConnection().driver.execute('DELETE FROM sync_group_local_state');
   group('current');

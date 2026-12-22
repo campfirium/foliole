@@ -95,3 +95,13 @@ it('keeps mirror output folders out of watched import configs', () => {
     })
   ]);
 });
+
+it('never watches a Readwise export folder left enabled by an earlier version', () => {
+  const settings = createDefaultImportManagerSettings();
+  settings.sources = [];
+  settings.readwiseSources = settings.readwiseSources.map((source) => ({
+    ...source, highlightPath: '/readwise/highlights', keepState: 'enabled', primaryPath: '/readwise/full'
+  }));
+
+  expect(resolveKeepImportConfigs(settings)).toEqual([]);
+});

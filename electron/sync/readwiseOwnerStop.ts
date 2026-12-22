@@ -1,7 +1,7 @@
 import { isDesktopSyncGroupPlatform } from '../../lib/platform/syncGroupPlatform.js';
 import { loadReadwiseHostAssignment } from '../database/readwiseHostAssignment.js';
 import { loadReadwiseOwnerGuard, saveReadwiseOwnerGuard } from '../database/readwiseOwnerGuard.js';
-import { loadReadwiseSourceModeState } from '../database/readwiseSourceMode.js';
+import { loadReadwiseCompletionId } from '../database/readwiseSourceMode.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
 import { hasActiveReadwiseKeepImportRuns } from '../import/keepImportRunnerOwner.js';
 import { cancelReadwiseApiImport, isReadwiseApiImportActive } from '../import/readwiseApiImportRun.js';
@@ -12,7 +12,8 @@ export const READWISE_OWNER_STOP_PATH = '/companion/readwise-owner-stop';
 export interface ReadwiseStopRequest {
   epoch: number;
   groupId: string;
-  mode: 'api' | 'relay';
+  /** The finished migration the requester knows about; null when it knows of none. */
+  completionId: string | null;
   ownerId: string | null;
   requestId: string;
   targetId: string;
@@ -39,7 +40,7 @@ function parseRequest(bodyText: string): ReadwiseStopRequest {
   catch { throw new Error('readwise_stop_invalid'); }
   if (!value || !Number.isSafeInteger(value.epoch) || Number(value.epoch) < 0 ||
       typeof value.groupId !== 'string' || !value.groupId ||
-      !['api', 'relay'].includes(String(value.mode)) ||
+      !(value.completionId === null || typeof value.completionId === 'string') ||
       !(value.ownerId === null || typeof value.ownerId === 'string') ||
       typeof value.requestId !== 'string' || !value.requestId ||
       typeof value.targetId !== 'string' || !value.targetId) throw new Error('readwise_stop_invalid');
@@ -47,7 +48,7 @@ function parseRequest(bodyText: string): ReadwiseStopRequest {
 }
 
 function sameStop(left: Omit<ReadwiseStopRequest, 'requestId'>, right: ReadwiseStopRequest) {
-  return left.groupId === right.groupId && left.mode === right.mode &&
+  return left.groupId === right.groupId && left.completionId === right.completionId &&
     left.ownerId === right.ownerId && left.targetId === right.targetId && left.epoch === right.epoch;
 }
 
@@ -66,10 +67,13 @@ export function handleReadwiseOwnerStop(bodyText: string, senderId: string) {
     throw new Error('readwise_stop_not_group_desktop');
   }
   const assignment = loadReadwiseHostAssignment();
-  const mode = loadReadwiseSourceModeState().mode;
-  if (mode !== request.mode || assignment.active_device_identity_key !== request.ownerId ||
+  if (assignment.active_device_identity_key !== request.ownerId ||
       assignment.active_owner_epoch !== request.epoch ||
       (request.ownerId && request.ownerId !== localId)) throw new Error('readwise_stop_state_changed');
+  // A computer that has not received the finished migration yet would start the whole library over.
+  if (loadReadwiseCompletionId() !== request.completionId) {
+    return { status: 'settings-behind' as const, requestId: request.requestId };
+  }
   if (pendingStop && !sameStop(pendingStop, request)) throw new Error('readwise_stop_competing_request');
   const existing = loadReadwiseOwnerGuard(group.group_id);
   if (existing && existing.epoch > request.epoch) throw new Error('readwise_stop_epoch_regressed');
@@ -78,7 +82,7 @@ export function handleReadwiseOwnerStop(bodyText: string, senderId: string) {
         existing.targetId !== request.targetId) throw new Error('readwise_stop_already_relinquished');
     return stopped(request, localId);
   }
-  pendingStop = { epoch: request.epoch, groupId: request.groupId, mode: request.mode,
+  pendingStop = { epoch: request.epoch, groupId: request.groupId, completionId: request.completionId,
     ownerId: request.ownerId, targetId: request.targetId };
   beginReadwiseExecutionStop(group.group_id);
   cancelReadwiseApiImport();
@@ -86,7 +90,7 @@ export function handleReadwiseOwnerStop(bodyText: string, senderId: string) {
     renewPendingStopExpiry();
     return { status: 'pending' as const, requestId: request.requestId };
   }
-  saveReadwiseOwnerGuard({ epoch: request.epoch, groupId: request.groupId, mode: request.mode,
+  saveReadwiseOwnerGuard({ epoch: request.epoch, groupId: request.groupId,
     ownerId: request.ownerId ?? localId, state: 'relinquished', targetId: request.targetId });
   clearPendingStopExpiry();
   return stopped(request, localId);
@@ -94,7 +98,7 @@ export function handleReadwiseOwnerStop(bodyText: string, senderId: string) {
 
 function stopped(request: ReadwiseStopRequest, localId: string) {
   return { status: 'stopped' as const, epoch: request.epoch, groupId: request.groupId,
-    mode: request.mode, oldDeviceId: localId, ownerId: request.ownerId,
+    completionId: request.completionId, oldDeviceId: localId, ownerId: request.ownerId,
     requestId: request.requestId, targetId: request.targetId };
 }
 

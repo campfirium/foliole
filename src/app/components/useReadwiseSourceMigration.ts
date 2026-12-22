@@ -153,8 +153,9 @@ async function requestReadwiseApiMigration(
   start: (initialTotalCount?: number) => Promise<void>
 ) {
   const preview = await previewReadwiseSourceCutoverInRuntime();
-  if (preview.status !== 'ready') return;
-  if (preview.topic_count > 0 && !await confirmMigration(preview.topic_count, t)) return;
+  const completed = preview.status === 'already_completed';
+  if (preview.status !== 'ready' && !completed) return;
+  if (!completed && preview.topic_count > 0 && !await confirmMigration(preview.topic_count, t)) return;
   await beforeStart();
   await start(preview.topic_count);
 }

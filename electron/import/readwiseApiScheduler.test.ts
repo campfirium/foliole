@@ -48,7 +48,7 @@ function importRunner() {
 function createHarness() {
   let callback: (() => void) | null = null;
   let connectionRef = 'connection-one';
-  let sourceMode: 'api' | 'relay' = 'api';
+  let sourceMode: 'api' | 'off' = 'api';
   let completedThrough: string | null = '2026-09-08T11:30:00.000Z';
   const progress = candidateProgress();
   let lastResult: NativeReadwiseApiScheduleResult | null = null; let lifecycle: NativeReadwiseApiRunLifecycle | null = null;
@@ -100,7 +100,7 @@ function createHarness() {
     setLifecycle: (value: typeof lifecycle) => { lifecycle = value; },
     setCandidateProgress: (completed: number, total: number, failed = 0) =>
       updateCandidateProgress(progress, completed, total, failed),
-    setSourceMode: (value: 'api' | 'relay') => { sourceMode = value; }
+    setSourceMode: (value: 'api' | 'off') => { sourceMode = value; }
   };
 }
 
@@ -241,7 +241,7 @@ it('cancels and invalidates old work after mode, host, or connection changes', a
   harness.scheduler.refresh();
   expect(harness.cancelImport).toHaveBeenCalledTimes(1);
 
-  harness.setSourceMode('relay');
+  harness.setSourceMode('off');
   harness.scheduler.refresh();
   harness.setActive(false);
   harness.scheduler.refresh();

@@ -8,7 +8,6 @@ import { resolveAppPaths } from '../ipc/paths.js';
 export interface ReadwiseHandoffIntent {
   dbPath: string;
   groupId: string;
-  mode: 'api' | 'relay';
   ownerId: string | null;
   epoch: number;
   targetId: string;
@@ -61,7 +60,6 @@ export function loadReadwiseHandoffIntent(groupId: string): ReadwiseHandoffInten
   const intent = readRegistry().entries[key(groupId)];
   if (!intent) return null;
   if (intent.groupId !== groupId || intent.dbPath !== openDatabaseConnection().dbPath ||
-      !['api', 'relay'].includes(intent.mode) ||
       !Number.isSafeInteger(intent.epoch) || intent.epoch < 0 ||
       !(intent.ownerId === null || typeof intent.ownerId === 'string') ||
       (intent.selectionSource !== undefined && !['automatic', 'chosen'].includes(intent.selectionSource)) ||

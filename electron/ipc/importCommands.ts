@@ -161,7 +161,7 @@ async function handleReadwiseImportCommand(
   }
   if (request.command === NATIVE_COMMANDS.runReadwiseReaderImport) {
     const origin = resolveTargetWindow(context);
-    return runReadwiseImportCommand({ ...args, window: origin }, origin);
+    return runReadwiseImportCommand({ ...args, window: origin });
   }
   if (request.command === NATIVE_COMMANDS.cancelReadwiseReaderImport) {
     return cancelReadwiseReaderImport();

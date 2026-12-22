@@ -1,6 +1,5 @@
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
 import {
-  canResolveReadwiseSourceModeConflict,
   normalizeReadwiseSourceMode,
   normalizeReadwiseSourceModeConflict,
   READWISE_SOURCE_MODE_CONFLICT_KEY,
@@ -14,6 +13,9 @@ import { openDatabaseConnection } from './connection.js';
 import { loadReadwiseSourceCutover } from './readwiseSourceCutover.js';
 import { loadJsonSetting, writeJsonSetting } from './settingsStore.js';
 
+// Written by earlier versions. Finished migration with imports turned off is now simply a paused API.
+const RETIRED_CONFLICT = 'completion_conflicts_with_mode';
+
 export interface ReadwiseSourceModeState {
   completion: ReadwiseSourceModeCompletion | null;
   conflictReasons: string[];
@@ -23,7 +25,15 @@ export interface ReadwiseSourceModeState {
 export function ensureReadwiseSourceModeInitialized() {
   if (loadJsonSetting(READWISE_SOURCE_MODE_KEY) !== null) return;
   const driver = openDatabaseConnection().driver;
-  driver.transaction((tx) => writeMode(tx, 'relay'));
+  driver.transaction((tx) => writeMode(tx, 'off'));
+}
+
+/** Names one finished migration, so two computers can tell whether they hold the same one. */
+export function loadReadwiseCompletionId() {
+  const cutover = loadReadwiseSourceCutover();
+  return cutover?.version === 2 && cutover.status === 'api'
+    && cutover.completionVersion === READWISE_SOURCE_CUTOVER_COMPLETION_VERSION
+    ? `${cutover.batchId ?? ''}|${cutover.completedAt}` : null;
 }
 
 export function loadReadwiseSourceModeState(): ReadwiseSourceModeState {
@@ -31,24 +41,28 @@ export function loadReadwiseSourceModeState(): ReadwiseSourceModeState {
   const storedConflict = normalizeReadwiseSourceModeConflict(
     loadJsonSetting(READWISE_SOURCE_MODE_CONFLICT_KEY)
   );
-  const reasons = new Set(storedConflict?.reasons ?? []);
+  const reasons = new Set(storedConflict?.reasons.filter((reason) => reason !== RETIRED_CONFLICT) ?? []);
   const cutover = loadReadwiseSourceCutover();
   const complete = cutover?.version === 2 && cutover.status === 'api'
     && cutover.completionVersion === READWISE_SOURCE_CUTOVER_COMPLETION_VERSION;
-  const proofMatches = complete && setting.completion
-    && setting.completion.completedAt === cutover.completedAt
-    && setting.completion.startedAt === cutover.startedAt
-    && setting.completion.sourceHost === cutover.sourceHost
-    && setting.completion.batchId === (cutover.batchId ?? null);
-  if (setting.mode === 'api' && !proofMatches) reasons.add('api_without_completion_proof');
-  if (setting.mode === 'relay' && complete) {
-    reasons.add('completion_conflicts_with_mode');
-  }
-  if (setting.mode !== 'relay' && cutover?.status === 'migration-in-progress') {
-    reasons.add('migration_conflicts_with_mode');
+  // The migration journal is the original record; the mode setting only carries a copy of it.
+  const completion = complete ? {
+    batchId: cutover.batchId ?? null,
+    completedAt: cutover.completedAt,
+    sourceHost: cutover.sourceHost,
+    startedAt: cutover.startedAt
+  } : null;
+  const copyMatches = completion && setting.completion
+    && setting.completion.completedAt === completion.completedAt
+    && setting.completion.startedAt === completion.startedAt
+    && setting.completion.sourceHost === completion.sourceHost
+    && setting.completion.batchId === completion.batchId;
+  if (setting.mode === 'api') {
+    if (!copyMatches) reasons.add('api_without_completion_proof');
+    if (cutover?.status === 'migration-in-progress') reasons.add('migration_conflicts_with_mode');
   }
   return {
-    completion: proofMatches ? setting.completion ?? null : null,
+    completion: setting.mode === 'off' || copyMatches ? completion : null,
     conflictReasons: [...reasons].sort(),
     mode: setting.mode
   };
@@ -68,17 +82,9 @@ export function writeReadwiseSourceModeSelection(
   mode: ReadwiseSourceMode,
   now = new Date().toISOString()
 ) {
-  const resolvesConflict = canResolveReadwiseSourceModeConflict({
-    currentMode: current.mode,
-    hasCompletion: Boolean(current.completion),
-    reasons: current.conflictReasons,
-    targetMode: mode
-  });
-  if (current.conflictReasons.length > 0 && !resolvesConflict) {
-    throw new Error('readwise_source_mode_conflict');
-  }
+  if (current.conflictReasons.length > 0) throw new Error('readwise_source_mode_conflict');
   writeMode(driver, mode, now, current.completion ?? undefined);
-  if (resolvesConflict) {
+  if (loadJsonSetting(READWISE_SOURCE_MODE_CONFLICT_KEY) !== null) {
     writeJsonSetting(driver, READWISE_SOURCE_MODE_CONFLICT_KEY, { reasons: [], version: 1 }, now);
   }
 }

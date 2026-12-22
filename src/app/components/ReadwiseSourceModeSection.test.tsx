@@ -50,18 +50,16 @@ beforeEach(() => {
   });
 });
 
-it('shows Off, Obsidian relay, and API as one source selector', async () => {
+it('offers only Off and API, and switches a running API source off', async () => {
   const onChange = vi.fn();
   const onCommitMode = vi.fn();
   render(
     <LocalizationProvider>
-      <ReadwiseSourceModeSection committedMode="relay" mode="relay" onChange={onChange} onCommitMode={onCommitMode} />
+      <ReadwiseSourceModeSection committedMode="api" mode="api" onChange={onChange} onCommitMode={onCommitMode} />
     </LocalizationProvider>
   );
 
-  expect(screen.getByRole('radio', { name: 'Off' })).toBeInTheDocument();
-  expect(screen.getByRole('radio', { name: 'Obsidian relay' })).toBeInTheDocument();
-  expect(screen.getByRole('radio', { name: 'API mode' })).toBeInTheDocument();
+  expect(screen.getAllByRole('radio').map((radio) => radio.textContent)).toEqual(['Off', 'API mode']);
   fireEvent.click(screen.getByRole('radio', { name: 'Off' }));
   expect(onChange).toHaveBeenCalledWith('off');
   expect(onCommitMode).toHaveBeenCalledWith('off');
@@ -72,7 +70,7 @@ it('opens API setup from source selection before migration', async () => {
   const onCommitMode = vi.fn();
   render(
     <LocalizationProvider>
-      <ReadwiseSourceModeSection committedMode="relay" mode="relay" onChange={onChange} onCommitMode={onCommitMode} />
+      <ReadwiseSourceModeSection committedMode="off" mode="off" onChange={onChange} onCommitMode={onCommitMode} />
     </LocalizationProvider>
   );
 
@@ -123,7 +121,7 @@ it('keeps indexing visible while the remote total is not known yet', async () =>
   cutover.run.mockReturnValue(new Promise(() => undefined));
   render(<LocalizationProvider><ReadwiseSourceModeSection
     apiSettings={createReadwiseApiModeTestSettings()}
-    committedMode="relay"
+    committedMode="off"
     mode="api"
     onChange={() => undefined}
   /></LocalizationProvider>);
@@ -143,7 +141,7 @@ it('restores merging progress and explains a paused migration in place', async (
   cutover.run.mockResolvedValue({ error_reason: 'request_failed', migrated_count: 7, status: 'failed', unmatched_count: 0 });
   render(<LocalizationProvider><ReadwiseSourceModeSection
     apiSettings={createReadwiseApiModeTestSettings()}
-    committedMode="relay"
+    committedMode="off"
     mode="api"
     onChange={() => undefined}
   /></LocalizationProvider>);
@@ -219,21 +217,11 @@ it('uses the same instruction for a missing or invalid token', async () => {
     connection: { has_credential: false, state: 'disconnected', verified_at: null },
     status: 'token_missing'
   });
-  render(<LocalizationProvider><ReadwiseSourceModeSection apiSettings={createReadwiseApiModeTestSettings()} committedMode="relay" mode="api" onChange={() => undefined} /></LocalizationProvider>);
+  render(<LocalizationProvider><ReadwiseSourceModeSection apiSettings={createReadwiseApiModeTestSettings()} committedMode="off" mode="api" onChange={() => undefined} /></LocalizationProvider>);
 
   fireEvent.click(await screen.findByRole('button', { name: 'Connect Readwise' }));
   expect(await screen.findByText('Copy your Readwise token to the clipboard first.')).toBeInTheDocument();
   expect(runtime.connect).toHaveBeenCalledWith('migration');
   expect(screen.getByRole('button', { name: 'Enable API mode…' })).toBeDisabled();
   expect(screen.getByText('Connect Readwise first.')).toBeInTheDocument();
-});
-
-it('locks the retired relay choice after the API cutover', async () => {
-  const onChange = vi.fn();
-  render(<LocalizationProvider><ReadwiseSourceModeSection apiMigrationCompleted committedMode="api" mode="api" onChange={onChange} /></LocalizationProvider>);
-
-  const folderMode = await screen.findByRole('radio', { name: 'Obsidian relay' });
-  expect(folderMode).toBeDisabled();
-  fireEvent.click(folderMode);
-  expect(onChange).not.toHaveBeenCalled();
 });

@@ -34,7 +34,7 @@ import { saveJsonSetting } from '../database/settingsStore.js';
 import { reimportCurrentTopicSource } from './currentSourceReimport.js';
 import { saveImportManagerSettings } from './importManagerSettings.js';
 import { buildReadwiseBookPlaceholderNodeId } from './readwiseBookNodes.js';
-import { runReadwiseReaderImport } from './readwiseReaderImportRun.js';
+import { runReadwiseReaderImportNow } from './readwiseRelayImportExecution.js';
 
 let tempRoot = '';
 
@@ -162,7 +162,7 @@ async function prepareBooksSource() {
 
 it('refreshes a Readwise Books placeholder through the books source', async () => {
   await prepareBooksSource();
-  await runReadwiseReaderImport();
+  await runReadwiseReaderImportNow();
 
   const nodeId = buildReadwiseBookPlaceholderNodeId('book placeholder');
   writeLegacyPendingBookContent(nodeId);
@@ -179,7 +179,7 @@ it('refreshes a Readwise Books placeholder through the books source', async () =
 
 it('forces Books re-import to rebuild from source instead of cached inventory', async () => {
   const paths = await prepareBooksSource();
-  await runReadwiseReaderImport();
+  await runReadwiseReaderImportNow();
 
   const nodeId = buildReadwiseBookPlaceholderNodeId('book placeholder');
   writeStalePersistedBooksInventory(paths);
@@ -199,7 +199,7 @@ it('forces Books re-import to rebuild from source instead of cached inventory', 
 
 it('rebuilds a Books placeholder while retaining excerpts and learning from retired chapters', async () => {
   await prepareBooksSource();
-  await runReadwiseReaderImport();
+  await runReadwiseReaderImportNow();
 
   const nodeId = buildReadwiseBookPlaceholderNodeId('book placeholder');
   openDatabaseConnection().sqlite

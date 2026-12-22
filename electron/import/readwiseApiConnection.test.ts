@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({
   secret: '',
   secure: true,
   settings: null as unknown,
-  sourceMode: 'api' as 'api' | 'relay'
+  sourceMode: 'api' as 'api' | 'off'
 }));
 const clipboardRead = vi.hoisted(() => vi.fn());
 const invalidateCutover = vi.hoisted(() => vi.fn());
@@ -131,7 +131,7 @@ it('prepares and removes a local token on a non-active Host for an existing shar
 });
 
 it('blocks relay mode before reading the clipboard or sending a request', async () => {
-  state.sourceMode = 'relay';
+  state.sourceMode = 'off';
   const fetchImpl = vi.fn();
 
   await expect(connectReadwiseApiFromClipboard({ fetchImpl })).resolves.toMatchObject({
@@ -142,13 +142,13 @@ it('blocks relay mode before reading the clipboard or sending a request', async 
 });
 
 it('allows an explicit migration connection without committing API mode first', async () => {
-  state.sourceMode = 'relay';
+  state.sourceMode = 'off';
   const fetchImpl = vi.fn(async () => new Response(null, { status: 204 }));
 
   await expect(connectReadwiseApiFromClipboard({ fetchImpl }, 'migration'))
     .resolves.toMatchObject({ status: 'connected' });
   expect(clipboardRead).toHaveBeenCalledTimes(1);
-  expect(state.sourceMode).toBe('relay');
+  expect(state.sourceMode).toBe('off');
 });
 
 it('reports auth rejection and rate limits without storing the attempted token', async () => {

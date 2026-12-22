@@ -226,20 +226,12 @@ it('routes Readwise Reader preview and run commands through native invoke', asyn
 
   expect(previewReadwiseReaderImport).toHaveBeenCalledWith({ readwiseRootPath: '/Readwise' });
   expect(runReadwiseReaderImport).toHaveBeenCalledWith({
-    onRelayCompleted: expect.any(Function),
     settings: { readwiseRootPath: '/Readwise' },
     window: mockWindow
   });
   expect(refreshReadwiseApiScheduler).toHaveBeenCalledTimes(1);
   expect(mockWindow.webContents.send).not.toHaveBeenCalled();
   expect(otherWindow.webContents.send).not.toHaveBeenCalled();
-  runReadwiseReaderImport.mock.calls[0]![0].onRelayCompleted({
-    imported_count: 1, library_scope: 'library', workspace_scope: { kind: 'nodes', nodeIds: ['node-import-1'] }
-  });
-  expect(otherWindow.webContents.send).toHaveBeenCalledWith('foliole:workspace-content-changed', {
-    scope: 'workspace', libraryScope: 'library', workspaceScope: { kind: 'nodes', nodeIds: ['node-import-1'] }
-  });
-  expect(mockWindow.webContents.send).not.toHaveBeenCalled();
 });
 
 it('routes Readwise Reader cancel through native invoke', async () => {

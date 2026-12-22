@@ -22,7 +22,6 @@ const controlledElectronSqliteTests = [
   ...controlledVersionSqliteTests,
   'src/app/hooks/ambientWorkspaceRefresh.integration.test.tsx',
   'src/app/hooks/readwiseBackgroundRefresh.integration.test.tsx',
-  'src/app/hooks/readwiseRelayRefresh.integration.test.tsx',
   'src/app/hooks/ambientWorkspaceStructure.integration.test.tsx',
   'src/shared/platform/companion/companionWorkspaceSnapshotStore.integration.test.ts',
   'electron/database/workspaceTestDatabaseLifecycle.test.ts',

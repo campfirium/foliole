@@ -165,7 +165,10 @@ async function handleReadwiseHostCommand(command: string, args: Record<string, u
     );
     if (result.status === 'connected' && args.connection_intent !== 'migration' &&
         (await runWithDatabaseConnectionOwner(loadReadwiseHostAssignment)).legacy_unassigned) {
-      await activateReadwiseWithHandoff();
+      // A device that just merged groups cannot choose yet; the choice follows once the settings arrive.
+      await activateReadwiseWithHandoff().catch((error: unknown) => {
+        if (!(error instanceof Error && error.message === 'readwise_group_setup_settling')) throw error;
+      });
     }
     await refreshReadwiseApiScheduler();
     return result;

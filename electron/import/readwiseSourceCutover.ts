@@ -61,8 +61,8 @@ async function runNow(
   const completed = current?.status === 'api'
     && current.version === 2
     && current.completionVersion === READWISE_SOURCE_CUTOVER_COMPLETION_VERSION;
-  if (completed && sourceMode.mode === 'api' && sourceMode.conflictReasons.length === 0) {
-    if (source && current.failures?.length) {
+  if (completed && sourceMode.conflictReasons.length === 0) {
+    if (sourceMode.mode === 'api' && source && current.failures?.length) {
       if (!assignment.is_active) return result('not_active_host', 0, 0, 'readwise_execution_eligibility_lost');
       if (!ready) return result('connection_required', 0, 0, 'readwise_api_reconnect_required');
       await recoverCompletedCutover(input, source.connectionRef);
@@ -70,7 +70,7 @@ async function runNow(
     const progress = await runWithDatabaseConnectionOwner(() => readwiseSourceCutoverProgress(requireReadwiseSourceCutoverV2()));
     return result('already_completed', progress.migratedCount, progress.unmatchedCount);
   }
-  if (sourceMode.conflictReasons.length > 0 || sourceMode.mode !== 'relay') {
+  if (sourceMode.conflictReasons.length > 0 || sourceMode.mode !== 'off') {
     return result('failed', 0, 0, 'readwise_source_mode_conflict');
   }
   if (!assignment.is_active) {
@@ -170,7 +170,7 @@ function assertMigrationEligible(connectionRef: string, batchId?: string) {
   if (!loadReadwiseHostAssignment().is_active || !isStoredReadwiseApiConnectionReady()) {
     throw new Error('readwise_execution_eligibility_lost');
   }
-  if (sourceMode.mode !== 'relay' || sourceMode.conflictReasons.length > 0) {
+  if (sourceMode.mode !== 'off' || sourceMode.conflictReasons.length > 0) {
     throw new Error('readwise_source_mode_conflict');
   }
   if (loadReadwiseRemoteSource()?.connectionRef !== connectionRef) {

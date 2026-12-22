@@ -18,7 +18,7 @@ import { loadDesktopWorkgroupKey } from './workgroupKeyStore.js';
 
 export const READWISE_GROUP_SETUP_PATH = '/companion/readwise-group-setup';
 
-type SetupStatus = { deviceId: string; deviceName: string; mode: 'off' | 'relay' | 'api';
+type SetupStatus = { deviceId: string; deviceName: string; mode: 'off' | 'api';
   ready: boolean; apiProof: ApiProof | null; settling?: boolean };
 export type ReadwiseJoinDecision = { kind: 'none' | 'waiting' | 'choose' | 'switching';
   devices: Array<{ device_id: string; device_name: string }>; reason?: string };
@@ -86,7 +86,7 @@ async function postSetup(peer: DesktopSyncGroupPeer, request: unknown, assertCur
 
 function parseStatus(value: Record<string, unknown>, expectedId: string): SetupStatus {
   if (value.deviceId !== expectedId || typeof value.deviceName !== 'string' ||
-      !['off', 'relay', 'api'].includes(String(value.mode)) || typeof value.ready !== 'boolean') {
+      !['off', 'api'].includes(String(value.mode)) || typeof value.ready !== 'boolean') {
     throw new Error('readwise_group_status_invalid');
   }
   return value as SetupStatus;

@@ -18,7 +18,7 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 vi.mock('../database/readwiseHostAssignment.js', () => ({
-  canCurrentHostRunReadwise: (mode = 'relay') => mode === 'relay',
+  canCurrentHostRunReadwise: () => false,
   loadReadwiseHostAssignment: () => ({ current_host_name: 'This Mac', is_active: true })
 }));
 vi.mock('./readwiseApiConnectionState.js', async () => {
@@ -52,6 +52,7 @@ import { initializeDesktopDeviceProfileFixture } from '../database/deviceIdentit
 import { completeReadwiseApiImportRun } from '../database/readwiseApiImportState.js';
 import { ensureReadwiseRemoteSource } from '../database/readwiseRemoteIdentity.js';
 import { writeReadwiseSourceCutover } from '../database/readwiseSourceCutover.js';
+import { loadReadwiseSourceModeState, saveReadwiseSourceMode } from '../database/readwiseSourceMode.js';
 
 import { runReadwiseSourceCutover } from './readwiseSourceCutover.js';
 import {
@@ -68,7 +69,7 @@ beforeEach(async () => {
   await fs.mkdir(state.sourcePath, { recursive: true });
   initializeDatabaseConnection(openDatabaseConnection());
   initializeDesktopDeviceProfileFixture('This Mac');
-  openDatabaseConnection().driver.execute("INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES ('readwise_source_mode', '{\"mode\":\"relay\",\"version\":1}', '2026-09-08T00:00:00.000Z')");
+  openDatabaseConnection().driver.execute("INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES ('readwise_source_mode', '{\"mode\":\"off\",\"version\":1}', '2026-09-08T00:00:00.000Z')");
 });
 
 afterEach(async () => {
@@ -205,6 +206,21 @@ it('binds the remote identity and highlights while preserving the legacy body an
   expect(requestUrls.filter((url) => url.searchParams.has('id'))).toHaveLength(0);
 });
 
+it('enables API from a stored folder mode, then stays paused without migrating again', async () => {
+  await seedMigratableSource(state.sourcePath);
+  const driver = openDatabaseConnection().driver;
+  driver.execute("UPDATE settings SET value='{\"mode\":\"relay\",\"version\":1}' WHERE key='readwise_source_mode'");
+  await expect(runReadwiseSourceCutover({
+    dependencies: { fetchImpl: migrationFetch(), minIntervalMs: 0 }
+  })).resolves.toMatchObject({ status: 'completed' });
+  expect(loadReadwiseSourceModeState()).toMatchObject({ conflictReasons: [], mode: 'api' });
+
+  saveReadwiseSourceMode('off');
+  const fetchImpl = vi.fn() as unknown as typeof fetch;
+  await expect(runReadwiseSourceCutover({ dependencies: { fetchImpl } })).resolves.toMatchObject({ status: 'already_completed' });
+  expect(fetchImpl).not.toHaveBeenCalled();
+});
+
 it('rolls back the final completion record when the source mode cannot commit', async () => {
   await seedMigratableSource(state.sourcePath);
   ensureReadwiseRemoteSource(false, '2026-09-08T00:00:00.000Z');
@@ -219,7 +235,7 @@ it('rolls back the final completion record when the source mode cannot commit', 
 
   expect(JSON.parse(driver.queryOne<{ value: string }>(
     "SELECT value FROM settings WHERE key='readwise_source_mode'"
-  )?.value ?? '{}')).toEqual({ mode: 'relay', version: 1 });
+  )?.value ?? '{}')).toEqual({ mode: 'off', version: 1 });
   expect(JSON.parse(driver.queryOne<{ value: string }>(
     "SELECT value FROM settings WHERE key='readwise_source_cutover_v2'"
   )?.value ?? '{}')).toMatchObject({ status: 'migration-in-progress' });

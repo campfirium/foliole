@@ -17,11 +17,6 @@ export function useReadwiseMigrationRecovery(enabled: boolean) {
     runningRef.current = true;
     try {
       const preview = await previewReadwiseSourceCutoverInRuntime();
-      if (preview.status === 'already_completed') {
-        await commitApiMode();
-        setWaitingForNetwork(false);
-        return;
-      }
       if (preview.status !== 'migration_in_progress') {
         setWaitingForNetwork(false);
         return;

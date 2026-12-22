@@ -57,7 +57,7 @@ async function seedFailedCutover(app: ElectronApplication) {
         load('import/readwiseApiSecret').writeReadwiseApiSecret(secretRef, 'continuity-fixture');
         identity.saveReadwiseConnectionState({ secretRef, state: 'connected', verifiedAt: 'now' }, source, 'now');
         const driver = connection.openDatabaseConnection().driver;
-        load('database/readwiseSourceMode').writeReadwiseSourceMode(driver, 'relay', 'now');
+        load('database/readwiseSourceMode').writeReadwiseSourceMode(driver, 'off', 'now');
         driver.execute(`CREATE TRIGGER reject_readwise BEFORE INSERT ON nodes
           WHEN NEW.title='Broken' BEGIN SELECT RAISE(ABORT, 'injected source failure'); END`);
       });

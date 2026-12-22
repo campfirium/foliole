@@ -3,7 +3,7 @@ import {
   normalizeLegacyReadwiseSourceMode,
   READWISE_SOURCE_MODE_CONFLICT_KEY,
   READWISE_SOURCE_MODE_KEY,
-  type ReadwiseSourceMode
+  type StoredReadwiseSourceMode
 } from '../import/readwiseSourceMode.js';
 import { READWISE_SOURCE_CUTOVER_COMPLETION_VERSION } from '../readwise/readwiseSourceCutover.js';
 
@@ -70,12 +70,13 @@ function resolveLegacyState(values: StoredValue[]) {
   if (v1.length > 0 && v2.length > 0 && statuses(v1) !== statuses(v2)) reasons.push('cutover_version_conflict');
   const explicit = uniqueModes[0] ?? null;
   if (explicit === 'api' && !completed) reasons.push('api_without_completion_proof');
-  if ((explicit === 'relay' || explicit === 'off') && completed) reasons.push('completion_conflicts_with_mode');
   if (explicit === 'api' && migrating) reasons.push('api_while_migration_in_progress');
   if (!explicit && cutovers.length > 0) reasons.push('mode_missing_for_existing_readwise_state');
+  // A library that used folder imports before the mode existed keeps `relay`, so it can be told they stopped.
+  const missingMode = cutovers.length > 0 || values.length === 0 ? 'off' : 'relay';
   return {
     completion: completed ? completionProof(v2.find(isCurrentCompletion)!) : null,
-    mode: explicit ?? (cutovers.length > 0 ? 'off' : 'relay'),
+    mode: explicit ?? missingMode,
     reasons: [...new Set(reasons)].sort(),
     updatedAt: values.map((item) => item.updatedAt).sort().at(-1) ?? '1970-01-01T00:00:00.000Z'
   };
@@ -90,7 +91,7 @@ function completionProof(value: Record<string, unknown>) {
   };
 }
 
-function legacyMode(value: unknown): ReadwiseSourceMode[] {
+function legacyMode(value: unknown): StoredReadwiseSourceMode[] {
   const mode = normalizeLegacyReadwiseSourceMode(record(value).readwiseSourceMode);
   return mode ? [mode] : [];
 }
@@ -121,7 +122,7 @@ export function invalidateLegacyReadwiseSourceCompletion(
     .some((item) => isCurrentCompletion(record(item.value)));
   if (hasCurrentCompletion) return;
   writeUserSpaceSetting(sqlite, READWISE_SOURCE_MODE_KEY, {
-    mode: setting.mode === 'api' ? 'relay' : setting.mode,
+    mode: setting.mode === 'api' ? 'off' : setting.storedMode,
     version: 1
   }, now);
   writeUserSpaceSetting(sqlite, READWISE_SOURCE_MODE_CONFLICT_KEY, {

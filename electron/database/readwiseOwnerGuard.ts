@@ -11,7 +11,6 @@ const FILE_NAME = 'readwise-owner-guard-v1.json';
 export interface ReadwiseOwnerGuard {
   epoch: number;
   groupId: string;
-  mode: 'api' | 'relay';
   ownerId: string;
   state: 'active' | 'relinquished';
   targetId: string | null;
@@ -45,7 +44,7 @@ export function loadReadwiseOwnerGuard(groupId: string) {
   const guard = readRegistry().entries[guardKey(groupId)];
   if (!guard) return null;
   if (guard.groupId !== groupId || !Number.isSafeInteger(guard.epoch) || guard.epoch < 0 ||
-      !guard.ownerId || !['api', 'relay'].includes(guard.mode) ||
+      !guard.ownerId ||
       !['active', 'relinquished'].includes(guard.state) ||
       (guard.state === 'relinquished' && !guard.targetId)) {
     throw new Error('readwise_owner_guard_invalid');

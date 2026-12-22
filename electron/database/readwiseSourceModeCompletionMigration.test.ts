@@ -35,7 +35,7 @@ it('invalidates a deployed v2 completion when schema 89 upgrades', () => {
 
   initializeDatabaseSchema(sqlite);
 
-  expect(readSetting('readwise_source_mode')).toEqual({ mode: 'relay', version: 1 });
+  expect(readSetting('readwise_source_mode')).toEqual({ mode: 'off', version: 1 });
   expect(readSetting('readwise_source_mode_conflict')).toEqual({ reasons: [], version: 1 });
   expect(readSetting('readwise_source_cutover_v2')).toMatchObject({
     completionVersion: 7, status: 'api'
@@ -66,7 +66,7 @@ it('reopens a v3 completion whose bound EPUB still requires a fresh download', (
 
   initializeDatabaseSchema(sqlite);
 
-  expect(readSetting('readwise_source_mode')).toEqual({ mode: 'relay', version: 1 });
+  expect(readSetting('readwise_source_mode')).toEqual({ mode: 'off', version: 1 });
   expect(readSetting('readwise_source_cutover_v2')).toMatchObject({
     cohortDocumentIds: [], documents: [], phase: 'indexing', status: 'migration-in-progress'
   });
@@ -98,7 +98,7 @@ it('reopens a v4 completion whose bound EPUB was attached but not rebuilt', () =
 
   initializeDatabaseSchema(sqlite);
 
-  expect(readSetting('readwise_source_mode')).toEqual({ mode: 'relay', version: 1 });
+  expect(readSetting('readwise_source_mode')).toEqual({ mode: 'off', version: 1 });
   expect(readSetting('readwise_source_cutover_v2')).toMatchObject({
     cohortDocumentIds: [], documents: [], phase: 'indexing', status: 'migration-in-progress'
   });
@@ -124,7 +124,7 @@ it('reopens a v5 completion with per-document failures', () => {
 
   initializeDatabaseSchema(sqlite);
 
-  expect(readSetting('readwise_source_mode')).toEqual({ mode: 'relay', version: 1 });
+  expect(readSetting('readwise_source_mode')).toEqual({ mode: 'off', version: 1 });
   expect(readSetting('readwise_source_cutover_v2')).toMatchObject({
     cohortDocumentIds: [], documents: [], phase: 'indexing', status: 'migration-in-progress'
   });
@@ -156,7 +156,7 @@ it('reopens a v6 completion so bound books are rebuilt from Reader HTML', () => 
 
   initializeDatabaseSchema(sqlite);
 
-  expect(readSetting('readwise_source_mode')).toEqual({ mode: 'relay', version: 1 });
+  expect(readSetting('readwise_source_mode')).toEqual({ mode: 'off', version: 1 });
   expect(readSetting('readwise_source_cutover_v2')).toMatchObject({
     cohortDocumentIds: [], documents: [], phase: 'indexing', status: 'migration-in-progress'
   });

@@ -187,7 +187,7 @@ export function createDefaultImportManagerSettings(): ImportManagerSettings {
     readwiseReaderConfig: createDefaultReadwiseReaderConfig(),
     readwiseRootPath: '',
     readwiseSourceModeConflict: [],
-    readwiseSourceMode: 'relay',
+    readwiseSourceMode: 'off',
     readwiseSources: createReadwiseImportSources(),
     sources: createDefaultGenericImportSources(),
     titleStrategy: 'file_name',
@@ -232,9 +232,7 @@ export function normalizeImportManagerSettings(value: unknown): ImportManagerSet
     readwiseSourceModeConflict: Array.isArray(value.readwiseSourceModeConflict)
       ? value.readwiseSourceModeConflict.filter((item): item is string => typeof item === 'string')
       : [],
-    readwiseSourceMode: value.readwiseSourceMode === 'api' || value.readwiseSourceMode === 'off'
-      ? value.readwiseSourceMode
-      : 'relay',
+    readwiseSourceMode: value.readwiseSourceMode === 'api' ? 'api' : 'off',
     readwiseSources: defaultReadwiseSources.map((source) =>
       normalizeSource(readwiseByKind[source.kind as ReadwiseSourceKind], source, source.kind)
     ),

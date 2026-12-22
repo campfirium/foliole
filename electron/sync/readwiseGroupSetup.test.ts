@@ -7,9 +7,9 @@ const cutover = { annotations: [], batchId: 'batch', cohortDocumentIds: [],
   completedAt: 'done', completionVersion: 7, documents: [], phase: null,
   retiredNodeIds: [], sourceHost: 'Mac', startedAt: 'start', status: 'api', version: 2 };
 const state = vi.hoisted(() => ({
-  autoOwner: false, awaitingMerge: false, remoteSettling: false, localMode: 'api' as 'api' | 'relay', localReady: true,
+  autoOwner: false, awaitingMerge: false, remoteSettling: false, localMode: 'api' as 'api' | 'off', localReady: true,
   owner: null as string | null,
-  remoteMode: 'api' as 'api' | 'relay', remoteReady: true, reachable: true
+  remoteMode: 'api' as 'api' | 'off', remoteReady: true, reachable: true
 }));
 const calls = vi.hoisted(() => ({ activate: vi.fn(), post: vi.fn(), write: vi.fn() }));
 
@@ -114,14 +114,8 @@ it('asks for a device when both desktops have usable API connections', async () 
   expect(calls.activate).not.toHaveBeenCalled();
 });
 
-it('asks for a device when both desktops have usable relay connections', async () => {
-  state.localMode = 'relay'; state.remoteMode = 'relay';
-  await expect(resolveReadwiseJoinDecision()).resolves.toMatchObject({ kind: 'choose' });
-  expect(calls.activate).not.toHaveBeenCalled();
-});
-
 it('adopts completed API mode before activating the only connected API desktop', async () => {
-  state.remoteMode = 'relay'; state.remoteReady = false;
+  state.remoteMode = 'off'; state.remoteReady = false;
   await expect(resolveReadwiseJoinDecision()).resolves.toMatchObject({ kind: 'switching' });
   expect(calls.post.mock.calls.map((call) => call[0])).toEqual(['inspect', 'adopt-api']);
   expect(calls.activate).toHaveBeenCalledOnce();
@@ -151,8 +145,8 @@ it('does not restart an already active automatic owner when another device retri
   });
 });
 
-it('requires a completed migration proof before replacing relay mode', async () => {
-  state.localMode = 'relay';
+it('requires a completed migration proof before turning on API mode', async () => {
+  state.localMode = 'off';
   const invalid = { completion, cutover: { ...cutover, completionVersion: 2 } };
   await expect(handleReadwiseGroupSetup(JSON.stringify({ action: 'adopt-api',
     proofGzip: gzipSync(JSON.stringify(invalid)).toString('base64') }), 'win'))

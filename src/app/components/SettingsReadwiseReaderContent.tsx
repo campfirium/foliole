@@ -20,7 +20,6 @@ import { useActiveSyncGroup } from '../../shared/platform/external/useActiveSync
 
 import type { DraftImportSource } from './importSourceWorkspaceModel';
 import type { ReadwiseApiModeSettings } from './ReadwiseApiModeSettingsRows';
-import { ReadwiseFolderSettingsSections } from './ReadwiseFolderSettingsSections';
 import { ReadwiseHostAssignmentRow, useReadwiseHostAssignment } from './ReadwiseHostAssignmentRow';
 import { ReadwiseSourceModeSection } from './ReadwiseSourceModeSection';
 import { ReadwiseSyncPreviewDialog } from './ReadwiseSyncPreviewDialog';
@@ -52,30 +51,6 @@ interface SettingsReadwiseReaderContentProps {
   readwiseSources: DraftImportSource[];
 }
 
-function ReadwiseSelectedModeContent(props: {
-  settings: SettingsReadwiseReaderContentProps;
-  setup: ReturnType<typeof useReadwiseSetupController>;
-  sourceMode: ReadwiseSourceMode;
-}) {
-  if (props.sourceMode === 'off') return null;
-  if (props.sourceMode === 'api') return null;
-  return (
-    <ReadwiseFolderSettingsSections
-      canPreview={props.setup.canPreview}
-      draft={props.setup.draft}
-      integrationEnabled={props.setup.integrationEnabled}
-      onChangePolicy={props.settings.onChangePolicy ?? (() => undefined)}
-      onChangeIntegration={props.setup.handleChangeIntegration}
-      onCheck={props.setup.handleCheck}
-      onSync={() => void props.setup.handleRunSync()}
-      policy={props.settings.policy ?? createDefaultReadwiseAutoImportPolicy()}
-      syncStatus={props.setup.manualSyncStatus}
-      syncDisabled={props.setup.syncDisabled}
-      syncIsRunning={props.setup.syncIsRunning}
-    />
-  );
-}
-
 function createApiModeSettings(
   setup: ReturnType<typeof useReadwiseSetupController>,
   onChangeFrequency: (frequency: ReadwiseSyncFrequency) => void,
@@ -93,7 +68,7 @@ function createApiModeSettings(
 
 function ReadwiseLocalSettingsContent(props: SettingsReadwiseReaderContentProps) {
   const setup = useReadwiseSetupController(props);
-  const committedMode = props.readwiseSourceMode ?? 'relay';
+  const committedMode = props.readwiseSourceMode ?? 'off';
   const [sourceMode, setSourceMode] = useState(committedMode);
   useEffect(() => setSourceMode(committedMode), [committedMode]);
   function saveApiFrequency(syncFrequency: ReadwiseSyncFrequency) {
@@ -116,11 +91,6 @@ function ReadwiseLocalSettingsContent(props: SettingsReadwiseReaderContentProps)
         {...(props.onCommitApiPolicy ? { onCommitApiPolicy: props.onCommitApiPolicy } : {})}
         policy={props.policy ?? createDefaultReadwiseAutoImportPolicy()}
         {...(props.onChangeSourceMode ? { onCommitMode: props.onChangeSourceMode } : {})}
-      />
-      <ReadwiseSelectedModeContent
-        settings={props}
-        setup={setup}
-        sourceMode={sourceMode}
       />
       <ReadwiseSyncPreviewDialog
         error={setup.syncError}

@@ -64,14 +64,14 @@ it('keeps the completed merging phase visible before removing migration status',
   await waitFor(() => expect(screen.getByTestId('phase')).toHaveTextContent('none:4/none'), { timeout: 1500 });
 });
 
-it('keeps relay mode while a long migration is still running', async () => {
+it('stays off while a long migration is still running', async () => {
   cutover.preview.mockResolvedValue({
     completed_count: 0, error_reason: null, phase: null, status: 'ready', topic_count: 12, total_count: null
   });
   cutover.run.mockReturnValue(new Promise(() => undefined));
   const onCommitMode = vi.fn();
 
-  render(<Probe committedMode="relay" onCommitMode={onCommitMode} />);
+  render(<Probe committedMode="off" onCommitMode={onCommitMode} />);
   fireEvent.click(screen.getByRole('button', { name: 'start-migration' }));
 
   await waitFor(() => expect(cutover.run).toHaveBeenCalled());
@@ -92,7 +92,7 @@ it('starts syncing without a second confirmation when there are no existing rela
     error_reason: null, migrated_count: 0, status: 'completed', unmatched_count: 0
   });
 
-  render(<Probe committedMode="relay" />);
+  render(<Probe committedMode="off" />);
   fireEvent.click(screen.getByRole('button', { name: 'start-migration' }));
 
   await waitFor(() => expect(cutover.run).toHaveBeenCalledOnce());
@@ -108,7 +108,7 @@ it('restores a durable migration without making the settings page execute it', a
   const onCommitMode = vi.fn();
   const onSelectApi = vi.fn();
 
-  render(<Probe committedMode="relay" onCommitMode={onCommitMode} onSelectApi={onSelectApi} />);
+  render(<Probe committedMode="off" onCommitMode={onCommitMode} onSelectApi={onSelectApi} />);
 
   await waitFor(() => expect(onSelectApi).toHaveBeenCalledOnce());
   expect(screen.getByTestId('phase')).toHaveTextContent('indexing:0/none');
@@ -162,7 +162,7 @@ it('presents a required reconnection as a retryable migration failure', async ()
     status: 'connection_required', unmatched_count: 0
   });
 
-  render(<Probe committedMode="relay" />);
+  render(<Probe committedMode="off" />);
   fireEvent.click(screen.getByRole('button', { name: 'run-migration' }));
 
   await waitFor(() => expect(screen.getByTestId('failure')).toHaveTextContent(
@@ -202,10 +202,27 @@ it('refreshes completed migration warnings when a later sync recovers the failed
   await waitFor(() => expect(screen.getByTestId('failures')).toHaveTextContent('0'));
 });
 
+it('turns API mode on when the migration had already finished', async () => {
+  cutover.preview.mockResolvedValue({
+    completed_count: 12, error_reason: null, phase: null, status: 'already_completed',
+    topic_count: 12, total_count: 12
+  });
+  cutover.run.mockResolvedValue({
+    error_reason: null, migrated_count: 12, status: 'already_completed', unmatched_count: 0
+  });
+  const onCommitMode = vi.fn();
+
+  render(<Probe committedMode="off" onCommitMode={onCommitMode} />);
+  fireEvent.click(screen.getByRole('button', { name: 'start-migration' }));
+
+  await waitFor(() => expect(onCommitMode).toHaveBeenCalledWith('api'));
+  expect(confirmation.request).not.toHaveBeenCalled();
+});
+
 function Probe(props: {
   showProgress?: boolean;
-  committedMode?: 'api' | 'relay';
-  onCommitMode?: (mode: 'api' | 'relay' | 'off') => void;
+  committedMode?: 'api' | 'off';
+  onCommitMode?: (mode: 'api' | 'off') => void;
   onSelectApi?: () => void;
 } = {}) {
   const migration = useReadwiseSourceMigration({

@@ -25,7 +25,7 @@ beforeEach(() => {
   cutover.run.mockResolvedValue({
     error_reason: null, migrated_count: 0, status: 'completed', unmatched_count: 0
   });
-  settings.load.mockResolvedValue({ readwiseSourceMode: 'relay' });
+  settings.load.mockResolvedValue({ readwiseSourceMode: 'off' });
   settings.save.mockResolvedValue({ readwiseSourceMode: 'api' });
   setOnline(true);
 });
@@ -49,7 +49,7 @@ it('checks once after app readiness and resumes one pending migration', async ()
   expect(settings.save).toHaveBeenCalledWith(expect.objectContaining({ readwiseSourceMode: 'api' }));
 });
 
-it('commits API mode when migration finished before the prior app exited', async () => {
+it('leaves a finished API source off when the user turned it off', async () => {
   cutover.preview.mockResolvedValue({
     completed_count: 1, error_reason: null, phase: null,
     status: 'already_completed', topic_count: 1, total_count: 1
@@ -58,7 +58,7 @@ it('commits API mode when migration finished before the prior app exited', async
   await act(async () => vi.runAllTimersAsync());
 
   expect(cutover.run).not.toHaveBeenCalled();
-  expect(settings.save).toHaveBeenCalledWith(expect.objectContaining({ readwiseSourceMode: 'api' }));
+  expect(settings.save).not.toHaveBeenCalled();
 });
 
 it('waits offline, resumes on the next online event, and removes the listener', async () => {

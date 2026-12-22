@@ -118,7 +118,7 @@ it('adopts the proof into the starting library when it remains active', async ()
 });
 
 it('keeps automatic owner activation and its recovery intent bound to the starting library', async () => {
-  post.mockResolvedValue({ ...status, apiProof: null, mode: 'relay', ready: false });
+  post.mockResolvedValue({ ...status, apiProof: null, mode: 'off', ready: false });
   const requested = deferred<void>();
   const reply = deferred<void>();
   remoteStop.mockImplementation(async (_url, init: RequestInit) => {

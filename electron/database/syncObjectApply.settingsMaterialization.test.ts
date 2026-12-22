@@ -168,7 +168,7 @@ it('waits for the matching cutover proof before materializing API mode', async (
   });
 
   await applySyncObjectsAsync([mode]);
-  expect(loadJsonSetting('readwise_source_mode')).toEqual({ mode: 'relay', version: 1 });
+  expect(loadJsonSetting('readwise_source_mode')).toEqual({ mode: 'off', version: 1 });
 
   await applySyncObjectsAsync([cutover]);
   expect(loadJsonSetting('readwise_source_mode')).toEqual({ completion, mode: 'api', version: 1 });
@@ -198,7 +198,7 @@ it('does not materialize API mode when the cutover proof differs', async () => {
   });
 
   await applySyncObjectsAsync([cutover, mode]);
-  expect(loadJsonSetting('readwise_source_mode')).toEqual({ mode: 'relay', version: 1 });
+  expect(loadJsonSetting('readwise_source_mode')).toEqual({ mode: 'off', version: 1 });
 });
 
 it('materializes a tombstone as projection deletion and consumers recover defaults', async () => {

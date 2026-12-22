@@ -25,15 +25,10 @@ function triggerWatchListener(listener: (() => void) | null) {
   listener();
 }
 
-function createReadwiseSettings(primaryPath: string, highlightPath: string): ImportManagerSettings {
+function createFolderSettings(primaryPath: string, highlightPath: string): ImportManagerSettings {
   return {
     ...createDefaultImportManagerSettings(),
-    readwiseReaderConfig: {
-      ...createDefaultImportManagerSettings().readwiseReaderConfig,
-      validatedAt: '2026-03-26T01:00:00.000Z'
-    },
-    readwiseRootPath: '/tmp/readwise',
-    readwiseSources: [
+    sources: [
       {
         actionMode: 'keep',
         archivePath: '',
@@ -42,7 +37,6 @@ function createReadwiseSettings(primaryPath: string, highlightPath: string): Imp
         id: 'draft-import-source-1',
         keepPreview: null,
         keepState: 'enabled',
-        kind: 'tweets',
         primaryPath
       }
     ],
@@ -50,39 +44,12 @@ function createReadwiseSettings(primaryPath: string, highlightPath: string): Imp
   };
 }
 
-it('watches both readwise full document and highlight folders', async () => {
+it('watches both the document and the highlight folder', async () => {
   vi.useFakeTimers();
   const watch = vi.fn(() => ({ close: vi.fn() }));
   const monitor = createKeepImportMonitor({
     debounceMs: 0,
-    loadSettings: () => ({
-      ...createDefaultImportManagerSettings(),
-      readwiseReaderConfig: {
-        ...createDefaultImportManagerSettings().readwiseReaderConfig,
-        highlightSeparator: '\\n\\n',
-        highlightsHeading: '## Highlights',
-        importScope: 'highlights_only',
-        newHighlightsHeading: '## New highlights added',
-        noteKeyword: 'Note:',
-        tagKeyword: 'Tags:',
-        validatedAt: '2026-03-26T01:00:00.000Z'
-      },
-      readwiseRootPath: '/tmp/readwise',
-      readwiseSources: [
-        {
-          actionMode: 'keep',
-          archivePath: '',
-          highlightMode: 'split',
-          highlightPath: '/tmp/readwise/Articles',
-          id: 'draft-import-source-1',
-          keepPreview: null,
-          keepState: 'enabled',
-          kind: 'articles',
-          primaryPath: '/tmp/readwise/Full Document Contents/Articles'
-        }
-      ],
-      updatedAt: '2026-03-26T01:00:00.000Z'
-    }),
+    loadSettings: () => createFolderSettings('/tmp/notes/Documents', '/tmp/notes/Highlights'),
     logError: vi.fn(),
     runCycle: vi.fn(async () => undefined),
     watch
@@ -92,8 +59,8 @@ it('watches both readwise full document and highlight folders', async () => {
   await vi.runAllTimersAsync();
 
   expect(watch).toHaveBeenCalledTimes(2);
-  expect(watch).toHaveBeenNthCalledWith(1, '/tmp/readwise/Full Document Contents/Articles', expect.any(Function));
-  expect(watch).toHaveBeenNthCalledWith(2, '/tmp/readwise/Articles', expect.any(Function));
+  expect(watch).toHaveBeenNthCalledWith(1, '/tmp/notes/Documents', expect.any(Function));
+  expect(watch).toHaveBeenNthCalledWith(2, '/tmp/notes/Highlights', expect.any(Function));
 
   monitor.stop();
   vi.useRealTimers();
@@ -105,28 +72,7 @@ it('reports a fresh snapshot only after a clean monitor cycle', async () => {
   const runCycle = vi.fn(async () => undefined);
   const monitor = createKeepImportMonitor({
     debounceMs: 0,
-    loadSettings: () => ({
-      ...createDefaultImportManagerSettings(),
-      readwiseReaderConfig: {
-        ...createDefaultImportManagerSettings().readwiseReaderConfig,
-        validatedAt: '2026-03-26T01:00:00.000Z'
-      },
-      readwiseRootPath: '/tmp/readwise',
-      readwiseSources: [
-        {
-          actionMode: 'keep',
-          archivePath: '',
-          highlightMode: 'split',
-          highlightPath: '/tmp/readwise/Articles',
-          id: 'draft-import-source-1',
-          keepPreview: null,
-          keepState: 'enabled',
-          kind: 'articles',
-          primaryPath: '/tmp/readwise/Full Document Contents/Articles'
-        }
-      ],
-      updatedAt: '2026-03-26T01:00:00.000Z'
-    }),
+    loadSettings: () => createFolderSettings('/tmp/notes/Documents', '/tmp/notes/Highlights'),
     logError: vi.fn(),
     runCycle,
     watch: vi.fn((_path, nextListener) => {
@@ -152,21 +98,21 @@ it('reports a fresh snapshot only after a clean monitor cycle', async () => {
 it.each([
   {
     expectedCycleCount: 1,
-    expectedMissingPaths: ['/tmp/readwise/Full Document Contents/Tweets'],
+    expectedMissingPaths: ['/tmp/notes/Documents'],
     label: 'primary path missing',
-    missingPaths: new Set(['/tmp/readwise/Full Document Contents/Tweets'])
+    missingPaths: new Set(['/tmp/notes/Documents'])
   },
   {
     expectedCycleCount: 1,
-    expectedMissingPaths: ['/tmp/readwise/Tweets'],
+    expectedMissingPaths: ['/tmp/notes/Highlights'],
     label: 'highlight path missing',
-    missingPaths: new Set(['/tmp/readwise/Tweets'])
+    missingPaths: new Set(['/tmp/notes/Highlights'])
   },
   {
     expectedCycleCount: 0,
-    expectedMissingPaths: ['/tmp/readwise/Full Document Contents/Tweets', '/tmp/readwise/Tweets'],
+    expectedMissingPaths: ['/tmp/notes/Documents', '/tmp/notes/Highlights'],
     label: 'both paths missing',
-    missingPaths: new Set(['/tmp/readwise/Full Document Contents/Tweets', '/tmp/readwise/Tweets'])
+    missingPaths: new Set(['/tmp/notes/Documents', '/tmp/notes/Highlights'])
   },
   {
     expectedCycleCount: 1,
@@ -186,7 +132,7 @@ it.each([
   });
   const monitor = createKeepImportMonitor({
     debounceMs: 0,
-    loadSettings: () => createReadwiseSettings('/tmp/readwise/Full Document Contents/Tweets', '/tmp/readwise/Tweets'),
+    loadSettings: () => createFolderSettings('/tmp/notes/Documents', '/tmp/notes/Highlights'),
     logError: vi.fn(),
     logMissingDirectory,
     runCycle,
@@ -214,7 +160,7 @@ it('keeps non-missing watch failures on the existing auto cycle failure path', a
   const watchError = Object.assign(new Error('permission denied'), { code: 'EACCES' });
   const monitor = createKeepImportMonitor({
     debounceMs: 0,
-    loadSettings: () => createReadwiseSettings('/tmp/readwise/Full Document Contents/Tweets', '/tmp/readwise/Tweets'),
+    loadSettings: () => createFolderSettings('/tmp/notes/Documents', '/tmp/notes/Highlights'),
     logError,
     logMissingDirectory: vi.fn(),
     runCycle: vi.fn(async () => undefined),
@@ -227,7 +173,7 @@ it('keeps non-missing watch failures on the existing auto cycle failure path', a
   await vi.runAllTimersAsync();
 
   expect(logError).toHaveBeenCalledWith(
-    '[keep-import] auto cycle failed for /tmp/readwise/Full Document Contents/Tweets',
+    '[keep-import] auto cycle failed for /tmp/notes/Documents',
     watchError
   );
 

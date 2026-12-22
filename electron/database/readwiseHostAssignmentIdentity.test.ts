@@ -13,15 +13,14 @@ vi.mock('../ipc/paths.js', () => ({
     app_log_dir: path.join(appDataDir, 'logs') })
 }));
 vi.mock('../import/readwiseApiConnectionState.js', () => ({
-  isStoredReadwiseApiConnectionReady: () => false
+  isStoredReadwiseApiConnectionReady: () => true
 }));
 vi.mock('./readwiseSourceMode.js', () => ({
   ensureReadwiseSourceModeInitialized: () => undefined,
-  loadReadwiseSourceModeState: () => ({ conflictReasons: [], mode: 'relay' })
+  loadReadwiseSourceModeState: () => ({ conflictReasons: [], mode: 'api' })
 }));
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
-import { upsertDesktopSource } from './desktopSources.js';
 import { initializeDatabase } from './migrate.js';
 import { canCurrentHostRunReadwise, loadReadwiseHostAssignment } from './readwiseHostAssignment.js';
 import { saveReadwiseOwnerGuard } from './readwiseOwnerGuard.js';
@@ -65,7 +64,7 @@ it('uses stable member identity after a rename and pauses when a new-epoch guard
   });
 });
 
-it('lets a stopped bootstrap candidate retry without enabling execution early', async () => {
+it('lets a stopped bootstrap candidate retry without enabling execution early', () => {
   const driver = openDatabaseConnection().driver;
   driver.execute(`INSERT INTO sync_groups (group_id, display_name, workgroup_key, created_at, updated_at)
     VALUES ('group', 'Workgroup', 'workgroup-key', 'now', 'now')`);
@@ -80,11 +79,7 @@ it('lets a stopped bootstrap candidate retry without enabling execution early', 
       VALUES ('group', ?, ?, ?, ?, 'macOS', 'active', 'now', NULL, 'now', 'now')`,
     [deviceId, `${deviceId}-anchor`, `/library/${deviceId}`, name]);
   }
-  const rootPath = path.join(tempRoot, 'Readwise');
-  await fs.mkdir(rootPath, { recursive: true });
-  upsertDesktopSource({ configRef: 'readwise-a', rootPath, sourceType: 'readwise',
-    typeSettings: { keepState: 'draft' }, updatedAt: 'now' });
-  saveReadwiseOwnerGuard({ epoch: 0, groupId: 'group', mode: 'relay',
+  saveReadwiseOwnerGuard({ epoch: 0, groupId: 'group',
     ownerId: 'device-this-mac', state: 'relinquished', targetId: 'device-this-mac' });
   expect(loadReadwiseHostAssignment()).toMatchObject({ is_active: false, legacy_unassigned: true,
     activation_blocked_reason: 'group-quiescence-required' });
