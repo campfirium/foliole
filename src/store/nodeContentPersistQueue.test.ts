@@ -99,3 +99,57 @@ it('isolates the same node in a new library from an old in-flight save', async (
   expect(persist.mock.calls).toEqual([[{ scope: 'old' }], [{ scope: 'new' }]]);
   expect(queue.nodeIds()).toEqual([]);
 });
+
+it('retries a failed save on its own until the content is stored', async () => {
+  vi.useFakeTimers();
+  const persist = vi.fn<(body: string) => Promise<boolean>>()
+    .mockResolvedValueOnce(false).mockRejectedValueOnce(new Error('database busy')).mockResolvedValue(true);
+  const queue = createNodeContentPersistQueue({ delayMs: 0, isBlocked: () => false, persist });
+  queue.schedule('topic', 'typed');
+  await vi.advanceTimersByTimeAsync(0);
+  expect(persist).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(persist.mock.calls).toEqual([['typed'], ['typed'], ['typed']]);
+  expect(queue.nodeIds()).toEqual([]);
+});
+
+it('spaces automatic retries out while the save keeps failing', async () => {
+  vi.useFakeTimers();
+  const persist = vi.fn<(body: string) => Promise<boolean>>().mockResolvedValue(false);
+  const queue = createNodeContentPersistQueue({ delayMs: 0, isBlocked: () => false, persist });
+  queue.schedule('topic', 'typed');
+  await vi.advanceTimersByTimeAsync(10 * 60_000);
+  expect(persist.mock.calls.length).toBeGreaterThan(10);
+  expect(persist.mock.calls.length).toBeLessThan(30);
+  expect(queue.nodeIds()).toEqual(['topic']);
+  queue.reset();
+});
+
+it('retries a failed replay before input typed after it, without waiting for a pause in typing', async () => {
+  vi.useFakeTimers();
+  const persist = vi.fn<(body: string) => Promise<boolean>>().mockResolvedValueOnce(false).mockResolvedValue(true);
+  const queue = createNodeContentPersistQueue({ delayMs: 0, isBlocked: () => false, persist });
+  queue.schedule('topic', 'replay', { fixed: true });
+  await vi.advanceTimersByTimeAsync(0);
+  for (let index = 0; index < 20; index += 1) {
+    queue.schedule('topic', `later ${index}`);
+    await vi.advanceTimersByTimeAsync(100);
+  }
+  await vi.advanceTimersByTimeAsync(0);
+  expect(persist.mock.calls.slice(0, 2)).toEqual([['replay'], ['replay']]);
+  expect(persist.mock.calls.at(-1)).toEqual(['later 19']);
+  expect(queue.nodeIds()).toEqual([]);
+});
+
+it('drops a failed save instead of retrying it once its library or topic is gone', async () => {
+  vi.useFakeTimers();
+  let gone = false;
+  const persist = vi.fn<(body: string) => Promise<boolean>>().mockResolvedValue(false);
+  const queue = createNodeContentPersistQueue({ delayMs: 0, isBlocked: () => false, isAbandoned: () => gone, persist });
+  queue.schedule('topic', 'typed');
+  await vi.advanceTimersByTimeAsync(0);
+  gone = true;
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(persist).toHaveBeenCalledTimes(1);
+  expect(queue.nodeIds()).toEqual([]);
+});

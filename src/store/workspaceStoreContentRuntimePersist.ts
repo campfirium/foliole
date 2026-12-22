@@ -31,9 +31,20 @@ import type { WorkspaceState } from './workspaceStore';
 type WorkspaceSet = (partial: WorkspaceState | Partial<WorkspaceState> | ((state: WorkspaceState) => WorkspaceState | Partial<WorkspaceState>)) => void;
 type WorkspaceNode = WorkspaceState['nodesById'][string];
 
+// Trashed topics stay in the store, so only a permanently deleted one reads as gone.
+function isWorkspaceNodeLoaded(args: { nextNodeForSync: WorkspaceNode; set: WorkspaceSet }) {
+  let loaded = true;
+  args.set(state => {
+    loaded = Boolean(state.nodesById[args.nextNodeForSync.id]);
+    return state;
+  });
+  return loaded;
+}
+
 const contentPersistQueue = createNodeContentPersistQueue({
   delayMs: 0,
   isBlocked: isNodeCreatePending,
+  isAbandoned: args => args.isCurrent?.() === false || !isWorkspaceNodeLoaded(args),
   persist: runNodeContentRuntimePersist,
   readContinuation: readContentEditContinuation,
   continue: continuePendingContentEdit,

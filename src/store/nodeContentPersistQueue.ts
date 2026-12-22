@@ -1,6 +1,8 @@
 interface PersistQueueOptions<T, C> {
   delayMs: number;
   isBlocked: (nodeId: string) => boolean;
+  /** Read after a failure: the save has nowhere left to go, so it is dropped rather than retried. */
+  isAbandoned?: (snapshot: T) => boolean;
   persist: (snapshot: T) => Promise<boolean>;
   readContinuation?: (snapshot: T) => C | undefined;
   continue?: (snapshot: T, continuation: C) => void;
@@ -16,12 +18,22 @@ type Entry<T, C> = {
   snapshot: T;
   fixed: boolean;
   failed: boolean;
+  failures: number;
+  retryAt: number;
   saved: boolean;
   discarded: boolean;
   timer: ReturnType<typeof setTimeout> | null;
   continuation: Continuation<C>;
   predecessor: Continuation<C> | null;
 };
+
+const RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000];
+
+function markFailed<T, C>(entry: Entry<T, C>) {
+  entry.failed = true;
+  entry.retryAt = Date.now() + RETRY_DELAYS_MS[Math.min(entry.failures, RETRY_DELAYS_MS.length - 1)]!;
+  entry.failures += 1;
+}
 
 function clearTimer<T, C>(entry: Entry<T, C>) {
   if (entry.timer !== null) clearTimeout(entry.timer);
@@ -39,11 +51,21 @@ class NodeContentPersistQueue<T, C> {
   private arm(nodeId: string, entry: Entry<T, C>) {
     clearTimer(entry);
     const first = this.pending.get(nodeId)?.[0];
-    if (this.options.isBlocked(nodeId) || first?.failed || (this.buffered.has(nodeId) && !first?.fixed)) return;
+    if (this.options.isBlocked(nodeId) || (this.buffered.has(nodeId) && !first?.fixed)) return;
+    // The deadline stays with the failed save, so continued typing cannot keep postponing it.
+    const delayMs = first?.failed ? Math.max(0, first.retryAt - Date.now()) : this.options.delayMs;
     entry.timer = setTimeout(() => {
       entry.timer = null;
+      if (this.dropAbandoned(nodeId)) return;
       void this.drainTo(nodeId, entry, false);
-    }, this.options.delayMs);
+    }, delayMs);
+  }
+
+  private dropAbandoned(nodeId: string) {
+    const first = this.pending.get(nodeId)?.[0];
+    if (!first?.failed || !this.options.isAbandoned?.(first.snapshot)) return false;
+    this.cancel(nodeId);
+    return true;
   }
 
   private async save(nodeId: string, entry: Entry<T, C>): Promise<boolean> {
@@ -51,8 +73,9 @@ class NodeContentPersistQueue<T, C> {
     entry.predecessor = null;
     if (this.buffered.has(nodeId)) this.buffered.set(nodeId, entry.continuation);
     const promise = this.options.persist(entry.snapshot).catch(() => false).then(accepted => {
-      entry.failed = !accepted;
       entry.saved = accepted;
+      if (accepted) entry.failed = false;
+      else markFailed(entry);
       if (accepted) {
         entry.continuation.value = this.options.readContinuation?.(entry.snapshot);
         const entries = this.pending.get(nodeId);
@@ -65,7 +88,7 @@ class NodeContentPersistQueue<T, C> {
     }).finally(() => {
       if (this.running.get(nodeId)?.entry === entry) this.running.delete(nodeId);
       const last = this.pending.get(nodeId)?.at(-1);
-      if (entry.saved && last) this.arm(nodeId, last);
+      if (!entry.discarded && last) this.arm(nodeId, last);
     });
     this.running.set(nodeId, { entry, promise });
     return promise;
@@ -81,7 +104,7 @@ class NodeContentPersistQueue<T, C> {
       }
       const first = this.pending.get(nodeId)?.[0];
       if (!first || this.options.isBlocked(nodeId)) return false;
-      if (!explicit && (first.failed || (this.buffered.has(nodeId) && !first.fixed))) return false;
+      if (!explicit && this.buffered.has(nodeId) && !first.fixed) return false;
       clearTimer(first);
       if (!await this.save(nodeId, first)) return false;
     }
@@ -146,8 +169,8 @@ class NodeContentPersistQueue<T, C> {
       previous.discarded = true;
       entries.pop();
     }
-    const entry: Entry<T, C> = { snapshot, fixed: options.fixed === true, failed: false, saved: false, discarded: false,
-      timer: null, predecessor, continuation: { value: undefined } };
+    const entry: Entry<T, C> = { snapshot, fixed: options.fixed === true, failed: false, failures: 0, retryAt: 0,
+      saved: false, discarded: false, timer: null, predecessor, continuation: { value: undefined } };
     entries.push(entry);
     this.pending.set(nodeId, entries);
     this.arm(nodeId, entry);
