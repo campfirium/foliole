@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-import { maintainAttachments } from '../../lib/core/attachments/attachmentMaintenance.js';
+import { ATTACHMENT_PARTIAL_IDLE_MS, maintainAttachments } from '../../lib/core/attachments/attachmentMaintenance.js';
 import { requeueMissingObservedAttachments } from '../../lib/core/attachments/attachmentReferenceCache.js';
 import { attachmentDatabaseRevision } from '../../lib/core/attachments/attachmentReferenceSnapshot.js';
 import { recordFramedSyncResourceAvailability } from '../../lib/core/database/framedSyncResourceAvailability.js';
@@ -12,6 +12,7 @@ import { resolveRuntimeDataPaths } from '../database/runtimeDataPaths.js';
 
 import { attachmentDatabaseGeneration, readAttachmentObservationState, writeAttachmentObservationState } from './attachmentMaintenanceState.js';
 import { readDesktopObservationReferences } from './attachmentObservationReferences.js';
+import { listIdleAttachmentPartials, removeIdleAttachmentPartial } from './attachmentPartialFiles.js';
 import { attachmentFileAvailable, attachmentTrashDirectory, inventoryAttachmentDirectory, moveAttachmentToTrash,
   removeTrashedAttachment, restoreAttachmentFromTrash } from './attachmentTrashFiles.js';
 
@@ -69,7 +70,9 @@ export function runDesktopAttachmentMaintenance(request: AttachmentMaintenanceRe
     removeTrash: async (key) => {
       removeTrashedAttachment(assetsDir, key);
       await updateAvailability(assetsDir, key);
-    }
+    },
+    idlePartials: async () => listIdleAttachmentPartials(assetsDir, ATTACHMENT_PARTIAL_IDLE_MS),
+    removeIdlePartial: async (hash) => removeIdleAttachmentPartial(assetsDir, hash, ATTACHMENT_PARTIAL_IDLE_MS)
   }, request, day, signal);
 }
 

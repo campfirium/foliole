@@ -1,5 +1,6 @@
 export const attachmentTimingKinds = ['observe', 'status', 'unreferenced', 'delete-files', 'configure',
   'file.inventory', 'file.read-state', 'file.write-state', 'file.move', 'file.remove-trash', 'file.generation',
+  'file.idle-partials', 'file.remove-idle-partial',
   'protected-write'] as const;
 
 type AttachmentTimingKind = typeof attachmentTimingKinds[number];

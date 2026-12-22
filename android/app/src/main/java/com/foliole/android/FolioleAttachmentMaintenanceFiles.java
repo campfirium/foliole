@@ -34,6 +34,15 @@ final class FolioleAttachmentMaintenanceFiles {
         boolean trash = call.getBoolean("trash", false);
         File root = directory(context, trash);
         if (operation.equals("inventory")) return new JSObject().put("files", inventory(root));
+        if (operation.equals("idle-partials")) return new JSObject().put("partials",
+            new JSArray(FolioleAttachmentPartialFiles.idle(directory(context, false), call.getInt("idleMs"))));
+        if (operation.equals("remove-idle-partial")) {
+            String hash = call.getString("contentHash", "");
+            int idleMs = call.getInt("idleMs");
+            FolioleAttachmentBlockFiles.withPartialRemoval(context, hash,
+                () -> FolioleAttachmentPartialFiles.removeIdle(directory(context, false), hash, idleMs));
+            return new JSObject();
+        }
         String key = call.getString("storageKey", "");
         if (!FolioleCompanionCanonicalAttachmentKey.valid(key)) throw new IllegalArgumentException("invalid_attachment_key");
         return FolioleAttachmentBlockFiles.withRemoval(key, () -> {

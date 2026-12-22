@@ -5,6 +5,9 @@ import type {
   AttachmentDeleteRequest, AttachmentStatusRequest
 } from '../../platform/attachmentMaintenanceContract.js';
 
+/** An interrupted transfer resumes well within a day; a partial untouched for longer is not being received. */
+export const ATTACHMENT_PARTIAL_IDLE_MS = 24 * 60 * 60 * 1000;
+
 /**
  * `move(key, true)` puts a file in the staging folder and `removeTrash` deletes it from there. A deletion is
  * those two steps back to back; a file found in staging later (an interrupted deletion, or the former
@@ -20,6 +23,10 @@ export interface AttachmentMaintenancePort {
   move(storageKey: string, toTrash: boolean): Promise<void>;
   recordObservation(revision: string, state: AttachmentObservationState, missing: string[]): Promise<void>;
   removeTrash(storageKey: string): Promise<void>;
+  /** Content hashes of partially received files not written for `ATTACHMENT_PARTIAL_IDLE_MS`. */
+  idlePartials(): Promise<string[]>;
+  /** Removes one, unless it is being received or was written again since it was listed. */
+  removeIdlePartial(contentHash: string): Promise<void>;
 }
 
 export function maintainAttachments(port: AttachmentMaintenancePort, request: AttachmentObservationRequest,
@@ -113,7 +120,23 @@ async function observeAndClean(port: AttachmentMaintenancePort, state: Attachmen
       await deleteUnreferenced(port, state, due.slice(offset, offset + ATTACHMENT_DELETE_BATCH), signal);
     }
   }
+  if (increment) await removeAbandonedPartials(port, missing, signal);
   return true;
+}
+
+/**
+ * A partial is only useful while a topic still misses that content. Its topic can lose the reference, or the file
+ * can arrive another way; nothing receives it again after that, so nothing else would ever remove it. This is
+ * transfer residue, not a user's file, so it does not depend on the automatic cleanup setting.
+ */
+async function removeAbandonedPartials(port: AttachmentMaintenancePort, missing: string[], signal?: AbortSignal) {
+  const wanted = new Set(missing.map((key) => key.slice(0, 64)));
+  for (const hash of await port.idlePartials()) {
+    signal?.throwIfAborted();
+    if (wanted.has(hash)) continue;
+    // One in use stays for the next day's observation.
+    await port.removeIdlePartial(hash).catch(() => undefined);
+  }
 }
 
 /** Reads references fresh: a file that just lost its last topic has no observed days yet but is still unreferenced. */

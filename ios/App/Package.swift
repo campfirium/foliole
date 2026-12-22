@@ -39,6 +39,7 @@ let package = Package(
                 "FolioleBackupRestoreZipReader.swift",
                 "FolioleCompanionCanonicalAttachmentKey.swift",
                 "FolioleAttachmentBlockStorage.swift",
+                "FolioleAttachmentPartialFiles.swift",
                 "FolioleAttachmentTrashMove.swift",
                 "FolioleAttachmentResourceReadiness.swift",
                 "FolioleCompanionAttachmentResourceDownload.swift",

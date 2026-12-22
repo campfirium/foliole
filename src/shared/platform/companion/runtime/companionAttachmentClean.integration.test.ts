@@ -33,6 +33,7 @@ beforeEach(async () => {
   afterReferenceCheck = undefined;
   native.maintainAttachmentFiles.mockImplementation(async ({ operation, trash: inTrash, storageKey }) => {
     if (operation === 'generation') return { generation: 'fixture' };
+    if (operation === 'idle-partials') return { partials: [] };
     if (operation === 'read-state') return { state: JSON.stringify({
       automatic: false, databaseGeneration: 'fixture', lastObservationDay: day,
       observationThreshold: 30, counts: { [image]: 30 }
@@ -106,5 +107,26 @@ it('moves nothing when a reference is saved after the batch reference check', as
     expect(files).toEqual([{ storageKey: image, sizeBytes: 9 }]);
     expect(await owner.read(db => db.query("SELECT content FROM nodes WHERE id = 'new-topic'")))
       .toEqual([{ content: `![image](asset://${image})` }]);
+  } finally { await library.dispose(); }
+});
+
+it('asks the host to remove only idle partials no topic still misses', async () => {
+  const wanted = 'b'.repeat(64);
+  const abandoned = 'c'.repeat(64);
+  const removed: unknown[] = [];
+  const others = native.maintainAttachmentFiles.getMockImplementation()!;
+  native.maintainAttachmentFiles.mockImplementation(async (args) => {
+    if (args.operation === 'idle-partials') return { partials: [wanted, abandoned] };
+    if (args.operation === 'remove-idle-partial') { removed.push(args); return {}; }
+    return others(args);
+  });
+  const library = companionNodeSqliteLibrary();
+  try {
+    const owner = await library.open();
+    await owner.runWriter(db => db.run(`INSERT INTO nodes(id,title,content,resource_references,created_at,updated_at)
+      VALUES ('waiting','Waiting','',?,'now','now')`,
+    [JSON.stringify([{ storage_key: `${wanted}.pdf`, role: 'reference', original_name: null }])]), { kind: 'business' });
+    await runCompanionAttachmentMaintenance({ action: 'observe' });
+    expect(removed).toEqual([{ operation: 'remove-idle-partial', contentHash: abandoned, idleMs: 86_400_000 }]);
   } finally { await library.dispose(); }
 });

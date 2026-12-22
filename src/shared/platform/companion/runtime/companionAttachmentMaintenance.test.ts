@@ -48,6 +48,7 @@ it('does not hold the writer while inventory waits and refuses cleanup after an 
   let stateWrites = 0;
   runtime.files.mockImplementation(async ({ operation, trash }) => {
     if (operation === 'generation') return { generation: 'fixture' };
+    if (operation === 'idle-partials') return { partials: [] };
     if (operation === 'read-state') return {};
     if (operation === 'write-state') { stateWrites++; return {}; }
     if (operation === 'inventory' && trash) return { files: [] };
@@ -80,6 +81,7 @@ it('allows its own availability updates while deleting multiple due files', asyn
     observationThreshold: 1, lastObservationDay: null, counts: {} };
   runtime.files.mockImplementation(async ({ operation, storageKey, trash, state: saved }) => {
     if (operation === 'generation') return { generation: 'fixture' };
+    if (operation === 'idle-partials') return { partials: [] };
     if (operation === 'read-state') return { state: JSON.stringify(state) };
     if (operation === 'write-state') { state = JSON.parse(saved); return {}; }
     if (operation === 'inventory') return { files: (trash ? moved : keys.filter(key => !moved.includes(key) && !removed.includes(key)))
@@ -115,6 +117,7 @@ it.each(['new-reference', 'cancelled', 'replacement', 'file-error'] as const)(
     let hold = true;
     let place: 'active' | 'trash' | 'deleted' = 'active';
     runtime.files.mockImplementation(async ({ operation, trash, state: saved }) => {
+      if (operation === 'idle-partials') return { partials: [] };
       if (operation === 'generation') return { generation: runtime.owner === replacement?.owner ? 'replacement' : 'fixture' };
       if (operation === 'read-state') return { state: JSON.stringify(state) };
       if (operation === 'inventory') return { files: place === (trash ? 'trash' : 'active') ? [{ storageKey: key, sizeBytes: 10 }] : [] };
@@ -169,6 +172,7 @@ it('queues the live article again when a referenced file is missing from the inv
   const key = `${'c'.repeat(64)}.png`;
   runtime.files.mockImplementation(async ({ operation }) => {
     if (operation === 'generation') return { generation: 'fixture' };
+    if (operation === 'idle-partials') return { partials: [] };
     if (operation === 'read-state' || operation === 'write-state') return {};
     if (operation === 'inventory') return { files: [] };
     throw new Error(`Unexpected operation ${operation}`);
@@ -192,6 +196,7 @@ it('reuses unchanged current bodies without parsing them on the UI thread', asyn
   runtime.owner = library.owner;
   runtime.files.mockImplementation(async ({ operation }) => {
     if (operation === 'generation') return { generation: 'fixture' };
+    if (operation === 'idle-partials') return { partials: [] };
     if (operation === 'inventory') return { files: [] };
     return {};
   });
@@ -220,6 +225,7 @@ it.each(['unreferenced', 'mounted', 'failed'])('records only a successful genuin
   await writeFile(path.join(folder(false), key), 'original');
   runtime.files.mockImplementation(async ({ operation, trash, storageKey }) => {
     if (operation === 'generation') return { generation: 'fixture' };
+    if (operation === 'idle-partials') return { partials: [] };
     if (operation === 'read-state' || operation === 'write-state') return {};
     if (operation === 'inventory') return { files: (await readdir(folder(Boolean(trash)))).map(name => ({ storageKey: name, sizeBytes: 8 })) };
     if (operation === 'move') {

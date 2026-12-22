@@ -52,6 +52,14 @@ final class FolioleAttachmentBlockFiles {
         }
     }
 
+    static func withPartialRemoval(_ hash: String, execute: () throws -> Void) throws {
+        mutex.lock(); defer { mutex.unlock() }
+        guard !owners.values.contains(where: { $0.isReceiving(hash) }) else {
+            throw FolioleFramedSyncValidationError("attachment_receive_busy")
+        }
+        try execute()
+    }
+
     static func withRemoval<T>(_ key: String, execute: () throws -> T) throws -> T {
         mutex.lock(); defer { mutex.unlock() }
         try requireNotSending(key)

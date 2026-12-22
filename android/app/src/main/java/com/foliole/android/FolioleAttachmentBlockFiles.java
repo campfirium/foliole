@@ -196,6 +196,13 @@ public final class FolioleAttachmentBlockFiles {
         return execute.call();
     }
 
+    static synchronized void withPartialRemoval(Context context, String hash, java.util.concurrent.Callable<Boolean> remove) throws Exception {
+        for (FolioleAttachmentBlockFiles files : OWNERS.values()) {
+            if (files.receiving.contains(hash)) throw new IllegalStateException("attachment_receive_busy");
+        }
+        withReceiverLock(context, remove);
+    }
+
     private File resolve(String key, boolean partial) throws Exception {
         if (!(partial ? key.matches("[a-f0-9]{64}(\\.(png|jpg|gif|webp|avif|bmp|svg|pdf|epub|pdftext))?")
             : FolioleCompanionCanonicalAttachmentKey.valid(key))) throw new IllegalArgumentException("attachment_key_invalid");

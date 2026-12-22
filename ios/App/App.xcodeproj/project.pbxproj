@@ -57,6 +57,7 @@
 		50F023131FED79650016851F /* FolioleCompanionAttachmentSyncPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F023031FED79650016851F /* FolioleCompanionAttachmentSyncPlugin.swift */; };
 		F20300131FED79650016851F /* FolioleRemoteImageFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20300031FED79650016851F /* FolioleRemoteImageFiles.swift */; };
 		F20300431FED79650016851F /* FolioleAttachmentMaintenanceFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20300331FED79650016851F /* FolioleAttachmentMaintenanceFiles.swift */; };
+		F20300471FED79650016851F /* FolioleAttachmentPartialFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20300371FED79650016851F /* FolioleAttachmentPartialFiles.swift */; };
 		F20300441FED79650016851F /* FolioleAttachmentTrashMove.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20300341FED79650016851F /* FolioleAttachmentTrashMove.swift */; };
 		F20300451FED79650016851F /* FolioleAttachmentResourceReadiness.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20300351FED79650016851F /* FolioleAttachmentResourceReadiness.swift */; };
 		50F023161FED79650016851F /* FolioleCompanionCanonicalAttachmentKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F023061FED79650016851F /* FolioleCompanionCanonicalAttachmentKey.swift */; };
@@ -216,6 +217,7 @@
 		50F023031FED79650016851F /* FolioleCompanionAttachmentSyncPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleCompanionAttachmentSyncPlugin.swift; sourceTree = "<group>"; };
 		F20300031FED79650016851F /* FolioleRemoteImageFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleRemoteImageFiles.swift; sourceTree = "<group>"; };
 		F20300331FED79650016851F /* FolioleAttachmentMaintenanceFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleAttachmentMaintenanceFiles.swift; sourceTree = "<group>"; };
+		F20300371FED79650016851F /* FolioleAttachmentPartialFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleAttachmentPartialFiles.swift; sourceTree = "<group>"; };
 		F20300341FED79650016851F /* FolioleAttachmentTrashMove.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleAttachmentTrashMove.swift; sourceTree = "<group>"; };
 		F20300351FED79650016851F /* FolioleAttachmentResourceReadiness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleAttachmentResourceReadiness.swift; sourceTree = "<group>"; };
 		50F023061FED79650016851F /* FolioleCompanionCanonicalAttachmentKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleCompanionCanonicalAttachmentKey.swift; sourceTree = "<group>"; };
@@ -414,6 +416,7 @@
 				50F023031FED79650016851F /* FolioleCompanionAttachmentSyncPlugin.swift */,
 				F20300031FED79650016851F /* FolioleRemoteImageFiles.swift */,
 				F20300331FED79650016851F /* FolioleAttachmentMaintenanceFiles.swift */,
+				F20300371FED79650016851F /* FolioleAttachmentPartialFiles.swift */,
 				F20300341FED79650016851F /* FolioleAttachmentTrashMove.swift */,
 				F20300351FED79650016851F /* FolioleAttachmentResourceReadiness.swift */,
 				50F023061FED79650016851F /* FolioleCompanionCanonicalAttachmentKey.swift */,
@@ -757,6 +760,7 @@
 				50F023131FED79650016851F /* FolioleCompanionAttachmentSyncPlugin.swift in Sources */,
 				F20300131FED79650016851F /* FolioleRemoteImageFiles.swift in Sources */,
 				F20300431FED79650016851F /* FolioleAttachmentMaintenanceFiles.swift in Sources */,
+				F20300471FED79650016851F /* FolioleAttachmentPartialFiles.swift in Sources */,
 				F20300441FED79650016851F /* FolioleAttachmentTrashMove.swift in Sources */,
 				F20300451FED79650016851F /* FolioleAttachmentResourceReadiness.swift in Sources */,
 				50F023161FED79650016851F /* FolioleCompanionCanonicalAttachmentKey.swift in Sources */,

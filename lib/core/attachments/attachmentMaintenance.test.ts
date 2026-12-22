@@ -7,7 +7,8 @@ import { maintainAttachments, type AttachmentMaintenancePort } from './attachmen
 function fixture() {
   let state: AttachmentObservationState | null = null;
   const values = { generation: 'db-1', revision: 'r1', scanRevision: 'r1', references: [] as string[],
-    files: ['a.png'], trash: [] as string[], unreadable: false, failMove: false, failRemove: [] as string[] };
+    files: ['a.png'], trash: [] as string[], unreadable: false, failMove: false, failRemove: [] as string[],
+    partials: [] as string[], failPartial: '' };
   const port: AttachmentMaintenancePort = {
     generation: async () => values.generation,
     references: async () => {
@@ -34,6 +35,11 @@ function fixture() {
     removeTrash: async (key) => {
       if (values.failRemove.includes(key)) throw new Error('attachment_send_busy');
       values.trash.splice(values.trash.indexOf(key), 1);
+    },
+    idlePartials: async () => [...values.partials],
+    removeIdlePartial: async (hash) => {
+      if (values.failPartial === hash) throw new Error('attachment_receive_busy');
+      values.partials.splice(values.partials.indexOf(hash), 1);
     }
   };
   return { port, values, state: () => state };
@@ -167,4 +173,19 @@ it('refuses a batch larger than one reference check covers', async () => {
   const f = fixture();
   const keys = Array.from({ length: 101 }, (_, index) => `${index}.png`);
   await expect(maintainAttachments(f.port, { action: 'delete-files', storageKeys: keys }, 'day-1')).rejects.toThrow('batch_too_large');
+});
+
+it('removes idle partial downloads that no missing attachment still needs, with automatic cleanup off', async () => {
+  const f = fixture();
+  const [unused, present, wanted, busy] = ['1', '2', '3', '4'].map((digit) => digit.repeat(64)) as [string, string, string, string];
+  f.values.files = [`${present}.png`];
+  f.values.references = [`${present}.png`, `${wanted}.pdf`];
+  f.values.partials = [busy, unused, present, wanted];
+  f.values.failPartial = busy;
+  expect(await maintainAttachments(f.port, { action: 'observe' }, 'day-1')).toEqual({ observationComplete: true });
+  expect(f.values.partials).toEqual([busy, wanted]);
+  f.values.failPartial = '';
+  f.values.references = [];
+  await maintainAttachments(f.port, { action: 'observe' }, 'day-2');
+  expect(f.values.partials).toEqual([]);
 });

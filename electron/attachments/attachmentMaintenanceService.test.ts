@@ -210,3 +210,27 @@ it.each([false, true])('deletes due files during background observation only whe
   expect(fs.existsSync(path.join(resolveRuntimeDataPaths().assetsDir, key))).toBe(!automatic);
   expect(status.lastObservationDay).not.toBeNull();
 });
+
+it('removes abandoned partial downloads but keeps resumable and recently written ones', async () => {
+  const { assetsDir } = resolveRuntimeDataPaths();
+  const png = file('already here');
+  const hash = (digit: string) => digit.repeat(64);
+  const wanted = hash('b');
+  node('topic', `![image](asset://${png}) ![image](asset://${wanted}.png)`);
+  const partial = (name: string, hoursAgo: number) => {
+    const target = path.join(assetsDir, `.attachment-${name}.partial`);
+    fs.writeFileSync(target, 'half');
+    const at = new Date(Date.now() - hoursAgo * 3_600_000);
+    fs.utimesSync(target, at, at);
+    return target;
+  };
+  const abandoned = partial(hash('c'), 25);
+  const superseded = partial(png.slice(0, 64), 25);
+  const resumable = partial(wanted, 25);
+  const recent = partial(hash('d'), 23);
+  const receiverLock = path.join(assetsDir, '.attachment-receiver.lock');
+  fs.writeFileSync(receiverLock, '');
+  expect(await runDesktopAttachmentMaintenance({ action: 'observe' })).toEqual({ observationComplete: true });
+  expect([abandoned, superseded, resumable, recent, receiverLock, path.join(assetsDir, png)].map((target) => fs.existsSync(target)))
+    .toEqual([false, false, true, true, true, true]);
+});

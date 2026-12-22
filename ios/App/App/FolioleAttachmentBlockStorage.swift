@@ -6,13 +6,16 @@ import FolioleFramedSyncRuntime
 final class FolioleAttachmentBlockStorage {
     private let root: URL
     private let trash: () throws -> URL
+    private let flush: (URL) throws -> Void
     private var descriptor: Int32 = -1
     private var sources = [String: FileHandle]()
     private var receiving = Set<String>()
     private var closing = false
 
-    init(root: URL, trash: @escaping () throws -> URL) throws {
+    init(root: URL, trash: @escaping () throws -> URL,
+         flush: @escaping (URL) throws -> Void = FolioleAttachmentBlockStorage.flushToDisk) throws {
         self.root = root
+        self.flush = flush
         self.trash = trash
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     }
@@ -37,6 +40,7 @@ final class FolioleAttachmentBlockStorage {
         receiving.remove(key)
         if closing { close() }
     }
+    func isReceiving(_ hash: String) -> Bool { receiving.contains { $0.prefix(64) == hash } }
     func isSending(_ key: String) -> Bool { sources[key] != nil }
 
     private func acquire() throws {
@@ -78,6 +82,8 @@ final class FolioleAttachmentBlockStorage {
             if manager.fileExists(atPath: file.path) { try manager.removeItem(at: file) }
         } else if action == "publish" {
             let target = try resolve(key, partial: false)
+            // Presence checks trust the published name, so a power loss must never leave it with missing bytes.
+            try flush(file)
             if Darwin.rename(file.path, target.path) != 0 { throw posixError() }
         } else {
             let fd = Darwin.open(file.path, O_RDWR | O_CREAT | O_NOFOLLOW, 0o600)
@@ -93,6 +99,11 @@ final class FolioleAttachmentBlockStorage {
             } else { throw invalid("attachment_operation_invalid") }
         }
         return [:]
+    }
+    private static func flushToDisk(_ file: URL) throws {
+        let handle = try FileHandle(forUpdating: file)
+        defer { try? handle.close() }
+        if fcntl(handle.fileDescriptor, F_BARRIERFSYNC) != 0 { try handle.synchronize() }
     }
     private func source(action: String, key: String, number: (String) -> Double?) throws -> [String: Any] {
         if action == "source-open" || action == "source-stat" {

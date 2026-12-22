@@ -24,6 +24,7 @@ it('advances a text card and saves Soon exactly once while attachment observatio
   maintenanceFiles.mockImplementation(async ({ operation }) => {
     if (operation === 'generation') return { generation: 'fixture' };
     if (operation === 'read-state') return { state: null };
+    if (operation === 'idle-partials') return { partials: [] };
     if (operation === 'inventory') return { files: [] };
     if (operation !== 'write-state') throw new Error(operation);
     writingState.resolve();

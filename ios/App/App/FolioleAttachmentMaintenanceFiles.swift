@@ -49,6 +49,17 @@ enum FolioleAttachmentMaintenanceFiles {
         }
         if operation == "generation" { return try generation(call.getString("databasePath") ?? "") }
         if operation == "inventory" { return ["files": try inventory(call.getBool("trash") ?? false)] }
+        if operation == "idle-partials" || operation == "remove-idle-partial" {
+            guard let idleMs = call.getInt("idleMs") else { throw invalid() }
+            if operation == "idle-partials" {
+                return ["partials": try FolioleAttachmentPartialFiles.idle(in: directory(false), idleMs: idleMs)]
+            }
+            let hash = call.getString("contentHash") ?? ""
+            try FolioleAttachmentBlockFiles.withPartialRemoval(hash) {
+                try FolioleAttachmentPartialFiles.removeIdle(hash, in: directory(false), idleMs: idleMs)
+            }
+            return [:]
+        }
         let key = call.getString("storageKey") ?? ""
         guard FolioleCompanionCanonicalAttachmentKey.valid(key) else { throw invalid() }
         if operation == "move" { try move(key, toTrash: call.getBool("trash") ?? false) }

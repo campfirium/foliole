@@ -1,4 +1,4 @@
-import { maintainAttachments, type AttachmentMaintenancePort } from '../../../../../lib/core/attachments/attachmentMaintenance';
+import { ATTACHMENT_PARTIAL_IDLE_MS, maintainAttachments, type AttachmentMaintenancePort } from '../../../../../lib/core/attachments/attachmentMaintenance';
 import { requeueMissingObservedAttachments } from '../../../../../lib/core/attachments/attachmentReferenceCache';
 import { attachmentDatabaseRevision } from '../../../../../lib/core/attachments/attachmentReferenceSnapshot';
 import type { DbPort } from '../../../../../lib/core/sync/dbPort';
@@ -90,7 +90,16 @@ function maintain(owner: CapacitorCompanionDatabaseOwner, request: AttachmentMai
     },
     withStableRevision: revision.withStableRevision,
     move: (storageKey, trash) => updateAvailability('move', storageKey, trash),
-    removeTrash: (storageKey) => updateAvailability('remove-trash', storageKey)
+    removeTrash: (storageKey) => updateAvailability('remove-trash', storageKey),
+    idlePartials: async () => {
+      const { partials } = await files({ operation: 'idle-partials', idleMs: ATTACHMENT_PARTIAL_IDLE_MS });
+      if (!partials) throw new Error('attachment_partials_missing');
+      return partials;
+    },
+    removeIdlePartial: async (contentHash) => {
+      assertOwner();
+      await files({ operation: 'remove-idle-partial', contentHash, idleMs: ATTACHMENT_PARTIAL_IDLE_MS });
+    }
   }, request, day, signal);
 }
 
