@@ -1,6 +1,5 @@
 import { hasAttachmentReferences } from '../attachments/attachmentReferenceCache.js';
 
-import { ATTACHMENT_BLOCK_BYTES } from './attachmentBlockReceiver.js';
 import type { AttachmentBlockSource } from './attachmentBlockTransfer.js';
 import type { DbPort } from './dbPort.js';
 import type { FramedSyncFilePort } from './framedSyncFilePort.js';
@@ -146,12 +145,8 @@ async function hasNeededFiles(input: Runtime, offer: RelayCollectionOffer) {
   for (const key of offer.keys) {
     input.signal.throwIfAborted();
     try {
-      await input.attachments.withFile(key, async file => {
-        for (let offset = 0; offset < file.resource.byteLength; offset += ATTACHMENT_BLOCK_BYTES) {
-          input.signal.throwIfAborted();
-          await file.read(offset, Math.min(ATTACHMENT_BLOCK_BYTES, file.resource.byteLength - offset));
-        }
-      }, { shouldYield: () => input.signal.aborted });
+      // Opening a source proves the whole file against its content hash once, then only checks presence and length.
+      await input.attachments.withFile(key, async () => undefined, { shouldYield: () => input.signal.aborted });
     }
     catch { input.signal.throwIfAborted(); unreadable.push(key); }
   }
