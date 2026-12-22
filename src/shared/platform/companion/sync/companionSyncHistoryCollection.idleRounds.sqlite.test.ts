@@ -69,35 +69,35 @@ async function openLibrary(generation: string) {
   return { sqlite, port };
 }
 
-/** An initiated round asks before its exchange and after it; the desktop's member state asks once more. */
-async function round() {
-  for (let ask = 0; ask < 3; ask++) await collectCompanionSyncHistory('group-1');
+/** An initiated round asks before its exchange, records its own start, and asks after it; the desktop's member state asks once more. */
+async function round(port: DbPort, startedAt = '2026-10-20T00:00:00.000Z') {
+  await collectCompanionSyncHistory('group-1');
+  await recordCompletedSyncGroupRound(port, { groupId: 'group-1', localDeviceId: 'phone', peerDeviceId: 'desktop', startedAt });
+  for (let ask = 0; ask < 2; ask++) await collectCompanionSyncHistory('group-1');
 }
 
-it('scans history once per moved group line instead of on every idle round', async () => {
+it('scans history once a day although every idle round moves the group line', async () => {
   const { sqlite, port } = await openLibrary('/phone/main.db\u0000generation-1');
 
-  await round();
+  await round(port);
   expect(sqlite.prepare("SELECT version_id FROM node_sync_versions WHERE object_id = 'topic'").pluck().all()).toEqual(['head']);
   expect(scans).toBe(1);
 
-  for (let index = 0; index < 10; index++) await round();
+  for (let minute = 10; minute < 20; minute++) await round(port, `2026-10-20T00:${minute}:00.000Z`);
   expect(scans).toBe(1);
 
-  await recordCompletedSyncGroupRound(port, { groupId: 'group-1', localDeviceId: 'phone', peerDeviceId: 'desktop',
-    startedAt: '2026-10-21T00:00:00.000Z' });
-  await round();
+  await round(port, '2026-10-21T00:00:00.000Z');
   expect(scans).toBe(2);
 });
 
 it('does not carry a drained group line into a reset library at the same path', async () => {
-  await openLibrary('/phone/main.db\u0000generation-a');
-  await round();
+  const first = await openLibrary('/phone/main.db\u0000generation-a');
+  await round(first.port);
   expect(scans).toBe(1);
 
   // Same path and group id, same group line, but a newly opened generation with its own history.
-  const { sqlite } = await openLibrary('/phone/main.db\u0000generation-b');
-  await round();
+  const { sqlite, port } = await openLibrary('/phone/main.db\u0000generation-b');
+  await round(port);
   expect(scans).toBe(2);
   expect(sqlite.prepare("SELECT version_id FROM node_sync_versions WHERE object_id = 'topic'").pluck().all()).toEqual(['head']);
 });

@@ -145,3 +145,23 @@ it('preserves committed progress and rolls back the failed batch before retry', 
   expect(tombstones()).toEqual(['recent']);
   expect(childMark()).toBeUndefined();
 });
+
+it('reclaims up to the start of the group line’s day, so members scanning at different times drop the same deletions', async () => {
+  const { sqlite, port } = await companion();
+  sqlite.exec(`INSERT INTO node_sync_tombstones VALUES
+    ('day-before', 'v1', NULL, 'desktop', 'hash', '{}', '2026-10-18T23:00:00.000Z', '2026-10-18T23:00:00.000Z'),
+    ('same-day', 'v2', NULL, 'desktop', 'hash', '{}', '2026-10-19T05:00:00.000Z', '2026-10-19T05:00:00.000Z')`);
+  const left = () => sqlite.prepare('SELECT node_id FROM node_sync_tombstones').pluck().all();
+  const complete = (startedAt: string) => recordCompletedSyncGroupRound(port,
+    { groupId: 'group-1', localDeviceId: 'phone', peerDeviceId: 'desktop', startedAt });
+
+  await complete('2026-10-20T03:00:00.000Z');
+  await collect(port);
+  expect(left()).toEqual(['same-day']);
+  await complete('2026-10-20T22:00:00.000Z');
+  await collect(port);
+  expect(left()).toEqual(['same-day']);
+  await complete('2026-10-21T00:00:00.000Z');
+  await collect(port);
+  expect(left()).toEqual([]);
+});

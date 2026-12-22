@@ -44,18 +44,20 @@ interface StateRow extends DbRow {
 export async function readFramedSyncObjectStateInventory(
   port: DbPort, key?: Readonly<{ globalId: string; objectType: string }>
 ): Promise<FramedSyncInventoryEntry[]> {
+  // octet_length reads the size from the record header, so no document text is loaded.
+  // The unary plus leaves the index to the key: each page then continues after the last object.
   const types = sharedTypes.map((type) => `'${type}'`).join(',');
   const sql = `SELECT object_type, object_id, content_hash, current_version_id,
     CASE WHEN object_type = 'external_document' AND deleted_at IS NULL THEN
       (SELECT body_blob_hash FROM external_documents WHERE document_id = object_id
-        AND (CAST(content AS BLOB) <> X'' OR body_blob_hash =
+        AND (octet_length(content) > 0 OR body_blob_hash =
           'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'))
       ELSE NULL END AS body_blob_hash
     , CASE WHEN object_type='daily_flow' THEN (SELECT root_id FROM daily_flow_sync_facts WHERE id=object_id) END AS daily_flow_root_id
     , 0 AS daily_flow_complete, 0 AS daily_flow_current, 0 AS daily_flow_unready
     , CASE WHEN object_type='daily_flow' THEN (SELECT json_extract(payload_json,'$.nodeId')
       FROM daily_flow_sync_facts WHERE id=object_id) END AS daily_flow_node_id
-    FROM sync_object_state WHERE object_type IN (${types})
+    FROM sync_object_state WHERE +object_type IN (${types})
       AND (object_type != 'daily_flow' OR EXISTS(SELECT 1 FROM daily_flow_sync_facts f
         WHERE f.id=object_id AND f.kind!='create'))
       AND (object_type != 'setting' OR object_id LIKE '${sharedSettingPrefix}%')
@@ -69,14 +71,14 @@ export async function readFramedSyncObjectStateInventory(
       AND (object_type != 'external_document' OR ${externalFolderVisibleSql(
     '(SELECT folder_id FROM external_documents WHERE document_id = object_id)')})
       ${key ? 'AND object_type = ? AND object_id = ?' :
-    'AND (object_type > ? OR (object_type = ? AND object_id > ?))'}
+    'AND (object_type, object_id) > (?, ?)'}
     ORDER BY object_type, object_id ${key ? '' : 'LIMIT ?'}`;
   const entries: FramedSyncInventoryEntry[] = [];
   let afterType = '';
   let afterId = '';
   for (;;) {
     const rows = await port.query<StateRow>(sql, key ? [key.objectType, key.globalId] :
-      [afterType, afterType, afterId, STATE_INVENTORY_READ_BATCH]);
+      [afterType, afterId, STATE_INVENTORY_READ_BATCH]);
     for (const row of rows) if (isFramedSyncSharedStateObject(row.object_type, row.object_id)) entries.push(stateEntry(row));
     if (key || rows.length < STATE_INVENTORY_READ_BATCH) return entries;
     afterType = rows[rows.length - 1]!.object_type;

@@ -1,12 +1,12 @@
 import { recordCompletedSyncGroupRound } from '../../lib/core/sync/syncGroupCoverageStore.js';
-import { collectSyncGroupHistory, type SettledSyncHistoryHorizons } from '../../lib/core/sync/syncHistoryCollection.js';
+import { collectSyncGroupHistory, type SettledSyncHistoryCutoffs } from '../../lib/core/sync/syncHistoryCollection.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagnostics.js';
 
 import { createDesktopRequestSyncDatabaseHost } from './desktopRequestSyncDatabaseHost.js';
 import type { DesktopSyncGroupPeer } from './desktopSyncGroupRoutes.js';
 
-const settledHorizons: SettledSyncHistoryHorizons = new Map();
+const settledCutoffs: SettledSyncHistoryCutoffs = new Map();
 
 async function currentDatabasePath() {
   return runWithDatabaseConnectionOwner(() => openDatabaseConnection().dbPath);
@@ -29,14 +29,14 @@ export async function recordDesktopCompletedSyncRound(peer: DesktopSyncGroupPeer
 
 /**
  * Reclaiming history never fails the round that made it reclaimable; the next round retries.
- * A round both before and after its exchange asks; only a group line not yet drained in this library is scanned.
+ * A round both before and after its exchange asks; only a cutoff day not yet drained in this library is scanned.
  */
 export async function collectDesktopSyncHistory(groupId: string) {
   try {
     const dbPath = await currentDatabasePath();
     const host = await currentHost(dbPath);
     const collected = await collectSyncGroupHistory(write => host.write(write), groupId,
-      { horizons: settledHorizons, key: `${dbPath}\u0000${groupId}` });
+      { cutoffs: settledCutoffs, key: `${dbPath}\u0000${groupId}` });
     if (collected.versions || collected.tombstones) appendMainProcessDiagnosticLog('sync_history_collected', collected);
   } catch (error) {
     appendMainProcessDiagnosticLog('sync_history_collection_failed', { error });

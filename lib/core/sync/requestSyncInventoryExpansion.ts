@@ -1,7 +1,9 @@
 import type { DbPort } from './dbPort.js';
 import type { FramedSyncInventoryEntry } from './framedSyncInventory.js';
 import { compareInventoryEntry } from './framedSyncInventoryDigest.js';
-import { readFramedSyncInventoryEntry } from './framedSyncInventoryRead.js';
+import { inventoryColumns, inventoryEntryFromRow, type InventoryRow } from './framedSyncInventoryRead.js';
+
+const DETAIL_READ_BATCH = 256;
 
 /** Merge a later snapshot without treating a disappearing object as a deletion. */
 export function mergeRequestSyncNodeDetails(entries: readonly FramedSyncInventoryEntry[],
@@ -24,10 +26,12 @@ export function mergeRequestSyncNodeDetails(entries: readonly FramedSyncInventor
 }
 
 export async function readRequestSyncNodeDetails(db: DbPort, ids: readonly string[]) {
-  const entries: FramedSyncInventoryEntry[] = [];
-  for (const globalId of ids) {
-    const entry = await readFramedSyncInventoryEntry(db, { objectType: 'node', globalId });
-    if (entry) entries.push(entry);
+  const entries = new Map<string, FramedSyncInventoryEntry>();
+  for (let offset = 0; offset < ids.length; offset += DETAIL_READ_BATCH) {
+    const rows = await db.query<InventoryRow>(`SELECT ${inventoryColumns} FROM framed_sync_inventory inventory
+      WHERE object_type = 'node' AND object_id IN (SELECT value FROM json_each(?))`,
+    [JSON.stringify(ids.slice(offset, offset + DETAIL_READ_BATCH))]);
+    for (const row of rows) entries.set(row.object_id, inventoryEntryFromRow(row));
   }
-  return entries;
+  return ids.flatMap(id => entries.get(id) ?? []);
 }

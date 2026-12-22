@@ -65,29 +65,26 @@ async function openLibrary() {
   return { sqlite, port };
 }
 
-/** An ordinary peer round asks once before its exchange and once after the closing member state. */
-async function round() {
+/** An ordinary peer round asks before its exchange, records its own start, and asks again after the closing member state. */
+async function round(port: DbPort, startedAt: string) {
   await collectDesktopSyncHistory('group-1');
+  await recordCompletedSyncGroupRound(port, { groupId: 'group-1', localDeviceId: 'desktop', peerDeviceId: 'phone', startedAt });
   await collectDesktopSyncHistory('group-1');
 }
 
-it('scans history once per moved group line instead of twice in every idle round', async () => {
+it('scans history once a day although every idle round moves the group line', async () => {
   const { sqlite, port } = await openLibrary();
   const base = textBranch('base', 'First draft', undefined, '2026-09-01T00:00:00.000Z');
   const head = textBranch('head', 'Final text', base, '2026-09-02T00:00:00.000Z');
   for (const record of [base, head]) await applyConvergentSyncNodesWithDbPort(port, [record]);
-  await recordCompletedSyncGroupRound(port, { groupId: 'group-1', localDeviceId: 'desktop', peerDeviceId: 'phone',
-    startedAt: '2026-10-20T00:00:00.000Z' });
 
-  await round();
+  await round(port, '2026-10-20T00:00:00.000Z');
   expect(sqlite.prepare("SELECT version_id FROM node_sync_versions WHERE object_id = 'topic'").pluck().all()).toEqual(['head']);
   expect(scans).toBe(1);
 
-  for (let index = 0; index < 10; index++) await round();
+  for (let minute = 10; minute < 20; minute++) await round(port, `2026-10-20T00:${minute}:00.000Z`);
   expect(scans).toBe(1);
 
-  await recordCompletedSyncGroupRound(port, { groupId: 'group-1', localDeviceId: 'desktop', peerDeviceId: 'phone',
-    startedAt: '2026-10-21T00:00:00.000Z' });
-  await round();
+  await round(port, '2026-10-21T00:00:00.000Z');
   expect(scans).toBe(2);
 });
