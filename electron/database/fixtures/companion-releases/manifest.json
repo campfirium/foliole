@@ -1,0 +1,35 @@
+{
+  "libraries": [
+    {
+      "release": "v0.7.10",
+      "sourceCommit": "2508703dc94444e88c0672d84c56018632f7ba33",
+      "version": 33
+    },
+    {
+      "release": "v0.7.14",
+      "sourceCommit": "35ae489f4e41fe3b13aa6821e6337f5c4b9fa638",
+      "version": 36
+    },
+    {
+      "release": "v0.7.15",
+      "sourceCommit": "727da3bff78cd0809c5d924421933cbefdfc9db8",
+      "version": 95
+    },
+    {
+      "release": "v0.7.17",
+      "sourceCommit": "ec5d27b13f776ebe60cd136cdb6fe0eea8db863e",
+      "version": 111
+    },
+    {
+      "release": "v0.8.3",
+      "sourceCommit": "36a75f08f51131643b3167c3254130e54b1b96fa",
+      "version": 124
+    },
+    {
+      "release": "v0.9.0",
+      "sourceCommit": "9aa35765b62f0a3631d2d0e7d048d252bc706234",
+      "version": 129
+    }
+  ],
+  "dataOrigin": "deterministic synthetic library; no user data"
+}
