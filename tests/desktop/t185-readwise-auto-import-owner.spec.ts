@@ -28,6 +28,8 @@ async function installReaderTransport(app: ElectronApplication) {
 async function seedReaderConnection(app: ElectronApplication) {
   await seedCompletedReadwiseApiMode(app);
   await app.evaluate(async () => {
+      // The inspector can interrupt a running query; leave that stack before touching the database.
+      await new Promise((resolve) => setImmediate(resolve));
       const moduleApi = process.getBuiltinModule('module');
       const pathApi = process.getBuiltinModule('path');
       if (!moduleApi || !pathApi) throw new Error('Node built-ins unavailable.');
@@ -59,18 +61,41 @@ async function settleStartupImport(app: ElectronApplication) {
   });
 }
 
-async function runContendedImport(app: ElectronApplication) {
-  await app.evaluate(() => {
-      const runtime = globalThis as typeof globalThis & { __T185_RELEASE__?: () => void; __T185_HOLD__?: Promise<void> };
-      const moduleApi = process.getBuiltinModule('module');
-      const pathApi = process.getBuiltinModule('path');
-      if (!moduleApi || !pathApi) throw new Error('Node built-ins unavailable.');
-      const require = moduleApi.createRequire(pathApi.join(process.cwd(), 'package.json'));
-      const connection = require(pathApi.join(process.cwd(), 'dist/electron/database/connection.js'));
-      runtime.__T185_HOLD__ = connection.runWithDatabaseConnectionOwner(() => new Promise<void>((resolve) => {
+async function holdDatabaseConnection(app: ElectronApplication) {
+  return app.evaluate(async () => {
+    const runtime = globalThis as typeof globalThis & { __T185_RELEASE__?: () => void; __T185_HOLD__?: Promise<void> };
+    const moduleApi = process.getBuiltinModule('module');
+    const pathApi = process.getBuiltinModule('path');
+    const diagnostics = process.getBuiltinModule('diagnostics_channel');
+    if (!moduleApi || !pathApi || !diagnostics) throw new Error('Node built-ins unavailable.');
+    const require = moduleApi.createRequire(pathApi.join(process.cwd(), 'package.json'));
+    const connection = require(pathApi.join(process.cwd(), 'dist/electron/database/connection.js'));
+    const coordinator = diagnostics.channel('foliole.sqlite.coordinator');
+    // The inspector can run this on the stack of a product query and inherit its connection ownership.
+    // A run from that context joins the product owner and holds nothing, which the coordinator does not report.
+    for (let joined = 0; ; joined += 1) {
+      const events: unknown[] = [];
+      const record = (message: unknown) => { events.push(message); };
+      coordinator.subscribe(record);
+      const hold: Promise<void> = connection.runWithDatabaseConnectionOwner(() => new Promise<void>((resolve) => {
         runtime.__T185_RELEASE__ = resolve;
       }));
+      coordinator.unsubscribe(record);
+      if (events.length > 0) {
+        runtime.__T185_HOLD__ = hold;
+        return joined;
+      }
+      // A joined run starts at once, so it can be released and retried after the product owner is done.
+      runtime.__T185_RELEASE__?.();
+      await hold;
+      await new Promise((resolve) => setImmediate(resolve));
+    }
   });
+}
+
+async function runContendedImport(app: ElectronApplication) {
+  const joined = await holdDatabaseConnection(app);
+  if (joined) console.log('T185JOINED', joined);
   await app.evaluate(() => {
       const runtime = globalThis as typeof globalThis & { __T185_RUN__?: Promise<unknown>; __T185_SETTLED__?: boolean };
       const moduleApi = process.getBuiltinModule('module');
