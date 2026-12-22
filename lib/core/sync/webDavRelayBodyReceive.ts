@@ -4,11 +4,12 @@ import { FRAMED_SYNC_LIMITS } from './framedSyncContract.js';
 import { readFramedSyncMissingDependency } from './framedSyncInventoryRoundDelivery.js';
 import { receiveRequestSyncBatch } from './requestSyncBatchReceiver.js';
 import type { RequestSyncDatabaseHost } from './requestSyncObjectEndpoint.js';
+import { isRequestSyncObjectFailure } from './requestSyncObjectFailure.js';
 import { enqueueWebDavRelayAttachmentRepairs, markWebDavRelayAttachment } from './webDavRelayAttachments.js';
 import { receiveWebDavAttachment } from './webDavRelayAttachmentWire.js';
 import { webDavRelayPeerState, type WebDavRelayBodyScope } from './webDavRelayBodyScope.js';
 import { relayCollectionUrl, relayGeneration, relayGenerationRoot } from './webDavRelayCollections.js';
-import { readWebDavRelayPacket } from './webDavRelayPacketRead.js';
+import { isWebDavRelayContentFault, readWebDavRelayPacket } from './webDavRelayPacketRead.js';
 import { webDavRelayStatus, type WebDavRelayRequest } from './webDavRelayPublication.js';
 import { readMissingRelayReceiptGenerations, readUnappliedRelayPackets, recordRelayPacketReceipt,
   removeRelayCollectionReceipts } from './webDavRelayReceipts.js';
@@ -32,23 +33,9 @@ type Input = {
 export async function receiveWebDavRelayBodyPackets(input: Input) {
   const { packets, present } = await listIncomingPackets(input.request, input.scope.incoming);
   await reclaimReceipts(input, present);
-  if (!packets.length) return { repairQueued: false, bodyPending: false };
+  if (!packets.length) return { repairQueued: false };
   const pending = await input.host.readSnapshot(db => readUnappliedRelayPackets(db, input.scope, packets), input.signal);
-  let remaining = pending.filter(packet => !packet.kind);
-  while (remaining.length) {
-    const deferred = [];
-    for (const name of remaining) {
-      try { await receivePacket(input, name); }
-      catch (error) {
-        if (!readFramedSyncMissingDependency(error)) throw error;
-        deferred.push(name);
-      }
-    }
-    const stalled = deferred.length === remaining.length;
-    remaining = deferred;
-    if (stalled) break;
-    input.retry(deferred.length);
-  }
+  const bodyError = await receiveBodies(input, pending.filter(packet => !packet.kind));
   let repairQueued = false;
   if (input.attachments) for (const packet of pending) {
     if (packet.kind === 'asset') {
@@ -57,7 +44,31 @@ export async function receiveWebDavRelayBodyPackets(input: Input) {
       if (await receiveRepair(input, packet)) repairQueued = true;
     }
   }
-  return { repairQueued, bodyPending: remaining.length > 0 };
+  return { repairQueued, bodyError };
+}
+
+/** A failure bound to one packet: the packet stays unreceived and is reported, but nothing else waits for it. */
+class PacketFault extends Error {}
+
+async function receiveBodies(input: Input, bodies: Packet[]): Promise<Error | undefined> {
+  let fault: Error | undefined;
+  let remaining = bodies;
+  while (remaining.length) {
+    const deferred = [];
+    for (const name of remaining) {
+      try { await receivePacket(input, name); }
+      catch (error) {
+        if (readFramedSyncMissingDependency(error)) deferred.push(name);
+        else if (error instanceof PacketFault || isWebDavRelayContentFault(error)) fault ??= error as Error;
+        else throw error;
+      }
+    }
+    const stalled = deferred.length === remaining.length;
+    remaining = deferred;
+    if (stalled) break;
+    input.retry(deferred.length);
+  }
+  return fault ?? (remaining.length ? new Error('webdav_relay_body_dependency_pending') : undefined);
 }
 
 type Packet = { name: string; generation: string; kind: string | undefined; url: URL };
@@ -138,8 +149,10 @@ async function receivePacket(input: Input, packet: Packet) {
     const result = await receiveRequestSyncBatch(host, { ...stream, context: scope.receive,
       groupKey: input.groupKey, peerState: webDavRelayPeerState(scope), author: 'initiator', receiveReviewsIndependently: true, rejectOmittedBodies: true,
       ...(signal ? { signal } : {}) });
-    const failure = result.results.find(value => value.error);
-    if (failure) throw new Error(failure.error);
+    const errors = result.results.flatMap(value => value.error || []);
+    const blocking = errors.find(error => !isRequestSyncObjectFailure(error));
+    if (blocking) throw new Error(blocking);
+    if (errors[0]) throw new PacketFault(errors[0]);
     return result.results.length;
   });
   await host.write(db => recordRelayPacketReceipt(db, scope, packet));

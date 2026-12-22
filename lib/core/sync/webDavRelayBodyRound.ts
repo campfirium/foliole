@@ -47,21 +47,21 @@ export function runWebDavRelayBodyRound(input: Input) {
 }
 
 async function exchange(input: Input) {
-  const { repairQueued, bodyPending } = await receiveWebDavRelayBodyPackets({ ...input, applied: count => { input.progress.applied += count; },
+  const { repairQueued, bodyError } = await receiveWebDavRelayBodyPackets({ ...input, applied: count => { input.progress.applied += count; },
     retry: count => { input.progress.retries += count; } });
   input.signal?.throwIfAborted();
   await input.assertScope();
   const attachments = input.attachments && { ...input, attachments: input.attachments };
   if (attachments) await refreshWebDavRelayRepair(attachments);
   const recordReceive = async () => {
-    if (!bodyPending) await input.host.write(db => recordWebDavRelayReceive(db, input.scope.receiveScope));
+    if (!bodyError) await input.host.write(db => recordWebDavRelayReceive(db, input.scope.receiveScope));
   };
   if (!input.authentication || input.foregroundReceive) await recordReceive();
   if (input.foregroundReceive) {
     if (repairQueued || await input.host.readSnapshot(db => hasWebDavRelayRepairToSend(db, input.scope), input.signal)) {
       input.requestSend?.();
     }
-    if (bodyPending) throw new Error('webdav_relay_body_dependency_pending');
+    if (bodyError) throw bodyError;
     return { ...input.progress, attachmentsPending: await readPendingAttachments(input) };
   }
   let attachmentsPending: boolean;
@@ -71,7 +71,7 @@ async function exchange(input: Input) {
     throw error;
   }
   if (input.authentication) await recordReceive();
-  if (bodyPending) throw new Error('webdav_relay_body_dependency_pending');
+  if (bodyError) throw bodyError;
   return { ...input.progress, attachmentsPending };
 }
 
