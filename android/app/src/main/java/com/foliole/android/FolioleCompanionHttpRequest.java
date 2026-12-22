@@ -24,6 +24,13 @@ final class FolioleCompanionHttpRequest {
         this.bodyStream = bodyStream;
     }
 
+    // A peer that sleeps or loses Wi-Fi never closes the connection. The timeout also covers the body stream,
+    // whose reads hold the only inbound payload slot.
+    static FolioleCompanionHttpRequest read(java.net.Socket socket, int idleMillis) throws Exception {
+        socket.setSoTimeout(idleMillis);
+        return read(socket.getInputStream());
+    }
+
     static FolioleCompanionHttpRequest read(java.io.InputStream raw) throws Exception {
         BufferedInputStream input = new BufferedInputStream(raw);
         String requestLine = line(input);

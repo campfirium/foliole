@@ -69,6 +69,29 @@ final class FolioleAttachmentBlockStorageTests: XCTestCase {
         XCTAssertEqual(info["hash"] as? String, AttachmentBlockStorageFixture.hash(bytes))
     }
 
+    func testPublishFlushesThePartialBeforeItTakesThePublishedName() throws {
+        let fixture = try AttachmentBlockStorageFixture()
+        defer { fixture.close() }
+        var flushed = [Bool]()
+        var fails = true
+        let storage = try FolioleAttachmentBlockStorage(root: fixture.root, trash: { fixture.trash }, flush: { file in
+            flushed.append(file.lastPathComponent == fixture.partial.lastPathComponent &&
+                !FileManager.default.fileExists(atPath: fixture.published.path))
+            if fails { throw NSError(domain: NSPOSIXErrorDomain, code: Int(EIO)) }
+        })
+        defer { storage.close() }
+        _ = try storage.execute(action: "append", key: fixture.key, number: { _ in 0 },
+                                base64: Data("bytes".utf8).base64EncodedString())
+
+        XCTAssertThrowsError(try storage.execute(action: "publish", key: fixture.key))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.published.path))
+        fails = false
+        _ = try storage.execute(action: "publish", key: fixture.key)
+
+        XCTAssertEqual(flushed, [true, true])
+        XCTAssertEqual(try Data(contentsOf: fixture.published), Data("bytes".utf8))
+    }
+
     func testRejectsUnsafeKeysAndPartialSymlinksWithoutChangingTheirTarget() throws {
         let fixture = try AttachmentBlockStorageFixture()
         defer { fixture.close() }

@@ -3,22 +3,32 @@ import FolioleFramedSyncRuntime
 import Network
 
 final class FolioleCompanionSyncGroupJoinServer {
-    var discovery: [String: Any]
+    // Discovery, port and peer readiness are written on one queue and read on others.
+    private let stateLock = NSLock()
+    private var storedDiscovery: [String: Any]
+    private var storedPort: UInt16?
+    private var readyPeers = [String: String]()
+    var discovery: [String: Any] { stateLock.withLock { storedDiscovery } }
+    /// Nil whenever the listener cannot accept connections.
+    var port: UInt16? { stateLock.withLock { storedPort } }
+    var memberStateReady: [String: String] { stateLock.withLock { readyPeers } }
     let dataBridge: FolioleCompanionSyncGroupDataRequesting?
     private let listener: NWListener
     let provider: FolioleCompanionSyncGroupJoinProvider
-    var memberStateReady = [String: String]()
     private let queue = DispatchQueue(label: "com.campfirium.foliole.ios.sync-group-provider")
     let stateChanged: () -> Void
-    private(set) var port: UInt16?
+    /// Called once when a listener that had been running stops accepting connections.
+    var listenerFailed: (() -> Void)?
+    private let idleTimeout: TimeInterval
     let runtimeInstanceId: String
 
     init(
         discovery: [String: Any], provider: FolioleCompanionSyncGroupJoinProvider,
         dataBridge: FolioleCompanionSyncGroupDataRequesting? = nil,
-        stateChanged: @escaping () -> Void
+        idleTimeout: TimeInterval = 30, stateChanged: @escaping () -> Void
     ) throws {
-        self.discovery = discovery
+        storedDiscovery = discovery
+        self.idleTimeout = idleTimeout
         self.provider = provider
         self.dataBridge = dataBridge
         self.stateChanged = stateChanged
@@ -36,9 +46,12 @@ final class FolioleCompanionSyncGroupJoinServer {
                 guard let raw = self?.listener.port?.rawValue else {
                     result.finish(.failure(Self.invalid("sync_group_provider_port_missing"))); ready.signal(); return
                 }
-                self?.port = raw
+                self?.setPort(raw)
                 result.finish(.success(raw)); ready.signal()
-            case .failed(let error), .waiting(let error):
+            case .failed(let error):
+                result.finish(.failure(error)); ready.signal()
+                self?.handleListenerFailure()
+            case .waiting(let error):
                 result.finish(.failure(error)); ready.signal()
             default: break
             }
@@ -46,18 +59,30 @@ final class FolioleCompanionSyncGroupJoinServer {
         listener.newConnectionHandler = { [weak self] connection in self?.receive(connection) }
         listener.start(queue: queue)
         guard ready.wait(timeout: .now() + 5) == .success,
-              let outcome = result.value else { throw Self.invalid("sync_group_provider_start_timed_out") }
-        return try outcome.get()
+              let outcome = result.value else { stop(); throw Self.invalid("sync_group_provider_start_timed_out") }
+        do { return try outcome.get() } catch { stop(); throw error }
     }
 
-    func stop() { listener.cancel() }
+    func stop() { setPort(nil); listener.cancel() }
 
+    /// iOS reclaims the listening socket of a suspended app, so a running listener can fail at any time.
+    func handleListenerFailure() {
+        let wasRunning = port != nil
+        stop()
+        if wasRunning { listenerFailed?() }
+    }
+
+    // Callers hold the service lock, which this queue also needs, so this must not wait for the queue.
     func updateDiscovery(_ value: [String: Any]) {
-        queue.sync {
-            discovery = value
-            listener.service = FolioleCompanionSyncGroupAdvertisement.service(value)
-        }
+        stateLock.withLock { storedDiscovery = value }
+        queue.async { self.listener.service = FolioleCompanionSyncGroupAdvertisement.service(value) }
     }
+
+    func setMemberStateReady(_ peer: String, restoreId: String?) {
+        stateLock.withLock { readyPeers[peer] = restoreId }
+    }
+
+    private func setPort(_ value: UInt16?) { stateLock.withLock { storedPort = value } }
 
     private func receive(_ connection: NWConnection) {
         connection.start(queue: queue)
@@ -89,8 +114,12 @@ final class FolioleCompanionSyncGroupJoinServer {
 
     private func readGranted(_ connection: NWConnection, _ reader: FolioleCompanionHttpRequestReader,
                              loan: FolioleFramedSyncPayloadBudget.Loan?) {
+        // A peer that sleeps or loses Wi-Fi never closes the connection; cancelling it returns the loan.
+        let idle = DispatchWorkItem { connection.cancel() }
+        queue.asyncAfter(deadline: .now() + idleTimeout, execute: idle)
         connection.receive(minimumIncompleteLength: 1, maximumLength: reader.networkReadBytes) {
             [weak self] data, _, complete, error in
+            idle.cancel()
             defer { loan?.release() }
             guard let self else { connection.cancel(); return }
             do {
@@ -115,61 +144,7 @@ final class FolioleCompanionSyncGroupJoinServer {
         connection.send(content: response, completion: .contentProcessed { _ in connection.cancel() })
     }
 
-    func respondFramedSync(
-        _ connection: NWConnection, _ request: FolioleCompanionHttpMessage
-    ) throws {
-        guard let owner = request.payloadBudget else { throw Self.invalid("framed_sync_payload_budget_not_configured") }
-        let cancellation = request.payloadCancellation
-        FolioleFramedSyncPayloadWorker.queue.async {
-            do {
-                try FolioleFramedSyncPayloadWorker.withCancellation(cancellation) {
-                    try self.processFramedSync(connection, request, owner: owner)
-                }
-            }
-            catch { self.respondError(connection, error) }
-        }
-    }
-
-    private func processFramedSync(_ connection: NWConnection, _ request: FolioleCompanionHttpMessage,
-                                   owner: FolioleFramedSyncPayloadBudget) throws {
-        try owner.requireActive()
-        let contentType = request.header("content-type")?.split(separator: ";", maxSplits: 1).first?
-            .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard contentType == FolioleFramedSyncHTTPTransport.contentType else {
-            return try send(connection, 415, ["error": "framed_sync_content_type_required"])
-        }
-        guard let rawBridge = dataBridge else { throw Self.invalid("sync_group_data_owner_unavailable") }
-        let dataBridge = FolioleFramedSyncOwnedBridge(bridge: rawBridge, owner: owner)
-        let peer = try authenticate(request, bridge: dataBridge)
-        let initiator = try framedIdentity(request, "initiator_device_id")
-        guard initiator == peer.wireDeviceId, let initiatorDevice = peer.deviceId else { throw Self.invalid("framed_sync_initiator_identity_mismatch") }
-        let initiatorEpoch = try framedIdentity(request, "initiator_library_epoch")
-        let responder = try framedIdentity(request, "responder_device_id")
-        let responderEpoch = try framedIdentity(request, "responder_library_epoch")
-        let localDevice = try Self.requiredDiscovery(discovery, "provider_device_id")
-        let memberState = try dataBridge.request("load_member_state", [:])
-        guard let localEpoch = memberState["library_epoch"] as? String, !localEpoch.isEmpty,
-              responder == FolioleSyncDeviceAlias.wireId(localDevice), responderEpoch == localEpoch else {
-            return try send(connection, 409, ["error": "framed_sync_responder_identity_mismatch"])
-        }
-        if let mode = Self.query(request.path, "request") {
-            return try respondRequestSync(connection, request, mode: mode, context: [
-                "group_id": provider.groupId, "initiator_device_id": initiatorDevice,
-                "initiator_library_epoch": initiatorEpoch, "responder_device_id": localDevice,
-                "responder_library_epoch": responderEpoch
-            ], bridge: dataBridge, owner: owner)
-        }
-        return try send(connection, 410, ["error": "request_sync_required"])
-
-    }
-
-    private func framedIdentity(_ request: FolioleCompanionHttpMessage, _ name: String) throws -> String {
-        guard let value = Self.query(request.path, name)?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !value.isEmpty else { throw Self.invalid("framed_sync_identity_context_required") }
-        return value
-    }
-
-    private func respondError(_ connection: NWConnection, _ error: Error) {
+    func respondError(_ connection: NWConnection, _ error: Error) {
         let message = error.localizedDescription
         let status = (error as NSError).domain == "FolioleCompanionSyncGroupWorkgroup" ? 401 :
             message == "request_too_large" ? 413 :

@@ -46,6 +46,28 @@ public final class FolioleCompanionAttachmentFileStageTest {
         assertTrue(new File(target, "keep").isFile());
     }
 
+    @Test public void flushesTheReceivedBytesBeforeTheyTakeThePublishedName() throws Exception {
+        File partial = directory.newFile("partial");
+        File target = new File(directory.getRoot(), "target");
+        byte[] bytes = {1, 2, 3};
+        Files.write(partial.toPath(), bytes);
+        String hash = FolioleCompanionAttachmentResourceHash.digestHex(partial);
+
+        assertThrows(IOException.class, () -> FolioleCompanionAttachmentFileStage.publishReceived(
+            partial, target, hash, 3, () -> {}, file -> { throw new IOException("disk"); }));
+        assertTrue(partial.isFile());
+        assertFalse(target.exists());
+
+        int[] flushes = {0};
+        assertTrue(FolioleCompanionAttachmentFileStage.publishReceived(partial, target, hash, 3, () -> {}, file -> {
+            assertEquals(partial, file);
+            assertFalse(target.exists());
+            flushes[0]++;
+        }));
+        assertEquals(1, flushes[0]);
+        assertArrayEquals(bytes, Files.readAllBytes(target.toPath()));
+    }
+
     @Test public void checksGenerationAgainBeforeTheAtomicMove() throws Exception {
         File partial = directory.newFile("partial");
         File target = new File(directory.getRoot(), "target");

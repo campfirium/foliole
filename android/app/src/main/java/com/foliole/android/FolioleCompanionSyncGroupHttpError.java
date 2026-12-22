@@ -16,6 +16,9 @@ final class FolioleCompanionSyncGroupHttpError {
                 || "sync_group_member_state_required".equals(message)) {
             status = 409;
             code = message;
+        } else if (error instanceof java.net.SocketTimeoutException) {
+            status = 400;
+            code = "incomplete_http_request";
         } else {
             status = 500;
             code = "provider_error";

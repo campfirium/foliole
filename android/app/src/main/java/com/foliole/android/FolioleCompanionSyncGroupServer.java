@@ -12,6 +12,7 @@ import java.util.concurrent.Executors;
 
 final class FolioleCompanionSyncGroupServer {
     private static final int SYNC_PORT = BuildConfig.FOLIOLE_COMPANION_SYNC_PORT;
+    private static final int IDLE_TIMEOUT_MILLIS = 30_000;
     private final Context context;
     private final JSONObject config;
     private final FolioleCompanionSyncGroupDataBridge dataBridge;
@@ -51,7 +52,7 @@ final class FolioleCompanionSyncGroupServer {
     private void handle(Socket socket) {
         try (Socket owned = socket) {
             try {
-                FolioleCompanionHttpRequest request = FolioleCompanionHttpRequest.read(owned.getInputStream());
+                FolioleCompanionHttpRequest request = FolioleCompanionHttpRequest.read(owned, IDLE_TIMEOUT_MILLIS);
                 route(request, owned.getOutputStream());
             } catch (Exception error) {
                 var response = new FolioleCompanionSyncGroupHttpError(error);

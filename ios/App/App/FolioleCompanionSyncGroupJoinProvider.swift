@@ -141,33 +141,62 @@ final class FolioleCompanionSyncGroupJoinService {
     static let shared = FolioleCompanionSyncGroupJoinService()
     private let lock = NSLock()
     private var provider: FolioleCompanionSyncGroupJoinProvider?
-    private var server: FolioleCompanionSyncGroupJoinServer?
+    private(set) var server: FolioleCompanionSyncGroupJoinServer?
 
     func install(
         groupInfo: [String: Any], discovery: [String: Any],
         dataBridge: FolioleCompanionSyncGroupDataRequesting? = nil, stateChanged: @escaping () -> Void
     ) throws -> String {
+        let next = try FolioleCompanionSyncGroupJoinProvider(groupInfo: groupInfo)
+        var kept: FolioleCompanionSyncGroupJoinProvider?
         if let runtimeId = lock.withLock({ () -> String? in
-            guard let provider, let server,
-                  provider.groupId == groupInfo["group_id"] as? String,
-                  provider.workgroupKey == groupInfo["workgroup_key"] as? String else { return nil }
+            guard let provider, provider.groupId == next.groupId,
+                  provider.workgroupKey == next.workgroupKey else { return nil }
+            kept = provider
+            guard let server, server.port != nil else { return nil }
             var updatedDiscovery = discovery
             updatedDiscovery["runtime_instance_id"] = server.runtimeInstanceId
             server.updateDiscovery(updatedDiscovery)
             return server.runtimeInstanceId
         }) { return runtimeId }
-        let next = try FolioleCompanionSyncGroupJoinProvider(groupInfo: groupInfo)
+        // A dead listener is replaced, but the join requests waiting for the user's answer stay.
+        return try launch(provider: kept ?? next, discovery: discovery, dataBridge: dataBridge,
+                          stateChanged: stateChanged)
+    }
+
+    private func launch(
+        provider next: FolioleCompanionSyncGroupJoinProvider, discovery: [String: Any],
+        dataBridge: FolioleCompanionSyncGroupDataRequesting?, stateChanged: @escaping () -> Void,
+        replacing failed: FolioleCompanionSyncGroupJoinServer? = nil
+    ) throws -> String {
         let nextServer = try FolioleCompanionSyncGroupJoinServer(
             discovery: discovery, provider: next, dataBridge: dataBridge, stateChanged: stateChanged
         )
+        nextServer.listenerFailed = { [weak self, weak nextServer] in nextServer.map { self?.scheduleRecovery(of: $0) } }
         _ = try nextServer.start()
         lock.withLock {
+            // Stopped or reinstalled while this listener was starting.
+            if let failed, server !== failed { nextServer.stop(); return }
             server?.stop()
-            provider?.clear()
+            if provider !== next { provider?.clear() }
             provider = next
             server = nextServer
         }
         return nextServer.runtimeInstanceId
+    }
+
+    /// A new runtime id makes peers treat the replacement as a fresh advertisement on its new port.
+    private func scheduleRecovery(of failed: FolioleCompanionSyncGroupJoinServer, delay: TimeInterval = 1) {
+        DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self, self.lock.withLock({ self.server === failed }) else { return }
+            var discovery = failed.discovery
+            discovery["runtime_instance_id"] = UUID().uuidString.lowercased()
+            do {
+                _ = try self.launch(provider: failed.provider, discovery: discovery, dataBridge: failed.dataBridge,
+                                    stateChanged: failed.stateChanged, replacing: failed)
+                failed.stateChanged()
+            } catch { self.scheduleRecovery(of: failed, delay: min(delay * 2, 8)) }
+        }
     }
 
     func clearForRestart() {
