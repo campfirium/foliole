@@ -10,7 +10,7 @@ import { readSettingsObject } from './storageCommandSupport.js';
 export async function saveImportManagerSettingsAndPublish(value: unknown) {
   const result = saveImportManagerSettings(readSettingsObject(value));
   await refreshKeepImportMonitorFromSettings();
-  refreshReadwiseApiScheduler();
+  await refreshReadwiseApiScheduler();
   notifyDesktopSyncGroupOverviewChanged();
   await publishWatchedFolderGroupMemberState();
   void requestDesktopHighValueSync();

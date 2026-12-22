@@ -19,6 +19,6 @@ export async function runReadwiseImportCommand(
       }
     } });
   } finally {
-    refreshReadwiseApiScheduler();
+    await refreshReadwiseApiScheduler();
   }
 }

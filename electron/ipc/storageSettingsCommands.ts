@@ -172,7 +172,7 @@ async function handleReadwiseHostCommand(command: string, args: Record<string, u
   }
   if (command === NATIVE_COMMANDS.disconnectReadwiseApi) {
     const result = disconnectReadwiseApi();
-    refreshReadwiseApiScheduler();
+    await refreshReadwiseApiScheduler();
     return result;
   }
   if (command === NATIVE_COMMANDS.previewReadwiseIdentityBindings) return previewReadwiseIdentityBindings();
