@@ -1,3 +1,4 @@
+import { createTextAnchorLocatorRemapper } from '../../lib/core/anchors/textAnchorLocator';
 import { collectMarkdownImageReferences, parseMarkdownImageTarget } from '../../lib/core/import/markdownImageReferences';
 import { parseAssetMarkdownUrl } from '../../lib/platform/assetMarkdownUrl';
 import { parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource';
@@ -62,6 +63,32 @@ export function getSelectionCommandPayloadForContentRanges(
   ranges: EditorSelection[]
 ): SelectionCommandPayload | null {
   return buildSelectionCommandPayload(parentNodeId, content, normalizeSelectionRanges(ranges, content.length));
+}
+
+/** Keeps a selection on the same passage after its document changed from `previousContent` to `content`. */
+export function remapSelectionCommandPayload(
+  payload: SelectionCommandPayload,
+  previousContent: string,
+  content: string
+): SelectionCommandPayload {
+  const remapLocator = createTextAnchorLocatorRemapper(content, previousContent);
+  const entries = payload.entries.map((entry) => {
+    const locator = remapLocator(entry.locator);
+    const range = { from: locator.from, to: locator.to };
+    return {
+      ...entry,
+      clozeContent: `${content.slice(0, range.from)}${CLOZE_PLACEHOLDER}${content.slice(range.to)}`,
+      locator,
+      range,
+      selectionText: locator.originalText
+    };
+  });
+  return {
+    ...payload,
+    clozeContent: buildCombinedClozeContent(content, entries),
+    entries,
+    selectionText: entries.map((entry) => entry.selectionText).join('\n')
+  };
 }
 
 function buildSelectionCommandPayload(

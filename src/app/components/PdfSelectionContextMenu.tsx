@@ -18,6 +18,7 @@ import { hasUnsavedAnnotationNote } from '../hooks/unsavedAnnotationNote';
 
 import { AnnotationNotePanel } from './AnnotationNotePanel';
 import { AnnotationToolbarButton } from './AnnotationToolbarButton';
+import { forgetPdfNote, readPdfNote, usePdfNoteDraft, useRememberPdfNote, type PdfSelectionMenu } from './pdfNoteDrafts';
 import {
   resolveContextMenuSelection,
   resolvePdfSelectionSnapshot,
@@ -26,8 +27,6 @@ import {
 } from './pdfSelectionRuntime';
 import { setPdfVisualSelectionKind, type PdfSelectionAnnotationKind } from './pdfSurfaceRegistration';
 import { usePdfSelectionToolbar } from './usePdfSelectionToolbar';
-
-type PdfSelectionMenu = Pick<PdfSelectionSnapshot, 'locator' | 'selectionText'> & { left: number; top: number };
 
 function usePdfSelectionDocumentReset(nodeId: string | null, reset: () => void) {
   const currentReset = useRef(reset);
@@ -39,20 +38,6 @@ function usePdfSelectionDocumentReset(nodeId: string | null, reset: () => void) 
   }, [nodeId]);
 }
 
-function usePdfNoteDraft() {
-  const [noteDraft, setDraft] = useState('');
-  const [noteOpen, setOpen] = useState(false);
-  const [noteFailed, setNoteFailed] = useState(false);
-  return {
-    noteDraft,
-    noteFailed,
-    noteOpen,
-    setNoteDraft: (value: string) => { setDraft(value); setNoteFailed(false); },
-    setNoteFailed,
-    setNoteOpen: (open: boolean) => { setOpen(open); setNoteFailed(false); }
-  };
-}
-
 function usePdfSelectionMenuState(nodeId: string | null) {
   const note = usePdfNoteDraft();
   const { setNoteDraft, setNoteOpen } = note;
@@ -62,13 +47,16 @@ function usePdfSelectionMenuState(nodeId: string | null) {
   const surfaceRef = useRef<HTMLElement | null>(null);
   const preservedSelectionRef = useRef<PdfSelectionSnapshot | null>(null);
   usePdfSelectionDocumentReset(nodeId, () => {
+    const kept = readPdfNote(nodeId);
     preservedSelectionRef.current = null;
-    setSelectionMenuState(null);
+    setSelectionMenuState(kept?.menu ?? null);
     setSelectionOverlayLocator(undefined);
-    setNoteOpen(false);
-    setNoteDraft('');
+    setNoteOpen(Boolean(kept));
+    setNoteDraft(kept?.draft ?? '');
   });
+  useRememberPdfNote(nodeId, selectionMenuState, note);
   const closeSelectionMenu = () => {
+    forgetPdfNote(nodeId);
     setSelectionMenuState(null);
     setSelectionOverlayLocator(resolvePdfSelectionSnapshot(surfaceRef.current)?.locator);
     setNoteOpen(false);
@@ -78,11 +66,7 @@ function usePdfSelectionMenuState(nodeId: string | null) {
     selection: Pick<PdfSelectionSnapshot, 'locator' | 'selectionText'>,
     position: { left: number; top: number }
   ) => {
-    setSelectionMenuState({
-      ...position,
-      locator: selection.locator,
-      selectionText: selection.selectionText
-    });
+    setSelectionMenuState({ ...position, locator: selection.locator, selectionText: selection.selectionText });
     setSelectionOverlayLocator(selection.locator);
   };
   useTrackPdfSelection(surfaceRef, preservedSelectionRef, setSelectionOverlayLocator);
@@ -140,6 +124,7 @@ function usePdfSelectionAnnotationActions(args: { menu: ReturnType<typeof usePdf
   const applySelectionAnnotation = async (kind: PdfSelectionAnnotationKind, note = '') => {
     const selection = menu.selectionMenuState ?? resolveContextMenuSelection(menu.surfaceRef.current, menu.preservedSelectionRef.current);
     if (!selection?.selectionText || !args.nodeId || savingRef.current) return false;
+    if (kind !== 'note' && hasUnsavedAnnotationNote()) return false;
     savingRef.current = true;
     if (kind === 'note') setNoteSaving(true);
     try {

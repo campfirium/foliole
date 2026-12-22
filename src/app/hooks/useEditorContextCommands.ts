@@ -14,6 +14,7 @@ import { repairEditorTable } from './editorRepairTableCommand';
 import { createSelectionAnnotationHandlers } from './editorSelectionAnnotationHandlers';
 import { createSelectionHandlers } from './editorSelectionCommandActions';
 import { createExistingHighlightHandlers } from './existingHighlightContextHandlers';
+import { useFollowedSelection } from './selectionPayloadFollower';
 import {
   createHandleEditorContextMenu,
   createImageCommandHandlers,
@@ -22,6 +23,7 @@ import {
   type EditorContextMenuState
 } from './useEditorContextCommandHelpers';
 import { useEditorContextCommandSurfaces } from './useEditorContextCommandSurfaces';
+import { useWaitingAnnotationNote } from './useWaitingAnnotationNote';
 
 type MaybePromise<T> = T | Promise<T>;
 
@@ -61,6 +63,8 @@ export interface UseEditorContextCommandsParams {
   isTrashViewOpen: boolean;
   trashedNodeIds: string[];
   nodesById: Record<string, Node>;
+  /** Tells apart surfaces that can show the same document, so each keeps its own unfinished note. */
+  noteSurface?: string;
   onExitImmersiveMode: () => void;
   onSelectNode: (nodeId: string) => void;
   selectionToolbarEnabled?: boolean;
@@ -116,6 +120,12 @@ export function useEditorContextCommands(args: UseEditorContextCommandsParams) {
   const surfaceNodeId = args.surfacesSuspended ? null : activeNodeId;
   const preservedSelectionPayloadRef = usePreservedSelectionPayload({ activeNodeId: surfaceNodeId, editorRef });
   useEditorContextCommandSurfaces(args.surfacesSuspended ? { ...args, activeNodeId: null } : args, setContextMenu);
+  useFollowedSelection(contextMenu?.payload ?? null, editorRef);
+  useWaitingAnnotationNote({
+    contextMenu,
+    place: activeNodeId ? `${args.noteSurface ?? 'document'}:${activeNodeId}` : null,
+    setContextMenu
+  });
   const closeContextMenu = () => setContextMenu(null);
   const syncActiveNodeContentFromEditor = createSyncActiveNodeContentFromEditor(activeNodeId, editorRef, args.updateNodeContent);
   const handleEditorContextMenu = createHandleEditorContextMenu({

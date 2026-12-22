@@ -5,6 +5,7 @@ import { renderWithLocalization } from '../../shared/localization/testLocalizati
 import { clearAppRuntimeNotice, useAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
+import { forgetPdfNote } from './pdfNoteDrafts';
 import { PdfSelectionContextMenu, usePdfSelectionContextMenu } from './PdfSelectionContextMenu';
 
 const FAILED = 'Could not save annotation. Try again.';
@@ -12,6 +13,7 @@ const originalState = useWorkspaceStore.getState();
 let noticeId: number | null = null;
 
 afterEach(() => {
+  forgetPdfNote('pdf-node');
   act(() => { if (noticeId) clearAppRuntimeNotice(noticeId); });
   noticeId = null;
   useWorkspaceStore.setState({
@@ -20,8 +22,8 @@ afterEach(() => {
   });
 });
 
-function Harness({ createHighlight = async () => false }: { createHighlight?: () => Promise<boolean> }) {
-  const menu = usePdfSelectionContextMenu({ nodeId: 'pdf-node', onCreateHighlightFromSelection: createHighlight });
+function Harness({ createHighlight = async () => false, nodeId = 'pdf-node' }: { createHighlight?: () => Promise<boolean>; nodeId?: string }) {
+  const menu = usePdfSelectionContextMenu({ nodeId, onCreateHighlightFromSelection: createHighlight });
   const notice = useAppRuntimeNotice();
   noticeId = notice?.id ?? null;
   return (
@@ -97,4 +99,29 @@ it('closes on a click elsewhere only while nothing has been written', () => {
   fireEvent.change(screen.getByRole('textbox'), { target: { value: '' } });
   fireEvent.mouseDown(pdf, { button: 0 });
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+});
+
+it('reopens an unfinished note when its PDF is shown again, until it is cancelled', () => {
+  const first = renderWithLocalization(<Harness />);
+  writeNote('Reader thought');
+  first.unmount();
+  const other = renderWithLocalization(<Harness nodeId="other-pdf" />);
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  other.unmount();
+  const again = renderWithLocalization(<Harness />);
+  expect(screen.getByRole('textbox')).toHaveValue('Reader thought');
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  again.unmount();
+  renderWithLocalization(<Harness />);
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+});
+
+it('keeps each note with its own PDF when the document changes in place', () => {
+  const view = renderWithLocalization(<Harness />);
+  writeNote('Reader thought');
+  view.rerender(<Harness nodeId="other-pdf" />);
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  view.rerender(<Harness />);
+  expect(screen.getByRole('textbox')).toHaveValue('Reader thought');
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 });

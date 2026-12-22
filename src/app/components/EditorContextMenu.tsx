@@ -1,5 +1,5 @@
 import { Highlighter, MessageSquare, MessageSquareText, SquaresSubtract } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { definedProps } from '../../shared/lib/definedProps';
@@ -14,7 +14,7 @@ import { ClozeGuardPanel } from './ClozeGuardPanel';
 import type { EditorContextMenuProps } from './editorContextMenuProps';
 import { ExistingHighlightToolbar } from './ExistingHighlightToolbar';
 import { openImmersiveAide, useImmersiveReadingActive } from './immersiveAidePanel';
-import { useAnnotationNoteSave } from './useAnnotationNoteSave';
+import { useAnnotationNoteDraft } from './useAnnotationNoteDraft';
 import { WebLookupSelectionMenu } from './WebLookupSelectionMenu';
 
 function resolveNotePanelPosition(props: Pick<EditorContextMenuProps, 'left' | 'notePanelLeft' | 'notePanelTop' | 'top'>) {
@@ -24,7 +24,7 @@ function resolveNotePanelPosition(props: Pick<EditorContextMenuProps, 'left' | '
   };
 }
 
-type AnnotationToolbarProps = Pick<EditorContextMenuProps, 'initialNoteOpen' | 'left' | 'notePanelLeft' | 'notePanelTop' | 'selectionPayload' | 'top' | 'onClose' | 'onCreateHighlight' | 'onCreateClozeFromPayload' | 'onCreateNote' | 'onCreateCloze'>;
+type AnnotationToolbarProps = Pick<EditorContextMenuProps, 'initialNoteOpen' | 'left' | 'noteSubject' | 'notePanelLeft' | 'notePanelTop' | 'selectionPayload' | 'top' | 'onClose' | 'onCreateHighlight' | 'onCreateClozeFromPayload' | 'onCreateNote' | 'onCreateCloze'>;
 
 function createClozeToolbarAction(props: Pick<AnnotationToolbarProps, 'onCreateCloze' | 'onCreateClozeFromPayload' | 'selectionPayload'> & { onOpenGuard: () => void }) {
   return () => {
@@ -111,18 +111,13 @@ function AnnotationToolbarPanels(props: AnnotationToolbarProps & {
 }
 
 function AnnotationToolbar(props: AnnotationToolbarProps) {
-  const [noteDraft, setNoteDraft] = useState('');
-  const [isNoteOpen, setIsNoteOpen] = useState(Boolean(props.initialNoteOpen));
   const [isClozeGuardOpen, setIsClozeGuardOpen] = useState(false);
-  const noteSave = useAnnotationNoteSave({
-    draft: noteDraft,
+  const note = useAnnotationNoteDraft({
+    initialOpen: Boolean(props.initialNoteOpen),
     onClose: props.onClose,
-    onCreateNote: props.onCreateNote
+    onCreateNote: props.onCreateNote,
+    subject: props.noteSubject ?? props.selectionPayload
   });
-
-  useEffect(() => {
-    setIsNoteOpen(Boolean(props.initialNoteOpen));
-  }, [props.initialNoteOpen, props.selectionPayload]);
 
   if (typeof document === 'undefined') {
     return null;
@@ -140,7 +135,7 @@ function AnnotationToolbar(props: AnnotationToolbarProps) {
         <AnnotationToolbarButton label="Highlight" onClick={props.onCreateHighlight}>
           <Highlighter aria-hidden="true" size={19} strokeWidth={2} />
         </AnnotationToolbarButton>
-        <AnnotationToolbarButton label="Add Annotation" onClick={() => setIsNoteOpen(true)}>
+        <AnnotationToolbarButton label="Add Annotation" onClick={note.open}>
           <MessageSquare aria-hidden="true" size={19} strokeWidth={2} />
         </AnnotationToolbarButton>
         <ClozeToolbarButton
@@ -153,14 +148,14 @@ function AnnotationToolbar(props: AnnotationToolbarProps) {
       </div>
       <AnnotationToolbarPanels
         {...props}
-        error={noteSave.error}
+        error={note.error}
         isClozeGuardOpen={isClozeGuardOpen}
-        isNoteOpen={isNoteOpen}
-        noteDraft={noteDraft}
-        onChangeNote={(value) => { setNoteDraft(value); noteSave.clearError(); }}
-        onCloseNote={() => { setIsNoteOpen(false); noteSave.clearError(); }}
-        onSaveNote={() => void noteSave.save()}
-        saving={noteSave.saving}
+        isNoteOpen={note.isOpen}
+        noteDraft={note.draft}
+        onChangeNote={note.change}
+        onCloseNote={note.cancel}
+        onSaveNote={() => void note.save()}
+        saving={note.saving}
       />
     </div>,
     document.body

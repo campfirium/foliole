@@ -11,6 +11,8 @@ export interface EditorContextMenuProps {
   left: number;
   initialNoteOpen?: boolean;
   mode?: 'annotation-toolbar' | 'context-menu' | 'existing-highlight-toolbar';
+  /** What the note is about; its typed text is kept against this until saved or cancelled. */
+  noteSubject?: object | null;
   notePanelLeft?: number;
   notePanelTop?: number;
   repairTableAvailable?: boolean;

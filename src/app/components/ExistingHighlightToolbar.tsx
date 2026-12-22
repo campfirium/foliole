@@ -1,5 +1,4 @@
 import { CornerDownRight, MessageSquare, MessageSquareText, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { cn } from '../../shared/lib/utils';
@@ -9,7 +8,7 @@ import { appFloatingSurfaceClassName } from '../../shared/ui';
 import { AnnotationNotePanel } from './AnnotationNotePanel';
 import { AnnotationToolbarButton } from './AnnotationToolbarButton';
 import { openImmersiveAideWithQuote, useImmersiveReadingActive, type ImmersiveAideQuote } from './immersiveAidePanel';
-import { useAnnotationNoteSave } from './useAnnotationNoteSave';
+import { useAnnotationNoteDraft } from './useAnnotationNoteDraft';
 
 function ExistingHighlightNotePanel(props: {
   draft: string;
@@ -79,6 +78,7 @@ export function ExistingHighlightToolbar(props: {
   existingNote?: string | null;
   initialNoteOpen?: boolean;
   left: number;
+  noteSubject?: object | null;
   onClose: () => void;
   onCreateNote: (note: string) => boolean | Promise<boolean> | void;
   onDeleteExistingHighlight: () => void;
@@ -86,18 +86,13 @@ export function ExistingHighlightToolbar(props: {
   top: number;
 }) {
   const onAskAide = useExistingHighlightAideAction(props.existingHighlightQuote, props.onClose);
-  const [noteDraft, setNoteDraft] = useState(props.existingNote ?? '');
-  const [isNoteOpen, setIsNoteOpen] = useState(Boolean(props.initialNoteOpen));
-  const noteSave = useAnnotationNoteSave({
-    draft: noteDraft,
+  const note = useAnnotationNoteDraft({
+    initialOpen: Boolean(props.initialNoteOpen),
     onClose: props.onClose,
-    onCreateNote: props.onCreateNote
+    onCreateNote: props.onCreateNote,
+    savedNote: props.existingNote,
+    subject: props.noteSubject
   });
-  useEffect(() => {
-    setNoteDraft(props.existingNote ?? '');
-    setIsNoteOpen(Boolean(props.initialNoteOpen));
-    noteSave.clearError();
-  }, [noteSave.clearError, props.existingNote, props.initialNoteOpen]);
 
   if (typeof document === 'undefined') {
     return null;
@@ -112,21 +107,21 @@ export function ExistingHighlightToolbar(props: {
       style={{ left: props.left, top: props.top }}
     >
       <ExistingHighlightActions
-        onAddAnnotation={() => setIsNoteOpen(true)}
-        onDelete={props.onDeleteExistingHighlight}
+        onAddAnnotation={note.open}
+        onDelete={() => { note.forget(); props.onDeleteExistingHighlight(); }}
         onOpen={props.onOpenExistingHighlight}
         onAskAide={onAskAide}
       />
-      {isNoteOpen ? (
+      {note.isOpen ? (
         <ExistingHighlightNotePanel
-          draft={noteDraft}
-          error={noteSave.error}
+          draft={note.draft}
+          error={note.error}
           left={props.left}
-          onClosePanel={() => { setIsNoteOpen(false); noteSave.clearError(); }}
-          onDraftChange={(value) => { setNoteDraft(value); noteSave.clearError(); }}
-          onSave={noteSave.save}
+          onClosePanel={note.cancel}
+          onDraftChange={note.change}
+          onSave={note.save}
           savedNote={props.existingNote}
-          saving={noteSave.saving}
+          saving={note.saving}
           top={props.top + 42}
         />
       ) : null}

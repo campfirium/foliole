@@ -5,6 +5,7 @@ import { createSelectionAnnotationAnchorLink } from '../../shared/selectionAnnot
 import type { SelectionCommandPayload } from '../contextCommands';
 
 import { resolveLongClozeGuardAction, type LongClozeGuardOptions } from './editorClozeGuardrail';
+import { resolveFollowedSelection } from './selectionPayloadFollower';
 
 function createHighlightFactory(
   createHighlightNodeFromSelection: (
@@ -15,7 +16,8 @@ function createHighlightFactory(
     imageRegions?: NodeImageRegionGroup[] | null
   ) => Promise<string | null> | string | null
 ) {
-  return (payload: SelectionCommandPayload) => {
+  return (selected: SelectionCommandPayload) => {
+    const payload = resolveFollowedSelection(selected);
     void createHighlightNodeFromSelection(
       payload.parentNodeId,
       payload.selectionText,
@@ -36,7 +38,8 @@ function createAnnotatedHighlightFactory(
     imageRegions?: NodeImageRegionGroup[] | null
   ) => Promise<string | null> | string | null
 ) {
-  return (payload: SelectionCommandPayload, note: string) => {
+  return (selected: SelectionCommandPayload, note: string) => {
+    const payload = resolveFollowedSelection(selected);
     return createHighlightNodeFromSelection(
       payload.parentNodeId,
       formatHighlightCardContent({ note, notePrefix: getHighlightAnnotationPrefix(), text: payload.selectionText }),
@@ -73,7 +76,8 @@ function createClozeHandlers(args: {
     payload: SelectionCommandPayload;
   }) => string | null;
 }) {
-  const createClozeFromPayload = (payload: SelectionCommandPayload) => {
+  const createClozeFromPayload = (selected: SelectionCommandPayload) => {
+    const payload = resolveFollowedSelection(selected);
     void args.createQANodeFromSelection(
       payload.parentNodeId,
       payload.clozeContent,

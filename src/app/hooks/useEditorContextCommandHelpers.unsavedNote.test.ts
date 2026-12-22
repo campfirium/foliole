@@ -16,17 +16,17 @@ function writeNote() {
 
 afterEach(() => { document.body.innerHTML = ''; });
 
-it('does not run a command for newly selected text on the text a note is being written for', () => {
+it.each([0, 20])('leaves a note being written alone when a command runs with the selection at %i', (from) => {
   const close = vi.fn();
   const onApplied = vi.fn();
   const run = createSelectionCommandRunner({ activeNodeId: 'node-1', contextMenu: { payload: payloadAt(0) } }, { current: {} as never }, close);
   writeNote();
-  live = payloadAt(20);
+  live = payloadAt(from);
   run(onApplied, 'highlight');
   expect(onApplied).not.toHaveBeenCalled();
   expect(close).not.toHaveBeenCalled();
 
-  live = payloadAt(0);
+  document.body.innerHTML = '';
   run(onApplied, 'highlight');
   expect(onApplied).toHaveBeenCalledOnce();
 });

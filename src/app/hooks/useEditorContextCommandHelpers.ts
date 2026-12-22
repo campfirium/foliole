@@ -38,9 +38,8 @@ export function createSelectionCommandRunner(
     void anchorKind;
     const livePayload = args.activeNodeId ? getSelectionCommandPayload(args.activeNodeId, editorRef.current) : null;
     const payload = args.contextMenu?.payload ?? livePayload;
-    // A command for text selected after the note was opened must not act on the note's text or drop the note.
-    const isAnotherSelection = livePayload?.entries[0]?.locator.from !== args.contextMenu?.payload?.entries[0]?.locator.from;
-    if (livePayload && isAnotherSelection && hasUnsavedAnnotationNote()) return;
+    // The note being written closes only through its own Cancel or Save.
+    if (hasUnsavedAnnotationNote()) return;
     if (!payload || !editorRef.current || payload.entries.length === 0) {
       return;
     }
