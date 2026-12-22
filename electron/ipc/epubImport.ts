@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
 import { writeNodeBody } from '../../lib/core/database/nodeBodyMutation.js';
 import { upsertNodeSnapshot } from '../../lib/core/database/nodeMutations.js';
+import { ensureNodesParentMembership } from '../../lib/core/database/nodeOrderMutations.js';
 import type { NodeResourceReference } from '../../lib/core/database/nodeResourceReferences.js';
 import { readBodyPartIds } from '../../lib/core/database/partitionedNodeBody.js';
 import { partitionStoredNodeBody } from '../../lib/core/database/partitionedNodeBodyMutation.js';
@@ -23,6 +24,7 @@ import { persistImportedOpeningTexts } from './epubImportOpeningText.js';
 import { appendReason, applyAggregateDegrade } from './epubImportResult.js';
 import { ensureTrackedImportTarget } from './epubImportTracking.js';
 import { type RawBookNode } from './epubImportTree.js';
+import { mapInTurns } from './epubImportTurns.js';
 import { applyEpubSequentialReadingMode } from './epubSequentialReading.js';
 import { createFileBackedEpubImage, epubImageFilePath, stageEpubText } from './epubStagedContent.js';
 import { type ImportSourceDescriptor } from './importSourcePipeline.js';
@@ -72,6 +74,7 @@ function createBookNodes(
     createHash('sha256').update(`${sourceFingerprint}\u001f${node.key}`).digest('hex')
   )]));
   const rewriteLinks = linkRewriterFor((key) => nodeIdsByKey.get(key)!);
+  const unplacedNodeIds: string[] = [];
   for (const node of nodes) {
     const nodeId = nodeIdsByKey.get(node.key)!;
     const linked = rewriteLinks(node.content, node.key);
@@ -92,13 +95,15 @@ function createBookNodes(
       reveal: null,
       title: node.title,
       updatedAt: importedAt
-    });
+    }, { onParentMembershipNeeded: (id) => unplacedNodeIds.push(id) });
     linkDataImageResources(driver, nodeId, node.dataImageResources ?? []);
     if (needsPartition) {
       writeNodeBody({ driver, nodeId, content, title: node.title, updatedAt: importedAt });
     }
     partitionStoredNodeBody(driver, nodeId, importedAt, { retireEmptyParts: true });
   }
+  // Placing chapters one by one would rewrite the whole book's order for every chapter.
+  ensureNodesParentMembership(driver, unplacedNodeIds);
   return nodeIdsByKey;
 }
 
@@ -125,7 +130,7 @@ export async function loadEpubPreview(source: ImportSourceDescriptor) {
   const book = await readRawEpubBook(source);
   try {
     const importedAt = new Date().toISOString();
-    const nodes = book.nodes.map((node, index) => prepareBookNode(node, index, importedAt, book.workingDirectory));
+    const nodes = await mapInTurns(book.nodes, (node, index) => prepareBookNode(node, index, importedAt, book.workingDirectory));
     const content = [buildEpubRootContent(book.title, book.rootContent), ...nodes.map((node) => node.content)].join('\n\n').trim();
     const outlines = describeEpubSplitOutlines(book, renameSplitImage);
     return { content, ...(outlines ? { outlines } : {}) };
@@ -160,7 +165,7 @@ export async function runEpubImport(source: ImportSourceDescriptor, importedAt: 
     const { root, nodes: placed } = split ?? { nodes: book.nodes, root: {
       content: book.rootContent, degradedReason: book.rootDegradedReason, embeddedImages: book.rootEmbeddedImages
     } };
-    const nodes = placed.map((node, index) => prepareImportNode(node, index, importedAt, book.workingDirectory));
+    const nodes = await mapInTurns(placed, (node, index) => prepareImportNode(node, index, importedAt, book.workingDirectory));
     const links = epubBookLinkRewriters(book, placed);
     const rootNode = prepareRootImport(source, importedAt, {
       ...root, content: buildEpubRootContent(book.title, links.forBookTopic(root.content, null))

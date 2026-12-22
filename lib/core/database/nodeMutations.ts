@@ -120,6 +120,8 @@ type PreviousNodeSnapshot = { title: string; parent_id: string | null; content?:
 export interface UpsertNodeSnapshotOptions {
   onBacklinkSourceChange?: (change: NodeBacklinkSourceChange | undefined) => void;
   parentMembership?: 'first';
+  /** Takes over placing a node its parent does not list yet; a bulk writer places all of them with one order write. */
+  onParentMembershipNeeded?: (nodeId: string) => void;
   searchInvalidation?: NodeSearchInvalidationOptions;
 }
 
@@ -183,7 +185,8 @@ export function upsertNodeSnapshot(
     }
     if (!previousNode && input.kind === 'item') initializeCreatedReviewSchedule(driver, input.nodeId, input.review);
     if (!previousNode || previousNode.parent_id !== input.parentNodeId) {
-      ensureNodeParentMembership(driver, input.nodeId, options.parentMembership);
+      if (options.onParentMembershipNeeded) options.onParentMembershipNeeded(input.nodeId);
+      else ensureNodeParentMembership(driver, input.nodeId, options.parentMembership);
     }
     if (input.reading !== undefined) writeNodeReadingSnapshotWithSync(driver, input, {
       deleteDeviceState: statements.deleteNodeReadingHostState.run,
