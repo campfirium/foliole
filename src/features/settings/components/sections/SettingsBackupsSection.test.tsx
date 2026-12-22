@@ -263,5 +263,6 @@ it('shows a warning when the extra backup copy fails after the main backup is cr
   await screen.findByRole('button', { name: 'Create backup' });
   fireEvent.click(screen.getByRole('button', { name: 'Create backup' }));
 
-  expect(await screen.findByText(/Extra copy failed: Cloud folder unavailable/)).toBeInTheDocument();
+  expect(await screen.findByText(/Extra copy failed\. The copy did not finish\. \(Code: failed\)/u)).toBeInTheDocument();
+  expect(screen.queryByText(/Cloud folder unavailable/u)).not.toBeInTheDocument();
 });

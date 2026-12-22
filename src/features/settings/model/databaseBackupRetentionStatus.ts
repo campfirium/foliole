@@ -26,12 +26,16 @@ const EXTRA_COPY_PROBLEMS = new Set([
   'cleanup_failed', 'state_unconfirmed', 'failed'
 ]);
 
+export function readExtraCopyProblem(value: unknown) {
+  return typeof value === 'string' && EXTRA_COPY_PROBLEMS.has(value)
+    ? value as NonNullable<DatabaseBackupRetentionStatus['extraCopy']['problem']>
+    : null;
+}
+
 export function normalizeExtraCopyStatus(value: unknown): DatabaseBackupRetentionStatus['extraCopy'] {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return EMPTY_EXTRA_COPY_STATUS;
   const payload = value as Record<string, unknown>;
-  const problem = typeof payload.problem === 'string' && EXTRA_COPY_PROBLEMS.has(payload.problem)
-    ? payload.problem as NonNullable<DatabaseBackupRetentionStatus['extraCopy']['problem']>
-    : null;
+  const problem = readExtraCopyProblem(payload.problem);
   return {
     configured: payload.configured === true,
     lastSuccessAt: typeof payload.lastSuccessAt === 'string' ? payload.lastSuccessAt : null,

@@ -10,7 +10,7 @@ import {
   type RuntimeSqliteRestoreResult
 } from '../../../shared/platform/settingsRuntimeRepository';
 
-import { EMPTY_EXTRA_COPY_STATUS, normalizeExtraCopyStatus } from './databaseBackupRetentionStatus';
+import { EMPTY_EXTRA_COPY_STATUS, normalizeExtraCopyStatus, readExtraCopyProblem } from './databaseBackupRetentionStatus';
 import { readDatabaseRestoreFailureMessage } from './databaseRestoreFailureMessage';
 
 export {
@@ -133,8 +133,10 @@ function normalizeExtraBackupResult(value: unknown): RuntimeSqliteBackupResult['
   const payload = value as Record<string, unknown>;
   const destinationPath = typeof payload.destinationPath === 'string' ? payload.destinationPath : null;
   const errorMessage = typeof payload.errorMessage === 'string' ? payload.errorMessage : null;
+  const problem = readExtraCopyProblem(payload.reason);
+  const reason = problem ? { reason: problem } : {};
   if (payload.status === 'copied' && destinationPath) {
-    return { destinationPath, errorMessage: null, status: 'copied' };
+    return { destinationPath, errorMessage: null, status: 'copied', ...reason };
   }
   if (payload.status === 'skipped_same_directory') {
     return {
@@ -147,7 +149,8 @@ function normalizeExtraBackupResult(value: unknown): RuntimeSqliteBackupResult['
     return {
       destinationPath: null,
       errorMessage: errorMessage ?? 'Extra backup copy failed.',
-      status: 'failed'
+      status: 'failed',
+      ...reason
     };
   }
   return { destinationPath: null, errorMessage: null, status: 'disabled' };

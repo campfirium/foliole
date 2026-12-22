@@ -177,7 +177,7 @@ export function useBackupActionHandlers(args: BackupActionHandlerArgs) {
       setStatusMessage: args.setStatusMessage
     });
 
-  const handleCreateBackup = () => void runCreateBackup(args.refreshBackups, args.setIsCreatingBackup, args.setStatusMessage);
+  const handleCreateBackup = () => void runCreateBackup(args.refreshBackups, args.setIsCreatingBackup, args.setStatusMessage, t);
   const handleRestoreBackup = (entry: DatabaseBackupEntry) => void restoreWorkspaceBackup(entry, args, t);
   const handleExportSourceDispositions = () => void runExportSourceDispositions(args);
   const handleImportSourceDispositions = () => void runImportSourceDispositions(args);

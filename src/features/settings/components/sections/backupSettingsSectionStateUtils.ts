@@ -1,4 +1,5 @@
 import type { BackupRestoreSyncChoice } from '../../../../../lib/platform/backupRestoreSyncContract';
+import type { Translate } from '../../../../shared/localization/LocalizationProvider';
 import type { RuntimeSourceDispositionSummary } from '../../../../shared/platform/settingsRuntimeRepository';
 import type { WorkspaceRestoreCompletion } from '../../../../store/workspaceRestoreSession';
 import {
@@ -16,6 +17,11 @@ import {
   type DatabaseBackupSettings
 } from '../../model/databaseBackupSettings';
 
+import {
+  describeBackupCreateFailure,
+  describeBackupRuntimeUnavailable,
+  describeCreatedBackup
+} from './backupCreateStatusMessage';
 import { getBackupFileName } from './backupSettingsSectionParts';
 
 function parseInteger(value: string, fallback: number) {
@@ -77,46 +83,20 @@ export async function persistBackupSettings(args: {
 export async function runCreateBackup(
   refreshBackups: () => Promise<void>,
   setIsCreatingBackup: (value: boolean) => void,
-  setStatusMessage: (value: string) => void
+  setStatusMessage: (value: string) => void,
+  t: Translate
 ) {
   setStatusMessage('');
   setIsCreatingBackup(true);
   const result = await createDatabaseBackup();
-  if (!result) {
-    setStatusMessage('Backup creation failed: Desktop runtime unavailable.');
+  if (!result?.ok) {
+    if (result) console.error('[backup] manual backup failed', result.errorMessage);
+    setStatusMessage(result ? describeBackupCreateFailure(result.errorMessage, t) : describeBackupRuntimeUnavailable(t));
     setIsCreatingBackup(false);
     return;
   }
-  if (!result.ok) {
-    setStatusMessage(`Backup creation failed: ${result.errorMessage}`);
-    setIsCreatingBackup(false);
-    return;
-  }
-  const cleanup = result.value.sidecarCleanup ?? { deletedCount: 0, failedCount: 0, releasedBytes: 0 };
-  const sidecarMessage = cleanup.deletedCount > 0
-    ? ` Removed ${cleanup.deletedCount} orphaned database files (${cleanup.releasedBytes} bytes).`
-    : cleanup.failedCount > 0
-      ? ` ${cleanup.failedCount} orphaned database files could not be removed.`
-      : '';
   await refreshBackups();
-  const backupName = getBackupFileName(result.value.destinationPath);
-  const extraStatus = result.value.extraBackup;
-  if (extraStatus.status === 'failed') {
-    setStatusMessage(`Backup created: ${backupName}. Extra copy failed: ${extraStatus.errorMessage}${sidecarMessage}`);
-    setIsCreatingBackup(false);
-    return;
-  }
-  if (extraStatus.status === 'skipped_same_directory') {
-    setStatusMessage(`Backup created: ${backupName}. Extra copy skipped because it uses the main backup location.${sidecarMessage}`);
-    setIsCreatingBackup(false);
-    return;
-  }
-  if (extraStatus.status === 'copied') {
-    setStatusMessage(`Backup created: ${backupName}. Extra copy created.${sidecarMessage}`);
-    setIsCreatingBackup(false);
-    return;
-  }
-  setStatusMessage(`Backup created: ${backupName}.${sidecarMessage}`);
+  setStatusMessage(describeCreatedBackup(result.value, getBackupFileName(result.value.destinationPath), t));
   setIsCreatingBackup(false);
 }
 
