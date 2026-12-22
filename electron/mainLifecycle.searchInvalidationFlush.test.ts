@@ -82,6 +82,7 @@ vi.mock('./database/databaseReadiness.js', () => ({
 }));
 vi.mock('./database/deviceIdentity.js', () => ({ loadOrCreateDesktopDeviceId: vi.fn(() => 'desktop-test') }));
 vi.mock('./database/migrate.js', () => ({ initializeDatabase: vi.fn() }));
+vi.mock('./database/restoredLibraryCompletion.js', () => ({ finishInterruptedBackupRestore: vi.fn().mockResolvedValue(false) }));
 vi.mock('./ipc/boot.js', () => ({ appendBootEvent: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('./ipc/menu.js', () => ({ installAppMenu: vi.fn() }));
 vi.mock('./ipc/paths.js', () => ({ resolveAppPaths: vi.fn(() => ({ app_log_dir: '/logs' })) }));
