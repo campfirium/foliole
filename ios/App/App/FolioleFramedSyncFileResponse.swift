@@ -6,6 +6,7 @@ enum FolioleFramedSyncFileResponse {
     static func sendFile(_ connection: NWConnection, url: URL, directory: URL,
         deviceID: String, epoch: String, owner: FolioleFramedSyncPayloadBudget? = nil,
         lane: FolioleFramedSyncPayloadBudget.Lane = .payload,
+        idleTimeout: TimeInterval = 30,
         onProgress: (() throws -> Void)? = nil, onComplete: (() throws -> Void)? = nil,
         onInterrupted: (() -> Void)? = nil) throws {
         let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
@@ -25,7 +26,7 @@ enum FolioleFramedSyncFileResponse {
                 connection.cancel()
             }
             do {
-                try await send(connection, Data(headers.utf8))
+                try await send(connection, Data(headers.utf8), idleTimeout: idleTimeout)
                 while true {
                     let loan = try await FolioleFramedSyncPayloadWorker.run {
                         try FolioleFramedSyncPayloadWorker.withCancellation(cancellation) {
@@ -35,7 +36,7 @@ enum FolioleFramedSyncFileResponse {
                     defer { loan?.release() }
                     guard cancellation?.isCancelled != true else { throw CancellationError() }
                     guard let chunk = try input.read(upToCount: 64 * 1024), !chunk.isEmpty else { break }
-                    try await send(connection, chunk)
+                    try await send(connection, chunk, idleTimeout: idleTimeout)
                     try onProgress?()
                 }
                 try onComplete?()
@@ -43,9 +44,13 @@ enum FolioleFramedSyncFileResponse {
         }
     }
 
-    private static func send(_ connection: NWConnection, _ bytes: Data) async throws {
+    // A peer that sleeps or loses Wi-Fi stops draining the send; cancelling it returns the outbound slot.
+    private static func send(_ connection: NWConnection, _ bytes: Data, idleTimeout: TimeInterval) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            let idle = DispatchWorkItem { connection.cancel() }
+            DispatchQueue.global().asyncAfter(deadline: .now() + idleTimeout, execute: idle)
             connection.send(content: bytes, completion: .contentProcessed { error in
+                idle.cancel()
                 if let error { continuation.resume(throwing: error) }
                 else { continuation.resume() }
             })
