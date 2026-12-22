@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Node } from '../features/nodes/model/nodeTypes';
+
 import { refreshDemoGuideText } from './demoGuideRefresh';
 import { hashDemoText, listDemoNodeTexts } from './demoNodeText';
 import { createDemoWorkspaceSnapshot } from './demoWorkspaceSnapshot';
@@ -10,7 +12,7 @@ const WELCOME = 'demo-welcome-to-foliole';
 // The welcome text the Demo shipped before the web note was added to it.
 const EARLIER_ZH_WELCOME = '# 欢迎使用 Foliole\n\n请先点击底部动作条里的 Read，或按 3 或 F。';
 
-function savedNodes(content: string) {
+function savedNodes(content: string): Record<string, Node> {
   const nodes = createDemoWorkspaceSnapshot('/en/demo/').nodesById;
   return { ...nodes, [WELCOME]: { ...nodes[WELCOME]!, content } };
 }
