@@ -20,6 +20,9 @@ import { hydrateCompanionSystemEntryDisplayNames } from './companionSystemEntryD
 import { CompanionTextScaleProvider } from './CompanionTextScale';
 import { useCompanionBootstrap } from './useCompanionBootstrap';
 
+/** Native bootstrap rejects with this while an interrupted backup restore cannot be finished. */
+const RESTORE_UNFINISHED = 'restore_swap_unfinished';
+
 function reloadCompanionRuntime() {
   window.location.reload();
 }
@@ -51,7 +54,10 @@ function CompanionAppContent() {
               variant: 'emphasis'
             }
           ]}
-          model={createStartupErrorSurfaceModel({
+          model={createStartupErrorSurfaceModel(bootstrap.message === RESTORE_UNFINISHED ? {
+            message: t('companion.app.restoreUnfinished.message'),
+            title: t('companion.app.restoreUnfinished.title')
+          } : {
             message: bootstrap.message,
             moduleLabel: t('companion.app.bootstrap.module'),
             title: t('companion.app.bootstrapFailed')

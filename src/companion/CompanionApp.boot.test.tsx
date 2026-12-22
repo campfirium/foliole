@@ -182,6 +182,22 @@ describe('CompanionApp bootstrap progress', () => {
   });
 });
 
+describe('CompanionApp unfinished backup restore', () => {
+  it('explains an unfinished backup restore without internal codes', async () => {
+    useCompanionBootstrap.mockReturnValue({ status: 'failed', message: 'restore_swap_unfinished' });
+    const { CompanionApp } = await import('./CompanionApp');
+
+    render(<CompanionApp />);
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('Backup restore not completed');
+    expect(alert).toHaveTextContent('Make sure this phone has enough free storage, then retry.');
+    expect(alert).not.toHaveTextContent('restore_swap_unfinished');
+    expect(alert).not.toHaveTextContent('Failed module');
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+});
+
 describe('CompanionApp ready hosts', () => {
   it('renders the article shell after Android bootstrap succeeds', async () => {
     useCompanionBootstrap.mockReturnValue({
