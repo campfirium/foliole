@@ -54,8 +54,6 @@
   "desktop.annotation.comment.placeholder": "注釈を追加...",
   "desktop.annotation.followSelection": "選択範囲に追従",
   "desktop.annotation.resize": "注釈エディタのサイズを変更",
-  "desktop.annotation.cancel": "キャンセル",
-  "desktop.annotation.save": "保存",
   "desktop.annotation.saveFailed": "注釈を保存できませんでした。もう一度お試しください。",
   "desktop.editor.frontmatter.close": "閉じる",
   "desktop.highlightToolbar.close": "ハイライトを閉じる",

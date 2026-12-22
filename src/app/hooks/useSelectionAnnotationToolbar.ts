@@ -30,7 +30,6 @@ import {
   isHighlightRangeHandleTarget
 } from './selectionAnnotationToolbarLifecycle';
 import { findTextAnchorAtPosition } from './selectionHighlightToggleSupport';
-import { hasUnsavedAnnotationNote } from './unsavedAnnotationNote';
 import type { EditorContextMenuState } from './useEditorContextCommandHelpers';
 
 const ACTIVE_HIGHLIGHT_CLASS = 'cm-md-highlight-active';
@@ -70,7 +69,7 @@ type ToolbarPointerState = { current: boolean; wholeImageHandled: boolean };
 function createAnnotationToolbarMouseDownHandler(args: SelectionAnnotationToolbarArgs, startedInToolbar: ToolbarPointerState) {
   return (event: MouseEvent | PointerEvent) => {
     startedInToolbar.wholeImageHandled = false;
-    startedInToolbar.current = isAnnotationToolbarTarget(event.target) || hasUnsavedAnnotationNote();
+    startedInToolbar.current = isAnnotationToolbarTarget(event.target);
     if (startedInToolbar.current || isHighlightRangeHandleTarget(event.target)) {
       return;
     }
@@ -200,7 +199,7 @@ function createAnnotationToolbarMouseUpHandler(args: SelectionAnnotationToolbarA
 function createWholeImageExcerptClickHandler(args: SelectionAnnotationToolbarArgs, pointerState: ToolbarPointerState) {
   return (event: MouseEvent) => {
     if (pointerState.wholeImageHandled) { pointerState.wholeImageHandled = false; return; }
-    if (!args.selectionToolbarEnabled || event.button !== 0 || args.isTrashViewOpen || !args.activeNodeId || hasUnsavedAnnotationNote()) return;
+    if (!args.selectionToolbarEnabled || event.button !== 0 || args.isTrashViewOpen || !args.activeNodeId) return;
     const target = getWholeImageExcerptTarget(event.target);
     if (!target) return;
     const surface = target.closest('.cm-md-image-surface');
@@ -215,7 +214,7 @@ function createPdfHighlightKeyDownHandler(args: SelectionAnnotationToolbarArgs) 
       return;
     }
     const target = getPdfHighlightTarget(event.target);
-    if (!target || hasUnsavedAnnotationNote()) {
+    if (!target) {
       return;
     }
     const rect = target.getBoundingClientRect();
@@ -235,7 +234,7 @@ function createPdfHighlightKeyDownHandler(args: SelectionAnnotationToolbarArgs) 
 
 export function useSelectionAnnotationToolbar(args: SelectionAnnotationToolbarArgs) {
   useEffect(() => {
-    if (args.selectionToolbarEnabled === false && !hasUnsavedAnnotationNote()) {
+    if (args.selectionToolbarEnabled === false) {
       args.setContextMenu(null);
     }
   }, [args.selectionToolbarEnabled, args.setContextMenu]);

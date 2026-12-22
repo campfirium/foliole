@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import type { MutableRefObject } from 'react';
 
-import { hasUnsavedAnnotationNote } from '../hooks/unsavedAnnotationNote';
-
 import { resolvePdfSelectionForEvent, type PdfSelectionSnapshot } from './pdfSelectionRuntime';
 import { resolvePdfSelectionToolbarPosition } from './pdfSelectionToolbarPosition';
 
 type PdfSelectionInteraction = { kind: 'idle' } | { kind: 'dragging' } | { kind: 'completed'; event: MouseEvent };
 interface PdfSelectionToolbarInput {
+  /** Selection events caused by writing must not replace the selection the note is about. */
+  noteOpen: boolean;
   onClose: () => void;
   onOpen: (snapshot: PdfSelectionSnapshot, position: { left: number; top: number }) => void;
   surfaceRef: MutableRefObject<HTMLElement | null>;
@@ -15,7 +15,7 @@ interface PdfSelectionToolbarInput {
 
 function createToolbarHandlers(input: MutableRefObject<PdfSelectionToolbarInput>, surface: HTMLElement, interaction: MutableRefObject<PdfSelectionInteraction>) {
   const open = (event: MouseEvent | KeyboardEvent, selectionEvent: Event = event) => {
-    if (hasUnsavedAnnotationNote()) return;
+    if (input.current.noteOpen) return;
     const snapshot = resolvePdfSelectionForEvent(surface, selectionEvent);
     if (snapshot) input.current.onOpen(snapshot, resolvePdfSelectionToolbarPosition(event));
   };
@@ -26,7 +26,6 @@ function createToolbarHandlers(input: MutableRefObject<PdfSelectionToolbarInput>
       if (event.button !== 0) return;
       blur();
       if (event.target instanceof Element && event.target.closest('[data-annotation-toolbar="true"]')) return;
-      if (hasUnsavedAnnotationNote()) return;
       if (event.target instanceof Node && surface.contains(event.target)) interaction.current = { kind: 'dragging' };
       input.current.onClose();
     },
@@ -44,7 +43,6 @@ function createToolbarHandlers(input: MutableRefObject<PdfSelectionToolbarInput>
     key: (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         blur();
-        if (hasUnsavedAnnotationNote()) return;
         window.getSelection()?.removeAllRanges();
         input.current.onClose();
       } else open(event);

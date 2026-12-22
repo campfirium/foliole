@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
@@ -9,6 +9,8 @@ import { AnnotationNotePanel } from './AnnotationNotePanel';
 import { setPdfVisualSelectionKind } from './pdfSurfaceRegistration';
 import type { PdfNormalizedRect } from './pdfVisualExcerptGeometry';
 import { resolveDisplayedExcerptRect, useOptionalPdfVisualExcerptRuntime, usePdfVisualExcerptRuntime } from './PdfVisualExcerptRuntime';
+import { useAnnotationNote } from './useAnnotationNote';
+import { useOutsidePointerDismissal } from './useOutsidePointerDismissal';
 import { usePdfVisualExcerptPagePointerRouting, type PdfVisualExcerptPendingNote } from './usePdfVisualExcerptPagePointerRouting';
 
 function rectStyle(rect: PdfNormalizedRect) {
@@ -43,42 +45,22 @@ function CreationError(props: { pageNumber: number }) {
       role="alert"
     >
       <span>{t('desktop.pdf.imageExcerpt.failed')}</span>
-      {runtime.error.note === undefined ? (
-        <AppButton disabled={runtime.creating} onClick={() => void runtime.retry()} size="sm" variant="ghost">
-          {t('desktop.pdf.imageExcerpt.retry')}
-        </AppButton>
-      ) : null}
+      <AppButton disabled={runtime.creating} onClick={() => void runtime.retry()} size="sm" variant="ghost">
+        {t('desktop.pdf.imageExcerpt.retry')}
+      </AppButton>
     </div>
   );
 }
 
 function PdfVisualExcerptNotePanel(props: { onClose: () => void; request: PdfVisualExcerptPendingNote }) {
-  const runtime = usePdfVisualExcerptRuntime();
-  const [draft, setDraft] = useState('');
-  const savingRef = useRef(false);
-  const position = normalizeContextMenuPosition(props.request.left, props.request.top);
-  const save = async () => {
-    const note = draft.trim();
-    if (!note || savingRef.current) return;
-    savingRef.current = true;
-    const saved = await runtime.createAnnotatedDisplayedRect(props.request.page, props.request.rect, note);
-    savingRef.current = false;
-    if (saved) props.onClose();
-  };
-  const close = () => {
-    runtime.clearCreationError();
-    props.onClose();
-  };
+  const { onClose, request } = props;
+  const { nodeId, prepareAnnotatedRect } = usePdfVisualExcerptRuntime();
+  const createNote = useMemo(() => prepareAnnotatedRect(request.page, request.rect), [prepareAnnotatedRect, request]);
+  const note = useAnnotationNote({ initialOpen: true, onCreateNote: createNote, parentNodeId: nodeId, subject: request });
+  useOutsidePointerDismissal(onClose);
+  const position = normalizeContextMenuPosition(request.left, request.top);
   return createPortal(
-    <AnnotationNotePanel
-      draft={draft}
-      left={position.left}
-      onCancel={close}
-      onChange={setDraft}
-      onSave={() => void save()}
-      saving={runtime.creating}
-      top={position.top}
-    />,
+    <AnnotationNotePanel draft={note.draft} left={position.left} onChange={note.change} onClose={onClose} top={position.top} />,
     document.body
   );
 }

@@ -7,7 +7,7 @@ import { renderWithLocalization } from '../../shared/localization/testLocalizati
 import { AnnotationNotePanel } from './AnnotationNotePanel';
 
 const storageKey = APP_SETTINGS_STORAGE_KEYS.annotationPanelPlacement;
-const callbacks = { onCancel: vi.fn(), onChange: vi.fn(), onSave: vi.fn() };
+const callbacks = { onChange: vi.fn(), onClose: vi.fn() };
 
 function openPanel(left: number, top: number) {
   const result = renderWithLocalization(

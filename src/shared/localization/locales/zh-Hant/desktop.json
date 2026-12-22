@@ -54,8 +54,6 @@
   "desktop.annotation.comment.placeholder": "新增註記...",
   "desktop.annotation.followSelection": "跟隨選取範圍",
   "desktop.annotation.resize": "調整註記編輯器大小",
-  "desktop.annotation.cancel": "取消",
-  "desktop.annotation.save": "儲存",
   "desktop.annotation.saveFailed": "無法儲存註記，請再試一次。",
   "desktop.editor.frontmatter.close": "關閉",
   "desktop.highlightToolbar.close": "關閉亮點",

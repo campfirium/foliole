@@ -136,12 +136,12 @@ async function seedPdfScreenshot(app: ElectronApplication, page: Page) {
   await palette.locator('button[aria-label="Annotate Selection"], button[aria-label="批注所选内容"]').click();
   const bounds = await page.locator('.pdf-visual-excerpt-page').first().boundingBox();
   if (!bounds) throw new Error('Expected PDF page');
-  await page.mouse.move(bounds.x + bounds.width * 0.2, bounds.y + bounds.height * 0.35);
+  await page.mouse.move(bounds.x + bounds.width * 0.2, bounds.y + bounds.height * 0.45);
   await page.mouse.down();
   await page.mouse.move(bounds.x + bounds.width * 0.7, bounds.y + bounds.height * 0.75);
   await page.mouse.up();
   await page.getByRole('textbox', { name: /Add an annotation|添加批注/ }).fill('PDF image note.');
-  await page.getByRole('button', { name: /Save|保存/, exact: true }).click();
+  await page.keyboard.press('Escape');
   const excerpt = page.getByRole('treeitem', { name: /Excerpt 1/ });
   await expect(excerpt).toBeVisible();
   const id = (await excerpt.getAttribute('data-node-id'))!;

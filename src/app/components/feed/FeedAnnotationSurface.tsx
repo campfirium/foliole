@@ -83,7 +83,6 @@ export function FeedAnnotationSurface({ draft = false, editorRef, item, nodeId, 
     flushPendingEditorDraft: () => true,
     isTrashViewOpen: false,
     nodesById,
-    noteSurface: 'feed',
     onExitImmersiveMode: noop,
     // Making an annotation must not move the library; only the toolbar's Open button leaves Feed.
     onSelectNode: noop,

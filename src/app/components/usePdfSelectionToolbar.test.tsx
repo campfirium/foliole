@@ -16,6 +16,7 @@ function SelectionSurface({ synchronousRelease = false }: { synchronousRelease?:
     return () => document.removeEventListener('mouseup', updateOverlay, true);
   }, [synchronousRelease]);
   usePdfSelectionToolbar({
+    noteOpen: false,
     surfaceRef,
     onClose: () => setSelected(''),
     onOpen: snapshot => setSelected(snapshot.selectionText)

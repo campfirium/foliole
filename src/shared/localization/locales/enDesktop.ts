@@ -54,8 +54,6 @@ export const EN_DESKTOP_TRANSLATIONS = {
   'desktop.annotation.comment.placeholder': 'Add an annotation...',
   'desktop.annotation.followSelection': 'Follow selection',
   'desktop.annotation.resize': 'Resize annotation editor',
-  'desktop.annotation.cancel': 'Cancel',
-  'desktop.annotation.save': 'Save',
   'desktop.annotation.itemCreated': 'Item created.',
   'desktop.annotation.saveFailed': 'Could not save annotation. Try again.',
   'desktop.editor.frontmatter.close': 'Close',

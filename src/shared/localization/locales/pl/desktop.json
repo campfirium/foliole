@@ -54,8 +54,6 @@
   "desktop.annotation.comment.placeholder": "Dodaj adnotację...",
   "desktop.annotation.followSelection": "Podążaj za zaznaczeniem",
   "desktop.annotation.resize": "Zmień rozmiar edytora adnotacji",
-  "desktop.annotation.cancel": "Anuluj",
-  "desktop.annotation.save": "Zapisz",
   "desktop.annotation.saveFailed": "Nie udało się zapisać adnotacji. Spróbuj ponownie.",
   "desktop.editor.frontmatter.close": "Zamknij",
   "desktop.highlightToolbar.close": "Zamknij wyróżnienie",

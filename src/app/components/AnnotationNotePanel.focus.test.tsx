@@ -10,9 +10,8 @@ it('focuses the annotation editor when it opens', () => {
     <AnnotationNotePanel
       draft=""
       left={12}
-      onCancel={vi.fn()}
+      onClose={vi.fn()}
       onChange={vi.fn()}
-      onSave={vi.fn()}
       top={24}
     />
   );
@@ -21,20 +20,19 @@ it('focuses the annotation editor when it opens', () => {
   expect(textarea).toHaveFocus();
 });
 
-it('cancels the annotation note panel on Escape', () => {
-  const onCancel = vi.fn();
+it('closes the annotation note panel on Escape', () => {
+  const onClose = vi.fn();
   renderWithLocalization(
     <AnnotationNotePanel
       draft=""
       left={12}
-      onCancel={onCancel}
+      onClose={onClose}
       onChange={vi.fn()}
-      onSave={vi.fn()}
       top={24}
     />
   );
 
   fireEvent.keyDown(window, { key: 'Escape' });
 
-  expect(onCancel).toHaveBeenCalledTimes(1);
+  expect(onClose).toHaveBeenCalledTimes(1);
 });

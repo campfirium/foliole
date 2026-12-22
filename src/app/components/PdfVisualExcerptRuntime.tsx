@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { formatHighlightCardContent } from '../../../lib/core/annotations/textAnnotationContent';
 import { buildCanonicalAssetMarkdownUrl } from '../../../lib/platform/assetMarkdownUrl';
 import { getHighlightAnnotationPrefix } from '../../features/editor/model/highlightAnnotationPrefixSetting';
+import type { CreateAnnotation } from '../../store/annotationAutosave';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import type { PdfHighlightLocator } from './pdfHighlightLocators';
@@ -12,7 +13,6 @@ import type { PdfVisualExcerptInteractionMode } from './pdfVisualExcerptInteract
 import { renderPdfVisualExcerpt } from './pdfVisualExcerptRenderer';
 
 interface PdfVisualExcerptRequest {
-  note?: string;
   page: number;
   rect: PdfNormalizedRect;
 }
@@ -33,11 +33,11 @@ interface PdfVisualExcerptRuntimeValue {
   selectedOutline: PdfVisualExcerptSelection | null;
   surfaceKey: string;
   clearOutlineSelection: () => void;
-  clearCreationError: () => void;
   createDisplayedRect: (page: number, rect: PdfNormalizedRect) => Promise<boolean>;
-  createAnnotatedDisplayedRect: (page: number, rect: PdfNormalizedRect, note: string) => Promise<boolean>;
   deleteSelectedOutline: () => void;
+  nodeId: string | null;
   openExcerpt: (nodeId: string) => void;
+  prepareAnnotatedRect: (page: number, rect: PdfNormalizedRect) => CreateAnnotation;
   registerPage: (pageNumber: number, page: PDFPageProxy) => void;
   retry: () => Promise<boolean>;
   selectOutline: (selection: PdfVisualExcerptSelection) => void;
@@ -60,6 +60,18 @@ async function hashBytes(bytes: Uint8Array) {
   return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, '0')).join('');
 }
 
+async function renderExcerpt(page: PDFPageProxy, pageNumber: number, displayedRect: PdfNormalizedRect, rotation: number) {
+  const sourceRect = unrotatePdfNormalizedRect(displayedRect, rotation);
+  const bytes = await renderPdfVisualExcerpt(page, sourceRect);
+  const attachmentId = await hashBytes(bytes);
+  return {
+    attachmentId,
+    bytesBase64: encodeBytes(bytes),
+    imageContent: `![Image excerpt](${buildCanonicalAssetMarkdownUrl(attachmentId, 'image/png')})`,
+    locator: { page: pageNumber, x: sourceRect.x, y: sourceRect.y, rects: [sourceRect] }
+  };
+}
+
 function usePdfExcerptCreation(props: { nodeId: string | null; rotation: number }, pagesRef: MutableRefObject<Map<number, PDFPageProxy>>) {
   const createExcerpt = useWorkspaceStore((state) => state.createPdfImageExcerpt);
   const creatingRef = useRef(false);
@@ -79,24 +91,8 @@ function usePdfExcerptCreation(props: { nodeId: string | null; rotation: number 
       setError(null);
       setPending(request);
       try {
-        const sourceRect = unrotatePdfNormalizedRect(request.rect, props.rotation);
-        const bytes = await renderPdfVisualExcerpt(page, sourceRect);
-        const attachmentId = await hashBytes(bytes);
-        const locator = {
-          page: request.page,
-          x: sourceRect.x,
-          y: sourceRect.y,
-          rects: [sourceRect]
-        };
-        const imageContent = `![Image excerpt](${buildCanonicalAssetMarkdownUrl(attachmentId, 'image/png')})`;
-        const content = request.note
-          ? formatHighlightCardContent({
-              note: request.note,
-              notePrefix: getHighlightAnnotationPrefix(),
-              text: imageContent
-            })
-          : undefined;
-        const created = await createExcerpt?.(props.nodeId, locator, null, attachmentId, encodeBytes(bytes), content);
+        const excerpt = await renderExcerpt(page, request.page, request.rect, props.rotation);
+        const created = await createExcerpt?.(props.nodeId, excerpt.locator, null, excerpt.attachmentId, excerpt.bytesBase64);
         if (!created) throw new Error('The image excerpt could not be saved.');
         setPending(null);
         return true;
@@ -114,7 +110,27 @@ function usePdfExcerptCreation(props: { nodeId: string | null; rotation: number 
     setError(null);
     setPending(null);
   }, []);
-  return { createRequest, creating, error, pending, reset };
+  // The picture is taken when the note opens, so writing it does not depend on the page staying on screen.
+  const prepareAnnotatedRect = useCallback((pageNumber: number, rect: PdfNormalizedRect): CreateAnnotation => {
+    const { nodeId, rotation } = props;
+    const page = pagesRef.current.get(pageNumber);
+    if (!nodeId || !page) return () => null;
+    let rendered: ReturnType<typeof renderExcerpt> | null = null;
+    const render = () => {
+      rendered ??= renderExcerpt(page, pageNumber, rect, rotation).catch((error: unknown) => {
+        rendered = null;
+        throw error;
+      });
+      return rendered;
+    };
+    void render().catch(() => undefined);
+    return async (note) => {
+      const excerpt = await render();
+      const content = formatHighlightCardContent({ note, notePrefix: getHighlightAnnotationPrefix(), text: excerpt.imageContent });
+      return await createExcerpt?.(nodeId, excerpt.locator, null, excerpt.attachmentId, excerpt.bytesBase64, content) ?? null;
+    };
+  }, [createExcerpt, pagesRef, props.nodeId, props.rotation]);
+  return { createRequest, creating, error, pending, prepareAnnotatedRect, reset };
 }
 
 function useSelectedPdfOutline(deleteAnnotations: (nodeIds: string[]) => void, currentPage: number) {
@@ -166,7 +182,7 @@ export function PdfVisualExcerptRuntimeProvider(props: { children: ReactNode; cu
 
   // Every mounted PDF page reads this context, so the value must only change with the fields
   // below; the hook result objects themselves are rebuilt on every render.
-  const { createRequest, creating, error, pending, reset } = creation;
+  const { createRequest, creating, error, pending, prepareAnnotatedRect } = creation;
   const { selected, setSelected } = selection;
   const imageLocators = useMemo(
     () => props.locators.filter((locator) => locator.kind === 'image-excerpt'),
@@ -175,8 +191,6 @@ export function PdfVisualExcerptRuntimeProvider(props: { children: ReactNode; cu
   const value = useMemo<PdfVisualExcerptRuntimeValue>(
     () => ({
       clearOutlineSelection: () => setSelected(null),
-      clearCreationError: reset,
-      createAnnotatedDisplayedRect: (page, rect, note) => createRequest({ note, page, rect }),
       createDisplayedRect: (page, rect) => createRequest({ page, rect }),
       creating,
       error,
@@ -187,10 +201,12 @@ export function PdfVisualExcerptRuntimeProvider(props: { children: ReactNode; cu
       },
       imageLocators,
       interactionMode,
+      nodeId: props.nodeId,
       openExcerpt: (nodeId) => {
         openNode(nodeId);
       },
       pending,
+      prepareAnnotatedRect,
       registerPage: (pageNumber, page) => {
         pagesRef.current.set(pageNumber, page);
       },
@@ -203,7 +219,7 @@ export function PdfVisualExcerptRuntimeProvider(props: { children: ReactNode; cu
     }),
     [
       createRequest, creating, deleteAnnotations, error, imageLocators, interactionMode, openNode, pending,
-      props.currentPage, props.nodeId, props.rotation, props.source, reset, selected, setSelected
+      prepareAnnotatedRect, props.currentPage, props.nodeId, props.rotation, props.source, selected, setSelected
     ]
   );
   return <PdfVisualExcerptRuntimeContext.Provider value={value}>{props.children}</PdfVisualExcerptRuntimeContext.Provider>;

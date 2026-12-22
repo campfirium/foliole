@@ -7,6 +7,7 @@ import { cn } from '../../shared/lib/utils';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { AppSelectionDropdownMenu, AppSelectionDropdownMenuItem, appFloatingSurfaceClassName } from '../../shared/ui';
 import { resolveLongClozeGuardAction } from '../hooks/editorClozeGuardrail';
+import { startedAnnotationNoteProps } from '../hooks/startedAnnotationNote';
 
 import { AnnotationNotePanel } from './AnnotationNotePanel';
 import { AnnotationToolbarButton } from './AnnotationToolbarButton';
@@ -14,7 +15,7 @@ import { ClozeGuardPanel } from './ClozeGuardPanel';
 import type { EditorContextMenuProps } from './editorContextMenuProps';
 import { ExistingHighlightToolbar } from './ExistingHighlightToolbar';
 import { openImmersiveAide, useImmersiveReadingActive } from './immersiveAidePanel';
-import { useAnnotationNoteDraft } from './useAnnotationNoteDraft';
+import { useAnnotationNote } from './useAnnotationNote';
 import { WebLookupSelectionMenu } from './WebLookupSelectionMenu';
 
 function resolveNotePanelPosition(props: Pick<EditorContextMenuProps, 'left' | 'notePanelLeft' | 'notePanelTop' | 'top'>) {
@@ -26,7 +27,7 @@ function resolveNotePanelPosition(props: Pick<EditorContextMenuProps, 'left' | '
 
 type AnnotationToolbarProps = Pick<EditorContextMenuProps, 'initialNoteOpen' | 'left' | 'noteSubject' | 'notePanelLeft' | 'notePanelTop' | 'selectionPayload' | 'top' | 'onClose' | 'onCreateHighlight' | 'onCreateClozeFromPayload' | 'onCreateNote' | 'onCreateCloze'>;
 
-function createClozeToolbarAction(props: Pick<AnnotationToolbarProps, 'onCreateCloze' | 'onCreateClozeFromPayload' | 'selectionPayload'> & { onOpenGuard: () => void }) {
+function createClozeToolbarAction(props: Pick<AnnotationToolbarProps, 'onCreateCloze' | 'onCreateClozeFromPayload' | 'selectionPayload'> & { onCreated: () => void; onOpenGuard: () => void }) {
   return () => {
     const payload = props.selectionPayload;
     const action = payload ? resolveLongClozeGuardAction(payload) : 'cloze';
@@ -36,13 +37,14 @@ function createClozeToolbarAction(props: Pick<AnnotationToolbarProps, 'onCreateC
     }
     if (payload) {
       props.onCreateClozeFromPayload(payload, { onRemind: props.onOpenGuard });
+      props.onCreated();
       return;
     }
     props.onCreateCloze({ onRemind: props.onOpenGuard });
   };
 }
 
-function ClozeToolbarButton(props: Pick<AnnotationToolbarProps, 'onCreateCloze' | 'onCreateClozeFromPayload' | 'selectionPayload'> & { onOpenGuard: () => void }) {
+function ClozeToolbarButton(props: Pick<AnnotationToolbarProps, 'onCreateCloze' | 'onCreateClozeFromPayload' | 'selectionPayload'> & { onCreated: () => void; onOpenGuard: () => void }) {
   return (
     <AnnotationToolbarButton
       label="Cloze"
@@ -71,26 +73,17 @@ function AideToolbarButton(props: Pick<AnnotationToolbarProps, 'onClose'>) {
 }
 
 function AnnotationToolbarPanels(props: AnnotationToolbarProps & {
-  error: string | null;
   isClozeGuardOpen: boolean;
-  isNoteOpen: boolean;
-  noteDraft: string;
-  onChangeNote: (value: string) => void;
-  onCloseNote: () => void;
-  onSaveNote: () => void;
-  saving: boolean;
+  note: ReturnType<typeof useAnnotationNote>;
 }) {
   return (
     <>
-      {props.isNoteOpen ? (
+      {props.note.isOpen ? (
         <AnnotationNotePanel
-          draft={props.noteDraft}
-          error={props.error}
+          draft={props.note.draft}
           {...resolveNotePanelPosition(props)}
-          onCancel={props.onCloseNote}
-          onChange={props.onChangeNote}
-          onSave={props.onSaveNote}
-          saving={props.saving}
+          onChange={props.note.change}
+          onClose={props.note.started ? props.onClose : props.note.close}
         />
       ) : null}
       {props.isClozeGuardOpen ? (
@@ -112,10 +105,10 @@ function AnnotationToolbarPanels(props: AnnotationToolbarProps & {
 
 function AnnotationToolbar(props: AnnotationToolbarProps) {
   const [isClozeGuardOpen, setIsClozeGuardOpen] = useState(false);
-  const note = useAnnotationNoteDraft({
+  const note = useAnnotationNote({
     initialOpen: Boolean(props.initialNoteOpen),
-    onClose: props.onClose,
     onCreateNote: props.onCreateNote,
+    parentNodeId: props.selectionPayload?.parentNodeId,
     subject: props.noteSubject ?? props.selectionPayload
   });
 
@@ -127,6 +120,7 @@ function AnnotationToolbar(props: AnnotationToolbarProps) {
     <div
       className="fixed z-floating"
       data-annotation-toolbar="true"
+      {...startedAnnotationNoteProps(note.started)}
       onContextMenu={(event) => event.preventDefault()}
       onPointerDown={(event) => event.stopPropagation()}
       style={{ left: props.left, top: props.top }}
@@ -141,21 +135,16 @@ function AnnotationToolbar(props: AnnotationToolbarProps) {
         <ClozeToolbarButton
           onCreateCloze={props.onCreateCloze}
           onCreateClozeFromPayload={props.onCreateClozeFromPayload}
-          onOpenGuard={() => setIsClozeGuardOpen(true)}
+          onCreated={() => { if (note.started) props.onClose(); }}
+          onOpenGuard={() => { note.close(); setIsClozeGuardOpen(true); }}
           selectionPayload={props.selectionPayload}
         />
         <AideToolbarButton onClose={props.onClose} />
       </div>
       <AnnotationToolbarPanels
         {...props}
-        error={note.error}
         isClozeGuardOpen={isClozeGuardOpen}
-        isNoteOpen={note.isOpen}
-        noteDraft={note.draft}
-        onChangeNote={note.change}
-        onCloseNote={note.cancel}
-        onSaveNote={() => void note.save()}
-        saving={note.saving}
+        note={note}
       />
     </div>,
     document.body

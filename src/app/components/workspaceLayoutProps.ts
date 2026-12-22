@@ -15,6 +15,7 @@ import type {
   ExternalLibraryBrowseEntry,
   ExternalLibraryFolder
 } from '../../shared/platform/externalLibraryBrowseRepository';
+import type { CreateAnnotation } from '../../store/annotationAutosave';
 import type { ReviewFlowWindow } from '../../store/dailyFlowPresentation';
 import type { NodeViewState, ReadReviewTopicOptions } from '../../store/workspaceStore';
 import type { SelectionCommandPayload } from '../contextCommands';
@@ -194,7 +195,7 @@ export interface WorkspaceLayoutFieldTypes {
   onCloseContextMenu: () => void;
   onCopyImage: () => void;
   onCreateHighlight: () => void;
-  onCreateNote: (note: string) => void;
+  onCreateNote: CreateAnnotation;
   onOpenSelectionNote: () => void;
   onDeleteExistingHighlight: () => void;
   onOpenExistingHighlight: () => void;

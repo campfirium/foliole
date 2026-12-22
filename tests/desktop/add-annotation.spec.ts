@@ -33,7 +33,7 @@ test('saving an annotation from a text selection persists the excerpt', async ({
   const toolbar = desktopWindow.locator('[data-annotation-toolbar="true"]');
   await toolbar.getByRole('button', { name: 'Add Annotation' }).click();
   await desktopWindow.getByPlaceholder(/Add an annotation|添加批注/).fill('Reader thought');
-  await desktopWindow.getByRole('button', { name: /^(Save|保存)$/ }).click();
+  await desktopWindow.keyboard.press('Escape');
 
   await expect.poll(() => desktopWindow.evaluate((topicId) =>
     window.__folioleWorkspaceDebug?.listNodes?.()
@@ -80,7 +80,7 @@ test('adding an annotation to an existing highlight persists the updated excerpt
   await desktopWindow.locator('[data-annotation-toolbar="true"]')
     .getByRole('button', { name: /^(Add Annotation|添加批注)$/ }).click();
   await desktopWindow.getByPlaceholder(/Add an annotation|添加批注/).fill('Added later');
-  await desktopWindow.getByRole('button', { name: /^(Save|保存)$/ }).click();
+  await desktopWindow.keyboard.press('Escape');
 
   const createdId = await desktopWindow.evaluate((topicId) => window.__folioleWorkspaceDebug?.listNodes?.()
     .map(({ id }) => window.__folioleWorkspaceDebug?.getNode?.(id))
@@ -116,7 +116,7 @@ test('the reading mode comment key opens the comment editor and reuses the highl
   expect(commentBox.y - (lineBox.y + lineBox.height)).toBeLessThan(40);
   await desktopWindow.screenshot({ path: '.tmp/artifacts/desktop-acceptance/reading-mode-comment.png' });
   await comment.fill('Reading thought');
-  await desktopWindow.getByRole('button', { name: /^(Save|保存)$/ }).click();
+  await desktopWindow.keyboard.press('Escape');
   await expect.poll(listExcerpts).toEqual(['Alpha Beta Gamma\n※ Reading thought']);
 
   await desktopWindow.keyboard.press('n');
@@ -145,7 +145,7 @@ test('adding an annotation to an older highlight whose body was trimmed still sa
   await win.locator('.cm-md-highlight').first().click();
   await win.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: /^(Add Annotation|添加批注)$/ }).click();
   await win.getByPlaceholder(/Add an annotation|添加批注/).fill('later');
-  await win.getByRole('button', { name: /^(Save|保存)$/ }).click();
+  await win.keyboard.press('Escape');
   await win.waitForTimeout(1500);
   const failed = await win.getByText(/未能保存|Could not save annotation/).count();
   expect(failed).toBe(0);
@@ -175,7 +175,7 @@ test('dragging a new selection that ends on an existing highlight annotates the 
   await expect(toolbar).toBeVisible();
   await toolbar.getByRole('button', { name: /^(Add Annotation|添加批注)$/ }).click();
   await win.getByPlaceholder(/Add an annotation|添加批注/).fill('new note');
-  await win.getByRole('button', { name: /^(Save|保存)$/ }).click();
+  await win.keyboard.press('Escape');
   await win.waitForTimeout(1500);
   const children = await win.evaluate((topicId) => window.__folioleWorkspaceDebug?.listNodes?.()
     .map(({ id: nid }) => window.__folioleWorkspaceDebug?.getNode?.(nid))

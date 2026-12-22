@@ -2,6 +2,7 @@ import type { LocalContentEdit } from '../../lib/core/sync/localContentEdit';
 import type { RuntimeNodeContentMutationDiagnostics } from '../shared/platform/workspaceRuntimeRepository';
 
 import { createNodeContentPersistQueue } from './nodeContentPersistQueue';
+import { hasPendingAnnotationSaves, savePendingAnnotations } from './pendingAnnotationSaves';
 import { listUnsavedContentNodeIds, markContentSaveFailed, markContentSaveSettled } from './unsavedContentStatus';
 import { acknowledgeContentEdit, captureContentEdit, subscribeContentEditAcknowledgements } from './workspaceContentEditAcknowledgements';
 import { continuePendingContentEdit, readContentEditContinuation } from './workspaceContentEditContinuation';
@@ -192,6 +193,7 @@ export const resumeNodeContentRuntimePersist = contentPersistQueue.resume;
 export const drainPendingNodeContentRuntimePersist = contentPersistQueue.drain;
 
 export function retryUnsavedContentNow() {
+  void savePendingAnnotations();
   for (const nodeId of listUnsavedContentNodeIds()) void contentPersistQueue.drain(nodeId);
 }
 
@@ -206,11 +208,12 @@ export function cancelNodeCreateRuntimePersist(nodeId: string) {
 }
 
 export async function drainPendingNodeContentRuntimePersists() {
+  const annotationsSaved = !hasPendingAnnotationSaves() || await savePendingAnnotations();
   const nodeIds = contentPersistQueue.nodeIds();
   const blocked = nodeIds.filter(isNodeCreatePending);
   if (blocked.length) await waitForNodeCreateConfirmations(blocked);
   const results = await Promise.all(nodeIds.map(nodeId => contentPersistQueue.drain(nodeId)));
-  return results.every(Boolean);
+  return annotationsSaved && results.every(Boolean);
 }
 
 export function resetPendingNodeContentRuntimePersistsForTests() {

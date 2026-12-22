@@ -226,8 +226,12 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
   const readingPadding = useFeedReadingInlinePadding();
   const outlineContent = topic.kind === 'topic' ? topic.content : formatFeedModeMarkdown(props.item);
   // A post not in the library yet, or whose Topic is in the trash, is annotated on its Feed text: the first annotation saves or restores it.
-  const surfaceNodeId = topic.kind === 'topic' ? topic.nodeId
+  const openSurfaceNodeId = topic.kind === 'topic' ? topic.nodeId
     : ['save', 'restore'].includes(resolveFeedSaveButtonState(props.item)) ? props.item.topicNodeId : null;
+  // While the reader turns into the Topic just saved, the surface stays: a note may be being written on it.
+  const lastSurface = useRef<{ itemId: string; nodeId: string } | null>(null);
+  if (openSurfaceNodeId) lastSurface.current = { itemId: props.item.id, nodeId: openSurfaceNodeId };
+  const surfaceNodeId = lastSurface.current?.itemId === props.item.id ? lastSurface.current.nodeId : null;
   return (
     <article
       className="flex h-full min-h-0 flex-col [container-type:inline-size]"

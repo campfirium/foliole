@@ -2,7 +2,6 @@ import type { MutableRefObject } from 'react';
 
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 
-import { hasUnsavedAnnotationNote } from './unsavedAnnotationNote';
 import type { EditorContextMenuState } from './useEditorContextCommandHelpers';
 
 const ACTIVE_HIGHLIGHT_CLASS = 'cm-md-highlight-active';
@@ -34,7 +33,6 @@ export function createSelectionToolbarDeletionHandler(args: {
     const ranges = args.editorRef.current?.getSelectionRanges() ?? [];
     const isDeletion = event.key === 'Backspace' || event.key === 'Delete';
     if (!isDeletion || !isEditorTarget(event.target) || !ranges.some((range) => range.from < range.to)) return;
-    if (hasUnsavedAnnotationNote()) return;
     clearActiveHighlightElements();
     args.setContextMenu(null);
   };

@@ -38,6 +38,11 @@ export function replaceExcerptAnnotation(input: {
   return `${parsed.body}${lineEnding}${notePrefix}${note}`;
 }
 
+/** The excerpt alone: its note is taken away and the marked text stays as it is. */
+export function removeExcerptAnnotation(input: { content: string; notePrefix?: string }) {
+  return parseExcerptAnnotationContent(input).body;
+}
+
 export function parseHighlightCardContent(input: {
   content: string;
   notePrefix?: string;

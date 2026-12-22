@@ -66,34 +66,70 @@ async function selectPdfLine(page: Page, line: Locator) {
   await page.mouse.up();
 }
 
-test('an unfinished annotation returns with its topic and lands on its passage after earlier text changed', async ({ desktopWindow: page }) => {
+const annotations = (page: Page, parentId: string) => page.evaluate((id) => (window.__folioleWorkspaceDebug?.listNodes?.() ?? [])
+  .map((node) => window.__folioleWorkspaceDebug?.getNode?.(node.id))
+  .filter((node) => node?.parentNodeId === id)
+  .map((node) => ({ content: node!.content, from: (node!.anchorLink as { locator?: { from: number } } | undefined)?.locator?.from, kind: node!.anchorLink?.kind })), parentId);
+
+test('an annotation saves itself while it is written and stays on its passage', async ({ desktopWindow: page }) => {
+  await seedTopics(page);
+  await openNode(page, TOPIC_ID);
+  await selectSecondOccurrence(page);
+  await page.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: /^(Add Annotation|添加批注)$/ }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: /^(Save|Cancel|保存|取消)$/ })).toHaveCount(0);
+  const size = (await page.getByRole('dialog').boundingBox())!;
+  await page.keyboard.type('Reader');
+  await expect.poll(() => annotations(page, TOPIC_ID)).toEqual([{ content: 'Same words\n※ Reader', from: SECOND, kind: 'highlight' }]);
+  await expect(noteBox(page)).toBeFocused();
+  await page.keyboard.type(' thought');
+  await expect(noteBox(page)).toHaveValue('Reader thought');
+  expect(await page.getByRole('dialog').boundingBox()).toEqual(size);
+  await page.screenshot({ path: '.tmp/artifacts/T1081/annotation-autosave.png' });
+
+  await openNode(page, OTHER_ID);
+  await expect(noteBox(page)).toHaveCount(0);
+  await expect.poll(() => annotations(page, TOPIC_ID)).toEqual([{ content: 'Same words\n※ Reader thought', from: SECOND, kind: 'highlight' }]);
+
+  await openNode(page, TOPIC_ID);
+  await page.locator('.cm-md-highlight').first().click();
+  await page.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: /^(Add Annotation|添加批注)$/ }).click();
+  await expect(noteBox(page)).toHaveValue('Reader thought');
+  await noteBox(page).press('End');
+  await page.keyboard.type(' again');
+  await expect.poll(async () => {
+    const value = await noteBox(page).inputValue();
+    if (value !== 'Reader thought') await page.keyboard.press('ControlOrMeta+z');
+    return value;
+  }).toBe('Reader thought');
+  await noteBox(page).fill('');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => annotations(page, TOPIC_ID)).toEqual([{ content: 'Same words', from: SECOND, kind: 'highlight' }]);
+});
+
+test('the toolbar keeps a written annotation when a cloze or highlight is asked for', async ({ desktopWindow: page }) => {
   await seedTopics(page);
   await openNode(page, TOPIC_ID);
   await selectSecondOccurrence(page);
   await writeNote(page);
+  await page.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: 'Cloze' }).click();
+  await expect(noteBox(page)).toHaveCount(0);
+  await expect.poll(async () => (await annotations(page, TOPIC_ID)).map(({ from, kind }) => `${kind}:${from}`).sort())
+    .toEqual([`cloze:${SECOND}`, `highlight:${SECOND}`]);
+  expect((await annotations(page, TOPIC_ID)).find(({ kind }) => kind === 'highlight')?.content).toBe('Same words\n※ Reader thought');
 
   await openNode(page, OTHER_ID);
+  await expect.poll(() => page.evaluate(() => window.__folioleDebug?.setEditorSelection?.('prompt-editor', 0, 5) ?? false)).toBe(true);
+  await page.locator('.prompt-editor-host .cm-content').evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    element.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0, clientX: rect.left + 120, clientY: rect.top + 20 }));
+  });
+  await writeNote(page);
+  await page.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: 'Highlight' }).click();
   await expect(noteBox(page)).toHaveCount(0);
-  await openNode(page, TOPIC_ID);
-  await expect(noteBox(page)).toHaveValue('Reader thought');
-
-  await expect.poll(() => page.evaluate(() => window.__folioleDebug?.setEditorSelection?.('prompt-editor', 0, 0) ?? false)).toBe(true);
-  await page.locator('.prompt-editor-host .cm-content').focus();
-  await page.keyboard.type('Opening. ');
-  await expect(page.locator('.prompt-editor-host .cm-content')).toContainText(`Opening. ${REPEATED}`);
-  await expect(noteBox(page)).toHaveValue('Reader thought');
-  await page.getByRole('button', { name: /^(Save|保存)$/ }).click();
-
-  await expect(noteBox(page)).toHaveCount(0);
-  await expect.poll(() => page.evaluate((topicId) => window.__folioleWorkspaceDebug?.listNodes?.()
-    .map(({ id }) => window.__folioleWorkspaceDebug?.getNode?.(id))
-    .filter((node) => node?.parentNodeId === topicId)
-    .map((node) => (node?.anchorLink as { locator?: { from: number } } | undefined)?.locator?.from), TOPIC_ID))
-    .toEqual([SECOND + 'Opening. '.length]);
-  await expect(page.locator('.cm-md-highlight')).toHaveText('Same words');
+  await expect.poll(() => annotations(page, OTHER_ID)).toEqual([{ content: 'Other\n※ Reader thought', from: 0, kind: 'highlight' }]);
 });
 
-test('an unfinished PDF annotation returns with its PDF', async ({ desktopApp, desktopWindow: page }, testInfo) => {
+test('a PDF annotation saves itself when another document is opened', async ({ desktopApp, desktopWindow: page }, testInfo) => {
   await seedTopics(page);
   const fixturePath = testInfo.outputPath('unfinished-annotation.pdf');
   createTwoColumnPdf(fixturePath);
@@ -103,12 +139,14 @@ test('an unfinished PDF annotation returns with its PDF', async ({ desktopApp, d
   await expect(line).toBeVisible();
   await selectPdfLine(page, line);
   await writeNote(page);
+  await expect(page.getByTestId('pdf-highlight-rect').first()).toBeVisible();
+  await expect(noteBox(page)).toBeFocused();
 
   await openNode(page, OTHER_ID);
   await expect(noteBox(page)).toHaveCount(0);
   await openNode(page, pdfId);
-  await expect(noteBox(page)).toHaveValue('Reader thought');
-  await page.getByRole('button', { name: /^(Save|保存)$/ }).click();
-  await expect(noteBox(page)).toHaveCount(0);
   await expect(page.getByTestId('pdf-highlight-rect').first()).toBeVisible();
+  const saved = await annotations(page, pdfId);
+  expect(saved).toHaveLength(1);
+  expect(saved[0]!.content).toMatch(/※ Reader thought$/);
 });

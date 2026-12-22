@@ -100,13 +100,12 @@ function createHighlightElement() {
 }
 
 it('opens an existing highlight toolbar from a highlight click', () => {
-  const updateNodeContent = vi.fn();
   const deleteEditorAnnotationNodes = vi.fn();
   const onSelectNode = vi.fn();
   const highlightElement = createHighlightElement();
 
   const { result } = renderHook(() =>
-    useEditorContextCommands(buildHookArgs({ deleteEditorAnnotationNodes, onSelectNode, updateNodeContent }))
+    useEditorContextCommands(buildHookArgs({ deleteEditorAnnotationNodes, onSelectNode }))
   );
 
   act(() => {
@@ -130,11 +129,6 @@ it('opens an existing highlight toolbar from a highlight click', () => {
   expect(result.current.contextMenu?.top).toBe(44);
   expect(highlightElement).toHaveClass('cm-md-highlight-active');
 
-  act(() => result.current.handleCreateNote('Reader thought'));
-  expect(updateNodeContent).toHaveBeenCalledWith(
-    'highlight-1', 'Welcome\n※ Reader thought', { preserveTitle: true }
-  );
-
   act(() => result.current.handleOpenExistingHighlight());
   expect(onSelectNode).toHaveBeenCalledWith('highlight-1');
 
@@ -150,14 +144,13 @@ it('opens an existing highlight toolbar from a highlight click', () => {
   expect(deleteEditorAnnotationNodes).toHaveBeenCalledWith(['highlight-1']);
 });
 
-it('opens a whole-image excerpt annotation and updates only its annotation suffix', () => {
+it('opens a whole-image excerpt annotation with its saved note', () => {
   const imageRegion = document.createElement('div');
   imageRegion.className = 'cm-md-highlight cm-md-image-cloze-region';
   imageRegion.dataset.regionId = 'whole-image-region';
   imageRegion.dataset.regionScope = 'full-image';
   imageRegion.getBoundingClientRect = vi.fn(() => mockRect(40, 90, 100, 80));
   appendEditorTarget(imageRegion);
-  const updateNodeContent = vi.fn(async () => true);
   const nodesById = {
     ...buildHookArgs().nodesById as object,
     'whole-image': {
@@ -172,7 +165,7 @@ it('opens a whole-image excerpt annotation and updates only its annotation suffi
       parentNodeId: 'node-1', title: 'Cover excerpt'
     }
   } as never;
-  const { result } = renderHook(() => useEditorContextCommands(buildHookArgs({ nodesById, updateNodeContent })));
+  const { result } = renderHook(() => useEditorContextCommands(buildHookArgs({ nodesById })));
 
   act(() => imageRegion.dispatchEvent(new MouseEvent('click', {
     bubbles: true, button: 0, clientX: 80, clientY: 120
@@ -184,13 +177,6 @@ it('opens a whole-image excerpt annotation and updates only its annotation suffi
     },
     mode: 'existing-highlight-toolbar'
   });
-
-  act(() => { void result.current.handleCreateNote('   '); });
-  expect(updateNodeContent).not.toHaveBeenCalled();
-  act(() => { void result.current.handleCreateNote('Revised thought'); });
-  expect(updateNodeContent).toHaveBeenCalledWith(
-    'whole-image', '![Cover](asset://cover.png)\n※ Revised thought', { preserveTitle: true }
-  );
 });
 
 it('treats an imported text excerpt as the same editable annotation target', () => {

@@ -30,7 +30,7 @@ type Entry<T, C> = {
   predecessor: Continuation<C> | null;
 };
 
-const RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000];
+export const RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000];
 
 function markFailed<T, C>(entry: Entry<T, C>) {
   entry.failed = true;

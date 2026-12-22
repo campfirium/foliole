@@ -54,8 +54,6 @@
   "desktop.annotation.comment.placeholder": "Anmerkung hinzufügen...",
   "desktop.annotation.followSelection": "Auswahl folgen",
   "desktop.annotation.resize": "Größe des Anmerkungseditors ändern",
-  "desktop.annotation.cancel": "Abbrechen",
-  "desktop.annotation.save": "Speichern",
   "desktop.annotation.saveFailed": "Die Anmerkung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
   "desktop.editor.frontmatter.close": "Schließen",
   "desktop.highlightToolbar.close": "Hervorhebung schließen",

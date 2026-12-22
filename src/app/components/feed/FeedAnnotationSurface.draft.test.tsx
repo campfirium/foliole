@@ -167,3 +167,22 @@ it('restores a trashed post Topic but makes no annotation when its text was edit
   expect(ui.notice).toHaveBeenCalledWith('Restored from trash.', 'success', expect.anything());
   expect(createHighlight).not.toHaveBeenCalled();
 });
+
+it('tries a first note again until the post is saved, on the same occurrence', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    repository.saveToLibrary.mockRejectedValueOnce(new Error('disk'));
+    selectInDraftReader('boats', 1);
+    fireEvent.click(screen.getByRole('button', { name: 'Add Annotation' }));
+    await act(async () => { fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Mine' } }); });
+    expect(createHighlight).not.toHaveBeenCalled();
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+    await waitFor(() => expect(createHighlight).toHaveBeenCalledTimes(1));
+    const [parent, text, , link] = createHighlight.mock.calls[0] as unknown as [string, string, string, { locator: { from: number } }];
+    expect(parent).toBe('topic-1');
+    expect(text).toContain('Mine');
+    expect(useWorkspaceStore.getState().nodesById['topic-1']!.content.slice(link.locator.from)).toMatch(/^boats ran/);
+  } finally {
+    vi.useRealTimers();
+  }
+});

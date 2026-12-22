@@ -54,8 +54,6 @@
   "desktop.annotation.comment.placeholder": "Aggiungi un’annotazione...",
   "desktop.annotation.followSelection": "Segui la selezione",
   "desktop.annotation.resize": "Ridimensiona l’editor delle annotazioni",
-  "desktop.annotation.cancel": "Annulla",
-  "desktop.annotation.save": "Salva",
   "desktop.annotation.saveFailed": "Impossibile salvare l’annotazione. Riprova.",
   "desktop.editor.frontmatter.close": "Chiudi",
   "desktop.highlightToolbar.close": "Chiudi Evidenzia",

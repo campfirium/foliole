@@ -18,9 +18,9 @@ const payload = {
 };
 
 it.each([
-  ['confirmed', 'annotation-1', true],
-  ['rejected', null, false]
-] as const)('reports %s annotation persistence to the save action', async (_, persistedId, expected) => {
+  ['confirmed', 'annotation-1'],
+  ['rejected', null]
+] as const)('passes on what became of a %s annotation', async (_, persistedId) => {
   const createHighlightNodeFromSelection = vi.fn(async () => persistedId);
   const flushPendingEditorDraft = vi.fn(() => false);
   const selectionHandlers = createSelectionHandlers({
@@ -40,11 +40,10 @@ it.each([
     flushPendingEditorDraft,
     nodesById: {},
     onSelectNode: vi.fn(),
-    selectionHandlers,
-    updateNodeContent: vi.fn()
+    selectionHandlers
   });
 
-  await expect(handlers.handleCreateNote('Reader thought')).resolves.toBe(expected);
+  await expect(handlers.handleCreateNote('Reader thought')).resolves.toBe(persistedId);
   expect(flushPendingEditorDraft).toHaveBeenCalledTimes(1);
   expect(createHighlightNodeFromSelection).toHaveBeenCalledWith(
     'topic-1', 'Alpha\n※ Reader thought', 'anchor-1',

@@ -153,7 +153,7 @@ it('starts visual selection when only an old preserved text selection remains', 
   unlisten();
 });
 
-it('creates one annotated image excerpt only after the PDF region note is saved', async () => {
+it('creates one annotated image excerpt once the PDF region note has text', async () => {
   const receipt = Promise.withResolvers<string>();
   createPdfImageExcerpt.mockReturnValueOnce(receipt.promise);
   render(<AnnotationHarness />);
@@ -165,7 +165,6 @@ it('creates one annotated image excerpt only after the PDF region note is saved'
   const input = await screen.findByRole('textbox');
   expect(createPdfImageExcerpt).not.toHaveBeenCalled();
   fireEvent.change(input, { target: { value: 'Diagram thought' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
   await waitFor(() => expect(createPdfImageExcerpt).toHaveBeenCalledWith(
     'pdf-1',
@@ -174,19 +173,21 @@ it('creates one annotated image excerpt only after the PDF region note is saved'
     '0'.repeat(64), 'AQID',
     `![Image excerpt](asset://${'0'.repeat(64)}.png)\n※ Diagram thought`
   ));
-  expect(input).toHaveProperty('readOnly', true);
   receipt.resolve('created-excerpt');
+  expect(input).toHaveValue('Diagram thought');
+  fireEvent.pointerDown(document.body);
   await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
+  expect(createPdfImageExcerpt).toHaveBeenCalledOnce();
   digest.mockRestore();
 });
 
-it('leaves no excerpt when the PDF region note is cancelled', async () => {
+it('leaves no excerpt when the PDF region note is left empty', async () => {
   render(<AnnotationHarness />);
   preparePageRoot();
   selectNoteRegion([10, 15], [50, 55], 5);
   await screen.findByRole('textbox');
 
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  fireEvent.keyDown(window, { key: 'Escape' });
 
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   expect(createPdfImageExcerpt).not.toHaveBeenCalled();

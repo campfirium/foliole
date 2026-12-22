@@ -50,7 +50,7 @@ test('whole-image toolbar saves the current annotation and opens the same persis
   const input = desktopWindow.getByPlaceholder(/Add an annotation|添加批注/);
   await expect(input).toHaveValue('Initial thought');
   await input.fill('Revised whole image thought');
-  await desktopWindow.getByRole('button', { name: /^(Save|保存)$/ }).click();
+  await desktopWindow.keyboard.press('Escape');
   const content = `${image}\n※ Revised whole image thought`;
   await expect.poll(async () => (await loadNodeDocument(desktopWindow, excerptId))?.content).toBe(content);
   await desktopWindow.reload();
@@ -84,7 +84,7 @@ test('a whole-image excerpt created from its image menu opens the annotation too
   await expect(toolbar).toBeVisible();
   await toolbar.getByRole('button', { name: /^(Add Annotation|添加批注)$/ }).click();
   await desktopWindow.getByPlaceholder(/Add an annotation|添加批注/).fill('Created from the image menu');
-  await desktopWindow.getByRole('button', { name: /^(Save|保存)$/ }).click();
+  await desktopWindow.keyboard.press('Escape');
   const createdId = await desktopWindow.evaluate((id) => window.__folioleWorkspaceDebug!.listNodes()
     .map((node) => window.__folioleWorkspaceDebug!.getNode(node.id))
     .find((node) => node?.parentNodeId === id && node.anchorLink?.kind === 'highlight')?.id, parentId);
@@ -99,7 +99,7 @@ test('a whole-image excerpt created from its image menu opens the annotation too
   const annotation = desktopWindow.getByPlaceholder(/Add an annotation|添加批注/);
   await expect(annotation).toHaveValue('Created from the image menu');
   await annotation.fill('Revised after reopening');
-  await desktopWindow.getByRole('button', { name: /^(Save|保存)$/ }).click();
+  await desktopWindow.keyboard.press('Escape');
   await expect.poll(async () => (await loadNodeDocument(desktopWindow, createdId!))?.content)
     .toBe(`${image}\n※ Revised after reopening`);
   await clickWholeImage(desktopWindow);

@@ -54,8 +54,6 @@
   "desktop.annotation.comment.placeholder": "Добавить примечание...",
   "desktop.annotation.followSelection": "Следовать за выделением",
   "desktop.annotation.resize": "Изменить размер редактора примечаний",
-  "desktop.annotation.cancel": "Отмена",
-  "desktop.annotation.save": "Сохранить",
   "desktop.annotation.saveFailed": "Не удалось сохранить примечание. Повторите попытку.",
   "desktop.editor.frontmatter.close": "Закрыть",
   "desktop.highlightToolbar.close": "Закрыть выделение",

@@ -3,7 +3,6 @@ import type { MutableRefObject } from 'react';
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 import type { SelectionCommandPayload } from '../contextCommands';
 
-import { hasUnsavedAnnotationNote } from './unsavedAnnotationNote';
 import { blurActiveKeyboardTarget } from './workspaceKeyboardTarget';
 
 export function runSelectionCommandFromPayload(args: {
@@ -14,7 +13,6 @@ export function runSelectionCommandFromPayload(args: {
   onApplied: (payload: SelectionCommandPayload) => string | null;
   payload: SelectionCommandPayload;
 }) {
-  if (hasUnsavedAnnotationNote()) return null;
   if (!args.editorRef.current || args.payload.entries.length === 0) {
     args.closeContextMenu?.();
     return null;

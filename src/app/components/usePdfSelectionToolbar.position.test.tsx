@@ -37,7 +37,7 @@ function fixture(rects: DOMRect[], reverse = false) {
     reverse ? first : last, reverse ? 0 : last.length);
   measure(selection.getRangeAt(0));
   const onOpen = vi.fn();
-  renderHook(() => usePdfSelectionToolbar({ surfaceRef: { current: surface }, onClose: vi.fn(), onOpen }));
+  renderHook(() => usePdfSelectionToolbar({ noteOpen: false, surfaceRef: { current: surface }, onClose: vi.fn(), onOpen }));
   return { surface, onOpen };
 }
 

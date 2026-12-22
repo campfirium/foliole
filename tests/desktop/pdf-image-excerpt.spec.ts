@@ -8,7 +8,7 @@ import { createVisualPdfFixture, importPdf } from './pdf-image-excerpt-test-supp
 const SCREENSHOT_PATH = path.resolve('.tmp/artifacts/pdf-image-excerpt-text-visible.png');
 const ANNOTATED_SCREENSHOT_PATH = path.resolve('.tmp/artifacts/pdf-annotated-image-excerpt-visible.png');
 
-async function dragExcerptRegion(desktopWindow: Page, area = { endX: 0.7, endY: 0.75, startX: 0.2, startY: 0.35 }) {
+async function dragExcerptRegion(desktopWindow: Page, area = { endX: 0.7, endY: 0.75, startX: 0.2, startY: 0.45 }) {
   const page = desktopWindow.locator('.pdf-visual-excerpt-page').first();
   const bounds = await page.boundingBox();
   if (!bounds) throw new Error('PDF page has no bounds');
@@ -53,7 +53,7 @@ test('PDF annotation command @pdf creates one annotated image excerpt after a vi
   await expect(desktopWindow.getByRole('treeitem', { name: /Excerpt 1/ })).toHaveCount(0);
   await noteInput.fill('Diagram thought');
   await desktopWindow.screenshot({ path: ANNOTATED_SCREENSHOT_PATH });
-  await desktopWindow.getByRole('button', { name: /Save|保存/, exact: true }).click();
+  await desktopWindow.keyboard.press('Escape');
 
   const excerptNode = desktopWindow.getByRole('treeitem', { name: /Excerpt 1/ });
   await expect(excerptNode).toBeVisible();

@@ -160,7 +160,7 @@ it('edits the note of a saved highlight without losing its excerpt', async () =>
   clickSavedHighlight();
   fireEvent.click(screen.getByRole('button', { name: 'Add Annotation' }));
   fireEvent.change(screen.getByRole('textbox'), { target: { value: 'drift' } });
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Save' })); });
+  await act(async () => { fireEvent.keyDown(window, { key: 'Escape' }); });
   expect(updateContent).toHaveBeenCalledTimes(1);
   const saved = updateContent.mock.calls[0] as unknown as [string, string, unknown];
   expect(saved[0]).toBe('highlight-1');

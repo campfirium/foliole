@@ -81,7 +81,7 @@ async function createAnnotatedCrop(page: Page) {
   await page.mouse.move(bounds.x + bounds.width * 0.7, bounds.y + bounds.height * 0.75);
   await page.mouse.up();
   await page.getByRole('textbox', { name: /Add an annotation|添加批注/ }).fill('Initial diagram note.');
-  await page.getByRole('button', { name: /Save|保存/, exact: true }).click();
+  await page.keyboard.press('Escape');
   const node = page.getByRole('treeitem', { name: /Excerpt 1/ });
   await expect(node).toBeVisible();
   const id = await node.getAttribute('data-node-id');

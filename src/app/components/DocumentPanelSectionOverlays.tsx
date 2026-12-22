@@ -119,7 +119,7 @@ export function DocumentPanelSectionOverlays(args: DocumentPanelSectionOverlaysP
         {...(props.onCreateClozeFromPayload ? { onCreateClozeFromPayload: props.onCreateClozeFromPayload } : {})}
         onCreateHighlight={props.onCreateHighlight}
         {...(props.onCreateHighlightFromPayload ? { onCreateHighlightFromPayload: props.onCreateHighlightFromPayload } : {})}
-        onCreateNote={props.onCreateNote ?? (() => undefined)}
+        onCreateNote={props.onCreateNote ?? (() => null)}
         onDeleteExistingHighlight={props.onDeleteExistingHighlight ?? (() => undefined)}
         onOpenExistingHighlight={props.onOpenExistingHighlight ?? (() => undefined)}
         {...(props.isEditorReadOnly ? {} : {

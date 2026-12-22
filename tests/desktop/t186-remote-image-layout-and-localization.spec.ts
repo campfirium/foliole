@@ -148,7 +148,7 @@ async function localizeAndExcerptSecond(page: Page) {
   const note = page.getByRole('textbox', { name: /Add an annotation|添加批注/ });
   await expect(note).toBeVisible();
   await note.fill('T186 excerpt');
-  await page.getByRole('button', { name: /Save|保存/, exact: true }).click();
+  await page.keyboard.press('Escape');
   const excerpt = page.getByRole('treeitem', { name: /Excerpt 1/ });
   await expect(excerpt).toBeVisible();
   const excerptId = await excerpt.getAttribute('data-node-id');

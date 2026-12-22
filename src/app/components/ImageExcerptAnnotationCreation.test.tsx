@@ -54,10 +54,8 @@ it('creates one annotated crop with the exact occurrence locator and local recta
   createExcerpt.mockReturnValueOnce(receipt.promise);
   const input = await screen.findByRole('textbox');
   fireEvent.change(input, { target: { value: 'Diagram detail' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
   await waitFor(() => expect(createExcerpt).toHaveBeenCalledOnce());
-  expect(input).toHaveProperty('readOnly', true);
   expect(createExcerpt).toHaveBeenCalledWith(
     'topic-1',
     { from: 5, originalText: imageMarkdown, to: 5 + imageMarkdown.length },
@@ -70,25 +68,27 @@ it('creates one annotated crop with the exact occurrence locator and local recta
     expect.stringContaining('Diagram detail')
   );
   receipt.resolve('excerpt-1');
+  fireEvent.pointerDown(document.body);
   await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
 });
 
-it('leaves no creation when the annotation is cancelled', async () => {
+it('leaves no creation when nothing was written', async () => {
   renderCreation();
   selectRegion();
-  fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+  await screen.findByRole('textbox');
+  fireEvent.keyDown(window, { key: 'Escape' });
 
+  await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
   expect(createExcerpt).not.toHaveBeenCalled();
-  expect(renderImageExcerptCrop).not.toHaveBeenCalled();
 });
 
-it('does not create when cropping fails', async () => {
+it('crops again and saves after the first crop failed', async () => {
   vi.mocked(renderImageExcerptCrop).mockRejectedValueOnce(new Error('crop failed'));
   renderCreation();
   selectRegion();
   fireEvent.change(await screen.findByRole('textbox'), { target: { value: 'Diagram detail' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  fireEvent.pointerDown(document.body);
 
-  await waitFor(() => expect(renderImageExcerptCrop).toHaveBeenCalledOnce());
-  expect(createExcerpt).not.toHaveBeenCalled();
+  await waitFor(() => expect(createExcerpt).toHaveBeenCalledOnce(), { timeout: 3000 });
+  expect(createExcerpt).toHaveBeenCalledWith('topic-1', expect.anything(), expect.anything(), expect.anything(), expect.anything(), expect.stringContaining('Diagram detail'));
 });

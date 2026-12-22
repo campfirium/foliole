@@ -94,7 +94,7 @@ test('writes an annotation in the large image and keeps its range on the selecte
   await dragPreview(page, dialog);
   await dialog.getByRole('button', { name: 'Annotate Selection' }).click();
   await dialog.getByRole('textbox', { name: 'Add an annotation' }).fill('From the large image');
-  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.keyboard.press('Escape');
   await expect(dialog.getByRole('textbox', { name: 'Add an annotation' })).toBeHidden();
   const region = dialog.locator('.cm-md-image-cloze-region');
   await expect(region).toHaveCount(1);

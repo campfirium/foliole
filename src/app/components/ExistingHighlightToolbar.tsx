@@ -4,37 +4,12 @@ import { createPortal } from 'react-dom';
 import { cn } from '../../shared/lib/utils';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { appFloatingSurfaceClassName } from '../../shared/ui';
+import { startedAnnotationNoteProps } from '../hooks/startedAnnotationNote';
 
 import { AnnotationNotePanel } from './AnnotationNotePanel';
 import { AnnotationToolbarButton } from './AnnotationToolbarButton';
 import { openImmersiveAideWithQuote, useImmersiveReadingActive, type ImmersiveAideQuote } from './immersiveAidePanel';
-import { useAnnotationNoteDraft } from './useAnnotationNoteDraft';
-
-function ExistingHighlightNotePanel(props: {
-  draft: string;
-  error: string | null;
-  left: number;
-  onClosePanel: () => void;
-  onDraftChange: (value: string) => void;
-  onSave: () => Promise<void>;
-  savedNote: string | null | undefined;
-  saving: boolean;
-  top: number;
-}) {
-  return (
-    <AnnotationNotePanel
-      draft={props.draft}
-      error={props.error}
-      left={props.left}
-      onCancel={props.onClosePanel}
-      onChange={props.onDraftChange}
-      onSave={() => void props.onSave()}
-      savedNote={props.savedNote}
-      saving={props.saving}
-      top={props.top}
-    />
-  );
-}
+import { useAnnotationNote } from './useAnnotationNote';
 
 function ExistingHighlightActions(props: {
   onAddAnnotation: () => void;
@@ -74,22 +49,22 @@ function useExistingHighlightAideAction(quote: ImmersiveAideQuote | undefined, o
 }
 
 export function ExistingHighlightToolbar(props: {
+  existingHighlightNodeId?: string | undefined;
   existingHighlightQuote?: ImmersiveAideQuote | undefined;
   existingNote?: string | null;
   initialNoteOpen?: boolean;
   left: number;
   noteSubject?: object | null;
   onClose: () => void;
-  onCreateNote: (note: string) => boolean | Promise<boolean> | void;
   onDeleteExistingHighlight: () => void;
   onOpenExistingHighlight: () => void;
   top: number;
 }) {
   const onAskAide = useExistingHighlightAideAction(props.existingHighlightQuote, props.onClose);
-  const note = useAnnotationNoteDraft({
+  const note = useAnnotationNote({
     initialOpen: Boolean(props.initialNoteOpen),
-    onClose: props.onClose,
-    onCreateNote: props.onCreateNote,
+    nodeId: props.existingHighlightNodeId,
+    onCreateNote: () => null,
     savedNote: props.existingNote,
     subject: props.noteSubject
   });
@@ -102,26 +77,23 @@ export function ExistingHighlightToolbar(props: {
     <div
       className="fixed z-floating"
       data-annotation-toolbar="true"
+      {...startedAnnotationNoteProps(note.isOpen && note.started)}
       onContextMenu={(event) => event.preventDefault()}
       onPointerDown={(event) => event.stopPropagation()}
       style={{ left: props.left, top: props.top }}
     >
       <ExistingHighlightActions
         onAddAnnotation={note.open}
-        onDelete={() => { note.forget(); props.onDeleteExistingHighlight(); }}
+        onDelete={() => { void note.flush(); props.onDeleteExistingHighlight(); }}
         onOpen={props.onOpenExistingHighlight}
         onAskAide={onAskAide}
       />
       {note.isOpen ? (
-        <ExistingHighlightNotePanel
+        <AnnotationNotePanel
           draft={note.draft}
-          error={note.error}
           left={props.left}
-          onClosePanel={note.cancel}
-          onDraftChange={note.change}
-          onSave={note.save}
-          savedNote={props.existingNote}
-          saving={note.saving}
+          onChange={note.change}
+          onClose={note.started ? props.onClose : note.close}
           top={props.top + 42}
         />
       ) : null}

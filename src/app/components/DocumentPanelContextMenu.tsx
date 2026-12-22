@@ -1,7 +1,7 @@
 import { definedProps } from '../../shared/lib/definedProps';
+import type { CreateAnnotation } from '../../store/annotationAutosave';
 import type { SelectionCommandPayload } from '../contextCommands';
 import type { LongClozeGuardOptions } from '../hooks/editorClozeGuardrail';
-import { getAnnotationNoteSubject } from '../hooks/useWaitingAnnotationNote';
 
 import { EditorContextMenu } from './EditorContextMenu';
 import type { WorkspaceEditorContextMenu } from './WorkspaceLayout';
@@ -12,7 +12,7 @@ interface DocumentPanelContextMenuProps {
   onCloseContextMenu: () => void;
   onCopyImage: () => void;
   onCreateHighlight: () => void;
-  onCreateNote: (note: string) => boolean | Promise<boolean> | void;
+  onCreateNote: CreateAnnotation;
   onDeleteExistingHighlight: () => void;
   onOpenExistingHighlight: () => void;
   onRepairTable?: () => void;
@@ -53,10 +53,11 @@ export function DocumentPanelContextMenu({
     <EditorContextMenu
       kind={contextMenu.kind}
       left={contextMenu.left}
-      noteSubject={getAnnotationNoteSubject(contextMenu)}
+      noteSubject={contextMenu.payload ?? contextMenu.existingHighlight ?? null}
       {...definedProps({
         canSendToEdge,
         mode: contextMenu.mode,
+        existingHighlightNodeId: contextMenu.existingHighlight?.nodeId,
         existingNote: contextMenu.existingHighlight?.note,
         existingHighlightQuote: resolveExistingHighlightQuote(contextMenu.existingHighlight),
         initialNoteOpen: contextMenu.initialNoteOpen,

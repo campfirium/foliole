@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, it, expect, vi } from 'vitest';
 
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
@@ -138,8 +138,8 @@ it('shows an app panel before creating a long cloze front', () => {
   expect(onCreateHighlightFromPayload).not.toHaveBeenCalled();
 });
 
-it('saves add note text from the floating note panel', async () => {
-  const onCreateNote = vi.fn(async () => true);
+it('saves note text from the floating note panel while it is written', () => {
+  const onCreateNote = vi.fn(async () => 'note-1');
   const onClose = vi.fn();
   renderWithLocalization(
     <EditorContextMenu
@@ -157,10 +157,11 @@ it('saves add note text from the floating note panel', async () => {
   const noteInput = screen.getByPlaceholderText('Add an annotation...');
   expect(noteInput.closest('[data-annotation-toolbar="true"]')).toHaveStyle({ left: '48px', top: '96px' });
   fireEvent.change(noteInput, { target: { value: 'My note' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-  expect(onCreateNote).toHaveBeenCalledWith('My note');
-  await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  expect(onCreateNote).toHaveBeenCalledExactlyOnceWith('My note');
+  expect(onClose).not.toHaveBeenCalled();
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
 
 it('renders existing highlight actions without cloze', () => {
@@ -189,9 +190,8 @@ it('renders existing highlight actions without cloze', () => {
   expect(onOpenExistingHighlight).toHaveBeenCalledTimes(1);
 });
 
-it('prefills an existing excerpt comment and keeps cancel, blank, and failed saves non-destructive', async () => {
+it('prefills an existing excerpt comment and keeps the toolbar when nothing was written', () => {
   const onClose = vi.fn();
-  const onCreateNote = vi.fn(async () => false);
   renderWithLocalization(
     <EditorContextMenu
       existingNote="First thought"
@@ -199,24 +199,13 @@ it('prefills an existing excerpt comment and keeps cancel, blank, and failed sav
       left={16}
       mode="existing-highlight-toolbar"
       top={24}
-      {...requiredActionProps({ onClose, onCreateNote })}
+      {...requiredActionProps({ onClose })}
     />
   );
 
   fireEvent.click(screen.getByRole('button', { name: 'Add Annotation' }));
-  const input = screen.getByPlaceholderText('Add an annotation...');
-  expect(input).toHaveValue('First thought');
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-  expect(onCreateNote).not.toHaveBeenCalled();
-
-  fireEvent.click(screen.getByRole('button', { name: 'Add Annotation' }));
-  fireEvent.change(screen.getByPlaceholderText('Add an annotation...'), { target: { value: '   ' } });
-  expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
-  fireEvent.change(screen.getByPlaceholderText('Add an annotation...'), { target: { value: 'Revised thought' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-  await waitFor(() => expect(onCreateNote).toHaveBeenCalledWith('Revised thought'));
-  expect(screen.getByPlaceholderText('Add an annotation...')).toBeInTheDocument();
-  expect(await screen.findByRole('alert')).toHaveTextContent('Could not save annotation. Try again.');
+  expect(screen.getByPlaceholderText('Add an annotation...')).toHaveValue('First thought');
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(screen.queryByPlaceholderText('Add an annotation...')).not.toBeInTheDocument();
   expect(onClose).not.toHaveBeenCalled();
 });

@@ -7,6 +7,7 @@ import type { Node, NodeAnchorLink } from '../../../features/nodes/model/nodeTyp
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
+import { UNPLACED_ANNOTATION } from '../../../store/annotationAutosave';
 import { ensureWorkspaceNodeDocumentReady } from '../../../store/workspaceNodePreparation';
 import { isNodeDocumentLoaded } from '../../../store/workspaceRendererBoundary';
 import { useWorkspaceStore } from '../../../store/workspaceStore';
@@ -80,53 +81,70 @@ function selectionViewportRatio() {
   return Math.min(0.9, Math.max(0.1, (rect.top - frame.top) / frame.height));
 }
 
+interface FirstAnnotationArgs {
+  editorRef: MutableRefObject<EditorAdapter | null>;
+  item: FeedItemWithLibraryMatch;
+  readerBodyStart: number;
+  onOpenNode: (nodeId: string) => void;
+}
+
+function readFirstAnnotationSource({ editorRef, item, onOpenNode, readerBodyStart }: FirstAnnotationArgs) {
+  return { item, onOpenNode, ratio: selectionViewportRatio(), readerBodyStart, readerSource: editorRef.current?.getContent() ?? '' };
+}
+
+type FirstAnnotationSource = ReturnType<typeof readFirstAnnotationSource>;
+
 /**
  * The first highlight, cloze or note on a post that is not in the library (or whose Topic is in the trash, which the save brings back): the post's text is
  * saved as a Topic (no waiting for images), the reader turns into that Topic in place, and
  * the annotation is made on the same text there. `wrap` turns the store's create function for
  * a Topic into one that does all of this first; `item` is the post shown now.
  */
-export function useFeedFirstAnnotation(args: {
-  editorRef: MutableRefObject<EditorAdapter | null>;
-  item: FeedItemWithLibraryMatch;
-  readerBodyStart: number;
-  onOpenNode: (nodeId: string) => void;
-}) {
+export function useFeedFirstAnnotation(args: FirstAnnotationArgs) {
   const { t } = useLocalization();
   const latest = useRef(args);
   latest.current = args;
+  const placed = useRef(new Map<string, { link: NodeAnchorLink | undefined; nodeId: string }>());
+  const sources = useRef(new Map<string, FirstAnnotationSource>());
   const saving = useRef<{ itemId: string; promise: Promise<SavedTopic> } | null>(null);
 
   return useCallback(<Rest extends unknown[], Result>(
     create: (parentNodeId: string, ...rest: Rest) => Result | Promise<Result>,
     anchorIndex: number
-  ) => async (parentNodeId: string, ...rest: Rest): Promise<Result | null> => {
-    const { editorRef, item, readerBodyStart, onOpenNode } = latest.current;
-    // Read before anything async: the reader still shows the post's own text here.
-    const readerSource = editorRef.current?.getContent() ?? '';
-    const ratio = selectionViewportRatio();
+  ) => async (parentNodeId: string, ...rest: Rest): Promise<Result | typeof UNPLACED_ANNOTATION | null> => {
+    const link = rest[anchorIndex - 1] as NodeAnchorLink | undefined;
+    const createOn = (nodeId: string, placedLink: NodeAnchorLink | undefined) => {
+      const next = [...rest];
+      next[anchorIndex - 1] = placedLink;
+      return create(nodeId, ...(next as Rest));
+    };
+    // A note tries again until it is stored; its place in the Topic is already known then.
+    const known = link && placed.current.get(link.id);
+    if (known) return createOn(known.nodeId, known.link);
+    // Read before anything async: the reader still shows the post's own text here. A later try of
+    // the same note keeps this source, because another post can be open by then.
+    const earlier = link && sources.current.get(link.id);
+    const source = earlier ?? readFirstAnnotationSource(latest.current);
+    if (link) sources.current.set(link.id, source);
+    const { item, onOpenNode, ratio, readerBodyStart, readerSource } = source;
     try {
       if (!saving.current || saving.current.itemId !== item.id) saving.current = { itemId: item.id, promise: saveTextOnly(item.id) };
       const saved = await saving.current.promise;
       const open = { label: t('desktop.feed.openInLibrary'), onSelect: () => onOpenNode(saved.nodeId) };
-      // The post may have been left while saving: the annotation is dropped, never moved to another post.
-      if (latest.current.item.id !== item.id) return null;
-      const link = rest[anchorIndex - 1] as NodeAnchorLink | undefined;
       const remapped = remapAnchorLinkToTopic(link, readerSource, saved.topic, item, readerBodyStart);
       if (saved.status === 'created') showAppRuntimeNotice(t('desktop.feed.savedNotice'), 'success', open);
       else if (saved.status === 'restored') showAppRuntimeNotice(t('desktop.feed.restoredNotice'), 'success', open);
       if (remapped === null) {
         showAppRuntimeNotice(t('desktop.feed.annotateNotLocated'), 'info', open);
-        return null;
+        return UNPLACED_ANNOTATION;
       }
-      const next = [...rest];
-      next[anchorIndex - 1] = remapped;
-      const created = await create(saved.nodeId, ...(next as Rest));
-      if (ratio !== null && remapped?.locator) void keepSelectionInView(latest.current.editorRef, saved.topic, remapped, ratio);
+      if (link) placed.current.set(link.id, { link: remapped, nodeId: saved.nodeId });
+      const created = await createOn(saved.nodeId, remapped);
+      if (ratio !== null && remapped?.locator && latest.current.item.id === item.id) void keepSelectionInView(latest.current.editorRef, saved.topic, remapped, ratio);
       return created;
     } catch (error) {
       saving.current = null;
-      showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
+      if (!earlier) showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
       return null;
     }
   }, [t]);

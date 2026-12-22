@@ -159,7 +159,6 @@ describe('existing highlight Aide entry', () => {
         existingHighlightQuote={{ from: 4, text: 'Highlighted words', to: 21 }}
         left={16}
         onClose={onClose}
-        onCreateNote={vi.fn()}
         onDeleteExistingHighlight={vi.fn()}
         onOpenExistingHighlight={vi.fn()}
         top={24}

@@ -125,7 +125,7 @@ it('measures page geometry once when a selection opens the toolbar', () => {
   const geometry = vi.spyOn(firstFrame, 'getBoundingClientRect');
   const { unmount } = renderHook(() => {
     useTrackPdfSelection(surfaceRef, preservedSelectionRef);
-    usePdfSelectionToolbar({ surfaceRef, onClose: vi.fn(), onOpen: result });
+    usePdfSelectionToolbar({ noteOpen: false, surfaceRef, onClose: vi.fn(), onOpen: result });
   });
   fireEvent.mouseUp(input.surface, { button: 0 });
   expect(result).toHaveBeenCalledWith(expect.objectContaining({

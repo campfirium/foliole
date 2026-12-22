@@ -6,6 +6,7 @@ import type { SelectionCommandPayload } from '../contextCommands';
 
 import { resolveLongClozeGuardAction, type LongClozeGuardOptions } from './editorClozeGuardrail';
 import { resolveFollowedSelection } from './selectionPayloadFollower';
+import { hasStartedAnnotationNote } from './startedAnnotationNote';
 
 function createHighlightFactory(
   createHighlightNodeFromSelection: (
@@ -77,7 +78,9 @@ function createClozeHandlers(args: {
   }) => string | null;
 }) {
   const createClozeFromPayload = (selected: SelectionCommandPayload) => {
-    const payload = resolveFollowedSelection(selected);
+    const followed = resolveFollowedSelection(selected);
+    // The note being written on this selection already owns its anchor.
+    const payload = hasStartedAnnotationNote() ? { ...followed, anchorId: `anchor-${crypto.randomUUID()}` } : followed;
     void args.createQANodeFromSelection(
       payload.parentNodeId,
       payload.clozeContent,
@@ -146,10 +149,9 @@ function createHighlightHandlers(args: {
   return {
     async handleSaveNoteFromPayload(payload: SelectionCommandPayload, note: string) {
       const normalizedNote = note.trim();
-      if (!normalizedNote || payload.entries.length === 0) return false;
+      if (!normalizedNote || payload.entries.length === 0) return null;
       args.flushPendingEditorDraft();
-      const createdNodeId = await createAnnotatedHighlight(payload, normalizedNote);
-      return Boolean(createdNodeId);
+      return createAnnotatedHighlight(payload, normalizedNote);
     },
     handleCreateNote(note: string) {
       args.runSelectionCommand((payload) => {

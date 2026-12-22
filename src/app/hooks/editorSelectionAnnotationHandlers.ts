@@ -3,13 +3,14 @@ import type { MutableRefObject } from 'react';
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { canCreateSelectionAnnotation } from '../../shared/selectionAnnotationEligibility';
+import type { SelectionCommandPayload } from '../contextCommands';
 
 import type { createSelectionHandlers } from './editorSelectionCommandActions';
 import { createOpenSelectionNotePanel } from './editorSelectionNotePanelCommand';
 import {
   createToggleSelectionHighlightFromPayloadHandler
 } from './selectionHighlightToggle';
-import { hasUnsavedAnnotationNote } from './unsavedAnnotationNote';
+import { hasStartedAnnotationNote } from './startedAnnotationNote';
 import type { EditorContextMenuState } from './useEditorContextCommandHelpers';
 
 export function createSelectionAnnotationHandlers(args: {
@@ -36,13 +37,17 @@ export function createSelectionAnnotationHandlers(args: {
     trashedNodeIds: args.trashedNodeIds
   });
   return {
-    handleOpenSelectionNote: () => !hasUnsavedAnnotationNote() && canCreateSelectionAnnotation(args.activeNodeId ? args.nodesById[args.activeNodeId] : null) && createOpenSelectionNotePanel({
+    handleOpenSelectionNote: () => !hasStartedAnnotationNote() && canCreateSelectionAnnotation(args.activeNodeId ? args.nodesById[args.activeNodeId] : null) && createOpenSelectionNotePanel({
       activeNodeId: args.activeNodeId,
       editorRef: args.editorRef,
       nodesById: args.nodesById,
       setContextMenu: args.setContextMenu,
       trashedNodeIds: args.trashedNodeIds
     })(),
-    handleToggleSelectionHighlightFromPayload
+    handleToggleSelectionHighlightFromPayload(payload: SelectionCommandPayload) {
+      if (!hasStartedAnnotationNote()) return handleToggleSelectionHighlightFromPayload(payload);
+      args.setContextMenu(null);
+      return null;
+    }
   };
 }

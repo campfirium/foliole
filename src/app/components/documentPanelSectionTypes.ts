@@ -8,6 +8,7 @@ import type { ClipboardAnchorRange } from '../../features/editor/model/anchorCli
 import type { EditorRestoreSelectionMode } from '../../features/editor/model/editorRestoreCommand';
 import type { Node, NodeAnchorLink } from '../../features/nodes/model/nodeTypes';
 import type { ExternalLinkOpenRequest } from '../../shared/platform/externalLinkOpenRequest';
+import type { CreateAnnotation } from '../../store/annotationAutosave';
 import type { NodeViewState } from '../../store/workspaceStore';
 import type { SelectionCommandPayload } from '../contextCommands';
 import type { CurrentViewTopicSnapshot } from '../currentViewTopicSnapshot';
@@ -72,7 +73,7 @@ export interface DocumentPanelSectionProps {
   onCloseContextMenu: () => void;
   onCopyImage: () => void;
   onCreateHighlight: () => void;
-  onCreateNote?: (note: string) => void;
+  onCreateNote?: CreateAnnotation;
   onCreateChildNode?: (parentNodeId: string, content?: string, kind?: NodeKind) => Promise<string | null>;
   onDeleteExistingHighlight?: () => void;
   onOpenExistingHighlight?: () => void;

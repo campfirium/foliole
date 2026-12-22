@@ -3,9 +3,8 @@ import type { PointerEvent as ReactPointerEvent } from 'react';
 
 import { cn } from '../../shared/lib/utils';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
-import { AppButton, appFloatingSurfaceClassName, appFocusSilentClassName } from '../../shared/ui';
+import { appFloatingSurfaceClassName, appFocusSilentClassName } from '../../shared/ui';
 import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
-import { unsavedAnnotationNoteProps } from '../hooks/unsavedAnnotationNote';
 
 import { useAnnotationNotePanelPlacement } from './useAnnotationNotePanelPlacement';
 
@@ -38,17 +37,13 @@ function PanelDragHeader(props: { pinned: boolean; label: string; title: string;
 
 export function AnnotationNotePanel(props: {
   draft: string;
-  error?: string | null;
   left: number;
-  onCancel: () => void;
+  onClose: () => void;
   onChange: (value: string) => void;
-  onSave: () => void;
-  savedNote?: string | null | undefined;
-  saving?: boolean;
   top: number;
 }) {
   const t = useTranslation();
-  useDismissibleSurface({ onDismiss: props.onCancel });
+  useDismissibleSurface({ onDismiss: props.onClose });
   const { rect, pinned, followSelection, beginPointerInteraction } = useAnnotationNotePanelPlacement(props.left, props.top);
   const title = t('desktop.annotation.title');
 
@@ -57,7 +52,6 @@ export function AnnotationNotePanel(props: {
       aria-label={title}
       className={cn(appFloatingSurfaceClassName('popover'), 'fixed z-floating flex flex-col overflow-hidden p-0')}
       data-annotation-toolbar="true"
-      {...unsavedAnnotationNoteProps(props.draft, props.savedNote ?? '')}
       role="dialog"
       style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
     >
@@ -77,14 +71,8 @@ export function AnnotationNotePanel(props: {
         )}
         onChange={(event) => props.onChange(event.target.value)}
         placeholder={t('desktop.annotation.comment.placeholder')}
-        readOnly={props.saving}
         value={props.draft}
       />
-      {props.error ? <p className="px-3.5 text-ui-sm text-destructive" role="alert">{props.error}</p> : null}
-      <div className="flex h-11 shrink-0 items-center justify-end gap-1.5 px-2.5 pb-1.5">
-        <AppButton className="min-h-7 px-2.5 text-ui-base" onClick={props.onCancel} size="sm" variant="ghost">{t('desktop.annotation.cancel')}</AppButton>
-        <AppButton className="min-h-7 px-2.5 text-ui-base" disabled={!props.draft.trim() || props.saving} onClick={props.onSave} size="sm">{t('desktop.annotation.save')}</AppButton>
-      </div>
       <div
         aria-label={t('desktop.annotation.resize')}
         className="absolute bottom-0 right-0 h-4 w-4 cursor-nwse-resize touch-none"

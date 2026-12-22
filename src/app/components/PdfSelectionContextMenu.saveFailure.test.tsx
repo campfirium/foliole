@@ -5,7 +5,6 @@ import { renderWithLocalization } from '../../shared/localization/testLocalizati
 import { clearAppRuntimeNotice, useAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
-import { forgetPdfNote } from './pdfNoteDrafts';
 import { PdfSelectionContextMenu, usePdfSelectionContextMenu } from './PdfSelectionContextMenu';
 
 const FAILED = 'Could not save annotation. Try again.';
@@ -13,7 +12,7 @@ const originalState = useWorkspaceStore.getState();
 let noticeId: number | null = null;
 
 afterEach(() => {
-  forgetPdfNote('pdf-node');
+  vi.useRealTimers();
   act(() => { if (noticeId) clearAppRuntimeNotice(noticeId); });
   noticeId = null;
   useWorkspaceStore.setState({
@@ -32,15 +31,10 @@ function Harness({ createHighlight = async () => false, nodeId = 'pdf-node' }: {
       <output>{notice?.message}</output>
       <button onClick={() => menu.openSelectionToolbar({ locator: { page: 1, x: 0.25, y: 0.5 }, selectionText: 'Selected' }, { left: 100, top: 80 })}>Select</button>
       <PdfSelectionContextMenu
-        noteDraft={menu.noteDraft}
-        noteFailed={menu.noteFailed}
-        noteOpen={menu.noteOpen}
-        noteSaving={menu.noteSaving}
+        note={menu.note}
+        onClose={menu.closeSelectionMenu}
         onCreateCloze={menu.handleCreateCloze}
         onCreateHighlight={menu.handleCreateHighlight}
-        onCreateNote={menu.handleCreateNote}
-        setNoteDraft={menu.setNoteDraft}
-        setNoteOpen={menu.setNoteOpen}
         state={menu.selectionMenuState}
       />
     </>
@@ -76,52 +70,45 @@ it('says a cloze was not saved', async () => {
   expect(screen.getByRole('status')).toHaveTextContent(FAILED);
 });
 
-it('keeps the note and explains the failure inside its panel until it is edited', async () => {
-  useWorkspaceStore.setState({ createHighlightNodeFromSelection: vi.fn(async () => null) });
-  renderWithLocalization(<Harness />);
-  writeNote('Reader thought');
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Save' })); });
-  expect(screen.getByRole('alert')).toHaveTextContent(FAILED);
-  expect(screen.getByRole('textbox')).toHaveValue('Reader thought');
-  expect(screen.getByRole('status')).toBeEmptyDOMElement();
-  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Reader thought!' } });
-  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-});
-
-it('closes on a click elsewhere only while nothing has been written', () => {
-  renderWithLocalization(<Harness />);
-  writeNote('Reader thought');
-  const pdf = screen.getByTestId('pdf');
-  fireEvent.mouseDown(pdf, { button: 0 });
-  fireEvent.mouseUp(pdf, { button: 0 });
-  fireEvent.contextMenu(pdf);
-  expect(screen.getByRole('textbox')).toHaveValue('Reader thought');
-  fireEvent.change(screen.getByRole('textbox'), { target: { value: '' } });
-  fireEvent.mouseDown(pdf, { button: 0 });
-  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-});
-
-it('reopens an unfinished note when its PDF is shown again, until it is cancelled', () => {
-  const first = renderWithLocalization(<Harness />);
-  writeNote('Reader thought');
-  first.unmount();
-  const other = renderWithLocalization(<Harness nodeId="other-pdf" />);
-  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-  other.unmount();
-  const again = renderWithLocalization(<Harness />);
-  expect(screen.getByRole('textbox')).toHaveValue('Reader thought');
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-  again.unmount();
-  renderWithLocalization(<Harness />);
-  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-});
-
-it('keeps each note with its own PDF when the document changes in place', () => {
+it('tries a note again on its own until it is saved, also after another PDF is shown', async () => {
+  vi.useFakeTimers();
+  const createHighlight = vi.fn<(...args: unknown[]) => Promise<string | null>>(async () => null);
+  useWorkspaceStore.setState({ createHighlightNodeFromSelection: createHighlight as never });
   const view = renderWithLocalization(<Harness />);
   writeNote('Reader thought');
+  await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+  expect(createHighlight).toHaveBeenCalledOnce();
+  expect(screen.getByRole('textbox')).toHaveValue('Reader thought');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
   view.rerender(<Harness nodeId="other-pdf" />);
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-  view.rerender(<Harness />);
-  expect(screen.getByRole('textbox')).toHaveValue('Reader thought');
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  createHighlight.mockResolvedValue('note-1');
+  await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+  const saved = createHighlight.mock.calls.at(-1)!;
+  expect(saved[0]).toBe('pdf-node');
+  expect(saved[1]).toContain('Reader thought');
+  const calls = createHighlight.mock.calls.length;
+  await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+  expect(createHighlight).toHaveBeenCalledTimes(calls);
+});
+
+it('closes a written note on a click elsewhere', async () => {
+  const createHighlight = vi.fn(async () => 'note-1');
+  useWorkspaceStore.setState({ createHighlightNodeFromSelection: createHighlight });
+  renderWithLocalization(<Harness />);
+  writeNote('Reader thought');
+  await act(async () => { fireEvent.mouseDown(screen.getByTestId('pdf'), { button: 0 }); });
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  expect(createHighlight).toHaveBeenCalledOnce();
+});
+
+it('treats a highlight as done once its note was written', async () => {
+  const highlightOnly = vi.fn(async () => true);
+  useWorkspaceStore.setState({ createHighlightNodeFromSelection: vi.fn(async () => 'note-1') });
+  renderWithLocalization(<Harness createHighlight={highlightOnly} />);
+  writeNote('Reader thought');
+  await act(async () => { fireEvent.click(screen.getByRole('toolbar').querySelectorAll('button')[0]!); });
+  expect(highlightOnly).not.toHaveBeenCalled();
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
 });

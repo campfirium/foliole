@@ -54,8 +54,6 @@
   "desktop.annotation.comment.placeholder": "주석 추가...",
   "desktop.annotation.followSelection": "선택 영역 따라가기",
   "desktop.annotation.resize": "주석 편집기 크기 조정",
-  "desktop.annotation.cancel": "취소",
-  "desktop.annotation.save": "저장",
   "desktop.annotation.saveFailed": "주석을 저장하지 못했습니다. 다시 시도하세요.",
   "desktop.editor.frontmatter.close": "닫기",
   "desktop.highlightToolbar.close": "하이라이트 닫기",
