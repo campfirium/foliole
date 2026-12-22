@@ -86,3 +86,25 @@ it('agrees on independent permanent deletions and still protects a third device 
   expect(await groupRound(third, left)).toMatchObject({ complete: true });
   expect(nodeTraces(snapshot.databasePath, DELETED)).toEqual(traces);
 }));
+
+it('keeps a permanent deletion from a member that left until the others have it', { meta: { calibratedMs: 60_000 } }, async () => withFixture(async (fixture, trackThird) => {
+  const started = await fixture.startThird();
+  trackThird(started.process);
+  const [left, right, third] = [fixture.leftSnapshot, fixture.rightSnapshot, started.snapshot];
+  await seedHistory(fixture);
+  expect(await groupRound(fixture.left, right)).toMatchObject({ complete: true });
+  expect(await groupRound(started.process, left)).toMatchObject({ complete: true });
+  for (const peer of [left, right, third]) passTime(peer.databasePath);
+
+  // Deleted a month ago while away; the two others have synced with each other since.
+  deletePermanently(third.databasePath, DELETED);
+  expect(await groupRound(fixture.left, right)).toMatchObject({ complete: true });
+  expect(await groupRound(started.process, left)).toMatchObject({ complete: true });
+  expect(nodeTraces(left.databasePath, DELETED)).toMatchObject({ node: 0, tombstone: 1 });
+  expect(nodeTraces(right.databasePath, DELETED).node).toBe(1);
+  const leftAt = new Date().toISOString();
+  for (const peer of [left, right]) retireThirdMember(peer.databasePath, third.deviceId, leftAt);
+
+  expect(await groupRound(fixture.left, right)).toMatchObject({ complete: true });
+  for (const peer of [left, right]) expect(nodeTraces(peer.databasePath, DELETED).node, peer.deviceId).toBe(0);
+}));

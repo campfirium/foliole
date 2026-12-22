@@ -65,9 +65,9 @@ export function passTime(databasePath: string, days = 60, silentMember?: string)
   });
 }
 
-export function retireThirdMember(databasePath: string, thirdId: string) {
+export function retireThirdMember(databasePath: string, thirdId: string, leftAt = LONG_AGO) {
   withDb(databasePath, db => db.prepare(`UPDATE sync_group_devices SET state = 'left', left_at = ?
-    WHERE device_identity_key = ?`).run(LONG_AGO, thirdId));
+    WHERE device_identity_key = ?`).run(leftAt, thirdId));
 }
 
 /** Deleted a month ago: after the third member last synced, long before the rounds that follow. */

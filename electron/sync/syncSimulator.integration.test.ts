@@ -58,7 +58,8 @@ import {
   cycleAfterThePreviousFolderWasTrashed, foldersMovedIntoEachOther, phoneAndComputerMoveIntoEachOther, threeFoldersMovedInACycle
 } from './syncSimulatorCycleScenarios.testSupport.js';
 import {
-  collectedDeletionsStayDeleted, deviceMergesBackAfterTheGroupCollected, mergeRecordsAreCollected,
+  collectedDeletionsStayDeleted, deletionOutlivesTheMemberThatMadeIt, deviceMergesBackAfterTheGroupCollected,
+  mergeRecordsAreCollected,
   phonePurgeOfOldTrashReachesEveryDevice
 } from './syncSimulatorHistoryScenarios.testSupport.js';
 import {
@@ -185,5 +186,10 @@ it.each([[true, 0], [false, 0], [true, 5 * 60_000], [true, -5 * 60_000]])(
     world => overwriteAfterAMergeReachesTheMergedPhone(world, { syncedFirst, skewMs })));
 it('keeps a phone\'s permanent deletion of old trash until every device has it', SCENARIO,
   scenario(phonePurgeOfOldTrashReachesEveryDevice));
+// A phone that leaves tells no one and stays listed, so only its removal lets the group line move on.
+it.each([['computer', 'leaves'], ['computer', 'is removed'], ['phone', 'is removed']] as const)(
+  'keeps a permanent deletion only one device received when the %s that made it %s', SCENARIO,
+  (goneIs, how) => withWorld(0, next => { ids.next = next; },
+    world => deletionOutlivesTheMemberThatMadeIt(world, { goneIs, how })));
 it('tells a phone with a fast clock that the computer it joined through left', SCENARIO,
   scenario(fastPhoneHearsItsProviderLeave));

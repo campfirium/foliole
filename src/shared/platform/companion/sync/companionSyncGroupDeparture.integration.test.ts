@@ -30,6 +30,18 @@ async function historyHorizon(database: string, groupId: string) {
   finally { db.close(); }
 }
 
+/** Moves the departure and all rounds so far into the past, as if days had gone by. */
+function passDaysSinceDeparture(database: string, identity: string) {
+  const older = (at: string) => new Date(Date.parse(at) - 2 * 24 * 60 * 60 * 1000).toISOString();
+  const db = new Database(database);
+  try {
+    db.function('older', older);
+    db.function('older_rounds', (value: string) => value.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, older));
+    db.prepare('UPDATE sync_group_devices SET left_at = older(left_at) WHERE device_identity_key = ?').run(identity);
+    db.exec("UPDATE sync_group_metadata SET value = older_rounds(value) WHERE key LIKE 'sync_group_coverage:%'");
+  } finally { db.close(); }
+}
+
 async function advertisement(origin: string) {
   const discovery = await (await fetch(`${origin}/companion/discovery`)).json() as Record<string, string>;
   return { endpoint_url: origin, source: 'nsd', protocol_txt: { ...serializeSyncProtocolTxt(),
@@ -60,7 +72,7 @@ function requireGroupKeyLikeAndroid() {
   });
 }
 
-it('tells reachable members a phone that never synced has left, and the group line forms', { meta: { calibratedMs: 90000 } }, async () => {
+it('tells reachable members a phone that never synced has left, and the group line forms once past it', { meta: { calibratedMs: 90000 } }, async () => {
   host = await createJoiningMobile();
   const provider = host.peer;
   const { member: other, info } = await host.startMember('Other');
@@ -86,6 +98,12 @@ it('tells reachable members a phone that never synced has left, and the group li
     // This member is not the one the phone was receiving from, so the two were never ready to sync.
     expect(memberState(info.database, phone)).toBe('left');
   }, { timeout: 10_000 });
+  await other.send('sync', { origin: provider.origin, identity: provider.identity });
+  // An unfinished round may have handed over a deletion only one of them has, so the line waits to pass the departure.
+  for (const { database } of [provider, info]) {
+    expect(await historyHorizon(database, host.groupId)).toBeNull();
+    passDaysSinceDeparture(database, phone);
+  }
   await other.send('sync', { origin: provider.origin, identity: provider.identity });
   expect(await historyHorizon(provider.database, host.groupId)).not.toBeNull();
   expect(await historyHorizon(info.database, host.groupId)).not.toBeNull();

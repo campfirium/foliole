@@ -4,7 +4,7 @@ import { expect } from 'vitest';
 import { actionsFor } from './syncSimulatorActions.testSupport.js';
 import { collectHistory, historyOf, settleAndCollect } from './syncSimulatorHistory.testSupport.js';
 import { brokenInvariants } from './syncSimulatorInvariants.testSupport.js';
-import { join, remove } from './syncSimulatorMembership.testSupport.js';
+import { join, leave, remove } from './syncSimulatorMembership.testSupport.js';
 import { settleAll, simRound } from './syncSimulatorRounds.testSupport.js';
 import { isMember, type SimDevice, simNodes, type SimWorld } from './syncSimulatorWorld.testSupport.js';
 
@@ -121,4 +121,34 @@ export async function phonePurgeOfOldTrashReachesEveryDevice(world: SimWorld) {
   expect(find(source, 'sim-t2')).toBeUndefined();
   await expectClean(world);
   for (const device of world.members) expect(find(device, 'sim-t2'), device.id).toBeUndefined();
+}
+
+/**
+ * A member permanently deletes a note while away, passes that on to one device only and is out of the group before
+ * anyone else hears of it. The others synced with each other after the deletion, but not since it arrived.
+ */
+export async function deletionOutlivesTheMemberThatMadeIt(world: SimWorld, { goneIs, how }:
+  { goneIs: 'computer' | 'phone'; how: 'leaves' | 'is removed' }) {
+  const [source, computer, phone] = devicesOf(world);
+  const [gone, unaware] = goneIs === 'computer' ? [computer, phone] : [phone, computer];
+  await settleAll(world, true);
+  world.wait(DAY);
+  await deletePermanently(world, gone, 'sim-t2');
+  world.wait(3 * DAY);
+  world.at(source);
+  await simRound(world, source, unaware);
+  world.wait(60_000);
+  await simRound(world, gone, source);
+  expect(find(source, 'sim-t2')).toBeUndefined();
+  expect(find(unaware, 'sim-t2')).toBeDefined();
+  world.wait(60_000);
+  if (how === 'leaves') await leave(world, gone);
+  else await remove(world, source, gone);
+  world.wait(60_000);
+  world.at(source);
+  await simRound(world, source, unaware);
+  for (const device of [source, unaware]) expect(find(device, 'sim-t2'), device.id).toBeUndefined();
+  if (how === 'is removed') await simRound(world, source, gone);
+  await expectClean(world);
+  expect(historyOf(world).totals.tombstones).toBeGreaterThan(0);
 }

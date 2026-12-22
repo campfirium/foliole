@@ -6,6 +6,7 @@ import {
   SYNC_GROUP_MEMBER_EXPIRY_MS,
   mergeSyncGroupCoverage,
   syncGroupCoverageLine,
+  syncGroupMemberLastSync,
   type SyncGroupCoveragePayload
 } from '../../platform/syncGroupCoverageContract.js';
 
@@ -63,18 +64,31 @@ export const SYNC_GROUP_LOCAL_MEMBER_SQL = `SELECT local_device_identity_key FRO
 
 export type SyncGroupMemberRow = { device_identity_key: string; joined_at: string };
 
-/** Expired members are left out; an expired local device has no line of its own until it is overwritten. */
-export function syncGroupHistoryHorizon(coverage: SyncGroupCoveragePayload, members: readonly SyncGroupMemberRow[],
+const SYNC_GROUP_LINE_MEMBERS_SQL = `SELECT device_identity_key, joined_at, state, left_at FROM sync_group_devices
+  WHERE group_id = ?`;
+type SyncGroupLineMemberRow = SyncGroupMemberRow & { state: string; left_at: string | null };
+
+/**
+ * Departed and expired members are left out; an expired local device has no line of its own until it is overwritten.
+ * What a left out member handed over last may have reached only one device, and its own cells no longer hold the line
+ * back for it: until the others all synced with each other after it was gone, there is no line.
+ */
+function syncGroupHistoryHorizon(coverage: SyncGroupCoveragePayload, members: readonly SyncGroupLineMemberRow[],
   localDeviceId: string | undefined) {
-  const current = members.filter(member => !isSyncGroupMemberExpired(coverage, member.device_identity_key, member.joined_at));
+  const current = members.filter(member => member.state === 'active'
+    && !isSyncGroupMemberExpired(coverage, member.device_identity_key, member.joined_at));
   if (!localDeviceId || !current.some(member => member.device_identity_key === localDeviceId)) return null;
   const line = syncGroupCoverageLine(coverage, current.map(member => member.device_identity_key));
-  return line ? new Date(Date.parse(line) - SYNC_GROUP_LINE_CLOCK_MARGIN_MS).toISOString() : null;
+  if (!line) return null;
+  const horizon = new Date(Date.parse(line) - SYNC_GROUP_LINE_CLOCK_MARGIN_MS).toISOString();
+  const passed = members.every(member => current.includes(member) || Date.parse(horizon) > Date.parse(
+    syncGroupMemberLastSync(coverage, member.device_identity_key, member.left_at ?? member.joined_at)));
+  return passed ? horizon : null;
 }
 
 /** History made and superseded before this time is owned by every current member. */
 export async function loadSyncGroupHistoryHorizon(db: DbPort, groupId: string) {
-  const members = await db.query<SyncGroupMemberRow>(SYNC_GROUP_ACTIVE_MEMBERS_SQL, [groupId]);
+  const members = await db.query<SyncGroupLineMemberRow>(SYNC_GROUP_LINE_MEMBERS_SQL, [groupId]);
   const [local] = await db.query<{ local_device_identity_key: string }>(SYNC_GROUP_LOCAL_MEMBER_SQL, [groupId]);
   return syncGroupHistoryHorizon(await loadSyncGroupCoverage(db, groupId), members, local?.local_device_identity_key);
 }
