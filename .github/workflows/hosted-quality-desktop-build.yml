@@ -58,6 +58,9 @@ jobs:
         run: npm run build
       - name: Compile Electron host
         run: npm run electron:compile
+      # Desktop specs import compiled electron output, so this follows the compile.
+      - name: Verify every Playwright spec still loads
+        run: node scripts/check-playwright-spec-load.mjs
       - name: Verify workspace settings boundary
         run: node scripts/check-workspace-settings-boundary.mjs
       - name: Upload desktop build logs

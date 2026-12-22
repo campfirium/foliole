@@ -8,5 +8,6 @@ export async function maskNewPdfBuiltins(page: Page) {
     Reflect.deleteProperty(Uint8Array.prototype, 'toBase64');
   };
   await page.addInitScript(removeNewBuiltins);
-  await page.evaluate(removeNewBuiltins);
+  // An old browser lacks these from the start; pdf.js only fills them in while its module loads.
+  await page.reload();
 }

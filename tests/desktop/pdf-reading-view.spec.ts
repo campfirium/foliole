@@ -4,15 +4,13 @@ import path from 'node:path';
 import type { ElectronApplication, Page } from '@playwright/test';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
+import { PDF_HEIGHT_FIT_ZOOM_MAX } from '../../src/app/components/pdfHeightFitGeometry';
 import type { PdfReadingView, PdfViewRect } from '../../src/features/pdf/model/pdfReadingView';
-import { PDF_ZOOM_MAX } from '../../src/features/pdf/model/pdfSystemStateUtils';
 
 import { expect, test } from './harness/fixtures';
 import { capturePdfSurface } from './pdf-canvas-content';
 import { maskNewPdfBuiltins } from './pdf-minimum-browser';
 import { revealPdfBars } from './pdf-top-bars-interaction';
-
-test.beforeEach(({ desktopWindow }) => maskNewPdfBuiltins(desktopWindow));
 
 test('PDF automatic and manual views preserve ranges across reload @pdf', async ({
   desktopApp,
@@ -76,10 +74,12 @@ test('PDF automatic and manual views preserve ranges across reload @pdf', async 
 });
 
 async function pinPdfBars(page: Page) {
-  await expect(page.getByRole('button', { name: /^(Auto fit|自动适配)$/ })).toBeEnabled({ timeout: 45000 });
+  // Pin first: floating bars leave the page a few seconds after the document opens.
   const autoHide = page.getByRole('button', { name: /Auto-hide top bars|自动隐藏顶部栏/ });
+  await expect(autoHide).toBeEnabled({ timeout: 45000 });
   if (await autoHide.getAttribute('aria-pressed') === 'true') await autoHide.click();
   await expect(autoHide).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: /^(Auto fit|自动适配)$/ })).toBeEnabled({ timeout: 45000 });
 }
 
 async function verifyFitTooltips(desktopWindow: Page) {
@@ -124,6 +124,8 @@ async function verifyFreeZoom(desktopWindow: Page, autoRecord: PdfReadingView | 
 
 async function openPdf(desktopApp: ElectronApplication, desktopWindow: Page) {
   await desktopWindow.getByRole('button', { name: /^(Exit Flow|退出 Flow)$/ }).click();
+  await maskNewPdfBuiltins(desktopWindow);
+  await expect(desktopWindow.getByRole('button', { name: /^(Enter Flow|进入 Flow)$/ })).toBeVisible();
   const fixture =
     process.env.FOLIOLE_PDF_VIEW_FIXTURE ??
     path.resolve('tests/desktop/fixtures/pdf-user-journey.pdf');
@@ -178,8 +180,8 @@ async function assertHeightFit(page: Page, rect: PdfViewRect | null | undefined,
     const zoom = await page.getByTestId('pdf-zoom-value').first().textContent();
     if (!frame || !canvas || !viewport || canvas.height === 0) return false;
     const contentHeight = canvas.height * rect.height;
-    // A sparse range stops at the manual zoom maximum instead of filling the viewport.
-    const fitsHeight = zoom === `${PDF_ZOOM_MAX}%`
+    // A sparse range stops at the height fit zoom maximum instead of filling the viewport.
+    const fitsHeight = zoom === `${PDF_HEIGHT_FIT_ZOOM_MAX}%`
       ? contentHeight <= height - 16 + 3
       : Math.abs(contentHeight - (height - 16)) < 3;
     return Math.abs(frame.width - canvas.width) < 2 &&
