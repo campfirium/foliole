@@ -12,7 +12,8 @@ const { fetch, handle } = vi.hoisted(() => ({
   handle: vi.fn()
 }));
 
-const { loadExternalSearchFolders } = vi.hoisted(() => ({
+const { getLocalFileMetadata, loadExternalSearchFolders } = vi.hoisted(() => ({
+  getLocalFileMetadata: vi.fn(),
   loadExternalSearchFolders: vi.fn()
 }));
 
@@ -25,6 +26,10 @@ vi.mock('electron', () => ({
 
 vi.mock('../database/externalSearchFolders.js', () => ({
   loadExternalSearchFolders
+}));
+
+vi.mock('../database/localFiles.js', () => ({
+  getLocalFileMetadata
 }));
 
 import {
@@ -65,6 +70,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   fetch.mockResolvedValue(new Response(new Uint8Array([1, 2, 3]), { status: 200 }));
   loadExternalSearchFolders.mockReturnValue([]);
+  getLocalFileMetadata.mockReturnValue(null);
 });
 
 afterEach(async () => {
@@ -180,4 +186,26 @@ it.each(['remote_mirror', 'unavailable'] as const)('keeps %s sources out of atta
   }) });
   expect(response.status).toBe(404);
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it('reads a network document image only for a registered folder or a file the user opened', async () => {
+  const root = await createTempRoot();
+  await writeFile(path.join(root, 'cover.png'), 'png');
+  // Two leading separators mark a network path on Windows; on this host the same path still reaches the file.
+  const networkRoot = `/${root}`;
+  registerExtDocImageProtocol();
+  const handler = handle.mock.calls[0]?.[1];
+  const load = () => handler({ url: buildExtDocImageRenderUrl({
+    documentAbsolutePath: `${networkRoot}/topic.md`, imageDestination: 'cover.png'
+  }) });
+
+  expect((await load()).status).toBe(404);
+  expect(fetch).not.toHaveBeenCalled();
+
+  loadExternalSearchFolders.mockReturnValue([createFolderConfig(networkRoot)]);
+  expect((await load()).status).toBe(200);
+
+  loadExternalSearchFolders.mockReturnValue([]);
+  getLocalFileMetadata.mockReturnValue({ missingAt: null });
+  expect((await load()).status).toBe(200);
 });
