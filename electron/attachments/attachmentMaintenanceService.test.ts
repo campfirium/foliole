@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { setImmediate } from 'node:timers/promises';
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -44,7 +45,7 @@ vi.mock('node:worker_threads', async importOriginal => {
 vi.mock('../ipc/paths.js', () => ({ resolveAppPaths: () => ({ app_data_dir: appData,
   app_cache_dir: path.join(appData, 'cache'), app_config_dir: path.join(appData, 'config'), app_log_dir: path.join(appData, 'logs') }) }));
 
-import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
+import { closeDatabaseConnection, openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { softDeleteNodes, upsertNodeSnapshot } from '../database/nodeMutations.js';
 import { resolveRuntimeDataPaths } from '../database/runtimeDataPaths.js';
@@ -68,6 +69,17 @@ function node(id: string, content: string) {
   upsertNodeSnapshot({ nodeId: id, parentNodeId: null, kind: 'topic', title: id, isTitleManual: true,
     content, reveal: null, anchorLink: null, position: null, createdAt: '2026-09-20T00:00:00Z', updatedAt: '2026-09-20T00:00:00Z' });
 }
+
+it('waits for other database work instead of failing while it holds the connection', async () => {
+  let release!: () => void;
+  const competing = runWithDatabaseConnectionOwner(() => new Promise<void>(resolve => { release = resolve; }));
+  const settled = Promise.resolve().then(() => runDesktopAttachmentMaintenance({ action: 'status' }))
+    .then(value => ({ value }), (error: unknown) => ({ error }));
+  await setImmediate();
+  release();
+  await competing;
+  await expect(settled).resolves.toMatchObject({ value: { usedBytes: 0 } });
+});
 
 it('observes recoverable trash bodies and preserves local settings across reopened connections', async () => {
   const retained = file('retained');

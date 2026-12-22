@@ -24,8 +24,9 @@ export function runDesktopAttachmentMaintenance(request: AttachmentStatusRequest
 // eslint-disable-next-line no-redeclare -- Action-specific TypeScript overloads share one implementation.
 export function runDesktopAttachmentMaintenance(request: AttachmentMaintenanceRequest, signal?: AbortSignal): Promise<AttachmentMaintenanceResult>;
 // eslint-disable-next-line no-redeclare -- Action-specific TypeScript overloads share one implementation.
-export function runDesktopAttachmentMaintenance(request: AttachmentMaintenanceRequest, signal?: AbortSignal) {
-  const { assetsDir } = resolveRuntimeDataPaths();
+export async function runDesktopAttachmentMaintenance(request: AttachmentMaintenanceRequest, signal?: AbortSignal) {
+  // The attachment folder is a library setting, so reading it takes the connection too.
+  const { assetsDir } = await runWithDatabaseConnectionOwner(resolveRuntimeDataPaths);
   const now = new Date();
   const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
   const currentDatabasePath = () => openDatabaseConnection().dbPath;
