@@ -74,7 +74,7 @@ function FeedPostRow({ active, item, onSelect, showSource, summaryLines, titleLi
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex min-w-0 flex-col">
             <span
-              className={`line-clamp-2 font-medium ${POST_TITLE_CLASS_NAME} ${unread || active ? 'text-foreground' : 'text-foreground/65'}`}
+              className={`line-clamp-2 font-normal ${POST_TITLE_CLASS_NAME} ${unread || active ? 'text-foreground' : 'text-foreground/65'}`}
               style={{ WebkitLineClamp: titleLines }}
             >
               {item.title}
