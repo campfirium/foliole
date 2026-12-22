@@ -74,6 +74,23 @@ export async function readCompleteAttachmentReferenceKeys(db: DbPort): Promise<s
   return keys;
 }
 
+/**
+ * Whether any current text, or a conflicting text still on offer, refers to one of these files. Bodies parsed since
+ * their last change answer from the cache; the others are searched directly, and an unreadable one counts as a reference.
+ */
+export async function hasAttachmentReferences(db: DbPort, storageKeys: readonly string[]) {
+  if (!storageKeys.length) return false;
+  const rows = await db.query(`WITH wanted AS (SELECT value AS storage_key FROM json_each(?))
+    SELECT 1 ${sourceJoin} WHERE n.content IS NULL OR EXISTS (SELECT 1 FROM wanted
+      WHERE instr(CASE WHEN ${changedInput} THEN n.resource_references || n.content
+        ELSE cached.storage_keys_json END, wanted.storage_key) > 0)
+    UNION ALL SELECT 1 FROM node_text_alternatives choice JOIN wanted
+      ON instr(choice.resource_references || choice.body_text, wanted.storage_key) > 0
+      WHERE choice.status = 'available'
+    LIMIT 1`, [JSON.stringify(storageKeys)]);
+  return rows.length > 0;
+}
+
 /** Observer-side lookup only: the existing sync queue still parses adopted content when consumed. */
 export async function requeueMissingObservedAttachments(db: DbPort, storageKeys: readonly string[]) {
   if (!storageKeys.length) return;

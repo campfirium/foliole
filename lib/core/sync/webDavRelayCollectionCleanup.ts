@@ -1,3 +1,5 @@
+import { hasAttachmentReferences } from '../attachments/attachmentReferenceCache.js';
+
 import { ATTACHMENT_BLOCK_BYTES } from './attachmentBlockReceiver.js';
 import type { AttachmentBlockSource } from './attachmentBlockTransfer.js';
 import type { DbPort } from './dbPort.js';
@@ -42,7 +44,7 @@ export async function captureWebDavRelayCleanup(input: Runtime, context: Request
     offer: captured?.offer,
     async verify(offer: RelayCollectionOffer) {
       await assertCurrent();
-      const covered = await hasFiles(input, offer);
+      const covered = await hasNeededFiles(input, offer);
       if (covered) await reconcileIncomingReceipts(input, scope, offer, assertCurrent)
         .catch(error => console.warn('[sync] WebDAV receipt cleanup deferred', error));
       await assertCurrent();
@@ -53,7 +55,7 @@ export async function captureWebDavRelayCleanup(input: Runtime, context: Request
       return input.files.exclusive(webDavRelayPacketDirectory(scope), async () => {
         await assertCurrent();
         const current = await input.host.readSnapshot(db => readCandidate(db, scope), input.signal);
-        if (JSON.stringify(current) !== JSON.stringify(captured) || !await hasFiles(input, captured.offer)) return;
+        if (JSON.stringify(current) !== JSON.stringify(captured) || !await hasNeededFiles(input, captured.offer)) return;
         await assertCurrent();
         if (!captured.retired) await retireCollection(input, scope, captured);
         return captured.offer;
@@ -81,7 +83,7 @@ export async function captureWebDavRelayCleanup(input: Runtime, context: Request
 async function deleteRelayCollection(input: Runtime, scope: WebDavRelayBodyScope, offer: RelayCollectionOffer,
   direction: 'incoming' | 'outgoing', assertCurrent: () => Promise<void>) {
   await assertCurrent();
-  if (!await hasFiles(input, offer)) return;
+  if (!await hasNeededFiles(input, offer)) return;
   await assertCurrent();
   const target = direction === 'incoming' ? scope.incoming : scope.outgoingDirection;
   const status = await input.request(relayCollectionUrl(target, offer.generation), { method: 'DELETE' }, webDavRelayStatus);
@@ -135,7 +137,12 @@ async function retireCollection(input: Runtime, scope: WebDavRelayBodyScope, can
   });
 }
 
-async function hasFiles(input: Runtime, offer: RelayCollectionOffer) {
+/**
+ * A relayed file this library no longer refers to may be gone: attachment cleanup and PDF compression delete it.
+ * One that is still referenced must be readable here before its relayed copy goes.
+ */
+async function hasNeededFiles(input: Runtime, offer: RelayCollectionOffer) {
+  const unreadable: string[] = [];
   for (const key of offer.keys) {
     input.signal.throwIfAborted();
     try {
@@ -146,9 +153,9 @@ async function hasFiles(input: Runtime, offer: RelayCollectionOffer) {
         }
       }, { shouldYield: () => input.signal.aborted });
     }
-    catch { input.signal.throwIfAborted(); return false; }
+    catch { input.signal.throwIfAborted(); unreadable.push(key); }
   }
-  return true;
+  return !unreadable.length || !await input.host.readSnapshot(db => hasAttachmentReferences(db, unreadable), input.signal);
 }
 
 export type WebDavRelayCleanup = NonNullable<Awaited<ReturnType<typeof captureWebDavRelayCleanup>>>;
