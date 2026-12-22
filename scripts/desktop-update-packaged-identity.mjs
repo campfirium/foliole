@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { extractFile } from '@electron/asar';
+import { parse } from 'yaml';
 import { assertQualityCommandAllowed } from './quality/quality-command-contracts.mjs';
 import { verifyPackagedMacosApp } from './macos/verify-packaged-app.mjs';
 
@@ -15,6 +16,17 @@ export function validatePackagedDesktopIdentity({ asarPath, version }) {
     throw new Error('packaged application is not a GitHub updater distribution.');
   }
   return { channel: packageJson.folioleBuildChannel, version: packageJson.version };
+}
+
+/** The Windows updater skips signature checks entirely when the packaged app-update.yml names no publisher. */
+export async function validatePackagedWindowsPublisher({ asarPath, publisher }) {
+  if (!publisher?.trim()) throw new Error('ARTIFACT_SIGNING_PUBLISHER_NAME is required to verify a Windows package.');
+  const configPath = path.join(path.dirname(asarPath), 'app-update.yml');
+  const publisherName = parse(await readFile(configPath, 'utf8'))?.publisherName;
+  const names = [publisherName ?? []].flat();
+  if (names.length !== 1 || names[0] !== publisher.trim()) {
+    throw new Error(`packaged app-update.yml publisherName mismatch: ${JSON.stringify(publisherName ?? null)}.`);
+  }
 }
 
 async function resolveMacosPackage(zipPath, extractRoot) {
@@ -45,6 +57,12 @@ async function main() {
   const resolvedAsar = asarPath ? path.resolve(asarPath) : macosPackage.asarPath;
   await readFile(resolvedAsar);
   const result = validatePackagedDesktopIdentity({ asarPath: resolvedAsar, version });
+  if (!macosPackage) {
+    await validatePackagedWindowsPublisher({
+      asarPath: resolvedAsar,
+      publisher: process.env.ARTIFACT_SIGNING_PUBLISHER_NAME
+    });
+  }
   if (macosPackage) {
     await verifyPackagedMacosApp({
       appPath: macosPackage.appPath,
