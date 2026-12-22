@@ -123,7 +123,7 @@ it('keeps the imported image usable when backup fails and retries after reopenin
   await runBackup();
   expect(await importCompanionImageResource(url)).toHaveProperty('storedFile', 'created');
   copy.mockRejectedValueOnce(new Error('Backup permission unavailable'));
-  expect(await runBackup()).toMatchObject({ attachmentFilesPending: 1, errorMessage: 'Backup permission unavailable' });
+  expect(await runBackup()).toMatchObject({ attachmentFilesPending: 1, errorMessage: 'attachments: Backup permission unavailable' });
   await expect(access(path.join(target, key))).rejects.toThrow();
   expect(await readFile(path.join(source, key))).toEqual(bytes);
   await reopenSearchLibrary(library.root, '2026-11-04T13:01:00Z');
