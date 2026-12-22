@@ -157,6 +157,16 @@ public final class FolioleCompanionBackupRestorePlugin extends Plugin {
         catch (Exception error) { call.reject(error.getMessage(), error); }
     }
 
+    /** An empty staging area: the web layer creates a new library in it, then asks for the swap. */
+    @PluginMethod public synchronized void stageEmpty(PluginCall call) {
+        if (running) { call.reject("restore_already_running"); return; }
+        try {
+            swap(getContext()).requireFinished();
+            new FolioleBackupRestoreStaging(stagingDatabase(), stagingAttachments(), () -> false, null).reset();
+            call.resolve(new JSObject().put("database", STAGING_DATABASE));
+        } catch (Exception error) { call.reject(error.getMessage(), error); }
+    }
+
     private void discardStaging() throws Exception {
         swap(getContext()).requireFinished();
         new FolioleBackupRestoreStaging(stagingDatabase(), stagingAttachments(), () -> false, null).reset();

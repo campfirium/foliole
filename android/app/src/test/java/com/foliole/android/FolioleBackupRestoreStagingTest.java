@@ -1,5 +1,6 @@
 package com.foliole.android;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -108,6 +109,24 @@ public class FolioleBackupRestoreStagingTest {
         for (String name : new String[] { "../Foliole.sqlite", "/Foliole.sqlite", "Backup/../Attachments/a.png", "C:/Foliole.sqlite" }) {
             expectFailure("restore_unsafe_archive", () -> new FolioleBackupRestoreArchiveLayout("Foliole.sqlite").classify(name));
         }
+    }
+
+    @Test public void aNewLibraryInAnEmptyStagingAreaReplacesTheCurrentOneAndKeepsIt() throws Exception {
+        File root = temporary.getRoot(), database = new File(root, "databases/librarySQLite.db");
+        File staged = new File(root, "databases/stagingSQLite.db"), image = new File(root, "attachments/current.png");
+        assertTrue(database.getParentFile().mkdirs() && image.getParentFile().mkdirs());
+        Files.write(database.toPath(), IMAGE);
+        Files.write(image.toPath(), IMAGE);
+        Files.write(staged.toPath(), IMAGE);
+        staging();
+        assertFalse(staged.exists());
+        Files.write(staged.toPath(), DATABASE);
+
+        new FolioleBackupRestoreSwap(database, staged, root, new File(root, "restore-staging/attachments")).commit("now");
+        assertArrayEquals(DATABASE, Files.readAllBytes(database.toPath()));
+        assertFalse(image.exists());
+        assertArrayEquals(IMAGE, Files.readAllBytes(new File(root, "restore-previous/database/librarySQLite.db").toPath()));
+        assertArrayEquals(IMAGE, Files.readAllBytes(new File(root, "restore-previous/attachments/current.png").toPath()));
     }
 
     private interface Action { void run() throws Exception; }

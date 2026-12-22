@@ -7,7 +7,7 @@ import Foundation
 public final class FolioleCompanionBackupRestorePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "FolioleCompanionBackupRestorePlugin"
     public let jsName = "FolioleCompanionBackupRestore"
-    public let pluginMethods: [CAPPluginMethod] = ["stage", "cancel", "discard", "commit", "revert", "previous", "deletePrevious"]
+    public let pluginMethods: [CAPPluginMethod] = ["stage", "stageEmpty", "cancel", "discard", "commit", "revert", "previous", "deletePrevious"]
         .map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
     static let stagingDatabase = "foliole-restore-staging"
     let queue = DispatchQueue(label: "FolioleBackupRestore", qos: .utility)
@@ -60,6 +60,19 @@ public final class FolioleCompanionBackupRestorePlugin: CAPPlugin, CAPBridgedPlu
         DispatchQueue.main.async {
             guard !self.running else { call.reject("restore_already_running"); return }
             do { try self.discardStaging(); call.resolve() } catch { call.reject(error.localizedDescription) }
+        }
+    }
+
+    /// An empty staging area: the web layer creates a new library in it, then asks for the swap.
+    @objc func stageEmpty(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard !self.running else { call.reject("restore_already_running"); return }
+            do {
+                let paths = try FolioleBackupRestorePaths.current()
+                try paths.swap().requireFinished()
+                try paths.staging(cancelled: { false }, progress: nil).reset()
+                call.resolve(["database": Self.stagingDatabase])
+            } catch { call.reject(error.localizedDescription) }
         }
     }
 

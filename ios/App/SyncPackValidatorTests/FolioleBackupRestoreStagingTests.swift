@@ -118,6 +118,23 @@ final class FolioleBackupRestoreStagingTests: XCTestCase {
         }
     }
 
+    func testNewLibraryInAnEmptyStagingAreaReplacesTheCurrentOneAndKeepsIt() throws {
+        let current = root.appendingPathComponent("db/library.db"), image = "attachments/current.png"
+        try write(attachment, current)
+        try write(attachment, root.appendingPathComponent(image))
+        try write(attachment, root.appendingPathComponent("db/staged.db"))
+        let staging = try stage { _ in }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: staging.database.path))
+        try write(database, staging.database)
+
+        try FolioleBackupRestoreSwap(database: current, stagedDatabase: staging.database, files: root,
+                                     stagingRoot: root.appendingPathComponent("staging"), attachmentDirectory: "attachments").commit("now")
+        XCTAssertEqual(try Data(contentsOf: current), database)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(image).path))
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("restore-previous/database/library.db")), attachment)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("restore-previous/" + image)), attachment)
+    }
+
     private func stage(_ read: (FolioleBackupRestoreStaging) throws -> Void) throws -> FolioleBackupRestoreStaging {
         let staging = FolioleBackupRestoreStaging(database: root.appendingPathComponent("db/staged.db"),
                                                   attachments: root.appendingPathComponent("staging/attachments"))

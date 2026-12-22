@@ -16,6 +16,8 @@ export type CompanionBackupRestoreStageResult =
 
 export interface CompanionBackupRestorePort {
   stage(input: { source: CompanionBackupRestoreSource }): Promise<CompanionBackupRestoreStageResult>;
+  /** Clear staging and leave it ready for a new library, which the caller creates under the returned name. */
+  stageEmpty(): Promise<{ database: string }>;
   cancel(): Promise<void>;
   discard(): Promise<void>;
   /** Replace the library with the staged candidate, keeping the replaced one as the previous library. */

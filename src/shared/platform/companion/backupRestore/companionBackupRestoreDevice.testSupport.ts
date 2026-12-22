@@ -53,6 +53,10 @@ export async function createSpareDevice(cleanups: (() => void)[]) {
       return { cancelled: false as const, database: STAGING, sourceLabel: 'backup.zip',
         storageKeys: [V082_IMAGE_A], skippedFiles: 2, damagedFiles: 1 };
     }),
+    stageEmpty: vi.fn(async () => {
+      for (const suffix of SUFFIXES) rmSync(stagingFile + suffix, { force: true });
+      return { database: STAGING };
+    }),
     cancel: vi.fn(async () => undefined),
     discard: vi.fn(async () => undefined),
     commit: vi.fn(async () => swapFiles(root, library, stagingFile)),
@@ -65,5 +69,5 @@ export async function createSpareDevice(cleanups: (() => void)[]) {
     runCompanionSideDatabase(manager, 'android', database, task);
   /** A fresh document after reload, opening whatever library file is now in place. */
   const reopen = async () => (await open()).owner;
-  return { native, owner, openCandidate, port, stagingFile, reopen };
+  return { library, native, owner, openCandidate, port, stagingFile, reopen };
 }
