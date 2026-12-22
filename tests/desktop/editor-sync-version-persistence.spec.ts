@@ -46,6 +46,7 @@ async function persistedBranches(session: DesktopSession, nodeId: string) {
       if (!dbPath.includes('foliole-playwright')) throw new Error('Expected an isolated test library');
       return { node: db.prepare('SELECT current_version_id, content FROM nodes WHERE id = ?').get(id),
         versions: db.prepare('SELECT version_id, parent_version_id, body_text, snapshot_json FROM node_sync_versions WHERE object_id = ?').all(id),
+        alternatives: db.prepare('SELECT * FROM node_text_alternatives').all(),
         holds: db.prepare('SELECT * FROM node_version_local_holds').all() };
     });
   }, nodeId);
@@ -101,6 +102,10 @@ test('preserves late editor input as a whole alternative and survives continued 
   await expect.poll(() => desktopWindow.evaluate(() => window.__folioleWorkspaceDebug?.getActiveNodeId())).toBe(nodeId);
   await deleteEditorBaseline(desktopSession, nodeId);
   await flush(desktopWindow);
+  // While the editor is still in use its own save stays the main body; the other branch is not merged yet.
+  await expect.poll(() => persistedContent(desktopWindow, nodeId)).toBe(LOCAL);
+  expect(await alternativeBodies(desktopWindow, nodeId)).toEqual([]);
+  await desktopWindow.keyboard.press('Escape');
   await testInfo.attach('saved-version-branches', { body: JSON.stringify(await persistedBranches(desktopSession, nodeId)), contentType: 'application/json' });
   await expect.poll(() => alternativeBodies(desktopWindow, nodeId)).toEqual([REMOTE, LOCAL].sort());
   const current = await persistedContent(desktopWindow, nodeId);
