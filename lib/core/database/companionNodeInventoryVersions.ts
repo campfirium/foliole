@@ -9,6 +9,7 @@ import { migrateCompanionNodeFrontmatter } from './frontmatterMigration.js';
 import { migrateCompanionIndependentImportHistoryInventory } from './independentImportHistoryInventoryMigration.js';
 import { migrateCompanionLocalDerivedIndexes } from './localDerivedIndexMigration.js';
 import { RETIRE_COVERED_NODE_CHILD_STATE } from './nodeTombstoneStateRetirementMigration.js';
+import { NODE_VERSION_RETENTION_INDEX_SCHEMA } from './nodeVersionRetentionIndexSchema.js';
 import { LEGACY_REVIEW_CALENDAR_INDEX } from './reviewCalendarLegacyIndex.js';
 
 export { migrateCompanionLocalDerivedIndexes };
@@ -49,4 +50,8 @@ export async function migrateCompanionNodeInventoryVersions(db: DbPort, currentV
   }
   // Leading YAML moves into that column, the same deterministic step the desktop library runs.
   if (currentVersion < 132 && targetVersion >= 132) await migrateCompanionNodeFrontmatter(db);
+  // The version 59 table rebuild drops the parent lookup index after the plan steps that would install it.
+  if (currentVersion < 133 && targetVersion >= 133) {
+    for (const sql of NODE_VERSION_RETENTION_INDEX_SCHEMA) await db.run(sql);
+  }
 }

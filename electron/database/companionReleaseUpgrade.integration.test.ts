@@ -21,10 +21,9 @@ const { libraries } = JSON.parse(fs.readFileSync(path.join(FIXTURE_ROOT, 'manife
 /**
  * Known differences from a new library. The integer review columns keep fractions, and the older version triggers
  * only skip comparing two fields between copies of one version, so neither changes what the app reads.
- * The lost parent index costs lookups, not data; see the version 59 table rebuild.
  */
 const KNOWN_DIFFERENCES = [
-  'index:idx_node_sync_versions_parent', 'table:node_review',
+  'table:node_review',
   ...['node_sync_versions', 'node_sync_tombstones'].flatMap(table => ['insert', 'update', 'update_same_key', 'delete']
     .map(action => `trigger:trg_framed_inventory_${table}_${action}`))
 ];
@@ -50,6 +49,9 @@ function launch(sqlite: Database.Database, extra = {}) {
 }
 
 const release = (name: string) => openFile(gunzipSync(fs.readFileSync(path.join(FIXTURE_ROOT, `${name}.db.gz`))));
+const parentLookup = (sqlite: Database.Database) =>
+  (sqlite.prepare('EXPLAIN QUERY PLAN SELECT version_id FROM node_sync_versions WHERE parent_version_id = ?')
+    .all('v') as { detail: string }[]).map(step => step.detail).join('\n');
 const shape = (sqlite: Database.Database) =>
   new Map(readSchemaShape(sqlite).map(item => [`${item.type}:${item.name}`, JSON.stringify(item)]));
 
@@ -69,6 +71,7 @@ describe.each(libraries)('a phone library written by $release', ({ release: name
     expect(sqlite.pragma('user_version', { simple: true })).toBe(COMPANION_DATABASE_VERSION);
     expect(sqlite.pragma('integrity_check', { simple: true })).toBe('ok');
     expect(sqlite.pragma('foreign_key_check')).toEqual([]);
+    expect(parentLookup(sqlite)).toContain('idx_node_sync_versions_parent');
     expect(sqlite.prepare(`SELECT id, parent_id, content, frontmatter, reveal FROM nodes
       WHERE id != 'special-inbox' ORDER BY id`).all()).toEqual([
       { id: 'article', parent_id: null, content: 'A paragraph with a highlight inside.',
@@ -103,4 +106,16 @@ describe.each(libraries)('a phone library written by $release', ({ release: name
     expect(sqlite.pragma('user_version', { simple: true })).toBe(version);
     expect({ rows: rows(), shape: shape(sqlite) }).toEqual(before);
   });
+});
+
+// The version 59 table rebuild left phones upgraded by an earlier app without the index.
+it('puts the version parent index back into an already upgraded phone library', async () => {
+  const sqlite = openFile();
+  await launch(sqlite, { allowCreate: true });
+  sqlite.exec('DROP INDEX idx_node_sync_versions_parent');
+  sqlite.pragma('user_version = 132');
+  await launch(sqlite);
+  expect(sqlite.pragma('user_version', { simple: true })).toBe(COMPANION_DATABASE_VERSION);
+  expect(COMPANION_DATABASE_VERSION).toBeGreaterThan(132);
+  expect(parentLookup(sqlite)).toContain('idx_node_sync_versions_parent');
 });

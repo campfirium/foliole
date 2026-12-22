@@ -73,6 +73,8 @@ function assertCurrentDatabase(sqlite: Database.Database, driver = createBetterS
   expect(sqlite.pragma('user_version', { simple: true })).toBe(DATABASE_SCHEMA_VERSION);
   expect(sqlite.pragma('integrity_check', { simple: true })).toBe('ok');
   expect(sqlite.pragma('foreign_key_check')).toEqual([]);
+  // Dropped by the version table rebuild at 122 and restored by 135; lookups by parent must not scan history.
+  expect(sqlite.pragma('index_info(idx_node_sync_versions_parent)')).toMatchObject([{ name: 'parent_version_id' }]);
   expect(findMissingDatabaseCapabilities(
     readDatabaseCapabilities(sqlite),
     requiredCapabilities
