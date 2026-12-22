@@ -186,7 +186,7 @@ it('shows Import and Storage folders without exposing internal data folders', as
   expect(screen.getByText(/Use after recovery or mirror rule changes/i)).toBeInTheDocument();
   expect(screen.getByText(/Use after moving the mirror folder/i)).toBeInTheDocument();
   expect(screen.getByText('Mirror maintenance')).toBeInTheDocument();
-  expect(screen.getByText(/Stores images, PDFs, EPUBs/i)).toBeInTheDocument();
+  expect(screen.getByText(/Stores images, PDFs, and other files/i)).toBeInTheDocument();
   expect(screen.queryByText('Database location')).not.toBeInTheDocument();
   expect(screen.queryByText('Data subfolder')).not.toBeInTheDocument();
 });
