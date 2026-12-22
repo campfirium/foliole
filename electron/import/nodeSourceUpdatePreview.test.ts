@@ -37,7 +37,6 @@ import {
   resolveIncomingUpdateTarget,
   upsertPendingIncomingUpdate
 } from './incomingUpdates.js';
-import { saveReadwiseKeepImportSettings, seedReadwiseArticleFixture } from './keepImportReadwiseTestSupport.js';
 import { runKeepImportRule } from './keepImportService.js';
 import { createGenericKeepImportConfig } from './keepImportService.test-support.js';
 import { loadNodeSourceUpdatePreview, normalizeNodeSourcePreviewContent } from './nodeSourceUpdatePreview.js';
@@ -55,52 +54,6 @@ beforeEach(async () => {
 afterEach(async () => {
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
-});
-
-it('returns source update content after the owned readwise body changes upstream', async () => {
-  openDatabaseConnection().sqlite.exec('DELETE FROM content_blob_data; DELETE FROM content_blobs');
-  const fixture = await seedReadwiseArticleFixture(tempRoot);
-  saveReadwiseKeepImportSettings(fixture);
-  await runKeepImportRule({
-    directoryPath: fixture.fullDocumentDir,
-    highlightPolicy: 'reference_only',
-    ruleId: 'draft-import-source-1',
-    sourceType: 'readwise'
-  });
-
-  await fs.writeFile(
-    path.join(fixture.fullDocumentDir, 'Sample Article.md'),
-    [
-      '## Metadata',
-      '- Author: Someone',
-      '',
-      '## Full Document',
-      'Completely different upstream body.',
-      '',
-      'Another paragraph with Another matching excerpt. End.'
-    ].join('\n'),
-    'utf8'
-  );
-  await runKeepImportRule({
-    directoryPath: fixture.fullDocumentDir,
-    highlightPolicy: 'reference_only',
-    ruleId: 'draft-import-source-1',
-    sourceType: 'readwise'
-  });
-
-  const importedNode = openDatabaseConnection().sqlite
-    .prepare(`SELECT latest_node_id FROM import_sources WHERE source_name = 'Sample Article.md'`)
-    .get() as { latest_node_id: string };
-
-  await expect(loadNodeSourceUpdatePreview(importedNode.latest_node_id)).resolves.toEqual({
-    checked_at: expect.any(String),
-    current_highlight_count: expect.any(Number),
-    current_content: expect.stringContaining('This is the highlighted sentence.'),
-    kind: 'source_update',
-    source_node_id: importedNode.latest_node_id,
-    updated_highlight_count: expect.any(Number),
-    updated_content: expect.stringContaining('Completely different upstream body.')
-  });
 });
 
 it('returns plain markdown updates for generic adopt imports after the source changes', async () => {

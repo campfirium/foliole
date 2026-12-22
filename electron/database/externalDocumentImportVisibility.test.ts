@@ -22,7 +22,8 @@ vi.mock('../import/managedInboxEvents.js', () => ({
 }));
 
 import { saveImportManagerSettings } from '../import/importManagerSettings.js';
-import { runKeepImportRule } from '../import/keepImportService.js';
+import { upsertReadwiseExternalDocument } from '../import/readwiseExternalDocuments.js';
+import { discoverDirectoryImportSources } from '../ipc/importSourcePipeline.js';
 import { runImportForFilePath } from '../ipc/importTextFile.js';
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
@@ -122,7 +123,7 @@ it('keeps Windows path casing differences occupied for external search visibilit
   expect(searchExternalDocuments('visible body').map((entry) => entry.id)).not.toContain(filePath);
 });
 
-it('hides a Readwise external document while its imported Topic is active', async () => {
+it('hides a Readwise document kept from a folder import while its imported Topic is active', async () => {
   const fullDocumentDir = path.join(tempRoot, 'readwise', 'Full Document Contents', 'Articles');
   const highlightDir = path.join(tempRoot, 'readwise', 'Articles');
   await fs.mkdir(fullDocumentDir, { recursive: true });
@@ -152,11 +153,10 @@ it('hides a Readwise external document while its imported Topic is active', asyn
       }
     ]
   });
-  await runKeepImportRule({
-    directoryPath: fullDocumentDir,
-    highlightPolicy: 'reference_only',
-    ruleId: 'draft-import-source-1',
-    sourceType: 'readwise'
+  const [source] = await discoverDirectoryImportSources(fullDocumentDir);
+  upsertReadwiseExternalDocument({
+    content: '# Plain\n\nvisible body\n', indexedAt: '2026-05-11T00:00:00.000Z',
+    kind: 'articles', primaryPath: fullDocumentDir, source: source!
   });
 
   const nodeId = await importDocument(filePath);

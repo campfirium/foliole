@@ -27,9 +27,9 @@ vi.mock('./managedInboxEvents.js', () => ({
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 
-import { saveReadwiseKeepImportSettings, seedReadwiseArticleFixture } from './keepImportReadwiseTestSupport.js';
 import { runSingleKeepImportSource } from './keepImportRunSource.js';
 import { runKeepImportRule } from './keepImportService.js';
+import { createGenericKeepImportConfig } from './keepImportService.test-support.js';
 
 let tempRoot = '';
 
@@ -45,19 +45,15 @@ afterEach(async () => {
   notifyManagedInboxUpdated.mockReset();
 });
 
-function createReadwiseConfig(fullDocumentDir: string) {
-  return {
-    directoryPath: fullDocumentDir,
-    highlightPolicy: 'reference_only',
-    ruleId: 'draft-import-source-1',
-    sourceType: 'readwise'
-  } as const;
+async function seedWatchedArticle() {
+  const sourceDir = path.join(tempRoot, 'sources');
+  await fs.mkdir(sourceDir, { recursive: true });
+  await fs.writeFile(path.join(sourceDir, 'Sample Article.md'), '# Sample Article\nBody\n', 'utf8');
+  return createGenericKeepImportConfig(sourceDir, 'draft-import-source-101');
 }
 
-it('keeps automatic duplicate Readwise imports as no-op without refreshing sync state', async () => {
-  const fixture = await seedReadwiseArticleFixture(tempRoot);
-  saveReadwiseKeepImportSettings(fixture);
-  const config = createReadwiseConfig(fixture.fullDocumentDir);
+it('keeps automatic duplicate imports as no-op without refreshing sync state', async () => {
+  const config = await seedWatchedArticle();
 
   await runKeepImportRule(config);
   const connection = openDatabaseConnection().sqlite;
@@ -95,17 +91,15 @@ it('keeps automatic duplicate Readwise imports as no-op without refreshing sync 
   expect(syncRows).toEqual([]);
 });
 
-it('keeps manual force Readwise duplicate imports traceable', async () => {
-  const fixture = await seedReadwiseArticleFixture(tempRoot);
-  saveReadwiseKeepImportSettings(fixture);
-  const config = createReadwiseConfig(fixture.fullDocumentDir);
+it('keeps manual force duplicate imports traceable', async () => {
+  const config = await seedWatchedArticle();
 
   await runKeepImportRule(config);
   const connection = openDatabaseConnection().sqlite;
   connection.prepare("DELETE FROM keep_import_items WHERE source_path = 'Sample Article.md'").run();
   const source = {
     adapterId: 'markdown_directory' as const,
-    filePath: path.join(fixture.fullDocumentDir, 'Sample Article.md'),
+    filePath: path.join(config.directoryPath, 'Sample Article.md'),
     kind: 'markdown' as const,
     mtimeMs: 1,
     sizeBytes: 1,

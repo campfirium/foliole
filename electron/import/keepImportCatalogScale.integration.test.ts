@@ -18,10 +18,7 @@ vi.mock('./managedInboxEvents.js', () => ({ notifyManagedInboxUpdated: vi.fn() }
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { markMissingKeepImportItems } from '../database/keepImportItems.js';
 import { initializeDatabase } from '../database/migrate.js';
-import { discoverDirectoryImportSources } from '../ipc/importSourcePipeline.js';
 
-import { reconcileKeepImportCatalog } from './keepImportCatalogReconcile.js';
-import { saveReadwiseKeepImportSettings, seedReadwiseArticleFixture } from './keepImportReadwiseTestSupport.js';
 import { runKeepImportRule } from './keepImportService.js';
 import { createGenericKeepImportConfig } from './keepImportService.test-support.js';
 
@@ -78,21 +75,4 @@ it('marks missing files in a folder with more files than SQLite can bind', async
   markMissingKeepImportItems(RULE_ID, present);
 
   expect(readRows().map((row) => row.source_state)).toEqual(['present', 'present', 'missing']);
-});
-
-it('leaves Readwise files unread when the catalog snapshot is still current', async () => {
-  const paths = await seedReadwiseArticleFixture(tempRoot);
-  saveReadwiseKeepImportSettings(paths);
-  const config = {
-    directoryPath: paths.fullDocumentDir, highlightPolicy: 'reference_only' as const,
-    ruleId: 'draft-import-source-1', sourceType: 'readwise' as const
-  };
-  await runKeepImportRule(config);
-  const sources = await discoverDirectoryImportSources(paths.fullDocumentDir);
-  const readFile = vi.spyOn(fs, 'readFile');
-
-  await reconcileKeepImportCatalog(config, sources);
-
-  expect(readFile.mock.calls.map(([target]) => String(target)).filter((target) => target.startsWith(tempRoot)))
-    .toEqual([]);
 });

@@ -5,7 +5,6 @@ import type { NativeReadwiseImportRunResult } from '../../../lib/platform/native
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
-import { createReadwiseImportSources } from './importSourceWorkspaceModel';
 import {
   createDeferredReadwiseImportRunResult,
   createEnabledReadwiseConfig,
@@ -48,8 +47,9 @@ function renderManualSyncHarness(onRunSync: RunSync) {
       onPreviewSync={vi.fn().mockResolvedValue(createReadwiseImportPreview())}
       onRunSync={onRunSync}
       onSave={vi.fn()}
-      readwiseRootPath="/Readwise"
-      readwiseSources={createReadwiseImportSources('/Readwise')}
+      readwiseRootPath=""
+      readwiseSourceMode="api"
+      readwiseSources={[]}
     />
   );
 }
@@ -64,22 +64,13 @@ it('keeps manual Readwise sync status compact while running', async () => {
     expect(screen.getByRole('button', { name: 'Syncing…' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Syncing…' })).toHaveAttribute('aria-busy', 'true');
   });
-  expect(screen.getByRole('status')).toHaveTextContent('Syncing Readwise sources...');
-  expect(onReadwiseReaderImportProgress).toHaveBeenCalled();
-  expect(screen.getByRole('status')).not.toHaveTextContent(/pending|Sample source topic|\d+\/\d+/u);
+  expect(screen.queryByText('Syncing Readwise sources...')).not.toBeInTheDocument();
 
   runResult.resolve(createReadwiseImportRunResult());
   await waitFor(() => {
     expect(screen.getByText('Readwise sync completed.')).toBeInTheDocument();
   });
   expect(rehydrate).toHaveBeenCalledTimes(1);
-});
-
-it('uses the shared fixed action size for folder sync without cleanup', () => {
-  renderManualSyncHarness(vi.fn());
-
-  expect(screen.getByRole('button', { name: 'Sync now' })).toHaveClass('min-w-36', 'min-h-8');
-  expect(screen.queryByRole('button', { name: 'Clean up...' })).not.toBeInTheDocument();
 });
 
 it('shows failed Readwise source details after manual sync', async () => {

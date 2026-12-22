@@ -10,9 +10,6 @@ let mockedAppDataDir = '/tmp/foliole-keep-import-high-fanout-tests';
 const { notifyManagedInboxUpdated } = vi.hoisted(() => ({
   notifyManagedInboxUpdated: vi.fn()
 }));
-const { runPreparedImportInWorkerWithSignal } = vi.hoisted(() => ({
-  runPreparedImportInWorkerWithSignal: vi.fn()
-}));
 
 vi.mock('../ipc/paths.js', () => ({
   resolveAppPaths: () => ({
@@ -27,29 +24,18 @@ vi.mock('./managedInboxEvents.js', () => ({
   notifyManagedInboxUpdated
 }));
 
-vi.mock('./keepImportPreparedImportWorkerClient.js', () => ({
-  runPreparedImportInWorkerWithSignal
-}));
-
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
-import { runPreparedImport } from '../database/importPipeline.js';
 import { initializeDatabase } from '../database/migrate.js';
 
 import type { KeepImportProgressEvent } from './keepImportProgress.js';
-import { saveReadwiseKeepImportSettings } from './keepImportReadwiseTestSupport.js';
 import { runKeepImportRule } from './keepImportService.js';
+import { createGenericKeepImportConfig } from './keepImportService.test-support.js';
 
 let tempRoot = '';
 
 beforeEach(async () => {
   tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-keep-import-high-fanout-'));
   mockedAppDataDir = path.join(tempRoot, 'app-data');
-  runPreparedImportInWorkerWithSignal.mockImplementation(async ({ prepared }) => {
-    await new Promise<void>((resolve) => {
-      setTimeout(resolve, 0);
-    });
-    return runPreparedImport(prepared);
-  });
   initializeDatabase();
 });
 
@@ -57,26 +43,25 @@ afterEach(async () => {
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
   notifyManagedInboxUpdated.mockReset();
-  runPreparedImportInWorkerWithSignal.mockReset();
 });
 
 async function seedHighFanoutFixture(highlightCount: number) {
-  const fullDocumentDir = path.join(tempRoot, 'readwise', 'Full Document Contents', 'Articles');
-  const highlightDir = path.join(tempRoot, 'readwise', 'Articles');
+  const sourceDir = path.join(tempRoot, 'sources');
+  const highlightDir = path.join(tempRoot, 'highlights');
   const highlights = Array.from({ length: highlightCount }, (_, index) => `Highlight passage ${index + 1}.`);
-  await fs.mkdir(fullDocumentDir, { recursive: true });
+  await fs.mkdir(sourceDir, { recursive: true });
   await fs.mkdir(highlightDir, { recursive: true });
   await fs.writeFile(
-    path.join(fullDocumentDir, 'High Fanout.md'),
-    ['## Metadata', '- Author: Reader', '', '## Full Document', highlights.join(' ')].join('\n'),
+    path.join(sourceDir, 'High Fanout.md'),
+    ['# High Fanout', '', highlights.join(' ')].join('\n'),
     'utf8'
   );
   await fs.writeFile(
     path.join(highlightDir, 'High Fanout.md'),
-    ['# High Fanout', '', '## Highlights', highlights.join('\n\n')].join('\n'),
+    ['# High Fanout', '', '## Highlights', highlights.map((text) => `- ${text}`).join('\n\n')].join('\n'),
     'utf8'
   );
-  return { fullDocumentDir, highlightDir, readwiseRoot: path.join(tempRoot, 'readwise') };
+  return createGenericKeepImportConfig(sourceDir, 'draft-import-source-1', 'reference_only', highlightDir);
 }
 
 function expectHighFanoutProgress(progressEvents: KeepImportProgressEvent[]) {
@@ -91,8 +76,6 @@ function expectHighFanoutProgress(progressEvents: KeepImportProgressEvent[]) {
   expect(progressEvents).toContainEqual(
     expect.objectContaining({
       currentSourcePath: 'High Fanout.md',
-      highlightProcessedCount: 0,
-      highlightTotalCount: 305,
       phase: 'writing'
     })
   );
@@ -100,8 +83,6 @@ function expectHighFanoutProgress(progressEvents: KeepImportProgressEvent[]) {
     expect.objectContaining({
       currentSourcePath: 'High Fanout.md',
       importWriteElapsedMs: expect.any(Number),
-      highlightProcessedCount: 305,
-      highlightTotalCount: 305,
       phase: 'writing'
     })
   );
@@ -135,18 +116,14 @@ function expectHighFanoutProgress(progressEvents: KeepImportProgressEvent[]) {
   );
 }
 
-it('publishes source and highlight progress for high fanout Readwise imports', { meta: { calibratedMs: 20000 } }, async () => {
-  const fixture = await seedHighFanoutFixture(305);
+it('publishes source, write and index progress for high fanout watched imports', { meta: { calibratedMs: 20000 } }, async () => {
+  const config = await seedHighFanoutFixture(305);
   const progressEvents: KeepImportProgressEvent[] = [];
-  saveReadwiseKeepImportSettings(fixture);
 
   let timerFired = false;
   const run = runKeepImportRule({
-    directoryPath: fixture.fullDocumentDir,
-    highlightPolicy: 'reference_only',
-    onProgress: (event) => progressEvents.push(event),
-    ruleId: 'draft-import-source-1',
-    sourceType: 'readwise'
+    ...config,
+    onProgress: (event) => progressEvents.push(event)
   });
   await new Promise<void>((resolve) => {
     setTimeout(() => {
@@ -165,7 +142,6 @@ it('publishes source and highlight progress for high fanout Readwise imports', {
     )
     .get() as { count: number };
 
-  expect(runPreparedImportInWorkerWithSignal).toHaveBeenCalledTimes(1);
   expect(timerFired).toBe(true);
   expect(childCount.count).toBe(305);
   expect(openDatabaseConnection().sqlite
@@ -175,17 +151,13 @@ it('publishes source and highlight progress for high fanout Readwise imports', {
 });
 
 it('marks the import degraded when search indexing fails after the write', async () => {
-  const fixture = await seedHighFanoutFixture(2);
+  const config = await seedHighFanoutFixture(2);
   const progressEvents: KeepImportProgressEvent[] = [];
-  saveReadwiseKeepImportSettings(fixture);
   openDatabaseConnection().sqlite.exec('DROP TABLE node_search');
 
   await runKeepImportRule({
-    directoryPath: fixture.fullDocumentDir,
-    highlightPolicy: 'reference_only',
-    onProgress: (event) => progressEvents.push(event),
-    ruleId: 'draft-import-source-1',
-    sourceType: 'readwise'
+    ...config,
+    onProgress: (event) => progressEvents.push(event)
   });
 
   expect(openDatabaseConnection().sqlite

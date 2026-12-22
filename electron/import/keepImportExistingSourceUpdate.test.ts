@@ -27,8 +27,8 @@ vi.mock('./managedInboxEvents.js', () => ({
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 
-import { saveReadwiseKeepImportSettings, seedReadwiseArticleFixture } from './keepImportReadwiseTestSupport.js';
 import { runKeepImportRule } from './keepImportService.js';
+import { createGenericKeepImportConfig } from './keepImportService.test-support.js';
 
 let tempRoot = '';
 
@@ -45,15 +45,13 @@ afterEach(async () => {
 });
 
 it('notifies the renderer and keeps the existing node unchanged when an existing keep source changes', async () => {
-  const fixture = await seedReadwiseArticleFixture(tempRoot);
-  saveReadwiseKeepImportSettings(fixture);
+  const sourceDir = path.join(tempRoot, 'sources');
+  const filePath = path.join(sourceDir, 'Sample Article.md');
+  await fs.mkdir(sourceDir, { recursive: true });
+  await fs.writeFile(filePath, '# Sample Article\nOriginal body.\n', 'utf8');
+  const config = createGenericKeepImportConfig(sourceDir, 'draft-import-source-1');
 
-  await runKeepImportRule({
-    directoryPath: fixture.fullDocumentDir,
-    highlightPolicy: 'reference_only',
-    ruleId: 'draft-import-source-1',
-    sourceType: 'readwise'
-  });
+  await runKeepImportRule(config);
   notifyManagedInboxUpdated.mockReset();
 
   const connection = openDatabaseConnection();
@@ -67,26 +65,9 @@ it('notifies the renderer and keeps the existing node unchanged when an existing
     .prepare(`SELECT COUNT(*) AS count FROM import_runs WHERE source_name = 'Sample Article.md'`)
     .get() as { count: number };
 
-  await fs.writeFile(
-    path.join(fixture.fullDocumentDir, 'Sample Article.md'),
-    [
-      '## Metadata',
-      '- Author: Someone',
-      '',
-      '## Full Document',
-      'Completely different upstream body.',
-      '',
-      'Another paragraph with Another matching excerpt. End.'
-    ].join('\n'),
-    'utf8'
-  );
+  await fs.writeFile(filePath, '# Sample Article\nCompletely different upstream body.\n', 'utf8');
 
-  await runKeepImportRule({
-    directoryPath: fixture.fullDocumentDir,
-    highlightPolicy: 'reference_only',
-    ruleId: 'draft-import-source-1',
-    sourceType: 'readwise'
-  });
+  await runKeepImportRule(config);
 
   const nodeAfter = connection.sqlite
     .prepare('SELECT content, updated_at FROM nodes WHERE id = ?')

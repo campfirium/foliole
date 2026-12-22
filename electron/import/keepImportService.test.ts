@@ -27,13 +27,8 @@ import { closeDatabaseConnection, openDatabaseConnection } from '../database/con
 import { initializeDatabase } from '../database/migrate.js';
 import { softDeleteNodes } from '../database/nodeMutations.js';
 
-import {
-  readImportedChildRows,
-  saveReadwiseKeepImportSettings,
-  seedReadwiseArticleFixture
-} from './keepImportReadwiseTestSupport.js';
 import { previewKeepImportRule, runKeepImportRule } from './keepImportService.js';
-import { createGenericKeepImportConfig, parseAnchorLink } from './keepImportService.test-support.js';
+import { createGenericKeepImportConfig, seedGenericSplitSidecarFixture } from './keepImportService.test-support.js';
 
 let tempRoot = '';
 
@@ -103,55 +98,9 @@ it('blocks automatic keep-import recreation after the previous node was deleted'
   });
 });
 
-it('wires readwise keep import into existing highlight-derived child creation', async () => {
-  const fixture = await seedReadwiseArticleFixture(tempRoot);
-  saveReadwiseKeepImportSettings(fixture);
-
-  await runKeepImportRule({
-    directoryPath: fixture.fullDocumentDir,
-    highlightPolicy: 'reference_only',
-    ruleId: 'draft-import-source-1',
-    sourceType: 'readwise'
-  });
-  const { childRows, parentRow } = readImportedChildRows();
-  const firstAnchorLink = parseAnchorLink(childRows[0]!.anchor_link!);
-  const secondAnchorLink = parseAnchorLink(childRows[1]!.anchor_link!);
-
-  expect(childRows).toHaveLength(2);
-  expect(parentRow.frontmatter).toBe('---\nauthor: Someone\n---\n');
-  expect(parentRow.content).toContain('This is the highlighted sentence.');
-  expect(parentRow.content).toContain('Another matching excerpt.');
-  expect(childRows[0]).toEqual({
-    anchor_link: childRows[0]!.anchor_link,
-    content: 'This is the highlighted sentence.',
-    title: 'This is the highlighted sentence.'
-  });
-  expect(childRows[1]).toEqual({
-    anchor_link: childRows[1]!.anchor_link,
-    content: 'Another matching excerpt.\n※ Keep import note',
-    title: 'Another matching excerpt.'
-  });
-  expect(firstAnchorLink).toEqual(expect.objectContaining({
-    id: firstAnchorLink.id,
-    kind: 'highlight',
-    locator: expect.objectContaining({ originalText: 'This is the highlighted sentence.' })
-  }));
-  expect(secondAnchorLink).toEqual(expect.objectContaining({
-    id: secondAnchorLink.id,
-    kind: 'highlight',
-    locator: expect.objectContaining({ originalText: 'Another matching excerpt.' })
-  }));
-});
-
-it('coalesces concurrent keep import requests for the same Readwise rule', async () => {
-  const fixture = await seedReadwiseArticleFixture(tempRoot);
-  saveReadwiseKeepImportSettings(fixture);
-  const config = {
-    directoryPath: fixture.fullDocumentDir,
-    highlightPolicy: 'reference_only',
-    ruleId: 'draft-import-source-1',
-    sourceType: 'readwise'
-  } as const;
+it('coalesces concurrent keep import requests for the same rule', async () => {
+  const { highlightDir, sourceDir } = await seedGenericSplitSidecarFixture(tempRoot);
+  const config = createGenericKeepImportConfig(sourceDir, 'draft-import-source-102', 'reference_only', highlightDir);
 
   const [firstRun, secondRun] = await Promise.all([
     runKeepImportRule(config),
@@ -162,7 +111,7 @@ it('coalesces concurrent keep import requests for the same Readwise rule', async
     .prepare(
       `SELECT duplicate_semantic
        FROM import_runs
-       WHERE source_name = 'Sample Article.md'
+       WHERE source_name = 'entry.md'
        ORDER BY imported_at ASC`
     )
     .all() as Array<{ duplicate_semantic: string }>;
@@ -172,42 +121,17 @@ it('coalesces concurrent keep import requests for the same Readwise rule', async
 });
 
 it('treats sidecar highlight changes as a separate refresh trigger when the body file is unchanged', async () => {
-  const fixture = await seedReadwiseArticleFixture(tempRoot);
-  saveReadwiseKeepImportSettings(fixture);
+  const { highlightDir, sourceDir } = await seedGenericSplitSidecarFixture(tempRoot);
+  const config = createGenericKeepImportConfig(sourceDir, 'draft-import-source-102', 'reference_only', highlightDir);
+  await runKeepImportRule(config);
+  await fs.writeFile(path.join(highlightDir, 'entry.md'), '- matching highlight\n\n- Other body.', 'utf8');
 
-  await runKeepImportRule({
-    directoryPath: fixture.fullDocumentDir,
-    highlightPolicy: 'reference_only',
-    ruleId: 'draft-import-source-1',
-    sourceType: 'readwise'
-  });
-
-  await fs.writeFile(
-    path.join(fixture.highlightDir, 'Sample Article.md'),
-    [
-      '# Sample Article',
-      '',
-      '## Highlights',
-      'This is the highlighted sentence. [...] (https://example.com)',
-      '',
-      'Another matching excerpt. Tags: [[tag-a]] [[tag-b]]',
-      '',
-      'After the quote.'
-    ].join('\n'),
-    'utf8'
-  );
-
-  const preview = await previewKeepImportRule({
-    directoryPath: fixture.fullDocumentDir,
-    highlightPolicy: 'reference_only',
-    ruleId: 'draft-import-source-1',
-    sourceType: 'readwise'
-  });
+  const preview = await previewKeepImportRule(config);
 
   expect(preview.entries).toEqual([
     expect.objectContaining({
       detail: 'Highlight file changed and will refresh highlight updates.',
-      source_path: 'Sample Article.md',
+      source_path: 'entry.md',
       status: 'updated'
     })
   ]);
