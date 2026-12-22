@@ -104,12 +104,9 @@ export function createReadwiseApiScheduler(dependencies: SchedulerDependencies) 
     const scheduledGeneration = generation;
     timer = dependencies.setTimeout(() => {
       timer = null;
-      if (scheduledGeneration !== generation || !sameEligibility(eligibility, resolveEligibility(dependencies))) return;
-      void dependencies.runImport({ trigger }).then((result) => {
-        notifyImportedWorkspace(dependencies, result);
-      }).catch(() => undefined).finally(() => {
-        if (scheduledGeneration === generation) refresh(false);
-      });
+      const isCurrent = () => scheduledGeneration === generation;
+      void runScheduledImport(dependencies, { eligibility, isCurrent, refresh: () => refresh(false), trigger })
+        .catch((error) => console.error('[readwise-api] automatic schedule failed', error));
     }, delay);
   }
 
@@ -118,6 +115,26 @@ export function createReadwiseApiScheduler(dependencies: SchedulerDependencies) 
   }
 
   return { loadStatus, refresh, stop };
+}
+
+// Timers fire outside any command, so every database step here waits its turn.
+async function runScheduledImport(dependencies: SchedulerDependencies, run: {
+  eligibility: Extract<Eligibility, { status: 'ready' }>;
+  isCurrent: () => boolean;
+  refresh: () => void;
+  trigger: 'scheduled' | 'startup';
+}) {
+  const due = await runWithDatabaseConnectionOwner(() => run.isCurrent()
+    && sameEligibility(run.eligibility, resolveEligibility(dependencies)));
+  if (!due) return;
+  try {
+    notifyImportedWorkspace(dependencies, await dependencies.runImport({ trigger: run.trigger }));
+  } catch {
+    // The run records and reports its own failure.
+  }
+  await runWithDatabaseConnectionOwner(() => {
+    if (run.isCurrent()) run.refresh();
+  });
 }
 
 function notifyImportedWorkspace(dependencies: SchedulerDependencies,

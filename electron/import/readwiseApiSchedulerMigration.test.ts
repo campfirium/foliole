@@ -57,8 +57,7 @@ it('runs a reopened one-time migration at startup while the durable mode remains
   expect(dependencies.queueRun).not.toHaveBeenCalled();
   const scheduled = dependencies.setTimeout.mock.calls[0]?.[0] as (() => void) | undefined;
   scheduled?.();
-  await Promise.resolve();
-  await Promise.resolve();
+  await new Promise<void>((resolve) => setImmediate(resolve));
   expect(runImport).toHaveBeenCalledWith({ trigger: 'startup' });
 });
 

@@ -88,7 +88,7 @@ function createHarness() {
   return {
     cancelImport: dependencies.cancelImport,
     dependencies,
-    fire: async () => { callback?.(); await Promise.resolve(); await Promise.resolve(); },
+    fire: async () => { callback?.(); await new Promise<void>((resolve) => setImmediate(resolve)); },
     runImport,
     saveNextRun,
     scheduler,
