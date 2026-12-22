@@ -86,6 +86,8 @@ export const ZH_HANS_DESKTOP_NAVIGATION_TRANSLATIONS: Partial<Record<Translation
   'desktop.document.switchToSource': '切换到源码模式',
   'desktop.document.switchToLivePreview': '切换到实时预览模式',
   'desktop.document.customizeTopicMenu': '自定义菜单...',
+  'desktop.document.unsaved.message': '最近的修改还没保存，正在自动重试。',
+  'desktop.document.unsaved.retry': '立即重试',
   'desktop.splitTopic.complete': '主题已拆分。',
   'desktop.splitTopic.confirm': '拆分主题',
   'desktop.splitTopic.delimiter': '分隔符',

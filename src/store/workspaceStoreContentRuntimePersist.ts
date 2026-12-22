@@ -2,6 +2,7 @@ import type { LocalContentEdit } from '../../lib/core/sync/localContentEdit';
 import type { RuntimeNodeContentMutationDiagnostics } from '../shared/platform/workspaceRuntimeRepository';
 
 import { createNodeContentPersistQueue } from './nodeContentPersistQueue';
+import { listUnsavedContentNodeIds, markContentSaveFailed, markContentSaveSettled } from './unsavedContentStatus';
 import { acknowledgeContentEdit, captureContentEdit, subscribeContentEditAcknowledgements } from './workspaceContentEditAcknowledgements';
 import { continuePendingContentEdit, readContentEditContinuation } from './workspaceContentEditContinuation';
 import { readWorkspaceContentEditingSessionReady } from './workspaceContentEditingSession';
@@ -48,7 +49,9 @@ const contentPersistQueue = createNodeContentPersistQueue({
   persist: runNodeContentRuntimePersist,
   readContinuation: readContentEditContinuation,
   continue: continuePendingContentEdit,
-  scope: args => args.libraryScope
+  scope: args => args.libraryScope,
+  onSaveFailed: markContentSaveFailed,
+  onSaveSettled: markContentSaveSettled
 });
 
 subscribeContentEditAcknowledgements((event) => {
@@ -187,6 +190,10 @@ export function scheduleNodeContentRuntimePersist(args: Parameters<typeof runNod
 export const deferNodeContentRuntimePersist = contentPersistQueue.defer;
 export const resumeNodeContentRuntimePersist = contentPersistQueue.resume;
 export const drainPendingNodeContentRuntimePersist = contentPersistQueue.drain;
+
+export function retryUnsavedContentNow() {
+  for (const nodeId of listUnsavedContentNodeIds()) void contentPersistQueue.drain(nodeId);
+}
 
 export async function completeNodeCreateRuntimePersist(nodeId: string) {
   markNodeCreateConfirmed(nodeId);

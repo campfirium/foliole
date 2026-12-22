@@ -153,3 +153,23 @@ it('drops a failed save instead of retrying it once its library or topic is gone
   expect(persist).toHaveBeenCalledTimes(1);
   expect(queue.nodeIds()).toEqual([]);
 });
+
+it('reports failures until the content is stored or no longer wanted', async () => {
+  vi.useFakeTimers();
+  const persist = vi.fn<(body: string) => Promise<boolean>>().mockResolvedValueOnce(false).mockResolvedValue(true);
+  const onSaveFailed = vi.fn();
+  const onSaveSettled = vi.fn();
+  const queue = createNodeContentPersistQueue({ delayMs: 0, isBlocked: () => false, persist, onSaveFailed, onSaveSettled });
+  queue.schedule('topic', 'typed');
+  await vi.advanceTimersByTimeAsync(0);
+  expect(onSaveFailed.mock.calls).toEqual([['topic']]);
+  expect(onSaveSettled).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(onSaveSettled.mock.calls).toEqual([['topic']]);
+
+  persist.mockResolvedValue(false);
+  queue.schedule('topic', 'discarded');
+  await vi.advanceTimersByTimeAsync(0);
+  queue.cancel('topic');
+  expect(onSaveSettled).toHaveBeenCalledTimes(2);
+});

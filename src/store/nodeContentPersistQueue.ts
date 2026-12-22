@@ -7,6 +7,9 @@ interface PersistQueueOptions<T, C> {
   readContinuation?: (snapshot: T) => C | undefined;
   continue?: (snapshot: T, continuation: C) => void;
   scope?: (snapshot: T) => unknown;
+  onSaveFailed?: (nodeId: string) => void;
+  /** The node has no failed save left: it was stored, or there is nothing to store any more. */
+  onSaveSettled?: (nodeId: string) => void;
 }
 
 export interface NodeContentCommit {
@@ -76,6 +79,10 @@ class NodeContentPersistQueue<T, C> {
       entry.saved = accepted;
       if (accepted) entry.failed = false;
       else markFailed(entry);
+      if (!entry.discarded && this.running.get(nodeId)?.entry === entry) {
+        if (accepted) this.options.onSaveSettled?.(nodeId);
+        else this.options.onSaveFailed?.(nodeId);
+      }
       if (accepted) {
         entry.continuation.value = this.options.readContinuation?.(entry.snapshot);
         const entries = this.pending.get(nodeId);
@@ -126,6 +133,7 @@ class NodeContentPersistQueue<T, C> {
     }
     this.pending.delete(nodeId);
     this.running.delete(nodeId);
+    this.options.onSaveSettled?.(nodeId);
   };
 
   defer = (nodeId: string) => {

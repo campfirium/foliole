@@ -85,6 +85,8 @@ export const EN_DESKTOP_NAVIGATION_TRANSLATIONS = {
   'desktop.document.switchToSource': 'Switch to Source mode',
   'desktop.document.switchToLivePreview': 'Switch to Live Preview mode',
   'desktop.document.customizeTopicMenu': 'Customize menu...',
+  'desktop.document.unsaved.message': 'Your latest changes aren’t saved yet. Retrying automatically.',
+  'desktop.document.unsaved.retry': 'Retry now',
   'desktop.splitTopic.complete': 'Topic split.',
   'desktop.splitTopic.confirm': 'Split Topic',
   'desktop.splitTopic.delimiter': 'Delimiter',

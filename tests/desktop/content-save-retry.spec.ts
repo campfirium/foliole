@@ -7,7 +7,8 @@ import { expectWorkspaceShell } from './harness/settings';
 const NODE_ID = 'playwright-save-retry';
 
 async function setNodeWritesBlocked(electronApp: ElectronApplication, operation: 'INSERT' | 'UPDATE', blocked: boolean) {
-  await electronApp.evaluate(async (_, args) => {
+  // Startup reads may still hold the connection, which refuses schema changes until they finish.
+  await expect(() => electronApp.evaluate(async (_, args) => {
     const require = process.getBuiltinModule('module')!.createRequire(`${process.cwd()}/package.json`);
     const connection = require(`${process.cwd()}/dist/electron/database/connection.js`);
     await connection.runWithDatabaseConnectionOwner(() => {
@@ -17,7 +18,23 @@ async function setNodeWritesBlocked(electronApp: ElectronApplication, operation:
         ? `CREATE TEMP TRIGGER block_node_writes BEFORE ${args.operation} ON main.nodes BEGIN SELECT RAISE(ABORT, 'blocked for test'); END`
         : 'DROP TRIGGER temp.block_node_writes');
     });
-  }, { blocked, operation });
+  }, { blocked, operation })).toPass({ timeout: 10_000 });
+}
+
+async function closeWindowAndReturn(electronApp: ElectronApplication) {
+  return electronApp.evaluate(async ({ BrowserWindow, dialog }) => {
+    const original = dialog.showMessageBox;
+    const asked = Promise.withResolvers<string[] | undefined>();
+    dialog.showMessageBox = (async (_window: unknown, options: Electron.MessageBoxOptions) => {
+      asked.resolve(options.buttons);
+      return { checkboxChecked: false, response: options.cancelId ?? 0 };
+    }) as typeof dialog.showMessageBox;
+    const window = BrowserWindow.getAllWindows().find((entry) => entry.webContents.getURL().includes('index.html') || entry.isResizable())!;
+    window.close();
+    const buttons = await asked.promise;
+    dialog.showMessageBox = original;
+    return { buttonCount: buttons?.length, open: !window.isDestroyed() };
+  });
 }
 
 test('stores a failed edit on its own once the library accepts writes again', async ({ desktopSession, desktopWindow: page }) => {
@@ -38,10 +55,13 @@ test('stores a failed edit on its own once the library accepts writes again', as
   await page.keyboard.insertText('Typed while saving fails. ');
   expect(await page.evaluate(() => window.__folioleFlushPendingEditorDraftBeforeClose?.())).toBe(false);
   expect((await loadNodeDocument(page, NODE_ID))?.content).toBe('Before');
+  await expect(page.getByTestId('unsaved-content-notice')).toBeVisible({ timeout: 15_000 });
+  expect(await closeWindowAndReturn(desktopSession.electronApp)).toEqual({ buttonCount: 2, open: true });
 
   await setNodeWritesBlocked(desktopSession.electronApp, 'UPDATE', false);
   await expect.poll(async () => (await loadNodeDocument(page, NODE_ID))?.content, { timeout: 15_000 })
     .toBe('Typed while saving fails. Before');
+  await expect(page.getByTestId('unsaved-content-notice')).toBeHidden();
 });
 
 test('reopens quick capture with the typed text after a failed save', async ({ desktopSession, desktopWindow }) => {
@@ -72,7 +92,7 @@ test('reopens quick capture with the typed text after a failed save', async ({ d
   await entry.press('Enter');
 
   await expect.poll(() => electronApp.evaluate(() =>
-    (globalThis as typeof globalThis & { captureIssues?: string[] }).captureIssues)).toEqual(['importFailed']);
+    (globalThis as typeof globalThis & { captureIssues?: string[] }).captureIssues)).toEqual(['textNotSaved']);
   await expect(entry).toHaveValue('Thought typed before the save failed');
 
   await setNodeWritesBlocked(electronApp, 'INSERT', false);
