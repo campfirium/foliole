@@ -2,7 +2,7 @@
 /* global process, Buffer */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, expect, it } from 'vitest';
@@ -12,9 +12,15 @@ import { auditDatabase, compareAudits } from './database-audit.mjs';
 const roots = [];
 afterEach(() => roots.splice(0).forEach((root) => rmSync(root, { recursive: true, force: true })));
 
-function fixture() {
+function createRoot() {
+  mkdirSync('.tmp/artifacts', { recursive: true });
   const root = mkdtempSync(path.resolve('.tmp/artifacts/t284-test-'));
   roots.push(root);
+  return root;
+}
+
+function fixture() {
+  const root = createRoot();
   const dbPath = path.join(root, 'source.db');
   const db = new DatabaseSync(dbPath);
   const adapter = { pragma: (sql) => { const row = db.prepare(`PRAGMA ${sql}`).get(); return row ? Object.values(row)[0] : undefined; }, exec: (sql) => db.exec(sql), prepare: (sql) => db.prepare(sql),
@@ -106,8 +112,7 @@ it('limits table metrics for a targeted structure audit and reports skipped full
 });
 
 it('audits FTS sidecar tables and shadow storage without exposing indexed text', () => {
-  const root = mkdtempSync(path.resolve('.tmp/artifacts/t284-test-'));
-  roots.push(root);
+  const root = createRoot();
   const dbPath = path.join(root, 'index.db');
   const db = new DatabaseSync(dbPath);
   db.exec(`CREATE VIRTUAL TABLE node_search USING fts5(content, node_id UNINDEXED);

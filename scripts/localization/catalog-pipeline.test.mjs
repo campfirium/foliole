@@ -55,7 +55,9 @@ function run(root, script) {
 }
 
 it('uses the same scoped contract through AI generation and locale checking', async () => {
-  const root = await fs.realpath(await fs.mkdtemp(path.join(repoRoot, '.tmp/artifacts/localization-contract-')));
+  const artifacts = path.join(repoRoot, '.tmp/artifacts');
+  await fs.mkdir(artifacts, { recursive: true });
+  const root = await fs.realpath(await fs.mkdtemp(path.join(artifacts, 'localization-contract-')));
   try {
     const localeRoot = await prepareFixture(root);
     const target = path.join(localeRoot, 'de/core.json');

@@ -53,6 +53,7 @@ export const HOSTED_ONLY_PACKAGES = [
   ['test:release:android', 'release Android test aggregate'],
   ['test:release:android-shared', 'release Android shared-source test aggregate'],
   ['test:release:shared', 'release shared test aggregate'],
+  ['test:macos:host', 'macOS-only test aggregate'],
   ['test:quality', 'quality script test aggregate'],
   ['test:quality:core', 'quality script core bucket'],
   ['test:quality:gate', 'quality gate bucket'],

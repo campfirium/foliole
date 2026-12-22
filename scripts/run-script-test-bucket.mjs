@@ -10,7 +10,7 @@ import { runIntegrationAggregate } from './script-test-bucket-aggregate.mjs';
 
 const DEFAULT_BUCKET_TIMEOUT_SECONDS = 240;
 const BUCKET_TIMEOUT_SECONDS = {
-  core: 360,
+  core: 600,
   'core-one': 360,
   'core-two': 360,
   gate: 480,

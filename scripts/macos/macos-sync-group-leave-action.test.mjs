@@ -11,7 +11,9 @@ const roots = [];
 afterEach(() => roots.splice(0).forEach((root) => fs.rmSync(root, { force: true, recursive: true })));
 
 it('leaves only the fixed three-member group through the product command', async () => {
-  const root = fs.mkdtempSync(path.join(process.cwd(), '.tmp/artifacts/macos-leave-test-'));
+  const artifacts = path.join(process.cwd(), '.tmp/artifacts');
+  fs.mkdirSync(artifacts, { recursive: true });
+  const root = fs.mkdtempSync(path.join(artifacts, 'macos-leave-test-'));
   roots.push(root);
   const close = vi.fn();
   const leave = vi.fn(async () => ({ paired_authorizations: [], sync_group: null }));

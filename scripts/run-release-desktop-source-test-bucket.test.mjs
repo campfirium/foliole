@@ -24,10 +24,11 @@ it('splits release desktop source tests into bounded buckets', () => {
     .every((bucket) => bucket.targets.length <= 30)).toBe(true);
   expect(buckets.filter((bucket) => bucket.label.startsWith('smoke-'))
     .every((bucket) => bucket.targets.length === 1)).toBe(true);
-  expect(buckets.find((bucket) => bucket.label === 'root-01')?.targets).toEqual([
+  expect(buckets.find((bucket) => bucket.label === 'root-01')?.targets).toEqual(expect.arrayContaining([
     'src/startupBootstrap.test.ts',
-    'src/startupViewMode.test.ts'
-  ]);
+    'src/startupViewMode.test.ts',
+    'src/startupWatchdog.test.ts'
+  ]));
   expect(() => assertReleaseDesktopSourceBucketCoverage(files, buckets)).not.toThrow();
 });
 

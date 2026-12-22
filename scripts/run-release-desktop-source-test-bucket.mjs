@@ -13,31 +13,16 @@ import {
 import { readDesktopTimeoutHistory, timeoutFromSamples } from './quality/desktop-file-timeout-history.mjs';
 import { runHostedDesktopTestFile } from './quality/hosted-desktop-test-file.mjs';
 import { controlledElectronSqliteTests } from './native-sqlite-test-policy.mjs';
+import { isDesktopSourceTestPath } from './test-collection-policy.mjs';
 
-const TEST_FILE_PATTERN = /\.test\.(mjs|mts|ts|tsx)$/u;
 const CHUNK_SIZE = 30;
 export const RELEASE_DESKTOP_SOURCE_SHARDS = ['one', 'two', 'three', 'four'];
-export const RELEASE_DESKTOP_SOURCE_ROOT_TESTS = ['src/startupBootstrap.test.ts', 'src/startupViewMode.test.ts'];
-
-function toPosix(filePath) {
-  return filePath.replaceAll('\\', '/');
-}
-
-function collectTestFiles(dirPath) {
-  const files = [];
-  for (const entry of readdirSync(dirPath, { withFileTypes: true })) {
-    const entryPath = path.join(dirPath, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...collectTestFiles(entryPath));
-    } else if (TEST_FILE_PATTERN.test(entry.name)) {
-      files.push(toPosix(entryPath));
-    }
-  }
-  return files;
-}
 
 export function collectReleaseDesktopSourceTestFiles() {
-  return [...collectTestFiles('src/app'), ...collectTestFiles('src/test'), ...RELEASE_DESKTOP_SOURCE_ROOT_TESTS].sort();
+  return readdirSync('src', { recursive: true })
+    .map((entry) => `src/${entry.replaceAll('\\', '/')}`)
+    .filter(isDesktopSourceTestPath)
+    .sort();
 }
 
 function chunkFiles(label, reportLabel, files, chunkSize) {
@@ -56,11 +41,11 @@ function chunkFiles(label, reportLabel, files, chunkSize) {
 export function buildReleaseDesktopSourceBuckets(files = collectReleaseDesktopSourceTestFiles()) {
   const appFiles = files.filter((file) => file.startsWith('src/app/'));
   const smokeFiles = files.filter((file) => file.startsWith('src/test/'));
-  const rootFiles = files.filter((file) => RELEASE_DESKTOP_SOURCE_ROOT_TESTS.includes(file));
+  const rootFiles = files.filter((file) => !appFiles.includes(file) && !smokeFiles.includes(file));
   return [
     ...chunkFiles('app', 'app', appFiles, CHUNK_SIZE),
     ...chunkFiles('smoke', 'smoke', smokeFiles, 1),
-    ...chunkFiles('root', 'root', rootFiles, RELEASE_DESKTOP_SOURCE_ROOT_TESTS.length)
+    ...chunkFiles('root', 'root', rootFiles, CHUNK_SIZE)
   ];
 }
 

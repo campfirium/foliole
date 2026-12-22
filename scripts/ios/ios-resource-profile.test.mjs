@@ -13,12 +13,12 @@ import {
   iosXcodebuildResourceArgs,
   resolveIosResourceMode
 } from './ios-resource-profile.mjs';
+import { IOS_RUNTIME_CONTRACT_TESTS, IOS_RUNTIME_SQLITE_CONTRACT_TESTS } from './ios-runtime-contract-test-files.mjs';
 
 describe('iOS resource profile', () => {
   it('lists every iOS script test exactly once in the runtime contract runner', () => {
-    const source = fs.readFileSync('scripts/ios/ios-runtime-contract-tests.mjs', 'utf8');
-    const listed = [...source.matchAll(/'((?:scripts\/ios\/)[^']+\.test\.mjs)'/gu)]
-      .map((match) => match[1]);
+    const listed = [...IOS_RUNTIME_CONTRACT_TESTS, ...IOS_RUNTIME_SQLITE_CONTRACT_TESTS]
+      .filter((file) => file.startsWith('scripts/ios/'));
     const existing = fs.readdirSync('scripts/ios', { withFileTypes: true })
       .filter((entry) => entry.isFile() && entry.name.endsWith('.test.mjs'))
       .map((entry) => path.posix.join('scripts/ios', entry.name))

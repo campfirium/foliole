@@ -8,7 +8,11 @@ export default defineConfig({
   outputDir: '.tmp/playwright-results/e2e',
   fullyParallel: true,
   retries: process.env.CI ? 2 : 0,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: '.tmp/playwright-report/e2e' }]],
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: '.tmp/playwright-report/e2e' }],
+    ['./scripts/desktop/playwright-spec-run-log.mjs']
+  ],
   use: {
     baseURL,
     trace: 'on-first-retry',

@@ -5,21 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { isWindowsHostScriptTest } from './script-test-windows-host-files.mjs';
+import { isScriptTestPath, UNCOLLECTED_TESTS } from './test-collection-policy.mjs';
 
-export const SCRIPT_TEST_ROOTS = [
-  'scripts',
-  'scripts/codex',
-  'scripts/demo',
-  'scripts/diagnostics',
-  'scripts/git',
-  'scripts/lib',
-  'scripts/linux',
-  'scripts/preview',
-  'scripts/quality',
-  'scripts/sqlite',
-  'scripts/sync',
-  'scripts/terminology'
-];
 const TEST_FILE_PATTERN = /\.test\.mjs$/;
 
 const GATE_INTEGRATION_PRIMARY_BUCKETS = [
@@ -94,51 +81,16 @@ export function isLinuxOnlyScriptTest(filePath) {
   return filePath.replaceAll('\\', '/').startsWith('scripts/linux/');
 }
 
-export function isScriptTestRootPath(filePath) {
-  const normalized = filePath.replaceAll('\\', '/');
-  for (const root of SCRIPT_TEST_ROOTS) {
-    if (root === 'scripts') {
-      const relative = normalized.startsWith('scripts/') ? normalized.slice('scripts/'.length) : '';
-      if (relative && !relative.includes('/')) {
-        return true;
-      }
-      continue;
-    }
-    if (normalized === root || normalized.startsWith(`${root}/`)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 export function changedFilesNeedScriptTests(files) {
   const changed = files.map((file) => file.replaceAll('\\', '/').trim()).filter(Boolean);
-  return changed.length === 0 || changed.some(isScriptTestRootPath);
-}
-
-function collectRootTestFiles(dirPath, recursive) {
-  const files = [];
-  for (const entry of readdirSync(dirPath, { withFileTypes: true })) {
-    const entryPath = path.join(dirPath, entry.name);
-    if (entry.isDirectory()) {
-      if (recursive) {
-        files.push(...collectRootTestFiles(entryPath, true));
-      }
-      continue;
-    }
-    if (TEST_FILE_PATTERN.test(entry.name)) {
-      files.push(entryPath.replaceAll('\\', '/'));
-    }
-  }
-  return files;
+  return changed.length === 0 || changed.some(isScriptTestPath);
 }
 
 export function collectScriptTestFiles() {
-  const files = [];
-  for (const root of SCRIPT_TEST_ROOTS) {
-    files.push(...collectRootTestFiles(root, root !== 'scripts'));
-  }
-  return [...new Set(files)].sort();
+  return readdirSync('scripts', { recursive: true })
+    .map((entry) => `scripts/${entry.replaceAll('\\', '/')}`)
+    .filter((file) => TEST_FILE_PATTERN.test(file) && isScriptTestPath(file) && !UNCOLLECTED_TESTS.has(file))
+    .sort();
 }
 
 export function selectScriptTestBucketFiles(bucket, files, platform = process.platform) {

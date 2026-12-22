@@ -17,7 +17,8 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: '.tmp/playwright-report/desktop' }],
-    ['./scripts/desktop/playwright-calibration-reporter.mjs']
+    ['./scripts/desktop/playwright-calibration-reporter.mjs'],
+    ['./scripts/desktop/playwright-spec-run-log.mjs']
   ],
   retries: process.env.CI ? 1 : 0,
   testDir: './tests/desktop',

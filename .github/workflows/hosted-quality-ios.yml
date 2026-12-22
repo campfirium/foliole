@@ -73,8 +73,7 @@ jobs:
       - name: Restore the content-addressed SQLCipher Apple build
         uses: actions/cache@v4
         with:
-          # mobile-sqlcipher.mjs keys its own output by pins, build scripts and folder-backup sources;
-          # this key hashes the same inputs plus the Xcode in use, so any change still rebuilds from pinned sources.
+          # Same inputs as mobile-sqlcipher.mjs's own key plus the Xcode in use, so any change still rebuilds.
           path: |
             .cache/mobile-sqlcipher/*/*/downloads/core.tar.gz
             .cache/mobile-sqlcipher/*/*/amalgamation/sqlite3.c
@@ -90,6 +89,8 @@ jobs:
         run: node scripts/build/mobile-sqlcipher.mjs ios
       - name: Run iOS contract quality
         run: npm run quality:ios:contract
+      - name: Run macOS-only tests that other hosts skip
+        run: JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home)}" npm run test:macos:host
       - name: Upload iOS contract logs
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -151,8 +152,7 @@ jobs:
       - name: Restore the content-addressed SQLCipher Apple build
         uses: actions/cache@v4
         with:
-          # mobile-sqlcipher.mjs keys its own output by pins, build scripts and folder-backup sources;
-          # this key hashes the same inputs plus the Xcode in use, so any change still rebuilds from pinned sources.
+          # Same inputs as mobile-sqlcipher.mjs's own key plus the Xcode in use, so any change still rebuilds.
           path: |
             .cache/mobile-sqlcipher/*/*/downloads/core.tar.gz
             .cache/mobile-sqlcipher/*/*/amalgamation/sqlite3.c
