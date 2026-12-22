@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 import type { EditorAdapter } from '../features/editor/adapters/EditorAdapter';
 
+import { subscribeCompanionEditorDisplayMode } from './companionEditorDisplayMode';
 import { useCompanionArticleScrollPosition } from './useCompanionArticleScrollPosition';
 
 /** Fraction of the reading surface height whose text line anchors the position across the toggle. */
@@ -113,6 +114,16 @@ export function useCompanionEditToggleScrollAnchor(surfaceRef: RefObject<HTMLEle
   }, [stop, surfaceRef]);
 
   return { capture, onEditorReady };
+}
+
+/**
+ * Switching between source and live preview while editing rebuilds the editor too. The caret and focus are left
+ * alone, so a closed keyboard stays closed.
+ */
+export function useCompanionDisplayModeScrollAnchor(editing: boolean, capture: () => void) {
+  const captureRef = useRef(capture);
+  captureRef.current = capture;
+  useEffect(() => editing ? subscribeCompanionEditorDisplayMode(() => captureRef.current()) : undefined, [editing]);
 }
 
 export type CompanionEditToggleScrollAnchor = ReturnType<typeof useCompanionEditToggleScrollAnchor>;

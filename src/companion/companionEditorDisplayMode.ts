@@ -40,7 +40,8 @@ export function toggleCompanionEditorDisplayMode() {
   setCompanionEditorDisplayMode(getCompanionEditorDisplayMode() === 'source' ? 'preview' : 'source');
 }
 
-function subscribe(listener: () => void) {
+/** Listeners run before React rebuilds the editor, while the previous layout is still on screen. */
+export function subscribeCompanionEditorDisplayMode(listener: () => void) {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -48,7 +49,7 @@ function subscribe(listener: () => void) {
 }
 
 export function useCompanionEditorDisplayMode(): EditorDisplayMode {
-  return useSyncExternalStore(subscribe, getCompanionEditorDisplayMode, getCompanionEditorDisplayMode);
+  return useSyncExternalStore(subscribeCompanionEditorDisplayMode, getCompanionEditorDisplayMode, getCompanionEditorDisplayMode);
 }
 
 export function resetCompanionEditorDisplayModeForTest() {

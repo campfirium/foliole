@@ -20,7 +20,7 @@ import { getDefaultSelectionClientPoint, resolveExistingHighlightToolbarState } 
 import { CompanionTablePreviewSelectionHost } from './CompanionTablePreviewSelectionHost';
 import { useCompanionCollapsedReviewActions } from './useCompanionCollapsedReviewActions';
 import { useCompanionContentEditingActions } from './useCompanionContentEditingActions';
-import { useCompanionAnchoredEditorReady, useCompanionArticleEditScroll, type CompanionEditToggleScrollAnchor } from './useCompanionEditToggleScrollAnchor';
+import { useCompanionAnchoredEditorReady, useCompanionArticleEditScroll, useCompanionDisplayModeScrollAnchor, type CompanionEditToggleScrollAnchor } from './useCompanionEditToggleScrollAnchor';
 import { useCompanionItemEditViewport } from './useCompanionItemEditViewport';
 import { useCompanionNodeTextAlternative } from './useCompanionNodeTextAlternative';
 import { useCompanionPagedScroll } from './useCompanionPagedScroll';
@@ -55,9 +55,12 @@ function useImmersiveReadableArticleModel(props: ImmersiveReadableArticleProps, 
     snapshot
   });
   useCompanionSceneSelection(props.answer != null, reading.isContentEditing, toolbar);
+  // An answered review item edits in its own viewport, which starts from the top.
+  const captureScrollAnchor = (next: boolean) => { if (props.isReviewItem !== true || props.answer == null) scrollAnchor.capture(toolbar.editorRef.current, next); };
+  useCompanionDisplayModeScrollAnchor(reading.isContentEditing, () => captureScrollAnchor(false));
   const { cancelContentEditing, toggleContentEditing } = useCompanionContentEditingActions({
-    activity: props.activity, // An answered review item edits in its own viewport, which starts from the top.
-    captureScrollAnchor: next => { if (props.isReviewItem !== true || props.answer == null) scrollAnchor.capture(toolbar.editorRef.current, next); },
+    activity: props.activity,
+    captureScrollAnchor,
     editing: reading.isContentEditing,
     enter: reading.enterContentEditing,
     exit: reading.exitContentEditing,

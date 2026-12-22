@@ -8,6 +8,7 @@ import { EMPTY_EDITOR_TEXT_ANCHOR_DECORATIONS, type EditorAdapter, type EditorTe
 import type { EditorDisplayMode } from '../model/editorDisplayMode';
 import type { EditorNodeLinkPreviewRequest } from '../model/nodeLinkPreview';
 
+import { rememberEditorRemountPosition, restoreEditorRemountPosition } from './editorRemountPosition';
 import { createMarkdownEditorAdapter } from './markdownEditorAdapterFactory';
 import { useTextAnchorPresentationSync } from './markdownEditorTextAnchorSync';
 import type { MarkdownEditorProps } from './markdownEditorTypes';
@@ -156,9 +157,11 @@ function useEditorAdapterLifecycle(args: {
     if (debugId) {
       registerDebugEditorAdapter(debugId, adapter);
     }
+    restoreEditorRemountPosition(adapter, { debugId, nodeId: inputs.nodeIdRef.current });
     inputs.onReadyRef.current?.(adapter);
 
     return () => {
+      rememberEditorRemountPosition(adapter, host, { debugId, nodeId: inputs.nodeIdRef.current });
       inputs.onReadyRef.current?.(null);
       if (debugId) {
         clearDebugEditorAdapter(debugId);

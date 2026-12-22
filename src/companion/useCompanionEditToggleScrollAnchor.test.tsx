@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EditorAdapter } from '../features/editor/adapters/EditorAdapter';
 
-import { EDIT_TOGGLE_ANCHOR_RATIO, useCompanionEditToggleScrollAnchor } from './useCompanionEditToggleScrollAnchor';
+import { resetCompanionEditorDisplayModeForTest, toggleCompanionEditorDisplayMode } from './companionEditorDisplayMode';
+import { EDIT_TOGGLE_ANCHOR_RATIO, useCompanionDisplayModeScrollAnchor, useCompanionEditToggleScrollAnchor } from './useCompanionEditToggleScrollAnchor';
 
 const SURFACE_TOP = 40;
 const SURFACE_HEIGHT = 800;
@@ -199,5 +200,42 @@ describe('useCompanionEditToggleScrollAnchor release', () => {
     });
 
     expect(surface.scrollTop).toBe(0);
+  });
+});
+
+describe('useCompanionDisplayModeScrollAnchor', () => {
+  useFakeFrames();
+  afterEach(() => {
+    window.localStorage.clear();
+    resetCompanionEditorDisplayModeForTest();
+  });
+
+  function switchMode(editing: boolean) {
+    const surface = createSurface(2130);
+    const before = createEditor(surface, 56);
+    const { result } = renderHook(() => {
+      const anchor = useCompanionEditToggleScrollAnchor({ current: surface });
+      useCompanionDisplayModeScrollAnchor(editing, () => anchor.capture(before, false));
+      return anchor;
+    });
+    act(() => { toggleCompanionEditorDisplayMode(); });
+    surface.scrollTop = 0;
+    const after = createEditor(surface, 56);
+    act(() => {
+      result.current.onEditorReady(after);
+      flushFrames(5);
+    });
+    return { after, surface };
+  }
+
+  it('keeps the line when switching between source and live preview, without opening the keyboard', () => {
+    const { after, surface } = switchMode(true);
+    expect(surface.scrollTop).toBe(2130);
+    expect(after.focus).not.toHaveBeenCalled();
+    expect(after.setSelection).not.toHaveBeenCalled();
+  });
+
+  it('ignores the mode while reading, which always renders live preview', () => {
+    expect(switchMode(false).surface.scrollTop).toBe(0);
   });
 });
