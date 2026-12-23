@@ -58,6 +58,21 @@ it('keeps the actions once the end of the article has been reached', async () =>
   await act(async () => undefined);
 });
 
+it('keeps the actions steady at the end when the page was turned from outside the surface', async () => {
+  const { scrollTo, collapsed } = mount();
+  scrollTo(3000);
+  expect(collapsed()).toBe(true);
+  fireEvent.pointerDown(document.body);
+  // Within reach of the end only while the collapsed bar leaves the surface taller.
+  scrollTo(7000);
+  expect(collapsed()).toBe(true);
+  scrollTo(7060);
+  expect(collapsed()).toBe(false);
+  scrollTo(7030);
+  expect(collapsed()).toBe(false);
+  await act(async () => undefined);
+});
+
 it('does not keep the actions for an end that was only seen while the article was still laying out', async () => {
   const { surface, scrollTo, collapsed } = mount();
   const article = surface.querySelector<HTMLElement>('[data-companion-article-document]')!;

@@ -53,6 +53,16 @@ section[data-reading-body='floating'].companion-review-surface::after {
   height: 4rem;
   flex-shrink: 0;
 }
+/* The custom Later line sits above the bar, so the last lines need room to scroll clear of it. */
+section[data-reading-body]:has(> .companion-review-footer [role='status'])::after {
+  content: '';
+  display: block;
+  height: 3.5rem;
+  flex-shrink: 0;
+}
+section[data-reading-body='floating']:has(> .companion-review-footer [role='status'])::after {
+  height: 7.5rem;
+}
 /* Outer scrolling must include the document's natural height before the end runway. */
 [data-reading-body='floating'] [data-companion-article-document] > div,
 [data-reading-end-action] [data-companion-article-document] > div,

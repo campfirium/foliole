@@ -29,6 +29,7 @@ export function useCompanionCollapsedReviewActions(surfaceRef: RefObject<HTMLEle
     if (!enabled || !surface) return;
     // A restored position can meet a half laid out article whose end looks visible. Only a reader's own
     // input may keep the actions for the rest of the article.
+    // Flow's page turn edges lie outside the surface, so input is read from the document.
     let moved = false;
     const markMoved = () => { moved = true; };
     const measure = () => {
@@ -39,21 +40,22 @@ export function useCompanionCollapsedReviewActions(surfaceRef: RefObject<HTMLEle
         const from = previous.deep ? RESTORE_BELOW_VIEWPORTS : COLLAPSE_FROM_VIEWPORTS;
         const deep = surface.scrollTop >= screen * from;
         const article = surface.querySelector<HTMLElement>('[data-companion-article-document]');
-        const atEnd = deep && isFlowArticleEndVisible(article, args.nodeId);
+        // Judged by the same height either way, or showing the actions would hide the end and fold them again.
+        const atEnd = deep && isFlowArticleEndVisible(article, args.nodeId, screen);
         const ended = previous.ended || moved && atEnd;
         return deep === previous.deep && atEnd === previous.atEnd && ended === previous.ended
           ? previous : { deep, atEnd, ended };
       });
     };
     const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
-    inputs.forEach(type => surface.addEventListener(type, markMoved, { capture: true, passive: true }));
+    inputs.forEach(type => document.addEventListener(type, markMoved, { capture: true, passive: true }));
     surface.addEventListener('scroll', measure);
     const article = surface.querySelector<HTMLElement>('[data-companion-article-document]');
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     if (article) resize?.observe(article);
     measure();
     return () => {
-      inputs.forEach(type => surface.removeEventListener(type, markMoved, { capture: true }));
+      inputs.forEach(type => document.removeEventListener(type, markMoved, { capture: true }));
       surface.removeEventListener('scroll', measure);
       resize?.disconnect();
     };

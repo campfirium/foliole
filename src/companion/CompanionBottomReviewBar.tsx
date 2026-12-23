@@ -92,13 +92,13 @@ function renderProgress(props: { itemKind: string; progressCounts?: ReviewToolba
   return label ? <CompanionFlowProgress counts={props.progressCounts} /> : null;
 }
 
-export function isFlowArticleEndVisible(actions: HTMLElement | null, nodeId: string | null) {
+export function isFlowArticleEndVisible(actions: HTMLElement | null, nodeId: string | null, screenHeight?: number) {
   const surface = actions?.closest<HTMLElement>('[data-companion-reading-surface]');
   const article = surface?.querySelector<HTMLElement>('[data-companion-article-document]');
   if (!surface?.clientHeight || !article?.scrollHeight || article.dataset.nodeId !== nodeId) return false;
   const viewportTop = surface.getBoundingClientRect().top + surface.clientTop;
   return isReadActionAdvanceReadyFromMetrics({
-    clientHeight: surface.clientHeight,
+    clientHeight: screenHeight ?? surface.clientHeight,
     scrollTop: 0,
     // In Flow the editor can overflow the article box and scroll on the outer surface.
     scrollHeight: article.getBoundingClientRect().top + article.clientTop + article.scrollHeight - viewportTop

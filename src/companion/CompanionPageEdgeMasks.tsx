@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
+import { releaseMovedCompanionPageLine, restoreCompanionPageLine } from './companionHeldPageLine';
 import { companionPageViewport, findCompanionCutLine } from './companionPagedLines';
 
 const SETTLE_MS = 150;
@@ -44,18 +45,23 @@ export function CompanionPageEdgeMasks(props: { surfaceRef: RefObject<HTMLElemen
     const schedule = () => {
       if (frame === null) frame = requestAnimationFrame(cover);
       clearTimeout(settle);
-      settle = setTimeout(() => { alignTopLine(surface); cover(); }, SETTLE_MS);
+      settle = setTimeout(() => { restoreCompanionPageLine(surface); alignTopLine(surface); cover(); }, SETTLE_MS);
     };
-    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      // Before the frame is painted, so an e-ink screen never draws the page twice.
+      restoreCompanionPageLine(surface);
+      schedule();
+    });
     resized?.observe(surface);
     Array.from(surface.children).forEach(child => resized?.observe(child));
-    surface.addEventListener('scroll', schedule);
+    const scrolled = () => { releaseMovedCompanionPageLine(surface); schedule(); };
+    surface.addEventListener('scroll', scrolled);
     schedule();
     return () => {
       if (frame !== null) cancelAnimationFrame(frame);
       clearTimeout(settle);
       resized?.disconnect();
-      surface.removeEventListener('scroll', schedule);
+      surface.removeEventListener('scroll', scrolled);
     };
   }, [enabled, surfaceRef]);
   if (!enabled) return null;

@@ -1,5 +1,6 @@
 import type { MouseEvent, PointerEvent } from 'react';
 
+import { holdCompanionPageLine } from './companionHeldPageLine';
 import { companionPageViewport, findCompanionCutLine } from './companionPagedLines';
 import { loadCompanionPageTapLayout, loadCompanionReadingMode } from './companionReadingMode';
 import { isCompanionArticleInteractiveTarget } from './companionSelectionToolbarDom';
@@ -25,7 +26,10 @@ export function turnCompanionReadingPage(surface: HTMLElement, direction: number
   const from = surface.scrollTop;
   surface.scrollTop = Math.min(limit, Math.max(0, from + aligned - page.top));
   // Scroll positions can be fractional, so less than a pixel counts as not having moved.
-  if (Math.abs(surface.scrollTop - from) >= 1) return;
+  if (Math.abs(surface.scrollTop - from) >= 1) {
+    holdCompanionPageLine(surface);
+    return;
+  }
   surface.dispatchEvent(new CustomEvent<CompanionPageEdge>(COMPANION_PAGE_EDGE_EVENT, { detail: direction > 0 ? 'end' : 'start' }));
 }
 

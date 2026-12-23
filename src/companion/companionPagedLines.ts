@@ -45,11 +45,19 @@ export function findCompanionCutLine(surface: HTMLElement, y: number): Companion
   return { top: Math.min(...found.map(box => box.top)), bottom: Math.max(...found.map(box => box.bottom)) };
 }
 
+/** Where a visible review bar starts, including the status line it carries above itself. */
+function reviewBarTop(surface: HTMLElement) {
+  const bar = surface.querySelector('.companion-review-footer');
+  const rects = bar ? [bar, ...bar.querySelectorAll('[role="status"]')].map(part => part.getBoundingClientRect()) : [];
+  return Math.min(Infinity, ...rects.filter(rect => rect.height > 0).map(rect => rect.top));
+}
+
+/** The part of the surface a page of text may use. Text behind the review bar has not been read yet. */
 export function companionPageViewport(surface: HTMLElement) {
   const style = getComputedStyle(surface);
-  const paddingTop = parseFloat(style.paddingTop) || 0;
   const rect = surface.getBoundingClientRect();
-  const height = surface.clientHeight - paddingTop - (parseFloat(style.paddingBottom) || 0);
-  const top = rect.top + paddingTop;
+  const top = rect.top + (parseFloat(style.paddingTop) || 0);
+  const end = Math.min(rect.top + surface.clientHeight, reviewBarTop(surface));
+  const height = end - (parseFloat(style.paddingBottom) || 0) - top;
   return { rect, top, bottom: top + height, height };
 }
