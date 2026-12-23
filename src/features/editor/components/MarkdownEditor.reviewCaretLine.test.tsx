@@ -10,6 +10,7 @@ vi.mock('../adapters/CodeMirrorEditorAdapter', () => ({
     constructor() {}
     destroy() {}
     getContent() { return ''; }
+    getScrollTop() { return 0; }
     getScrollMetrics() { return { clientHeight: 0, scrollHeight: 0, scrollTop: 0 }; }
     onContentChange() { return () => undefined; }
     onScroll() { return () => undefined; }

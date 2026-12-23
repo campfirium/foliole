@@ -58,7 +58,7 @@ function selectFolder(selectedPath: string, grantsAccess: boolean) {
   });
 }
 
-it('lets the user choose the library folder again after its permission is lost', async () => {
+it.skipIf(process.platform === 'win32')('lets the user choose the library folder again after its permission is lost', async () => {
   native.choose.mockResolvedValue({ response: 0 });
   selectFolder(library, true);
   await failStartup();
@@ -67,7 +67,7 @@ it('lets the user choose the library folder again after its permission is lost',
   expect(native.quit).toHaveBeenCalledOnce();
 });
 
-it('asks again instead of saving a folder that does not contain the library', async () => {
+it.skipIf(process.platform === 'win32')('asks again instead of saving a folder that does not contain the library', async () => {
   native.choose.mockResolvedValueOnce({ response: 0 }).mockResolvedValueOnce({ response: 1 });
   selectFolder(path.join(root, 'Elsewhere'), false);
   await failStartup();

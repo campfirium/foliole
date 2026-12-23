@@ -16,8 +16,12 @@ export class DatabaseIntegrityError extends Error {
 
 /** The library file itself cannot be read. Startup stops here and never puts an empty library in its place. */
 export class LibraryFileDamagedError extends Error {
-  constructor(readonly databasePath: string, cause: unknown) {
+  // No parameter property: Node runs this file directly in strip-only mode for the maintenance scripts.
+  readonly databasePath: string;
+
+  constructor(databasePath: string, cause: unknown) {
     super(`The library file is damaged: ${databasePath}`, { cause });
+    this.databasePath = databasePath;
     this.name = 'LibraryFileDamagedError';
   }
 }

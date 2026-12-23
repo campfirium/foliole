@@ -188,7 +188,8 @@ it.each(['remote_mirror', 'unavailable'] as const)('keeps %s sources out of atta
   expect(fetch).not.toHaveBeenCalled();
 });
 
-it('reads a network document image only for a registered folder or a file the user opened', async () => {
+// The test reaches a local file through a doubled leading separator, which only resolves on a POSIX host.
+it.skipIf(process.platform === 'win32')('reads a network document image only for a registered folder or a file the user opened', async () => {
   const root = await createTempRoot();
   await writeFile(path.join(root, 'cover.png'), 'png');
   // Two leading separators mark a network path on Windows; on this host the same path still reaches the file.

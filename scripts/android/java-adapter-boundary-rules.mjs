@@ -106,6 +106,7 @@ export const CLASSIFICATIONS = {
       'FolioleReminderSnoozeActivity.java',
       'FolioleRemoteImageFiles.java',
       'FolioleAttachmentMaintenanceFiles.java',
+      'FolioleAttachmentPartialFiles.java',
       'FolioleAttachmentBlockFiles.java',
       'FolioleAttachmentReceiveFile.java',
       'FolioleBackupRestoreArchiveLayout.java',

@@ -11,6 +11,7 @@ const SQLITE_TOUCH_ALLOWED = new Set([
   'src/shared/platform/companionSyncReviewLogApply.ts',
   'src/shared/platform/companionSyncStateObjects.ts',
   'src/shared/platform/companionSyncNodeVersions.ts',
+  'src/shared/platform/companion/backupRestore/companionLibrarySetAsideRuntimeRepository.ts',
   'src/shared/platform/companion/runtime/capacitorCompanionDatabaseOwner.ts',
   'src/shared/platform/companion/runtime/companionDatabaseManager.ts',
   'src/shared/platform/companion/runtime/companionRequestSyncSnapshot.ts',

@@ -51,7 +51,8 @@ const config = {
     '@capacitor/core',
     '@lezer/common',
     '@lezer/highlight',
-    'prettier'
+    'prettier',
+    'rolldown'
   ]
 };
 

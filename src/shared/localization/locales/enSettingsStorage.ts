@@ -1,12 +1,14 @@
 import { EN_BACKUP_RESTORE_SYNC_TRANSLATIONS } from './enBackupRestoreSync';
 import { EN_SETTINGS_ATTACHMENTS_TRANSLATIONS } from './enSettingsAttachments';
 import { EN_BACKUP_EXTRA_STATUS_TRANSLATIONS } from './enSettingsBackupExtraStatus';
+import { EN_BACKUP_RESTORE_SUCCESS_TRANSLATIONS } from './enSettingsBackupRestoreSuccess';
 import { EN_SETTINGS_WEB_PAGE_RULE_TRANSLATIONS } from './enSettingsWebPageRules';
 
 export const EN_SETTINGS_STORAGE_TRANSLATIONS = {
   ...EN_BACKUP_RESTORE_SYNC_TRANSLATIONS,
   ...EN_SETTINGS_ATTACHMENTS_TRANSLATIONS,
   ...EN_BACKUP_EXTRA_STATUS_TRANSLATIONS,
+  ...EN_BACKUP_RESTORE_SUCCESS_TRANSLATIONS,
   ...EN_SETTINGS_WEB_PAGE_RULE_TRANSLATIONS,
 
   'settings.category.library.label': 'Storage',
@@ -244,14 +246,6 @@ export const EN_SETTINGS_STORAGE_TRANSLATIONS = {
   'settings.backups.restore.failure.title': 'Backup not restored',
   'settings.backups.restore.failure.newerVersion': 'This backup was created with a newer version of Foliole. Update Foliole and try again.',
   'settings.backups.restore.failure.pendingChanges': 'Backup restore did not start because recent changes could not be saved.',
-  'settings.backups.restore.success.title': 'Backup restored',
-  'settings.backups.restore.success.description': 'The backup {fileName} has been restored.',
-  'settings.backups.restore.success.done': 'Done',
-  'settings.backups.restore.success.otherComputer': 'This backup was created on another computer. Backups do not include attachment files. Copy the contents of the Attachments folder from that computer to this one.',
-  'settings.backups.restore.success.emptyAttachments': 'The Attachments folder is empty. Backups do not include attachment files, so these files need to be restored separately.',
-  'settings.backups.restore.success.openAttachments': 'Open Attachments Folder',
-  'settings.backups.list.collapse': 'Collapse',
-  'settings.backups.list.showAll': 'View all backups',
   'settings.backups.kind.manual': 'Manual backup',
   'settings.backups.kind.auto': 'Auto backup',
   'settings.backups.kind.autoWithFrequency': 'Auto backup · {frequency}',

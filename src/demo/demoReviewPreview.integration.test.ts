@@ -10,8 +10,10 @@ import { createInitialWorkspaceState, useWorkspaceStore as store, WORKSPACE_STOR
 import { DEMO_DIVE_NODE_ID } from './demoDive';
 import { installDemoWorkspaceSnapshot } from './demoWorkspaceSnapshot';
 
-const now = '2026-06-17T00:10:00.000Z';
-const nextDay = '2026-06-18T12:10:00.000Z';
+// Local midday keeps the test on the same review day in every time zone.
+const now = new Date(2026, 5, 17, 12, 10).toISOString();
+const laterToday = new Date(2026, 5, 17, 12, 20).toISOString();
+const nextDay = new Date(2026, 5, 18, 12, 10).toISOString();
 const reset = () => { installWorkspaceBrowserCommit(null); installBrowserDailyFlowRuntime(null); };
 beforeEach(async () => {
   reset();
@@ -65,7 +67,7 @@ it('shows a formula Item', async () => {
 it('shows an Item again after it was already graded today', async () => {
   const id = await createFutureItem();
   await expectShownAndGraded(id, now);
-  await expectShownAndGraded(id, '2026-06-17T00:20:00.000Z');
+  await expectShownAndGraded(id, laterToday);
 });
 
 it('interrupts a running Flow and returns to the same place', async () => {

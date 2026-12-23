@@ -56,8 +56,10 @@ const {
     maximize: vi.fn(),
     minimize: vi.fn(),
     webContents: {
-      executeJavaScript: vi.fn().mockResolvedValue(false),
+      executeJavaScript: vi.fn().mockResolvedValue(true),
+      isCrashed: vi.fn(() => false),
       isDestroyed: vi.fn(() => false),
+      isLoadingMainFrame: vi.fn(() => false),
       send: vi.fn(),
       toggleDevTools: vi.fn()
     },
