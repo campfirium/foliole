@@ -183,7 +183,7 @@ it('uses the saved reading interval and growth on consecutive real Read actions 
   expect(second).toEqual({ interval_duration_ms: 6 * 86_400_000, repetition_count: 2, next_at: '2026-11-11T08:00:00.000Z' });
 });
 
-it('keeps Later automatic by default and shows the saved delay before a single touch', async () => {
+it('keeps Later automatic by default and keeps a custom delay out of the review bar', async () => {
   const postpone = vi.fn();
   render(<>
     <CompanionLearningSettingsContent />
@@ -201,13 +201,12 @@ it('keeps Later automatic by default and shows the saved delay before a single t
   fireEvent.submit(input.closest('form')!);
   expect(screen.getByRole('dialog')).toBeInTheDocument();
   await changeLearningSetting(field, '1');
-  expect(screen.getByText('Later · You have read part of it and want to continue in 1 day (custom).')).toBeVisible();
   for (const days of ['2', '3', '17']) await changeLearningSetting(field, days);
-  expect(screen.getByText('Later · You have read part of it and want to continue in 17 days (custom).')).toBeVisible();
+  expect((await loadCompanionReviewSettings()).readingLaterDays).toBe(17);
+  expect(screen.queryByText(/want to continue in/)).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /^Later$/ }));
   expect(postpone).toHaveBeenCalledTimes(1);
   await changeLearningSetting(field, '0');
   expect(screen.getByRole('button', { name: /^Later$/ })).toBeInTheDocument();
-  expect(screen.queryByText('Later · You have read part of it and want to continue in 17 days (custom).')).not.toBeInTheDocument();
   expect((await loadCompanionReviewSettings()).readingLaterDays).toBe(0);
 });

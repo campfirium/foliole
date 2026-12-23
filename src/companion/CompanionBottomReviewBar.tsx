@@ -7,7 +7,6 @@ import type { ReviewSessionMode } from '../features/review/model/reviewSessionMo
 import { formatReviewProgressLabel, type ReviewToolbarProgressCounts } from '../features/review/model/reviewToolbarProgressLabel';
 import { FsrsRevealAction, ReadingReviewActions, ReviewGradeActions } from '../shared/ui';
 import type { ReviewActionButtonPresentation } from '../shared/ui/reviewActionPresentation';
-import { useFixedLaterHint } from '../shared/ui/useFixedLaterHint';
 
 import type { BottomBarGrade } from './CompanionFloatingBars';
 import { CompanionFlowProgress } from './CompanionFlowProgress';
@@ -41,8 +40,6 @@ export function CompanionBottomReviewBar(props: {
   visible: boolean;
 }) {
   const actionsRef = useRef<HTMLDivElement>(null);
-  const fixedLaterHint = useFixedLaterHint();
-  const laterStatus = props.itemKind === 'reading' && fixedLaterHint ? `Later · ${fixedLaterHint.detail}` : null;
   if (!props.visible) {
     return null;
   }
@@ -54,7 +51,7 @@ export function CompanionBottomReviewBar(props: {
       reviewCardKey={props.reviewCardKey}
       reviewItemKind={props.itemKind}
       progress={renderProgress(props)}
-      statusLabel={props.statusLabel ?? laterStatus}
+      statusLabel={props.statusLabel ?? null}
       primary={
         props.itemKind === 'reading' ? (
           <ReadingReviewActions
