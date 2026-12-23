@@ -1,14 +1,16 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import { useLocalization, useTranslation } from '../shared/localization/LocalizationProvider';
 import { resolveCompanionBrowseSnapshot } from '../shared/platform/companion/browse/companionBrowseSnapshot';
+import { resolveCompanionDirectoryCounts, type CompanionMaterialCount } from '../shared/platform/companion/browse/companionDirectoryCounts';
 import { applyCompanionRecentTopicFocus } from '../shared/platform/companion/browse/companionTopicFocus';
 import type { CompanionRecentArticle } from '../shared/platform/companionReadableArticle';
 import { useDismissedTopicVisibility } from '../shared/platform/runtime/useDismissedTopicVisibility';
 import { AppEmptyState } from '../shared/ui';
 
 import { CompanionListViewport } from './CompanionListViewport';
+import { CompanionMaterialCounts, hasMaterialCounts } from './CompanionMaterialCounts';
 import { CompanionTopicListMenu, useTopicListMenuWorkspace } from './CompanionTopicListMenu';
 import { useCompanionFolderMenuGesture } from './useCompanionFolderMenuGesture';
 
@@ -93,6 +95,7 @@ export function RecentArticleRow(props: {
   checked?: boolean | undefined;
   article: CompanionRecentArticle;
   currentArticleId: string | null;
+  materialCounts?: CompanionMaterialCount | undefined;
   onSelectArticle(nodeId: string): void;
   testId?: string;
 }) {
@@ -100,6 +103,8 @@ export function RecentArticleRow(props: {
   const { lineCount, ref: titleRef } = useMeasuredTitleLineCount(props.article.title);
   const previewLineClamp = resolveRecentArticlePreviewLineClamp(lineCount, Boolean(props.article.preview));
   const meta = [props.article.folderLabel, formatCompanionTopicDate(props.article.updatedAt, locale)].filter(Boolean).join(' · ');
+  const countsId = useId();
+  const counts = hasMaterialCounts(props.materialCounts) ? props.materialCounts : null;
   const open = () => props.onSelectArticle(props.article.nodeId);
   const status = renderBodyStatus(props.article.bodyStatus, t);
   const menuWorkspace = useTopicListMenuWorkspace(props.hideMenu ? undefined : props.article.nodeId, props.directDiveId);
@@ -109,11 +114,18 @@ export function RecentArticleRow(props: {
     <div className={`companion-topic-row ${props.first ? 'companion-topic-row-first' : ''}`}>
       <button aria-label={t(props.hideMenu ? 'companion.batch.selectRow' : 'desktop.nodeBrowse.openTopic', { title: props.article.title })}
         {...gesture} aria-keyshortcuts={menuWorkspace ? 'Shift+F10' : undefined}
+        aria-describedby={counts ? countsId : undefined}
         aria-pressed={props.checked} className="companion-topic-open select-none [-webkit-touch-callout:none]" data-testid={props.testId} onClick={open} type="button">
         <h2 ref={titleRef} className="companion-topic-title line-clamp-2 break-words [overflow-wrap:anywhere]">{props.article.title}</h2>
         <RecentArticlePreview lineClamp={previewLineClamp} preview={props.article.preview} />
         {status ? <p className="companion-topic-preview">{status}</p> : null}
-        <p className="companion-topic-meta truncate">{meta}</p>
+        <p className="companion-topic-meta flex items-center">
+          <span className="min-w-0 truncate">{meta}</span>
+          {counts && <>
+            {meta && <span aria-hidden="true" className="shrink-0 whitespace-pre"> · </span>}
+            <CompanionMaterialCounts counts={counts} id={countsId} />
+          </>}
+        </p>
       </button>
       {menuWorkspace && <CompanionTopicListMenu rowMenu={{ open: menuOpen, onOpenChange: setMenuOpen }}
         nodeId={props.article.nodeId} title={props.article.title} directDiveId={props.directDiveId} />}
@@ -153,7 +165,8 @@ export function RecentArticleList(props: {
       <CompanionListViewport viewKey="recent" items={articles}
         getItemKey={(article) => article.nodeId} estimateSize={() => 124}
         renderItem={(article) => <RecentArticleRow first={article === articles[0]} article={article}
-          currentArticleId={props.currentArticleId} onSelectArticle={props.onSelectArticle} />} />
+          currentArticleId={props.currentArticleId} onSelectArticle={props.onSelectArticle}
+          materialCounts={snapshot ? resolveCompanionDirectoryCounts(snapshot).countMaterial(article.nodeId) : undefined} />} />
     </section>
   );
 }

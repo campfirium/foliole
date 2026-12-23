@@ -92,6 +92,18 @@ html, body, #root, #root * { scrollbar-width: none; }
   font-weight: 400;
   color: var(--companion-list-meta);
 }
+.companion-material-counts {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+.companion-material-counts [data-node-icon] {
+  width: 12px;
+  height: 12px;
+  margin-right: 3px;
+  color: inherit;
+}
 .companion-topic-more {
   position: absolute;
   right: -12px;

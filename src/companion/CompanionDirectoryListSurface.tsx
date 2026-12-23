@@ -8,6 +8,7 @@ import {
   resolveNodeDisplayTitle,
   resolveSystemEntryDisplayName
 } from '../shared/localization/systemEntryNames';
+import { resolveCompanionDirectoryCounts } from '../shared/platform/companion/browse/companionDirectoryCounts';
 import { AppEmptyState } from '../shared/ui';
 
 import { CompanionDirectoryBatchControls, useCompanionDirectoryBatchSelection, type CompanionListBatchMode } from './CompanionDirectoryBatchSelection';
@@ -204,6 +205,7 @@ function DirectoryTopicRow(props: DirectoryRowProps & { title: string }) {
       ...('bodyStatus' in props.item && props.item.bodyStatus ? { bodyStatus: props.item.bodyStatus } : {})
     }}
     currentArticleId={null}
+    materialCounts={node && props.snapshot ? resolveCompanionDirectoryCounts(props.snapshot).countMaterial(node.id) : undefined}
     hideMenu={props.selecting}
     checked={props.checked}
     onSelectArticle={() => props.onSelectItem(props.item)}

@@ -103,3 +103,28 @@ it('counts external descendants once per entries input without crossing folder o
   expect(pathRead).toHaveBeenCalledTimes(initialReads);
   expect(countCompanionExternalDirectoryEntries([...entries, entry('a', 'x/new.md')], 'a', 'x')).toBe(3);
 });
+
+it('totals excerpts and Items through every book level without counting the sections or trashed material', () => {
+  const source = snapshot();
+  const highlight = { id: 'h', kind: 'highlight' as const, locator: null };
+  const add = (id: string, parentNodeId: string, extra: object = {}) => {
+    source.nodesById[id] = { ...node(id, parentNodeId), ...extra } as WorkspaceSnapshot['nodesById'][string];
+    source.nodeOrder.push(id);
+  };
+  add('book', 'folder');
+  add('node-epub-part', 'book');
+  add('node-epub-chapter', 'node-epub-part');
+  add('node-epub-quiet', 'node-epub-part');
+  add('excerpt', 'node-epub-chapter', { anchorLink: highlight });
+  add('nested-excerpt', 'excerpt', { anchorLink: highlight });
+  add('item', 'nested-excerpt', { kind: 'item' });
+  add('trashed-excerpt', 'node-epub-chapter', { anchorLink: highlight });
+  add('item-below-trash', 'trashed-excerpt', { kind: 'item' });
+  source.trashedNodeIds.push('trashed-excerpt');
+  const { countMaterial } = resolveCompanionDirectoryCounts(source);
+  for (const id of ['book', 'node-epub-part', 'node-epub-chapter']) {
+    expect(countMaterial(id)).toEqual({ excerpts: 2, items: 1 });
+  }
+  expect(countMaterial('excerpt')).toEqual({ excerpts: 1, items: 1 });
+  expect(countMaterial('node-epub-quiet')).toEqual({ excerpts: 0, items: 0 });
+});

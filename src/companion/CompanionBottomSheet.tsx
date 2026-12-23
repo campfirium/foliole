@@ -24,7 +24,7 @@ export function CompanionBottomSheet(props: {
   scrollElementRef?: MutableRefObject<HTMLDivElement | null> | undefined;
   leadingAction?: ReactNode;
   /** A quiet note after the title, such as "Experimental". */
-  titleNote?: string;
+  titleNote?: ReactNode;
   /** A control for the whole sheet, placed at the top right before the close button. */
   trailingAction?: ReactNode;
   retainReadingToolbar?: boolean;

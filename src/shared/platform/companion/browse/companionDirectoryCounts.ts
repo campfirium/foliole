@@ -1,11 +1,19 @@
 import type { WorkspaceSnapshot } from '../../../../../lib/core/database/workspaceSnapshot';
 import { normalizeWorkspaceSnapshot } from '../../../../../lib/core/database/workspaceSnapshotContract';
 import { createVirtualNodeResultResolver } from '../../../../../lib/core/nodes/virtualNodeResults';
+import { countFolderListMaterial } from '../../../../features/nodes/model/folderListFields';
 import { selectCanonicalTrashedNodeIds, selectCanonicalVisibleNodeIds } from '../../../workspaceCanonicalSelectors';
 import type { CompanionExternalDirectory } from '../../companionExternalDocuments';
 
+export interface CompanionMaterialCount {
+  excerpts: number;
+  items: number;
+}
+
 interface DirectoryCounts {
   countChildren: (parentNodeId: string, mode: 'trash' | 'visible') => number;
+  /** Excerpts and Items at any level below, as in the desktop folder list. Book sections themselves do not count. */
+  countMaterial: (nodeId: string) => CompanionMaterialCount;
   countVirtualResults: (nodeId: string) => number | null;
   trashCount: number;
 }
@@ -41,9 +49,14 @@ function buildDirectoryCounts(source: WorkspaceSnapshot): DirectoryCounts {
   const visibleCounts = countParents(snapshot, visibleIds);
   const trashCounts = countParents(snapshot, trashIds);
   const virtualCounts = new Map<string, number | null>();
+  let material: ReturnType<typeof countFolderListMaterial> | undefined;
   let resolveVirtualResults: ReturnType<typeof createVirtualNodeResultResolver> | undefined;
   return {
     countChildren: (parentNodeId, mode) => (mode === 'trash' ? trashCounts : visibleCounts).get(parentNodeId) ?? 0,
+    countMaterial: (nodeId) => {
+      material ??= countFolderListMaterial(Object.values(snapshot.nodesById), snapshot.nodesById, trashIds);
+      return { excerpts: material.excerpts.get(nodeId) ?? 0, items: material.items.get(nodeId) ?? 0 };
+    },
     countVirtualResults: (nodeId) => {
       if (virtualCounts.has(nodeId)) return virtualCounts.get(nodeId)!;
       const node = snapshot.nodesById[nodeId];

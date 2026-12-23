@@ -107,9 +107,11 @@ export function folderListFieldDay(value: FolderListFieldValue) {
   return typeof value === 'string' ? new Date(value).toISOString().slice(0, 10) : '';
 }
 
+type MaterialNode = Pick<Node, 'id' | 'kind' | 'parentNodeId'> & { anchorLink?: { kind: string } | null };
+
 /** Counts excerpts and Items anywhere below each listed node. */
 export function countFolderListMaterial(
-  listed: readonly Node[], nodesById: Record<string, Node | undefined>, trashedNodeIds: readonly string[]
+  listed: readonly { id: string }[], nodesById: Record<string, MaterialNode | undefined>, trashedNodeIds: readonly string[]
 ) {
   const wanted = new Set(listed.map((node) => node.id));
   const trashed = new Set(trashedNodeIds);
@@ -127,7 +129,7 @@ export function countFolderListMaterial(
 }
 
 function listedAncestors(
-  node: Node, nodesById: Record<string, Node | undefined>, wanted: ReadonlySet<string>, trashed: ReadonlySet<string>
+  node: MaterialNode, nodesById: Record<string, MaterialNode | undefined>, wanted: ReadonlySet<string>, trashed: ReadonlySet<string>
 ) {
   const found: string[] = [];
   const visited = new Set<string>();

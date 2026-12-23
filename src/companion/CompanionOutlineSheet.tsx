@@ -5,10 +5,12 @@ import type { EditorTextAnchorDecoration } from '../features/editor/adapters/Edi
 import { collectDocumentOutlineNavigation, countDirectOutlineObjects } from '../features/editor/model/documentOutlineNavigation';
 import { collectVisibleOutlineRows } from '../features/editor/model/documentOutlineVisibleRows';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
+import { resolveCompanionDirectoryCounts } from '../shared/platform/companion/browse/companionDirectoryCounts';
 import { AppEmptyState } from '../shared/ui';
 import { VirtualListSurface } from '../shared/ui/VirtualListSurface';
 
 import { CompanionBottomSheet } from './CompanionBottomSheet';
+import { CompanionMaterialCounts, hasMaterialCounts } from './CompanionMaterialCounts';
 import { OutlineEntryRow, OutlineSectionHeading } from './CompanionOutlineRows';
 import type { CompanionReadingActivity } from './companionReadingActivity';
 import { useCompanionOutlineCardNavigation } from './useCompanionOutlineCardNavigation';
@@ -63,7 +65,11 @@ function OutlineContents(props: OutlineSheetProps & { scrollElementRef: MutableR
 export function OutlineSheet(props: OutlineSheetProps) {
   const t = useTranslation();
   const scrollElementRef = useRef<HTMLDivElement | null>(null);
-  return <CompanionBottomSheet retainReadingToolbar scrollElementRef={scrollElementRef} onOpenChange={props.onOpenChange} open={props.open} title={t('companion.reading.outline')}>
+  const counts = props.open && props.snapshot
+    ? resolveCompanionDirectoryCounts(props.snapshot).countMaterial(props.nodeId) : undefined;
+  return <CompanionBottomSheet retainReadingToolbar
+    titleNote={hasMaterialCounts(counts) ? <CompanionMaterialCounts counts={counts} /> : undefined}
+    scrollElementRef={scrollElementRef} onOpenChange={props.onOpenChange} open={props.open} title={t('companion.reading.outline')}>
     {props.open ? <OutlineContents key={props.nodeId} {...props} scrollElementRef={scrollElementRef} /> : null}
   </CompanionBottomSheet>;
 }
