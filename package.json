@@ -318,6 +318,8 @@
   },
   "folioleBuildChannel": "mas",
   "overrides": {
+    "domutils": "4.1.2",
+    "htmlparser2": "12.0.0",
     "katex": "$katex",
     "xcode": {
       "uuid": "14.0.3"
