@@ -1,5 +1,6 @@
 import type { WorkspaceRefreshScope } from '../../../../../lib/core/database/workspaceSnapshotRefresh.js';
 import { registerCompanionWorkspaceRefresh } from '../companionWorkspaceSnapshotStore.js';
+import { publishCompanionFeedReceived } from '../runtime/companionFeedChanges.js';
 
 import { publishCompanionSyncMutationRevision } from './mutation/companionSyncMutationRevision.js';
 
@@ -28,6 +29,7 @@ export function publishCompanionSyncApplied(
 export function publishCompanionSyncMembershipChanged() {
   publishCompanionSyncMutationRevision({ kind: 'full' });
   publishCompanionSyncApplied({ kind: 'full' }, { folderListSortChanged: true });
+  publishCompanionFeedReceived();
 }
 
 const readingResumeListeners = new Set<(nodeId: string) => void>();

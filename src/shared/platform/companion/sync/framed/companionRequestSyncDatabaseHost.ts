@@ -6,6 +6,7 @@ import { registerCompanionSyncAppliedRefresh, updateCommittedCompanionWorkspace 
 import { getCompanionReadingScope } from '../../reading/companionReadingScope.js';
 import { refreshCompanionDailyFlowAfterSync } from '../../runtime/companionDailyFlow.js';
 import { publishCompanionDiveTargetsChanged } from '../../runtime/companionDiveTargetChanges.js';
+import { isCompanionFeedObjectShown, publishCompanionFeedReceived } from '../../runtime/companionFeedChanges.js';
 import { publishCompanionForegroundTimeChanged } from '../../runtime/companionForegroundTimeChanges.js';
 import { companionFramedFileOwner } from '../../runtime/companionFramedPayloadBudget.js';
 import { getIosCompanionDatabaseOwner } from '../../runtime/iosCompanionDatabaseBootstrap.js';
@@ -45,6 +46,7 @@ export async function currentCompanionRequestSyncDatabaseHost(
       if (session !== getCompanionReadingScope()) return;
       registerCompanionSyncAppliedRefresh(object.workspaceScope);
       if (object.objectType === 'node_reading_resume') publishCompanionReadingResumeApplied(object.globalId);
+      if (isCompanionFeedObjectShown(object.objectType)) publishCompanionFeedReceived();
       if (object.objectType === 'foreground_source') publishCompanionForegroundTimeChanged();
       if (object.objectType === 'setting' && object.globalId.includes(DIVE_TARGET_KEY_PREFIX)) publishCompanionDiveTargetsChanged();
       await objectApplied?.(object);
