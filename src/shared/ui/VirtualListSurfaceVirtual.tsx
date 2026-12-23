@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObjec
 import { useVirtualListPosition } from './useVirtualListPosition';
 import { useVirtualListScrollMargin } from './useVirtualListScrollMargin';
 import type { VirtualListPosition } from './virtualListPosition';
+import { measureVirtualListRow } from './virtualListRowMeasure';
 import { resolveComfortScrollTop } from './virtualListScrollModel';
 import type { VirtualListRenderMeta } from './VirtualListSurface';
 import { useVirtualListViewportRemeasure } from './virtualListViewportRemeasure';
@@ -181,6 +182,7 @@ export function VirtualListSurfaceVirtual<TItem>(props: VirtualListSurfaceVirtua
     estimateSize: props.estimateSize,
     getItemKey: getVirtualItemKey,
     getScrollElement,
+    measureElement: measureVirtualListRow,
     initialRect: { height: props.estimateSize(0) * 12, width: 0 },
     onChange: () => scheduleEndPin(followEnd, pinnedToEndRef, props.scrollElementRef),
     overscan: props.overscan,

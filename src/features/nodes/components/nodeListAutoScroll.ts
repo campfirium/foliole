@@ -3,6 +3,10 @@ function findTreeItemInContainer(container: HTMLElement, nodeId: string) {
     .find((treeItem) => treeItem.dataset.nodeId === nodeId) ?? null;
 }
 
+export function hasTreeItem(container: HTMLElement, nodeId: string) {
+  return findTreeItemInContainer(container, nodeId) !== null;
+}
+
 function hasMeasuredRect(rect: DOMRect) {
   return rect.top !== 0 || rect.bottom !== 0 || rect.height !== 0;
 }
