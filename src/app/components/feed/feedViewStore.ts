@@ -26,6 +26,8 @@ interface FeedViewState {
 }
 
 let state: FeedViewState = { dataRevision: 0, enabled: true, managing: false, open: false, requestedPost: null, requestedSubscriptionId: null };
+/** Feed was opened as a place to read, not for a given post, the management page or a color preview. */
+let enteredToRead = false;
 let postRequestSeq = 0;
 let activeReaderAdapter: EditorAdapter | null = null;
 const listeners = new Set<() => void>();
@@ -67,10 +69,16 @@ export function registerBeforeEnterFeed(listener: () => void) {
 export function openFeedView() {
   if (!state.enabled || state.open) return;
   runBeforeEnterFeed();
+  enteredToRead = true;
   update({ open: true });
 }
 
+export function isFeedEnteredToRead() {
+  return enteredToRead;
+}
+
 export function closeFeedView() {
+  enteredToRead = false;
   activeReaderAdapter = null;
   if (state.open || state.managing) update({ managing: false, open: false });
 }
@@ -79,6 +87,7 @@ export function closeFeedView() {
 export function previewFeedView(open: boolean) {
   if (open && !state.enabled) return;
   if (state.open === open && !state.managing) return;
+  enteredToRead = false;
   update({ managing: false, open });
 }
 
@@ -86,6 +95,7 @@ export function previewFeedView(open: boolean) {
 export function openFeedManagement(subscriptionId: string | null = null) {
   if (!state.enabled) return;
   if (!state.open) runBeforeEnterFeed();
+  enteredToRead = false;
   update({ managing: true, open: true, requestedSubscriptionId: subscriptionId });
 }
 
@@ -101,6 +111,7 @@ export function useFeedRequestedSubscriptionId() {
 export function openFeedPost({ itemId, sourceId }: { itemId: string; sourceId: string | null }) {
   if (!state.enabled) return false;
   if (!state.open) runBeforeEnterFeed();
+  enteredToRead = false;
   postRequestSeq += 1;
   update({ managing: false, open: true, requestedPost: { itemId, seq: postRequestSeq, sourceId } });
   return true;
@@ -125,6 +136,7 @@ export function useFeedManaging() {
 export function toggleFeedView() {
   if (!state.enabled) return;
   if (!state.open) runBeforeEnterFeed();
+  enteredToRead = !state.open;
   update({ managing: false, open: !state.open });
 }
 

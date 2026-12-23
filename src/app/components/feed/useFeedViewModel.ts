@@ -7,7 +7,7 @@ import { getFeedRepository } from '../../../shared/platform/desktop/feedReposito
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
-import { DEFAULT_FEED_VIEW_MEMORY, loadFeedViewMemory, saveFeedViewMemory } from './feedViewMemory';
+import { loadFeedStart, saveFeedViewMemory } from './feedViewMemory';
 import { getFeedSessionQuery, setFeedSessionQuery } from './feedViewSession';
 import { clearFeedRequestedPost, notifyFeedDataChanged, useFeedDataRevision, useFeedRequestedPost } from './feedViewStore';
 import { useFeedListPosition, useFeedListStep } from './useFeedListPosition';
@@ -123,14 +123,14 @@ function useRememberFeedView(remember: boolean, view: {
 const NO_KEPT_POSTS: string[] = [];
 
 function useFeedItemList(remember: boolean) {
-  const [initial] = useState(() => remember ? loadFeedViewMemory() : DEFAULT_FEED_VIEW_MEMORY);
+  const [initial] = useState(() => loadFeedStart(remember));
   const [sourceId, setSourceIdState] = useState<string | null>(initial.sourceId);
   const [groupName, setGroupNameState] = useState<string | null>(initial.groupName);
   const [filter, setFilterState] = useState<FeedItemFilter>(initial.filter);
   const [query, setQueryState] = useState(() => remember ? getFeedSessionQuery() : '');
   // The direction goes into the query, so oldest first starts from the oldest post of the scope, and J/K walk it as shown.
   const [sortDirection, setSortDirectionState] = useState<'asc' | 'desc'>(initial.sortDirection);
-  const position = useFeedListPosition(initial.currentId);
+  const position = useFeedListPosition(initial.currentId, initial.moveOn);
   const { currentId, keepIds, keepLastOpened, limit, onRead, resetPages, select, setKeepIds, setPending, showOnly, through } = position;
   const filterRef = useRef(filter);
   filterRef.current = filter;

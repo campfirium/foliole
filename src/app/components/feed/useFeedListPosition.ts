@@ -6,19 +6,20 @@ import type { FeedItemFilter, FeedItemSummary } from '../../../../lib/core/feed/
 /** The most opened posts a list keeps showing after they left its filter. */
 const FEED_KEEP_OPENED_MAX = 1000;
 
-type Pending = { after: string } | 'firstUnread' | null;
+type Pending = { after: string } | 'firstUnread' | 'firstUnreadOrLast' | null;
 
 /** Which post is open, which posts stay listed although they left the filter, and how many posts are loaded. */
-export function useFeedListPosition(initialId: string | null) {
-  const [currentId, setCurrentId] = useState<string | null>(initialId);
+export function useFeedListPosition(initialId: string | null, moveOn: boolean) {
+  // Moving on, the finished post is not shown while the first unread one is looked up.
+  const [currentId, setCurrentId] = useState<string | null>(moveOn ? null : initialId);
   // Posts opened under the current scope and filter stay listed until either changes; the last one opened stays even then.
   const [keepIds, setKeepIds] = useState<string[]>(initialId ? [initialId] : []);
   const [limit, setLimit] = useState(FEED_LIST_PAGE_SIZE);
   // A post opened from outside the list may lie past the loaded pages: each read reaches at least to it.
-  const [through, setThrough] = useState(initialId);
+  const [through, setThrough] = useState(moveOn ? null : initialId);
   // What to open once the next read answers: the first unread post, or the one after a post that ended the loaded pages.
-  const [pending, setPending] = useState<Pending>(null);
-  const lastOpenedRef = useRef(currentId);
+  const [pending, setPending] = useState<Pending>(moveOn ? 'firstUnreadOrLast' : null);
+  const lastOpenedRef = useRef(initialId);
   if (currentId) lastOpenedRef.current = currentId;
   /** A new search or order starts again from its first page. */
   const resetPages = useCallback(() => {
@@ -46,9 +47,13 @@ export function useFeedListPosition(initialId: string | null) {
   }, [resetPages]);
   const openPending = useCallback((items: FeedItemSummary[]) => {
     setPending(null);
-    if (pending === 'firstUnread') {
+    if (pending === 'firstUnread' || pending === 'firstUnreadOrLast') {
       const next = items.find((item) => !item.isRead);
       if (next) select(next.id);
+      else if (pending === 'firstUnreadOrLast' && lastOpenedRef.current) {
+        select(lastOpenedRef.current);
+        setThrough(lastOpenedRef.current);
+      }
       return;
     }
     const index = items.findIndex((item) => item.id === pending?.after);

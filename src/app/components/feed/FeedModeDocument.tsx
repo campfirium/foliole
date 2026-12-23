@@ -222,7 +222,7 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
     onEditorReady(adapter);
   }, [onEditorReady]);
   const fullText = useFeedFullTextFetch(t);
-  const handleEditorReady = useFeedReadingProgress(props.item, trackEditor, topic.kind);
+  const handleEditorReady = useFeedReadingProgress(props.item, trackEditor);
   const readingPadding = useFeedReadingInlinePadding();
   const outlineContent = topic.kind === 'topic' ? topic.content : formatFeedModeMarkdown(props.item);
   // A post not in the library yet, or whose Topic is in the trash, is annotated on its Feed text: the first annotation saves or restores it.
