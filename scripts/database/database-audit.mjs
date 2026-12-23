@@ -62,7 +62,7 @@ export function compareAudits(current, baseline) {
 }
 
 function sourceBaseline() {
-  const files = execFileSync('rg', ['--files', 'lib/core/database', 'electron/database'], { encoding: 'utf8' }).trim().split('\n').sort();
+  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', 'lib/core/database', 'electron/database'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort();
   const digest = createHash('sha256');
   for (const file of files) digest.update(file).update(readFileSync(file));
   const git = (args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
