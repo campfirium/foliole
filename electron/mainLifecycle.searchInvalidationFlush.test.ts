@@ -75,6 +75,7 @@ vi.mock('./sync/lanWorkspaceSyncServer.js', () => ({
   setLanWorkspaceSyncPairRequestHandler: vi.fn(),
   stopLanWorkspaceSyncServer: vi.fn().mockResolvedValue(undefined)
 }));
+vi.mock('./nodeLinkOpen.js', () => ({ installNodeLinkOpenLifecycle: () => ({ markStarted: vi.fn(), receiveArgv: () => false }), isFolioleLinkArg: () => false }));
 vi.mock('./runtimeMainSupport.js', () => ({
   bindEmbeddedLinkPanelContents: vi.fn(),
   focusWindow: vi.fn(),
