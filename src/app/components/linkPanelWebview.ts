@@ -9,6 +9,7 @@ export type LinkPanelWebviewTag = HTMLElement & {
   getWebContentsId: () => number;
   goBack: () => void;
   goForward: () => void;
+  setZoomFactor: (factor: number) => void;
   insertCSS: (css: string) => Promise<string>;
   src: string;
 };

@@ -69,7 +69,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     previewKeepImportRule pickSuperMemoSource readSuperMemoSource getSuperMemoSourceSelection
     selectSuperMemoCollection listSuperMemoImports previewSuperMemoAdjustment previewSuperMemoImport
     activateSavedSuperMemoSource clearSuperMemoSourceSelection adjustSuperMemoImport runSuperMemoImport
-    selectImportDirectory selectImportTextFile openGlobalCapturePanel runClipboardImport runDirectoryImport
+    selectImportDirectory selectImportTextFile openGlobalCapturePanel runClipboardImport saveLinkPanelPage runDirectoryImport
     runTextFileImport devReimportCurrentTopicSource consumeGuidedSampleStartup
     listFeedSubscriptions listFeedItems getFeedItem addFeedSubscription refreshFeedSubscriptions
     countFeedItemsBySource countUnreadFeedItems setFeedItemState saveFeedItemProgress markFeedItemsRead saveFeedItemToLibrary importFeedSubscriptions

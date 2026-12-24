@@ -2,6 +2,8 @@ import { mkdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
+import type { Locator, Page } from '@playwright/test';
+
 import { expect, test } from './harness/fixtures';
 import { expectWorkspaceShell } from './harness/settings';
 
@@ -12,7 +14,7 @@ function page(title: string, link: string) {
     <p>The story goes on in <a href="${link}">the next part</a>.</p><p>${PARAGRAPH}</p></article>`;
 }
 
-test('a link opens as its article, switches to the web page and falls back to it', async ({ desktopWindow }) => {
+async function withLinks(desktopWindow: Page, run: (context: { origin: string; panel: Locator; text: Locator }) => Promise<void>) {
   const server = createServer((request, response) => {
     response.setHeader('Content-Type', 'text/html');
     response.end(request.url === '/one' ? page('Part one', '/two')
@@ -24,12 +26,20 @@ test('a link opens as its article, switches to the web page and falls back to it
     await expectWorkspaceShell(desktopWindow);
     await desktopWindow.evaluate(async (base) => {
       const api = window.__folioleWorkspaceDebug;
-      await api?.seedNodes?.([{ content: `# Links\n\n[One](${base}/one)\n\n[Tool](${base}/tool)`, id: 'article-page', kind: 'topic', title: 'Links' }]);
+      await api?.seedNodes?.([{ content: `# Links\n\n[One](${base}/one)\n\n[Two](${base}/two)\n\n[Tool](${base}/tool)`, id: 'article-page', kind: 'topic', title: 'Links' }]);
       await api?.openNode?.('article-page');
     }, origin);
     const panel = desktopWindow.getByRole('dialog').filter({ has: desktopWindow.locator('webview') });
     const text = panel.locator('.cm-content');
-    const toggle = panel.getByRole('button', { name: /^(Show web page|显示网页|Show text|显示正文)$/ });
+    await run({ origin, panel, text });
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+test('a link opens as its article, switches to the web page and falls back to it', async ({ desktopWindow }) => {
+  await withLinks(desktopWindow, async ({ origin, panel, text }) => {
+    const toggle = panel.getByRole('button', { name: /^(Text only|只看正文)$/ });
 
     await desktopWindow.locator(`[data-md-link-url="${origin}/one"]`).click();
     await expect(text).toContainText('Part one');
@@ -57,7 +67,42 @@ test('a link opens as its article, switches to the web page and falls back to it
     await expect(panel.getByRole('status')).toHaveCount(0);
     await expect(text).toHaveCount(0);
     await expect(toggle).toHaveCount(0);
-  } finally {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
-  }
+  });
+});
+
+test('a preview saves its page and folds into its title bar', async ({ desktopWindow }) => {
+  await withLinks(desktopWindow, async ({ origin, panel, text }) => {
+    await mkdir('.tmp/artifacts/link-panel-article', { recursive: true });
+    // Saved from the page already open; the preview stays, and a link back finds it saved.
+    const save = panel.getByRole('button', { name: /^(Save to |保存到)/ });
+    const saved = panel.getByRole('button', { name: /^(Saved|已保存)$/ });
+    await desktopWindow.locator(`[data-md-link-url="${origin}/two"]`).click();
+    await expect(text).toContainText('Part two');
+    await save.click();
+    await expect(saved).toBeVisible();
+    await text.locator(`[data-md-link-url="${origin}/one"]`).click();
+    await expect(text).toContainText('Part one');
+    await expect(save).toBeVisible();
+    await panel.getByRole('button', { name: /^(Back|后退|返回)$/ }).click();
+    await expect(saved).toBeVisible();
+
+    // A right click on the title bar opens every command, and compact mode leaves only that bar.
+    const fontSize = () => text.evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+    const before = await fontSize();
+    await panel.locator('header').click({ button: 'right', position: { x: 60, y: 12 } });
+    await desktopWindow.getByRole('menuitem', { name: /^(Zoom in|放大)$/ }).click();
+    expect(await fontSize()).toBeGreaterThan(before);
+    await desktopWindow.screenshot({ path: '.tmp/artifacts/link-panel-article/menu.png' });
+    await desktopWindow.getByRole('menuitemcheckbox', { name: /^(Compact mode|紧凑模式)$/ }).click();
+    await expect(saved).toHaveCount(0);
+    await panel.locator('header').hover();
+    await desktopWindow.screenshot({ path: '.tmp/artifacts/link-panel-article/compact.png' });
+    await panel.getByRole('button', { name: /^(More|更多)$/ }).click();
+    await desktopWindow.keyboard.press('Escape');
+    await expect(desktopWindow.getByRole('menu')).toHaveCount(0);
+    await expect(panel).toHaveCount(1);
+    await panel.getByRole('button', { name: /^(More|更多)$/ }).click();
+    await desktopWindow.getByRole('menuitemcheckbox', { name: /^(Compact mode|紧凑模式)$/ }).click();
+    await expect(saved).toBeVisible();
+  });
 });

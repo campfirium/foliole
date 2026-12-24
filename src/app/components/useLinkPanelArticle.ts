@@ -17,6 +17,7 @@ type LinkPanelView = 'article' | 'page' | 'waiting';
 
 interface ArticleState {
   content: string | null;
+  inLibrary: boolean;
   view: LinkPanelView;
 }
 
@@ -27,11 +28,11 @@ function withoutHash(url: string) {
 /** Takes in what a read gave. Only a panel still waiting changes what it shows, so a page being read is never swapped away. */
 function applyRead(state: ArticleState, content: string | null, read: { final: boolean; replace: boolean }): ArticleState {
   if (content === null) {
-    if (read.replace) return { content: null, view: 'page' };
+    if (read.replace) return { ...state, content: null, view: 'page' };
     return state.view === 'waiting' && read.final ? { ...state, view: 'page' } : state;
   }
   const keepsCurrent = !read.replace && state.content !== null && content.length < state.content.length * FULLER_ARTICLE_RATIO;
-  return { content: keepsCurrent ? state.content : content, view: state.view === 'waiting' ? 'article' : state.view };
+  return { ...state, content: keepsCurrent ? state.content : content, view: state.view === 'waiting' ? 'article' : state.view };
 }
 
 /** Follows the pages a panel loads and reads the article of each. */
@@ -47,6 +48,7 @@ function watchArticles(webview: LinkPanelWebviewTag, update: (change: (state: Ar
     const result = await readLinkPanelArticle(webview.getWebContentsId()).catch(() => null);
     if (current !== visit) return;
     const final = options.final || result?.kind === 'page';
+    if (result) update((state) => ({ ...state, inLibrary: result.inLibrary }));
     update((state) => applyRead(state, result?.kind === 'article' ? result.content : null, { ...options, final }));
   };
   const wait = () => {
@@ -67,7 +69,7 @@ function watchArticles(webview: LinkPanelWebviewTag, update: (change: (state: Ar
       stop();
       finished = false;
       address = withoutHash((event as Event & { url?: string }).url ?? '') ?? '';
-      update(() => ({ content: null, view: prefersPage() ? 'page' : 'waiting' }));
+      update(() => ({ content: null, inLibrary: false, view: prefersPage() ? 'page' : 'waiting' }));
       wait();
     },
     'did-navigate-in-page': (event) => {
@@ -95,7 +97,7 @@ function watchArticles(webview: LinkPanelWebviewTag, update: (change: (state: Ar
 
 /** Shows a linked page as its article, or as the page itself when it has none or the reader asked for it. */
 export function useLinkPanelArticle(webviewRef: RefObject<LinkPanelWebviewTag | null>) {
-  const [state, setState] = useState<ArticleState>({ content: null, view: 'waiting' });
+  const [state, setState] = useState<ArticleState>({ content: null, inLibrary: false, view: 'waiting' });
   // The choice holds for the pages opened next in the same panel.
   const prefersPageRef = useRef(false);
 
@@ -117,5 +119,7 @@ export function useLinkPanelArticle(webviewRef: RefObject<LinkPanelWebviewTag | 
     webview.src = href;
   }, [webviewRef]);
 
-  return { ...state, openLink, toggle: () => show(state.view === 'article' ? 'page' : 'article') };
+  const markInLibrary = useCallback(() => setState((current) => ({ ...current, inLibrary: true })), []);
+
+  return { ...state, markInLibrary, openLink, toggle: () => show(state.view === 'article' ? 'page' : 'article') };
 }

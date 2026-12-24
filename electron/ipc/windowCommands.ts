@@ -11,7 +11,7 @@ import { sendArticleToEdge } from '../edgeReading/sendArticleToEdge.js';
 import { runFolioleCliInstallAction } from '../folioleCliInstallation.js';
 import { openGlobalCaptureAccessibilitySettings } from '../globalClipIssueDialog.js';
 import { getGlobalClipShortcutStatus } from '../globalClipShortcut.js';
-import { readLinkPanelArticle } from '../linkPanelArticle.js';
+import { readLinkPanelArticle, saveLinkPanelPage } from '../linkPanelArticle.js';
 import { clearLinkPanelBrowsingData } from '../linkPanelBrowsingData.js';
 import {
   isLoginItemSettingsSupported,
@@ -178,6 +178,9 @@ export async function handleWindowAndUtilityCommand(request: InvokeRequest, cont
   if (setupResult !== undefined) return setupResult;
   if (request.command === NATIVE_COMMANDS.readLinkPanelArticle) {
     return readLinkPanelArticle((request.args as Record<string, unknown> | undefined)?.webContentsId, context?.sender);
+  }
+  if (request.command === NATIVE_COMMANDS.saveLinkPanelPage) {
+    return saveLinkPanelPage((request.args as Record<string, unknown> | undefined)?.webContentsId, context?.sender);
   }
   const cliInstallResult = handleCliInstallCommand(request, context);
   if (cliInstallResult !== undefined) return cliInstallResult;

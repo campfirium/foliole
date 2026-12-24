@@ -1,70 +1,20 @@
-import { ArrowLeft, ArrowRight, ExternalLink, FileText, Globe, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
-import type { PointerEvent as ReactPointerEvent, RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { LINK_PANEL_WEBVIEW_PROPS } from '../../shared/platform/external/linkPanelUrlProbe';
-import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation';
-import { AppIconButton } from '../../shared/ui';
 import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 
 import { FloatingWindow } from './FloatingWindow';
 import { LinkPanelArticle } from './LinkPanelArticle';
+import { LinkPanelTitleBar, LinkPanelToolbar } from './LinkPanelHeader';
 import type { LinkPanelRecord } from './linkPanelState';
+import { useLinkPanelView } from './linkPanelView';
 import { type LinkPanelWebviewTag, useLinkPanelLifecycle } from './linkPanelWebview';
 import { useFloatingWindow } from './useFloatingWindow';
+import { useLinkPanelActions } from './useLinkPanelActions';
 import { useLinkPanelArticle } from './useLinkPanelArticle';
-
-function LinkPanelHeader(props: {
-  article: ReturnType<typeof useLinkPanelArticle>;
-  onClose: (panelId: string) => void;
-  onDragStart: (event: ReactPointerEvent<HTMLElement>) => void;
-  panel: LinkPanelRecord;
-  webviewRef: RefObject<LinkPanelWebviewTag | null>;
-}) {
-  const t = useTranslation();
-
-  return (
-    <header
-      className="flex cursor-move items-center gap-2 border-b border-[var(--app-floating-divider-color)] bg-[var(--app-floating-muted-bg)] px-3 py-2"
-      onPointerDown={props.onDragStart}
-    >
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium text-foreground">{props.panel.title || props.panel.currentUrl}</div>
-        <div className="truncate text-[12px] text-foreground/60">{props.panel.currentUrl}</div>
-      </div>
-      <AppIconButton
-        disabled={!props.panel.canGoBack}
-        icon={<ArrowLeft className="size-4" />}
-        label={t('desktop.linkPanels.back')}
-        onClick={() => props.webviewRef.current?.goBack()}
-      />
-      <AppIconButton
-        disabled={!props.panel.canGoForward}
-        icon={<ArrowRight className="size-4" />}
-        label={t('desktop.linkPanels.forward')}
-        onClick={() => props.webviewRef.current?.goForward()}
-      />
-      {props.article.content === null ? null : (
-        <AppIconButton
-          icon={props.article.view === 'article' ? <Globe className="size-4" /> : <FileText className="size-4" />}
-          label={t(props.article.view === 'article' ? 'desktop.linkPanels.showPage' : 'desktop.linkPanels.showText')}
-          onClick={props.article.toggle}
-        />
-      )}
-      <AppIconButton
-        icon={<ExternalLink className="size-4" />}
-        label={t('desktop.linkPanels.openInBrowser')}
-        onClick={() => void openExternalUrl(props.panel.currentUrl)}
-      />
-      <AppIconButton
-        icon={<X className="size-4" />}
-        label={t('desktop.linkPanels.close')}
-        onClick={() => props.onClose(props.panel.id)}
-      />
-    </header>
-  );
-}
+import { useLinkPanelPageZoom } from './useLinkPanelPageZoom';
 
 function LinkPanelCard(props: Omit<LinkPanelStackProps, 'panels'> & { index: number; panel: LinkPanelRecord }) {
   const { rect, startMove, startResize } = useFloatingWindow({
@@ -78,6 +28,9 @@ function LinkPanelCard(props: Omit<LinkPanelStackProps, 'panels'> & { index: num
   useLinkPanelLifecycle({ onStateChange: props.onStateChange, panelId: props.panel.id, webviewRef });
 
   const article = useLinkPanelArticle(webviewRef);
+  const actions = useLinkPanelActions({ article, onClose: props.onClose, panel: props.panel, webviewRef });
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  useLinkPanelPageZoom(webviewRef, useLinkPanelView().pageZoom);
 
   useEffect(() => {
     const webview = webviewRef.current;
@@ -88,13 +41,10 @@ function LinkPanelCard(props: Omit<LinkPanelStackProps, 'panels'> & { index: num
 
   return (
     <FloatingWindow label={props.panel.title || props.panel.currentUrl} onResizeStart={startResize} rect={rect} role="dialog">
-      <LinkPanelHeader
-        article={article}
-        onClose={props.onClose}
-        onDragStart={startMove}
-        panel={props.panel}
-        webviewRef={webviewRef}
-      />
+      <LinkPanelTitleBar actions={actions} onDragStart={startMove} onMenuOpenChange={setIsMenuOpen} panel={props.panel} />
+      {actions.compact ? null : (
+        <LinkPanelToolbar actions={actions} onMenuOpenChange={setIsMenuOpen} url={props.panel.currentUrl} />
+      )}
       <div className="relative min-h-0 flex-1">
         <webview
           {...LINK_PANEL_WEBVIEW_PROPS}
@@ -103,6 +53,8 @@ function LinkPanelCard(props: Omit<LinkPanelStackProps, 'panels'> & { index: num
           src={props.panel.currentUrl}
         />
         <LinkPanelArticle article={article} title={props.panel.title} url={props.panel.currentUrl} />
+        {/* A click on the web page never reaches the app, so an open menu would not close on it. */}
+        {isMenuOpen ? <div aria-hidden="true" className="absolute inset-0" /> : null}
       </div>
     </FloatingWindow>
   );

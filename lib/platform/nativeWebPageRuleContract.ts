@@ -41,10 +41,17 @@ export type WebPageRuleSaveResult =
  * The article of the page a link panel shows, as Markdown. `none` means it holds none so far;
  * `page` means its address is one to show as the page itself, whatever loads.
  */
-export type LinkPanelArticle = { content: string; kind: 'article' } | { kind: 'none' | 'page' };
+export type LinkPanelArticle = ({ content: string; kind: 'article' } | { kind: 'none' | 'page' }) & {
+  /** The library already holds this page. */
+  inLibrary: boolean;
+};
+
+/** What became of a page saved from its link panel; `no_article` and `failed` saved nothing. */
+export type LinkPanelSaveStatus = 'existing' | 'failed' | 'no_article' | 'restored' | 'saved';
 
 export interface NativeWebPageRuleCommandMap {
   [NATIVE_COMMANDS.readLinkPanelArticle]: { args: { webContentsId: number }; result: LinkPanelArticle };
+  [NATIVE_COMMANDS.saveLinkPanelPage]: { args: { webContentsId: number }; result: LinkPanelSaveStatus };
   [NATIVE_COMMANDS.listWebPageRules]: { args: undefined; result: WebPageRuleOverview };
   [NATIVE_COMMANDS.saveWebPageRule]: { args: WebPageRuleSaveArgs; result: WebPageRuleSaveResult };
   [NATIVE_COMMANDS.deleteWebPageRule]: { args: { scope: string }; result: boolean };

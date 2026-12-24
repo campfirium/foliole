@@ -163,6 +163,7 @@ const RUNTIME_MIRRORED_APP_SETTING_NAMES = [
   'externalSectionHeight',
   'documentWidth',
   'linkPanelSize',
+  'linkPanelView',
   'externalDocumentPreviewPanelSize',
   'rightSidebarCollapsed',
   'rightSidebarWidth',
