@@ -1,27 +1,17 @@
 import { ArrowLeft, ArrowRight, ExternalLink, X } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent, RefObject } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { LINK_PANEL_WEBVIEW_PROPS } from '../../shared/platform/external/linkPanelUrlProbe';
 import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation';
-import { AppIconButton, appFloatingSurfaceClassName } from '../../shared/ui';
+import { AppIconButton } from '../../shared/ui';
 import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 
-import { useLinkPanelViewportBounds } from './linkPanelBounds';
-import {
-  buildLinkPanelStyle,
-  type LinkPanelWebviewTag,
-  syncMissingLinkPanelPositions,
-  useLinkPanelDrag,
-  useLinkPanelLifecycle,
-  useLinkPanelPositions,
-  useLinkPanelResize,
-  useLinkPanelSize
-} from './linkPanelInteractions';
-import type { LinkPanelSize } from './linkPanelPreferences';
+import { FloatingWindow } from './FloatingWindow';
 import type { LinkPanelRecord } from './linkPanelState';
-import { createAnchoredLinkPanelPosition, fitLinkPanelSizeToBounds, type LinkPanelPosition } from './linkPanelViewport';
+import { type LinkPanelWebviewTag, useLinkPanelLifecycle } from './linkPanelWebview';
+import { useFloatingWindow } from './useFloatingWindow';
 
 function LinkPanelHeader(props: {
   onClose: (panelId: string) => void;
@@ -66,15 +56,13 @@ function LinkPanelHeader(props: {
   );
 }
 
-function LinkPanelCard(props: {
-  onClose: (panelId: string) => void;
-  onDragStart: (panelId: string, event: ReactPointerEvent<HTMLElement>, position: LinkPanelPosition) => void;
-  onResizeStart: (event: ReactPointerEvent<HTMLDivElement>, size: LinkPanelSize) => void;
-  onStateChange: (panelId: string, state: Partial<Pick<LinkPanelRecord, 'canGoBack' | 'canGoForward' | 'currentUrl' | 'title'>>) => void;
-  panel: LinkPanelRecord;
-  position: LinkPanelPosition;
-  size: LinkPanelSize;
-}) {
+function LinkPanelCard(props: Omit<LinkPanelStackProps, 'panels'> & { index: number; panel: LinkPanelRecord }) {
+  const { rect, startMove, startResize } = useFloatingWindow({
+    anchorX: props.panel.anchorPoint?.x,
+    index: props.index,
+    sizeKey: 'linkPanelSize',
+    top: props.anchorRootRef.current?.getBoundingClientRect().top
+  });
   const webviewRef = useRef<LinkPanelWebviewTag | null>(null);
   useDismissibleSurface({ onDismiss: () => props.onClose(props.panel.id) });
   useLinkPanelLifecycle({ onStateChange: props.onStateChange, panelId: props.panel.id, webviewRef });
@@ -87,20 +75,10 @@ function LinkPanelCard(props: {
   }, [props.panel.currentUrl]);
 
   return (
-    <section
-      aria-label={props.panel.title || props.panel.currentUrl}
-      className={appFloatingSurfaceClassName('panel', 'pointer-events-auto absolute flex flex-col overflow-hidden')}
-      role="dialog"
-      style={buildLinkPanelStyle(props.position, props.size)}
-    >
+    <FloatingWindow label={props.panel.title || props.panel.currentUrl} onResizeStart={startResize} rect={rect} role="dialog">
       <LinkPanelHeader
         onClose={props.onClose}
-        onDragStart={(event) => {
-          if ((event.target as HTMLElement | null)?.closest('button')) {
-            return;
-          }
-          props.onDragStart(props.panel.id, event, props.position);
-        }}
+        onDragStart={startMove}
         panel={props.panel}
         webviewRef={webviewRef}
       />
@@ -110,12 +88,7 @@ function LinkPanelCard(props: {
         ref={webviewRef}
         src={props.panel.currentUrl}
       />
-      <div
-        aria-hidden="true"
-        className="absolute bottom-0 right-0 size-5 cursor-nwse-resize"
-        onPointerDown={(event) => props.onResizeStart(event, props.size)}
-      />
-    </section>
+    </FloatingWindow>
   );
 }
 
@@ -128,16 +101,6 @@ export interface LinkPanelStackProps {
 
 export function LinkPanelStack(props: LinkPanelStackProps) {
   const t = useTranslation();
-  const { setSize, size } = useLinkPanelSize();
-  const bounds = useLinkPanelViewportBounds(props.anchorRootRef);
-  const effectiveSize = useMemo(() => fitLinkPanelSizeToBounds(size, bounds), [bounds, size]);
-  const { positions, setPositions } = useLinkPanelPositions(props.panels.length, effectiveSize, bounds);
-  const handleDragStart = useLinkPanelDrag(bounds, setPositions, effectiveSize);
-  const handleResizeStart = useLinkPanelResize(bounds, setSize);
-
-  useEffect(() => {
-    syncMissingLinkPanelPositions({ bounds, panels: props.panels, setPositions, size: effectiveSize });
-  }, [bounds, effectiveSize, props.panels, setPositions]);
 
   if (props.panels.length === 0) {
     return null;
@@ -147,14 +110,12 @@ export function LinkPanelStack(props: LinkPanelStackProps) {
     <div aria-label={t('desktop.linkPanels.region')} className="pointer-events-none fixed inset-0 z-workspace-overlay">
       {props.panels.map((panel, index) => (
         <LinkPanelCard
+          anchorRootRef={props.anchorRootRef}
+          index={index}
           key={panel.id}
           onClose={props.onClose}
-          onDragStart={handleDragStart}
-          onResizeStart={handleResizeStart}
           onStateChange={props.onStateChange}
           panel={panel}
-          position={positions[panel.id] ?? createAnchoredLinkPanelPosition(index, effectiveSize, bounds, panel.anchorPoint)}
-          size={effectiveSize}
         />
       ))}
     </div>

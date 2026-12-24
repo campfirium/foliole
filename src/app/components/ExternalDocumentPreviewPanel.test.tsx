@@ -92,8 +92,8 @@ it('renders the external document preview panel as a floating window for a reque
   expect(mocks.markdownEditorProps).toHaveBeenCalledWith(expect.objectContaining({ nodeId: null, readOnly: true }));
   const panel = overlay.querySelector('section');
   expect(panel).not.toBeNull();
-  expect(panel?.style.width).toBeTruthy();
-  expect(panel?.style.height).toBeTruthy();
+  expect(panel?.parentElement?.style.width).toBeTruthy();
+  expect(panel?.parentElement?.style.height).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Full screen preview' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Close preview' })).not.toBeInTheDocument();
 

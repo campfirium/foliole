@@ -1,19 +1,19 @@
 import { Maximize2, Minimize2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import type { RefObject } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useAppearanceSettings } from '../../features/settings/context/AppearanceSettingsProvider';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import type { ExternalDocumentPreview } from '../../shared/platform/externalDocumentPreviewRepository';
-import { AppButton, AppErrorState, AppIconButton, AppLoadingState, appFloatingSurfaceClassName } from '../../shared/ui';
+import { AppButton, AppErrorState, AppIconButton, AppLoadingState } from '../../shared/ui';
 import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 import { ensureWorkspaceNodeDocumentReady } from '../../store/workspaceNodePreparation';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
-import { useExternalDocumentPreviewPanelFrame } from './externalDocumentPreviewPanelState';
 import { useExternalSearchPreviewDocument } from './externalSearchPreviewState';
+import { FloatingWindow } from './FloatingWindow';
 import { MarkdownEditorWithContextMenu } from './MarkdownEditorWithContextMenu';
+import { useFloatingWindow } from './useFloatingWindow';
 import type { WorkspaceSearchResult } from './workspaceSearch';
 
 interface SearchResultPreviewPanelProps {
@@ -75,8 +75,6 @@ function resolvePreviewContent(args: {
 export function SearchResultPreviewPanel(props: SearchResultPreviewPanelProps) {
   const { editorAppearanceKey } = useAppearanceSettings();
   useDismissibleSurface({ enabled: Boolean(props.result), onDismiss: props.onClose });
-  const overlayRef = useRef<HTMLDivElement>(null);
-  const frame = useExternalDocumentPreviewPanelFrame(overlayRef, Boolean(props.result));
   const externalPath = props.result?.kind === 'external' ? props.result.externalMatch?.absolutePath ?? null : null;
   const external = useExternalSearchPreviewDocument(externalPath);
   const nodePreview = useNodePreviewContent(props.result, props.nodesById);
@@ -97,10 +95,8 @@ export function SearchResultPreviewPanel(props: SearchResultPreviewPanelProps) {
       content={content}
       editorAppearanceKey={editorAppearanceKey}
       error={error}
-      frame={frame}
       isLoading={isLoading}
       onOpenResult={props.onOpenResult}
-      overlayRef={overlayRef}
       result={result}
     />
   );
@@ -110,30 +106,29 @@ function SearchResultPreviewWindow(props: {
   content: string;
   editorAppearanceKey: string;
   error: string | null;
-  frame: ReturnType<typeof useExternalDocumentPreviewPanelFrame>;
   isLoading: boolean;
   onOpenResult: (result: WorkspaceSearchResult) => void;
-  overlayRef: RefObject<HTMLDivElement | null>;
   result: WorkspaceSearchResult;
 }) {
   const t = useTranslation();
+  // Shares its size with the external document preview.
+  const frame = useFloatingWindow({ sizeKey: 'externalDocumentPreviewPanelSize' });
   return (
-    <div aria-label={t('desktop.searchPreview.dialog')} className="pointer-events-none fixed inset-0 z-workspace-overlay bg-[var(--app-floating-overlay-bg)]" ref={props.overlayRef} role="dialog">
-      <section className={appFloatingSurfaceClassName('panel', 'pointer-events-auto absolute flex flex-col overflow-hidden')} style={props.frame.panelStyle}>
+    <div aria-label={t('desktop.searchPreview.dialog')} className="pointer-events-none fixed inset-0 z-workspace-overlay bg-[var(--app-floating-overlay-bg)]" role="dialog">
+      <FloatingWindow onResizeStart={frame.startResize} rect={frame.rect}>
         <SearchResultPreviewHeader
-          frame={props.frame}
+          frame={frame}
           onOpen={props.result.isTrashed ? undefined : () => props.onOpenResult(props.result)}
           title={props.result.title}
         />
         <SearchResultPreviewBody {...props} />
-        <SearchResultPreviewResizeHandle frame={props.frame} />
-      </section>
+      </FloatingWindow>
     </div>
   );
 }
 
 function SearchResultPreviewHeader(props: {
-  frame: ReturnType<typeof useExternalDocumentPreviewPanelFrame>;
+  frame: ReturnType<typeof useFloatingWindow>;
   onOpen: (() => void) | undefined;
   title: string;
 }) {
@@ -141,10 +136,7 @@ function SearchResultPreviewHeader(props: {
   return (
     <header
       className="flex cursor-move items-start justify-between gap-3 border-b border-[var(--app-floating-divider-color)] px-4 py-3"
-      onPointerDown={(event) => {
-        if ((event.target as HTMLElement | null)?.closest('button')) return;
-        props.frame.startDrag(event);
-      }}
+      onPointerDown={props.frame.startMove}
     >
       <div className="min-w-0">
         <div className="truncate text-sm font-semibold text-foreground">{props.title}</div>
@@ -155,23 +147,10 @@ function SearchResultPreviewHeader(props: {
         <AppIconButton
           icon={props.frame.isFullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
           label={props.frame.isFullscreen ? t('desktop.searchPreview.restoreWindow') : t('desktop.searchPreview.fullScreen')}
-          onClick={props.frame.onToggleFullscreen}
+          onClick={props.frame.toggleFullscreen}
         />
       </div>
     </header>
-  );
-}
-
-function SearchResultPreviewResizeHandle(props: {
-  frame: ReturnType<typeof useExternalDocumentPreviewPanelFrame>;
-}) {
-  if (props.frame.isFullscreen) return null;
-  return (
-    <div
-      aria-hidden="true"
-      className="absolute bottom-0 right-0 size-5 cursor-nwse-resize"
-      onPointerDown={props.frame.onResizeStart}
-    />
   );
 }
 

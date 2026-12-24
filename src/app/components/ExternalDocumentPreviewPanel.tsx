@@ -1,22 +1,23 @@
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { useRef } from 'react';
-import type { MutableRefObject, PointerEvent as ReactPointerEvent } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 
 import { useAppearanceSettings } from '../../features/settings/context/AppearanceSettingsProvider';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import type { ExternalDocumentImportResult } from '../../shared/platform/externalDocumentImportRepository';
 import type { ExternalDocumentPreview } from '../../shared/platform/externalDocumentPreviewRepository';
 import type { ExternalLinkOpenRequest } from '../../shared/platform/externalLinkOpenRequest';
-import { AppButton, AppEmptyState, AppIconButton, AppLoadingState, appFloatingSurfaceClassName } from '../../shared/ui';
+import { AppButton, AppEmptyState, AppIconButton, AppLoadingState } from '../../shared/ui';
 import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 
 import { useOpenImportedExternalDocument } from './externalDocumentImportState';
-import { useExternalDocumentPreviewPanelFrame } from './externalDocumentPreviewPanelState';
 import type { ExternalDocumentPreviewRequest } from './externalDocumentPreviewState';
 import { useExternalSearchPreviewDocument } from './externalSearchPreviewState';
+import { FloatingWindow } from './FloatingWindow';
 import { LazyLinkPanelStack } from './LazyLinkPanelStack';
 import { MarkdownEditorWithContextMenu } from './MarkdownEditorWithContextMenu';
 import { useExternalLinkPanels } from './useExternalLinkPanels';
+import { useFloatingWindow } from './useFloatingWindow';
 
 interface ExternalDocumentPreviewPanelProps {
   onClose: () => void;
@@ -29,8 +30,6 @@ export function ExternalDocumentPreviewPanel(props: ExternalDocumentPreviewPanel
   const { editorAppearanceKey } = useAppearanceSettings();
   useDismissibleSurface({ enabled: Boolean(props.request), onDismiss: props.onClose });
   const { error, isLoading, preview, retry } = useExternalSearchPreviewDocument(props.request?.absolutePath ?? null);
-  const overlayRef = useRef<HTMLDivElement | null>(null);
-  const frame = useExternalDocumentPreviewPanelFrame(overlayRef, Boolean(props.request));
   const { handleImport, isImporting } = useOpenImportedExternalDocument(preview, props.onOpenImportedNode);
 
   if (!props.request) {
@@ -43,7 +42,6 @@ export function ExternalDocumentPreviewPanel(props: ExternalDocumentPreviewPanel
     <PreviewWindow
       error={error}
       editorAppearanceKey={editorAppearanceKey}
-      frame={frame}
       isImporting={isImporting}
       isLoading={isLoading}
       onImport={() => void handleImport()}
@@ -52,7 +50,6 @@ export function ExternalDocumentPreviewPanel(props: ExternalDocumentPreviewPanel
         props.onClose();
       }}
       onRetry={retry}
-      overlayRef={overlayRef}
       preview={preview}
       request={request}
     />
@@ -62,35 +59,31 @@ export function ExternalDocumentPreviewPanel(props: ExternalDocumentPreviewPanel
 function PreviewWindow(args: {
   error: string | null;
   editorAppearanceKey: string;
-  frame: ReturnType<typeof useExternalDocumentPreviewPanelFrame>;
   isImporting: boolean;
   isLoading: boolean;
   onImport: () => void;
   onOpenInExternalLibrary: () => void;
   onRetry: () => void;
-  overlayRef: MutableRefObject<HTMLDivElement | null>;
   preview: ExternalDocumentPreview | null;
   request: ExternalDocumentPreviewRequest;
 }) {
   const t = useTranslation();
+  const frame = useFloatingWindow({ sizeKey: 'externalDocumentPreviewPanelSize' });
   const contentAreaRef = useRef<HTMLDivElement | null>(null);
   const { handleCloseExternalLink, handleLinkPanelStateChange, handleOpenExternalLink, linkPanels } = useExternalLinkPanels();
 
   return (
-    <div aria-label={t('desktop.externalLibrary.preview.panel')} className="pointer-events-none fixed inset-0 z-workspace-overlay" ref={args.overlayRef}>
-      <section
-        className={appFloatingSurfaceClassName('panel', 'pointer-events-auto absolute flex flex-col overflow-hidden')}
-        style={args.frame.panelStyle}
-      >
+    <div aria-label={t('desktop.externalLibrary.preview.panel')} className="pointer-events-none fixed inset-0 z-workspace-overlay">
+      <FloatingWindow onResizeStart={frame.startResize} rect={frame.rect}>
         <PreviewHeader
           fileLabel={args.preview?.fileName ?? args.request.absolutePath.split('/').at(-1) ?? t('desktop.externalLibrary.preview.documentFallback')}
-          isFullscreen={args.frame.isFullscreen}
+          isFullscreen={frame.isFullscreen}
           isImporting={args.isImporting}
           pathLabel={args.preview?.relativePath ?? args.request.absolutePath}
-          onDragStart={args.frame.startDrag}
+          onDragStart={frame.startMove}
           onImport={args.onImport}
           onOpenInExternalLibrary={args.onOpenInExternalLibrary}
-          onToggleFullscreen={args.frame.onToggleFullscreen}
+          onToggleFullscreen={frame.toggleFullscreen}
           ready={Boolean(args.preview)}
         />
         <div className="relative min-h-0 flex-1 bg-canvas" ref={contentAreaRef}>
@@ -109,22 +102,8 @@ function PreviewWindow(args: {
             panels={linkPanels}
           />
         </div>
-        <PreviewResizeHandle frame={args.frame} />
-      </section>
+      </FloatingWindow>
     </div>
-  );
-}
-
-function PreviewResizeHandle(args: { frame: ReturnType<typeof useExternalDocumentPreviewPanelFrame> }) {
-  if (args.frame.isFullscreen) {
-    return null;
-  }
-  return (
-    <div
-      aria-hidden="true"
-      className="absolute bottom-0 right-0 size-5 cursor-nwse-resize"
-      onPointerDown={args.frame.onResizeStart}
-    />
   );
 }
 
@@ -143,12 +122,7 @@ function PreviewHeader(args: {
   return (
     <header
       className="flex cursor-move items-start justify-between gap-3 border-b border-[var(--app-floating-divider-color)] bg-[var(--app-floating-muted-bg)] px-4 py-3"
-      onPointerDown={(event) => {
-        if ((event.target as HTMLElement | null)?.closest('button')) {
-          return;
-        }
-        args.onDragStart(event);
-      }}
+      onPointerDown={args.onDragStart}
     >
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-foreground">{args.fileLabel}</div>

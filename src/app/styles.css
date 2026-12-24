@@ -1506,14 +1506,8 @@ body.workspace-resizing {
   user-select: none;
 }
 
-body.link-panel-resizing {
-  cursor: nwse-resize;
-  user-select: none;
-}
-
-body.link-panel-dragging {
-  cursor: move;
-  user-select: none;
+body.floating-window-active webview {
+  pointer-events: none;
 }
 
 .settings-root {
