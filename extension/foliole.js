@@ -49,13 +49,23 @@ async function findFoliole() {
 async function connect({ instance, port }, onWaiting) {
   const deadline = Date.now() + CONNECT_WAIT_MS;
   let { requestId } = await readConnection(instance);
+  let isEarlierRequest = Boolean(requestId);
   for (;;) {
     const { answer } = await post(port, 'connections', requestId ? { request_id: requestId } : {});
     if (answer.status === 'approved') {
       await writeConnection(instance, { key: answer.key });
       return { key: answer.key };
     }
+    if (answer.status === 'denied') {
+      await writeConnection(instance, {});
+      if (!isEarlierRequest) return { status: 'denied' };
+      // Refused after the last click stopped waiting. This click asks anew.
+      requestId = undefined;
+      isEarlierRequest = false;
+      continue;
+    }
     if (answer.status !== 'pending') return { status: answer.status };
+    isEarlierRequest = false;
     if (answer.request_id !== requestId) {
       requestId = answer.request_id;
       await writeConnection(instance, { requestId });
@@ -72,7 +82,7 @@ export async function savePage(page, onWaiting) {
   if (!foliole) return { status: 'closed' };
   let { key } = await readConnection(foliole.instance);
   try {
-    // A key the user has removed in Foliole is asked for again, once.
+    // A key Foliole no longer knows is asked for again, once.
     for (let attempt = 0; attempt < 2; attempt += 1) {
       if (!key) {
         const connection = await connect(foliole, onWaiting);

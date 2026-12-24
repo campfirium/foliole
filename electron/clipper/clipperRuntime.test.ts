@@ -12,13 +12,9 @@ vi.mock('electron', () => ({ app: {}, dialog: {} }));
 vi.mock('../ipc/paths.js', () => ({ resolveAppPaths: () => ({ app_config_dir: mocks.configDir }) }));
 vi.mock('../import/managedInboxEvents.js', () => ({ notifyManagedInboxUpdated: vi.fn() }));
 vi.mock('./clipperPageImport.js', () => ({ importClippedPage: mocks.importPage }));
-vi.mock('./clipperConnectionDialog.js', async (load) => ({
-  ...await load<typeof import('./clipperConnectionDialog.js')>(), confirmClipperConnection: mocks.confirm
-}));
+vi.mock('./clipperConnectionDialog.js', () => ({ confirmClipperConnection: mocks.confirm }));
 
-import {
-  CLIPPER_PORTS, loadBrowserClipperState, removeBrowserClipperConnection, setBrowserClipperEnabled, startClipperIfEnabled, stopClipper
-} from './clipperRuntime.js';
+import { CLIPPER_PORTS, startClipper, stopClipper } from './clipperRuntime.js';
 
 const OFFICIAL = 'chrome-extension://jejhdoffbnpiifbcpjifbnhmogbjegdp';
 const OTHER = 'chrome-extension://ponmlkjihgfedcbaponmlkjihgfedcba';
@@ -55,36 +51,29 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   stopClipper();
   rmSync(mocks.configDir, { force: true, recursive: true });
 });
 
-it('listens only after the setting is turned on, and stops when it is turned off', async () => {
-  await startClipperIfEnabled(async () => null);
-  await expect(post('status')).rejects.toThrow();
+const start = () => startClipper(async () => null);
 
-  expect(await setBrowserClipperEnabled(true)).toMatchObject({ enabled: true, listening: true });
-  expect((await post('status')).body.app).toBe('foliole');
-
-  expect(await setBrowserClipperEnabled(false)).toMatchObject({ enabled: false, listening: false });
-  await expect(post('status')).rejects.toThrow();
+it('takes the next port when another Foliole holds the first', async () => {
+  const other = http.createServer();
+  await new Promise<void>((resolve) => other.listen(CLIPPER_PORTS[0], '127.0.0.1', resolve));
+  await start();
+  expect((await post('status', {}, {}, CLIPPER_PORTS[1])).body.app).toBe('foliole');
+  await new Promise((resolve) => other.close(resolve));
 });
 
-it('takes the next port when another Foliole holds the first, and says so when none is free', async () => {
-  const others = await Promise.all(CLIPPER_PORTS.map(async (port) => {
-    const server = http.createServer();
-    await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve));
-    return server;
-  }));
-  expect(await setBrowserClipperEnabled(true)).toMatchObject({ enabled: true, listening: false });
-  await new Promise((resolve) => others[1]!.close(resolve));
-  expect(await setBrowserClipperEnabled(true)).toMatchObject({ listening: true });
-  expect((await post('status', {}, {}, CLIPPER_PORTS[1])).status).toBe(200);
-  await new Promise((resolve) => others[0]!.close(resolve));
+it('leaves the ports alone in an automated test window', async () => {
+  vi.stubEnv('FOLIOLE_ELECTRON_NATIVE_HIDDEN', '1');
+  await start();
+  await expect(post('status')).rejects.toThrow();
 });
 
 it('asks once and hands the key over whenever the extension comes back for it', async () => {
-  await setBrowserClipperEnabled(true);
+  await start();
   let allow: (value: boolean) => void = () => undefined;
   mocks.confirm.mockReturnValue(new Promise<boolean>((resolve) => { allow = resolve; }));
 
@@ -95,8 +84,8 @@ it('asks once and hands the key over whenever the extension comes back for it', 
   expect(mocks.confirm).toHaveBeenCalledOnce();
 
   allow(true);
-  await vi.waitFor(() => expect(loadBrowserClipperState().connections).toHaveLength(1));
-  const { key } = (await post('connections', { request_id: first.body.request_id })).body;
+  const { key, status } = (await post('connections', { request_id: first.body.request_id })).body;
+  expect(status).toBe('approved');
   expect((await post('pages', PAGE, { Authorization: `Bearer ${key}` })).body.status).toBe('saved');
   // Another extension cannot use the key, or fetch it with the request number.
   expect((await post('pages', PAGE, { Authorization: `Bearer ${key}`, Origin: OTHER })).status).toBe(401);
@@ -105,35 +94,30 @@ it('asks once and hands the key over whenever the extension comes back for it', 
   expect(readFileSync(path.join(mocks.configDir, 'browser-extension.json'), 'utf8')).not.toContain(key);
 });
 
-it('does not ask about a refused extension again until the setting is turned off and on', async () => {
-  await setBrowserClipperEnabled(true);
+it('saves nothing after a refusal, and asks again on the next request', async () => {
+  await start();
   mocks.confirm.mockResolvedValue(false);
-  await post('connections');
-  await vi.waitFor(async () => expect((await post('connections')).body.status).toBe('denied'));
+  const { request_id: refused } = (await post('connections')).body;
+  expect((await post('connections', { request_id: refused })).body).toEqual({ status: 'denied' });
   expect(mocks.confirm).toHaveBeenCalledOnce();
+  expect((await post('pages', PAGE)).status).toBe(401);
 
-  await setBrowserClipperEnabled(false);
-  await setBrowserClipperEnabled(true);
   expect((await post('connections')).body.status).toBe('pending');
+  expect(mocks.confirm).toHaveBeenCalledTimes(2);
 });
 
-it('keeps a connection across restarts until the user removes it', async () => {
-  await setBrowserClipperEnabled(true);
+it('does not ask again after a restart', async () => {
+  await start();
   const key = await connect();
   const { instance } = (await post('status')).body;
   stopClipper();
-  await startClipperIfEnabled(async () => null);
+  await start();
   expect((await post('status')).body.instance).toBe(instance);
   expect((await post('pages', PAGE, { Authorization: `Bearer ${key}` })).status).toBe(200);
-
-  const [connection] = loadBrowserClipperState().connections;
-  expect(connection).toMatchObject({ browser: 'Chrome', official: true });
-  expect(removeBrowserClipperConnection(connection!.id).connections).toEqual([]);
-  expect((await post('pages', PAGE, { Authorization: `Bearer ${key}` })).status).toBe(401);
 });
 
 it('turns web pages away without asking the user', async () => {
-  await setBrowserClipperEnabled(true);
+  await start();
   const answers = await Promise.all(['status', 'connections', 'pages'].map((name) => post(name, PAGE, { Origin: 'https://evil.example' })));
   expect(answers.map(({ status }) => status)).toEqual([403, 403, 403]);
   expect(mocks.confirm).not.toHaveBeenCalled();

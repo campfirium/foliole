@@ -17,14 +17,14 @@ const SMALL_BODY_MAX_BYTES = 4096;
 const EXTENSION_ORIGIN = /^chrome-extension:\/\/[a-p]{32}$/;
 
 export interface ClipperServerOptions {
-  connect: (origin: string, browser: 'Chrome' | 'Edge', requestId: string | null) => ClipperConnectionAnswer;
+  connect: (origin: string, requestId: string | null) => ClipperConnectionAnswer;
   importPage: (page: ClippedPage) => Promise<ClipOutcome>;
   instance: string;
   isAuthorized: (origin: string, authorization: string | undefined) => boolean;
 }
 
 function sendJson(response: http.ServerResponse, status: number, payload: object) {
-  // A kept connection would break the first request after the setting is turned off and on.
+  // A kept connection would break the first request after Foliole restarts.
   response.writeHead(status, { Connection: 'close', 'Content-Type': 'application/json; charset=utf-8' });
   response.end(`${JSON.stringify(payload)}\n`);
 }
@@ -79,8 +79,7 @@ export function createClipperHttpServer(options: ClipperServerOptions) {
   const connect = async (origin: string, request: http.IncomingMessage, response: http.ServerResponse) => {
     const body = await readBody(request, SMALL_BODY_MAX_BYTES);
     const requestId = body === null ? null : readFields(body)?.request_id;
-    const browser = /\bEdg\//.test(request.headers['user-agent'] ?? '') ? 'Edge' : 'Chrome';
-    sendJson(response, 200, options.connect(origin, browser, typeof requestId === 'string' ? requestId : null));
+    sendJson(response, 200, options.connect(origin, typeof requestId === 'string' ? requestId : null));
   };
 
   const save = async (origin: string, request: http.IncomingMessage, response: http.ServerResponse) => {

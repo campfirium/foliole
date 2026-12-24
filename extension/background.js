@@ -7,8 +7,8 @@ const OPEN_FOLIOLE = { href: 'foliole://open', label: 'Open Foliole' };
 const NOTICES = {
   blocked: { text: 'This page asks you to sign in or refuses access. Nothing was saved.' },
   busy: { text: 'Foliole is asking about another extension. Answer it there, then click again.' },
-  closed: { action: OPEN_FOLIOLE, text: 'Foliole is not open, or Browser extension is off in Settings → General → External access. Nothing was saved.' },
-  denied: { text: 'Foliole was told not to allow this extension. To be asked again, turn Browser extension off and on in Foliole’s settings.' },
+  closed: { action: OPEN_FOLIOLE, text: 'Foliole is not open. Nothing was saved.' },
+  denied: { text: 'You did not allow this extension in Foliole. Nothing was saved.' },
   existing: { action: SAVE_COPY, text: 'Already in your library.' },
   in_trash: { action: SAVE_COPY, text: 'This page is in Foliole’s Trash. Nothing was saved.' },
   interrupted: { text: 'The connection to Foliole was lost. Click again to check whether the page was saved.' },

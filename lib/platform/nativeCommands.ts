@@ -4,7 +4,6 @@ import { NATIVE_FOLDER_LIST_VIEW_COMMANDS } from './folderListViewContract.js';
 import { NATIVE_ASSISTANT_COMMANDS } from './nativeAssistantCommands.js';
 import { NATIVE_ATTACHMENT_FILE_COMMANDS } from './nativeAttachmentFileCommands.js';
 import { NATIVE_BACKUP_TOOL_COMMANDS } from './nativeBackupToolCommands.js';
-import { NATIVE_BROWSER_CLIPPER_COMMANDS } from './nativeBrowserClipperCommands.js';
 import { NATIVE_DAILY_FLOW_COMMANDS } from './nativeDailyFlowCommands.js';
 import { NATIVE_DATABASE_UPGRADE_COMMANDS } from './nativeDatabaseUpgradeContract.js';
 import { NATIVE_DIVE_COMMANDS } from './nativeDiveCommands.js';
@@ -22,7 +21,7 @@ export const NATIVE_COMMANDS = {
   loadReviewTrainingInput: 'load_review_training_input',
   saveReviewTrainingModel: 'save_review_training_model',
   ...NATIVE_ARTICLE_TARGET_COMMANDS, ...NATIVE_SOURCE_CONNECTION_COMMANDS,
-  ...NATIVE_WEBDAV_RELAY_COMMANDS, ...NATIVE_ASSISTANT_COMMANDS, ...NATIVE_WEB_PAGE_RULE_COMMANDS, ...NATIVE_BROWSER_CLIPPER_COMMANDS,
+  ...NATIVE_WEBDAV_RELAY_COMMANDS, ...NATIVE_ASSISTANT_COMMANDS, ...NATIVE_WEB_PAGE_RULE_COMMANDS,
   ...NATIVE_LOCAL_FILE_COMMANDS, ...NATIVE_DATABASE_UPGRADE_COMMANDS,
   maintainAttachments: 'maintain_attachments',
   appGetVersion: 'app_get_version',

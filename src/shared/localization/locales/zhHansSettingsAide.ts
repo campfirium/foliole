@@ -1,9 +1,6 @@
 import type { TranslationKey } from '../translations';
 
-import { ZH_HANS_SETTINGS_BROWSER_EXTENSION_TRANSLATIONS } from './zhHansSettingsBrowserExtension';
-
 export const ZH_HANS_SETTINGS_AIDE_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
-  ...ZH_HANS_SETTINGS_BROWSER_EXTENSION_TRANSLATIONS,
   'settings.general.agentControl.learningImport': '允许导入学习进度',
   'settings.general.externalAccess.section': '外部访问',
   'settings.general.dataMigration.section': '数据迁移',
