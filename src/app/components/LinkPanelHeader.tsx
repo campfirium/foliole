@@ -1,4 +1,4 @@
-import { BookOpenText, Globe } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 
@@ -6,7 +6,7 @@ import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { AppDropdownMenu, AppDropdownMenuContent, AppDropdownMenuTrigger, AppIconButton } from '../../shared/ui';
 
 import { ArrowLeftIcon, ArrowRightIcon, MoreOptionsIcon } from './DocumentPanelHeaderIcons';
-import { LinkPanelMenuItems, LinkPanelSaveIcon, useLinkPanelSaveLabel } from './LinkPanelMenu';
+import { LinkPanelMenuItems, LinkPanelSaveIcon, LinkPanelViewIcon, useLinkPanelSaveLabel, useLinkPanelViewLabel } from './LinkPanelMenu';
 import type { LinkPanelRecord } from './linkPanelState';
 import type { LinkPanelActions } from './useLinkPanelActions';
 
@@ -98,12 +98,12 @@ export function LinkPanelToolbar(props: { actions: LinkPanelActions; onMenuOpenC
   const { actions } = props;
   const t = useTranslation();
   const saveLabel = useLinkPanelSaveLabel(actions);
-  const pressedClassName = (isOn: boolean) => `${BUTTON_CLASS_NAME} ${isOn ? 'text-[var(--role-accent)] hover:text-[var(--role-accent)]' : ''}`;
+  const viewLabel = useLinkPanelViewLabel(actions);
   return (
     <div className="flex h-11 shrink-0 items-center gap-1 bg-canvas px-4 pt-1">
       <AppIconButton className={BUTTON_CLASS_NAME} disabled={!actions.canGoBack} icon={<ArrowLeftIcon />} label={t('desktop.linkPanels.back')} onClick={actions.goBack} title={t('desktop.linkPanels.back')} />
       <AppIconButton className={BUTTON_CLASS_NAME} disabled={!actions.canGoForward} icon={<ArrowRightIcon />} label={t('desktop.linkPanels.forward')} onClick={actions.goForward} title={t('desktop.linkPanels.forward')} />
-      <div className="flex min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 items-center">
         <button
           className="app-focus-control min-w-0 truncate rounded-md px-1 text-ui-base text-foreground/50 hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           onClick={actions.copyAddress}
@@ -112,31 +112,24 @@ export function LinkPanelToolbar(props: { actions: LinkPanelActions; onMenuOpenC
         >
           {getSiteName(props.url)}
         </button>
+        <AppIconButton
+          className="size-6 text-foreground/50 hover:bg-foreground/[0.04] hover:text-foreground"
+          icon={<ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.8} />}
+          label={t('desktop.linkPanels.openInBrowser')}
+          onClick={actions.openInBrowser}
+          title={t('desktop.linkPanels.openInBrowser')}
+        />
       </div>
       {actions.hasText ? (
-        <AppIconButton
-          aria-pressed={actions.showsText}
-          className={pressedClassName(actions.showsText)}
-          icon={<BookOpenText aria-hidden="true" size={16} strokeWidth={1.8} />}
-          label={t('desktop.linkPanels.textOnly')}
-          onClick={actions.toggleText}
-          title={t('desktop.linkPanels.textOnly')}
-        />
+        <AppIconButton className={BUTTON_CLASS_NAME} icon={<LinkPanelViewIcon showsText={actions.showsText} />} label={viewLabel} onClick={actions.toggleText} title={viewLabel} />
       ) : null}
       <AppIconButton
-        className={pressedClassName(actions.inLibrary)}
+        className={BUTTON_CLASS_NAME}
         disabled={actions.isSaving}
         icon={<LinkPanelSaveIcon inLibrary={actions.inLibrary} />}
         label={saveLabel}
         onClick={actions.save}
         title={saveLabel}
-      />
-      <AppIconButton
-        className={BUTTON_CLASS_NAME}
-        icon={<Globe aria-hidden="true" size={16} strokeWidth={1.8} />}
-        label={t('desktop.linkPanels.openInBrowser')}
-        onClick={actions.openInBrowser}
-        title={t('desktop.linkPanels.openInBrowser')}
       />
       <MoreMenu actions={actions} full={false} onOpenChange={props.onMenuOpenChange} />
     </div>

@@ -114,6 +114,7 @@ export const EN_DESKTOP_TRANSLATIONS = {
   'desktop.linkPanels.back': 'Back',
   'desktop.linkPanels.forward': 'Forward',
   'desktop.linkPanels.textOnly': 'Text only',
+  'desktop.linkPanels.showPage': 'Show web page',
   'desktop.linkPanels.save': 'Save to {inbox}',
   'desktop.linkPanels.saved': 'Saved',
   'desktop.linkPanels.inLibrary': 'This page is already in your library.',

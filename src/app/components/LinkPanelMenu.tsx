@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpenText, Check, Globe, Minus, Plus, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, BookOpenText, Check, Globe, Minus, Plus, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { useLocalization } from '../../shared/localization/LocalizationProvider';
@@ -19,6 +19,16 @@ export function useLinkPanelSaveLabel(actions: LinkPanelActions) {
 
 export function LinkPanelSaveIcon({ inLibrary }: { inLibrary: boolean }) {
   return inLibrary ? <BookmarkCheck {...ICON} /> : <Bookmark {...ICON} />;
+}
+
+/** Both name and picture what a click brings, so the two states never look alike. */
+export function useLinkPanelViewLabel(actions: LinkPanelActions) {
+  const { t } = useLocalization();
+  return t(actions.showsText ? 'desktop.linkPanels.showPage' : 'desktop.linkPanels.textOnly');
+}
+
+export function LinkPanelViewIcon({ showsText }: { showsText: boolean }) {
+  return showsText ? <Globe {...ICON} /> : <BookOpenText {...ICON} />;
 }
 
 function Item(props: { checked?: boolean; disabled?: boolean; hint?: string; icon?: ReactNode; label: string; onSelect: () => void }) {
@@ -60,15 +70,16 @@ function ZoomRow({ actions }: { actions: LinkPanelActions }) {
 function ToolbarItems({ actions }: { actions: LinkPanelActions }) {
   const { t } = useLocalization();
   const saveLabel = useLinkPanelSaveLabel(actions);
+  const viewLabel = useLinkPanelViewLabel(actions);
   return (
     <>
       <Item disabled={!actions.canGoBack} icon={<ArrowLeft {...ICON} />} label={t('desktop.linkPanels.back')} onSelect={actions.goBack} />
       <Item disabled={!actions.canGoForward} icon={<ArrowRight {...ICON} />} label={t('desktop.linkPanels.forward')} onSelect={actions.goForward} />
       {actions.hasText ? (
-        <Item checked={actions.showsText} icon={<BookOpenText {...ICON} />} label={t('desktop.linkPanels.textOnly')} onSelect={actions.toggleText} />
+        <Item icon={<LinkPanelViewIcon showsText={actions.showsText} />} label={viewLabel} onSelect={actions.toggleText} />
       ) : null}
       <Item disabled={actions.isSaving} icon={<LinkPanelSaveIcon inLibrary={actions.inLibrary} />} label={saveLabel} onSelect={actions.save} />
-      <Item icon={<Globe {...ICON} />} label={t('desktop.linkPanels.openInBrowser')} onSelect={actions.openInBrowser} />
+      <Item icon={<ArrowUpRight {...ICON} />} label={t('desktop.linkPanels.openInBrowser')} onSelect={actions.openInBrowser} />
     </>
   );
 }

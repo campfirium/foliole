@@ -39,7 +39,8 @@ async function withLinks(desktopWindow: Page, run: (context: { origin: string; p
 
 test('a link opens as its article, switches to the web page and falls back to it', async ({ desktopWindow }) => {
   await withLinks(desktopWindow, async ({ origin, panel, text }) => {
-    const toggle = panel.getByRole('button', { name: /^(Text only|只看正文)$/ });
+    const showPage = panel.getByRole('button', { name: /^(Show web page|显示网页)$/ });
+    const showText = panel.getByRole('button', { name: /^(Text only|只看正文)$/ });
 
     await desktopWindow.locator(`[data-md-link-url="${origin}/one"]`).click();
     await expect(text).toContainText('Part one');
@@ -52,10 +53,10 @@ test('a link opens as its article, switches to the web page and falls back to it
     await expect(text).toContainText('Part two');
     await expect(panel).toHaveCount(1);
 
-    await toggle.click();
+    await showPage.click();
     await expect(text).toHaveCount(0);
     await desktopWindow.screenshot({ path: '.tmp/artifacts/link-panel-article/page.png' });
-    await toggle.click();
+    await showText.click();
     await expect(text).toContainText('Part two');
 
     await text.click({ position: { x: 60, y: 200 } });
@@ -66,7 +67,7 @@ test('a link opens as its article, switches to the web page and falls back to it
     await expect(panel).toBeVisible();
     await expect(panel.getByRole('status')).toHaveCount(0);
     await expect(text).toHaveCount(0);
-    await expect(toggle).toHaveCount(0);
+    await expect(showPage.or(showText)).toHaveCount(0);
   });
 });
 

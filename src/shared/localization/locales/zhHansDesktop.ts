@@ -116,6 +116,7 @@ export const ZH_HANS_DESKTOP_TRANSLATIONS: Partial<Record<TranslationKey, string
   'desktop.linkPanels.back': '后退',
   'desktop.linkPanels.forward': '前进',
   'desktop.linkPanels.textOnly': '只看正文',
+  'desktop.linkPanels.showPage': '显示网页',
   'desktop.linkPanels.save': '保存到{inbox}',
   'desktop.linkPanels.saved': '已保存',
   'desktop.linkPanels.inLibrary': '此网页已在资料库里。',
