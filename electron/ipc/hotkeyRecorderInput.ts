@@ -1,4 +1,4 @@
-import { ipcMain, type BrowserWindow as ElectronBrowserWindow, type Input } from 'electron';
+import { ipcMain, type BrowserWindow as ElectronBrowserWindow, type Input, type WebContents } from 'electron';
 
 import {
   IPC_HOTKEY_RECORDER_ACTIVE_CHANNEL,
@@ -67,5 +67,21 @@ export function bindHotkeyRecorderInput(
       event.preventDefault();
     }
     window.webContents.send(IPC_NATIVE_KEYBOARD_INPUT_EVENT_CHANNEL, toNativeKeyboardInputEvent(input));
+  });
+}
+
+// A focused web page keeps its key presses, so the window around it never sees Escape.
+export function forwardWebviewEscape(contents: WebContents) {
+  if (contents.getType() !== 'webview') {
+    return;
+  }
+  contents.on('before-input-event', (_event, input) => {
+    if (input.type !== 'keyDown' || input.key !== 'Escape' || input.isComposing) {
+      return;
+    }
+    const host = contents.hostWebContents;
+    if (host && !host.isDestroyed()) {
+      host.send(IPC_NATIVE_KEYBOARD_INPUT_EVENT_CHANNEL, toNativeKeyboardInputEvent(input));
+    }
   });
 }

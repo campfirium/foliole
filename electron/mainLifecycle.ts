@@ -38,6 +38,7 @@ import {
 import { disposeAssistantCommandAdapter } from './ipc/assistantCommands.js';
 import { disposeBackupSearchSessions } from './ipc/backupSearchSessions.js';
 import { appendBootEvent } from './ipc/boot.js';
+import { forwardWebviewEscape } from './ipc/hotkeyRecorderInput.js';
 import { wasOpenedAtLogin } from './loginItemSettings.js';
 import { installMacosDailyDebugExitHandler } from './macosDailyDebugExit.js';
 import { installDatabaseBackedEntryPoints } from './mainDatabaseBackedEntryPoints.js';
@@ -134,7 +135,10 @@ function installAppProcessDiagnostics() {
   installMainRuntimeDiagnostics();
   app.on('render-process-gone', (_, webContents, details) => appendMainProcessDiagnosticLog('render_process_gone', { ...details, url: webContents.getURL() }));
   app.on('child-process-gone', (_, details) => appendMainProcessDiagnosticLog('child_process_gone', { ...details }));
-  app.on('web-contents-created', (_, contents) => bindEmbeddedLinkPanelContents(contents));
+  app.on('web-contents-created', (_, contents) => {
+    bindEmbeddedLinkPanelContents(contents);
+    forwardWebviewEscape(contents);
+  });
 }
 
 function installActivateLifecycle(openMainWindow: () => Promise<BrowserWindow | null>) {

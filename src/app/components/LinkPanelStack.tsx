@@ -6,6 +6,7 @@ import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { LINK_PANEL_WEBVIEW_PROPS } from '../../shared/platform/external/linkPanelUrlProbe';
 import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation';
 import { AppIconButton, appFloatingSurfaceClassName } from '../../shared/ui';
+import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 
 import { useLinkPanelViewportBounds } from './linkPanelBounds';
 import {
@@ -75,6 +76,7 @@ function LinkPanelCard(props: {
   size: LinkPanelSize;
 }) {
   const webviewRef = useRef<LinkPanelWebviewTag | null>(null);
+  useDismissibleSurface({ onDismiss: () => props.onClose(props.panel.id) });
   useLinkPanelLifecycle({ onStateChange: props.onStateChange, panelId: props.panel.id, webviewRef });
 
   useEffect(() => {
@@ -88,6 +90,7 @@ function LinkPanelCard(props: {
     <section
       aria-label={props.panel.title || props.panel.currentUrl}
       className={appFloatingSurfaceClassName('panel', 'pointer-events-auto absolute flex flex-col overflow-hidden')}
+      role="dialog"
       style={buildLinkPanelStyle(props.position, props.size)}
     >
       <LinkPanelHeader
