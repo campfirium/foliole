@@ -5,6 +5,7 @@
 (() => {
   const REMOVED = new Set(['BASE', 'NOSCRIPT', 'SCRIPT', 'STYLE', 'TEMPLATE']);
   const LAZY_SOURCES = ['data-src', 'data-original', 'data-lazy-src', 'data-actualsrc'];
+  const CONTEXT_MAX = 10_000;
   const copyDocument = document.implementation.createHTMLDocument('');
 
   const absolute = (value) => {
@@ -57,7 +58,20 @@
     for (const child of shownChildren(node)) copyInto(target, child, childTextShown);
   };
 
+  /** The selected text, and the block around it, which tells apart passages that read the same. */
+  const readSelection = () => {
+    const selection = getSelection();
+    const text = selection?.toString().trim();
+    if (!text) return {};
+    let block = selection.getRangeAt(0).commonAncestorContainer;
+    while (block.parentElement && (block.nodeType !== Node.ELEMENT_NODE || getComputedStyle(block).display.startsWith('inline'))) {
+      block = block.parentElement;
+    }
+    const context = block.innerText ?? '';
+    return { selection: { context: context.length > CONTEXT_MAX ? '' : context, text } };
+  };
+
   const root = copyDocument.importNode(document.documentElement, false);
   for (const child of document.documentElement.childNodes) copyInto(root, child, true);
-  return { html: `<!doctype html>${root.outerHTML}`, url: location.href };
+  return { html: `<!doctype html>${root.outerHTML}`, url: location.href, ...readSelection() };
 })();

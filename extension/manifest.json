@@ -1,12 +1,23 @@
 {
   "manifest_version": 3,
-  "name": "Foliole Clipper (development)",
-  "version": "0.0.2",
-  "description": "Saves the page you are reading to Foliole.",
+  "name": "__MSG_name__",
+  "version": "0.1.0",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjqjc5Dz4wQIQtNg0AiaJG75sErcAm/6s1PaPqA2vkhtLAKUx8sdi+M7u7xKf/z8rG7cSDXfr28IdnobEtaIgaBnZMwDHrjXu/2xRwqeNx4/mXydbc6oAVpMqytbGH/738AQsplyV+6PTAiNbAV7YaBQlSOdTSnWAnoaRmH9+G6ryl3SsAWKMiU+z4vciuRPiYXmFQUxCpVY24WQ9wkJMwfJX5WcJVdflVFqivnwLxk5+vOYzeZgjUYMHkM+T9oWzIzJxZIql+NIHqphzl5lfYkPAwuijuUIjBrO4FpUYydCLyKZVD4emOB6sKqCihL4/MKPesJm/Q+WfEgBOj8yyywIDAQAB",
   "minimum_chrome_version": "120",
   "action": {
-    "default_title": "Save to Foliole"
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    },
+    "default_title": "__MSG_action_title__"
   },
   "background": {
     "service_worker": "background.js",

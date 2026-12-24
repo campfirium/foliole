@@ -1,17 +1,24 @@
 import { parseArxivLink } from '../../lib/core/import/arxivLink.js';
+import type { PageSelection } from '../../lib/core/import/pageSelectionLocator.js';
 import type { NativeNodeMutationPatchResult, NativeWebLinkFallback } from '../../lib/platform/nativeContract.js';
 import { runWebLinkImport, type WebLinkImportDeps } from '../import/webLinkImport.js';
 import { peekWebLinkLibraryTopic } from '../import/webLinkLibrary.js';
+
+import { addClippedHighlight, type ClipHighlightOutcome } from './clipperHighlight.js';
 
 /** A page as the browser shows it, sent by the clipper extension. */
 export interface ClippedPage {
   html: string;
   /** The user asked for another article although the library holds this page. */
   saveCopy: boolean;
+  /** Text the user had selected on the page, kept as a highlight. */
+  selection?: PageSelection;
   url: string;
 }
 
 export interface ClipOutcome {
+  /** What became of the selected text; absent when none was sent or the page has no article. */
+  highlight?: ClipHighlightOutcome;
   node_id: string | null;
   /** `saved`, or why the page is not a new article. */
   status: 'in_trash' | 'saved' | NativeWebLinkFallback['reason'];
@@ -25,9 +32,16 @@ export interface ClipperImportDeps extends Pick<WebLinkImportDeps, 'localizeImag
 /**
  * Imports the page the user has open the way its link would be, reading the sent HTML in place of a download.
  * A page the library or its trash already holds is only reported, unless the user asked for a copy.
+ * Selected text becomes a highlight of the article, whether the article is new or already there.
  * An arXiv paper still comes from its web version, whichever of its pages is open.
  */
 export async function importClippedPage(page: ClippedPage, deps: ClipperImportDeps): Promise<ClipOutcome> {
+  const outcome = await importArticle(page, deps);
+  if (!page.selection || !outcome.node_id || outcome.status === 'in_trash') return outcome;
+  return { ...outcome, highlight: await addClippedHighlight(outcome.node_id, page.selection) };
+}
+
+async function importArticle(page: ClippedPage, deps: ClipperImportDeps): Promise<ClipOutcome> {
   const { localizeImages, notifyImported } = deps;
   const existing = page.saveCopy ? null : await peekWebLinkLibraryTopic(page.url);
   if (existing) return { node_id: existing.nodeId, status: existing.deleted ? 'in_trash' : 'existing' };

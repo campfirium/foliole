@@ -1,39 +1,62 @@
 import { savePage } from './foliole.js';
 import { showNotice } from './notice.js';
 
-const SAVE_COPY = { label: 'Save another copy', message: 'save-copy' };
-const OPEN_FOLIOLE = { href: 'foliole://open', label: 'Open Foliole' };
+const SAVE_COPY = { label: 'save_copy', message: 'save-copy' };
+const OPEN_FOLIOLE = { href: 'foliole://open', label: 'open_foliole' };
 
+/** How each answer looks: its color, and the button under it. The words are the message of the same name. */
 const NOTICES = {
-  blocked: { text: 'This page asks you to sign in or refuses access. Nothing was saved.' },
-  busy: { text: 'Foliole is asking about another extension. Answer it there, then click again.' },
-  closed: { action: OPEN_FOLIOLE, text: 'Foliole is not open. Nothing was saved.' },
-  denied: { text: 'You did not allow this extension in Foliole. Nothing was saved.' },
-  existing: { action: SAVE_COPY, text: 'Already in your library.' },
-  in_trash: { action: SAVE_COPY, text: 'This page is in Foliole’s Trash. Nothing was saved.' },
-  interrupted: { text: 'The connection to Foliole was lost. Click again to check whether the page was saved.' },
-  no_article: { text: 'No article was found on this page. Nothing was saved.' },
-  page_too_large: { text: 'This page is too large to save.' },
-  pending: { text: 'Allow this extension in Foliole, then click again.' },
-  rule_missed: { text: 'Saved to Foliole, but the custom rule for this site found nothing.' },
-  saved: { text: 'Saved to Foliole.' }
+  blocked: { tone: 'warning' },
+  busy: { tone: 'warning' },
+  closed: { action: OPEN_FOLIOLE, tone: 'warning' },
+  denied: { tone: 'warning' },
+  existing: { action: SAVE_COPY },
+  highlight_added: {},
+  highlight_exists: {},
+  highlight_unlocated: { tone: 'warning' },
+  in_trash: { action: SAVE_COPY, tone: 'warning' },
+  interrupted: { tone: 'warning' },
+  no_article: { tone: 'warning' },
+  page_too_large: { tone: 'warning' },
+  pending: { tone: 'warning' },
+  permission: { tone: 'warning' },
+  rule_missed: { tone: 'warning' },
+  saved: {},
+  saved_highlight: {}
 };
 
-export async function clipTab(tabId, { saveCopy = false } = {}) {
+/** Selected text matters more than an article that was already there. */
+function noticeName({ highlight, status }) {
+  if (!highlight || status === 'rule_missed') return status;
+  return highlight === 'added' && status === 'saved' ? 'saved_highlight' : `highlight_${highlight}`;
+}
+
+export async function clipTab(tabId, { canReachFoliole = true, saveCopy = false } = {}) {
   const target = { tabId };
-  const notify = (text, action = null) => chrome.scripting.executeScript({ args: [text, action], func: showNotice, target });
+  const notify = (message, { action, tone = 'done' } = {}) => {
+    const button = action ? { ...action, label: chrome.i18n.getMessage(action.label) } : null;
+    return chrome.scripting.executeScript({ args: [{ action: button, text: chrome.i18n.getMessage(message), tone }], func: showNotice, target });
+  };
   // The page is read first, so the notice is never part of it.
   const [{ result: page }] = await chrome.scripting.executeScript({ files: ['collectPage.js'], target });
-  await notify('Saving to Foliole…');
+  if (!canReachFoliole) {
+    await notify('permission', NOTICES.permission);
+    return 'permission';
+  }
+  await notify('saving', { tone: 'busy' });
   let asked = false;
-  const { status } = await savePage({ ...page, save_copy: saveCopy }, async () => {
+  const answer = await savePage({ ...page, save_copy: saveCopy }, async () => {
     if (asked) return;
     asked = true;
-    await notify('Foliole is asking whether to allow this extension.');
+    await notify('asking', { tone: 'busy' });
   });
-  const { action, text } = NOTICES[status] ?? { text: `Foliole could not save this page (${status}).` };
-  await notify(text, action);
-  return status;
+  const name = noticeName(answer);
+  if (NOTICES[name]) await notify(name, NOTICES[name]);
+  else {
+    console.warn('[clipper] unexpected answer', name);
+    await notify('unknown', { tone: 'warning' });
+  }
+  return name;
 }
 
 // Lets a development check run the same steps as a click.
@@ -44,11 +67,17 @@ function run(tabId, options) {
     console.warn('[clipper]', error);
     // A page the browser does not let extensions read, such as its own settings, has no room for a notice either.
     await chrome.action.setBadgeText({ tabId, text: '!' });
-    await chrome.action.setTitle({ tabId, title: 'This page cannot be saved.' });
+    await chrome.action.setTitle({ tabId, title: chrome.i18n.getMessage('page_refused') });
   });
 }
 
-chrome.action.onClicked.addListener((tab) => run(tab.id));
+// Granted on installation unless the user took it away; asking again shows nothing while it is still there.
+// The browser only allows asking directly after a click, so nothing may be awaited before.
+chrome.action.onClicked.addListener((tab) => {
+  void chrome.permissions.request({ origins: ['http://127.0.0.1/*'] })
+    .catch(() => true)
+    .then((canReachFoliole) => run(tab.id, { canReachFoliole }));
+});
 
 // Only this extension's own notice can send this; web pages have no way to.
 chrome.runtime.onMessage.addListener((message, sender) => {

@@ -23,3 +23,8 @@ it('names an unknown extension and does not suggest allowing it', async () => {
   expect(await confirmClipperConnection('chrome-extension://unknown', async () => ({}) as never)).toBe(false);
   expect(mocks.showMessageBox.mock.calls[0]?.[1]).toMatchObject({ defaultId: 0, detail: expect.stringContaining('unknown') });
 });
+
+it('says that Firefox does not tell which extension is asking', async () => {
+  await confirmClipperConnection('moz-extension://0c5a1f52-7d0b-4a53-9c1e-2f7f5a1b3c4d', async () => ({}) as never);
+  expect(mocks.showMessageBox.mock.calls[0]?.[1]).toMatchObject({ defaultId: 0, detail: expect.stringContaining('Firefox does not say') });
+});

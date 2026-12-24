@@ -1,0 +1,80 @@
+{
+  "name": {
+    "message": "Foliole Web Clipper"
+  },
+  "description": {
+    "message": "Saves the page you are reading to Foliole."
+  },
+  "action_title": {
+    "message": "Save to Foliole"
+  },
+  "saving": {
+    "message": "Saving to Foliole…"
+  },
+  "asking": {
+    "message": "Allow this extension in Foliole."
+  },
+  "save_copy": {
+    "message": "Save another copy"
+  },
+  "open_foliole": {
+    "message": "Open Foliole"
+  },
+  "page_refused": {
+    "message": "This page cannot be saved."
+  },
+  "unknown": {
+    "message": "Foliole could not save this page."
+  },
+  "blocked": {
+    "message": "This page asks you to sign in or refuses access. Nothing was saved."
+  },
+  "busy": {
+    "message": "Foliole is asking about another extension. Answer it there, then click again."
+  },
+  "closed": {
+    "message": "Foliole is not open. Nothing was saved."
+  },
+  "denied": {
+    "message": "You did not allow this extension in Foliole. Nothing was saved."
+  },
+  "existing": {
+    "message": "Already in your library."
+  },
+  "in_trash": {
+    "message": "This page is in Foliole’s Trash. Nothing was saved."
+  },
+  "interrupted": {
+    "message": "The connection to Foliole was lost. Click again to check whether the page was saved."
+  },
+  "no_article": {
+    "message": "No article was found on this page. Nothing was saved."
+  },
+  "page_too_large": {
+    "message": "This page is too large to save."
+  },
+  "pending": {
+    "message": "Allow this extension in Foliole, then click again."
+  },
+  "rule_missed": {
+    "message": "Saved to Foliole, but the custom rule for this site found nothing."
+  },
+  "saved": {
+    "message": "Saved to Foliole."
+  },
+  "saved_highlight": {
+    "message": "Saved to Foliole with your highlight."
+  },
+  "highlight_added": {
+    "message": "Highlight added to the article in your library."
+  },
+  "highlight_exists": {
+    "message": "This highlight is already in your library."
+  },
+  "highlight_unlocated": {
+    "message": "Highlight saved under the article, but its place in the text was not found."
+  },
+  "permission": {
+    "message": "The browser does not let this extension reach Foliole on this computer. Click again and allow it."
+  }
+}

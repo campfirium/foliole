@@ -116,6 +116,12 @@ it('does not ask again after a restart', async () => {
   expect((await post('pages', PAGE, { Authorization: `Bearer ${key}` })).status).toBe(200);
 });
 
+it('answers the extension in Firefox, which has an address of another kind', async () => {
+  await start();
+  const { body, status } = await post('status', {}, { Origin: 'moz-extension://0c5a1f52-7d0b-4a53-9c1e-2f7f5a1b3c4d' });
+  expect([body.app, status]).toEqual(['foliole', 200]);
+});
+
 it('turns web pages away without asking the user', async () => {
   await start();
   const answers = await Promise.all(['status', 'connections', 'pages'].map((name) => post(name, PAGE, { Origin: 'https://evil.example' })));

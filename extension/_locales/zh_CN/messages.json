@@ -1,0 +1,80 @@
+{
+  "name": {
+    "message": "Foliole 网页剪藏"
+  },
+  "description": {
+    "message": "把正在看的网页存进 Foliole。"
+  },
+  "action_title": {
+    "message": "存进 Foliole"
+  },
+  "saving": {
+    "message": "正在存进 Foliole…"
+  },
+  "asking": {
+    "message": "请在 Foliole 里允许此扩展。"
+  },
+  "save_copy": {
+    "message": "另存一篇"
+  },
+  "open_foliole": {
+    "message": "打开 Foliole"
+  },
+  "page_refused": {
+    "message": "此网页无法保存。"
+  },
+  "unknown": {
+    "message": "Foliole 没能保存此网页。"
+  },
+  "blocked": {
+    "message": "此网页需要登录或不允许访问，没有保存。"
+  },
+  "busy": {
+    "message": "Foliole 正在询问另一个扩展。先在那里处理，再点一次。"
+  },
+  "closed": {
+    "message": "Foliole 没有打开，没有保存。"
+  },
+  "denied": {
+    "message": "你在 Foliole 里没有允许此扩展，没有保存。"
+  },
+  "existing": {
+    "message": "已在资料库里。"
+  },
+  "in_trash": {
+    "message": "此网页在 Foliole 的回收站里，没有保存。"
+  },
+  "interrupted": {
+    "message": "与 Foliole 的连接断开了。再点一次可查看是否已保存。"
+  },
+  "no_article": {
+    "message": "没有在此网页上找到正文，没有保存。"
+  },
+  "page_too_large": {
+    "message": "此网页太大，无法保存。"
+  },
+  "pending": {
+    "message": "先在 Foliole 里允许此扩展，再点一次。"
+  },
+  "rule_missed": {
+    "message": "已存进 Foliole，但此网站的自定义规则没有找到内容。"
+  },
+  "saved": {
+    "message": "已存进 Foliole。"
+  },
+  "saved_highlight": {
+    "message": "已存进 Foliole，并加上高亮。"
+  },
+  "highlight_added": {
+    "message": "已在资料库里的文章中加上高亮。"
+  },
+  "highlight_exists": {
+    "message": "这条高亮已在资料库里。"
+  },
+  "highlight_unlocated": {
+    "message": "高亮已存到文章下面，但没有找到它在正文里的位置。"
+  },
+  "permission": {
+    "message": "浏览器不让此扩展连接本机的 Foliole。请再点一次并允许。"
+  }
+}

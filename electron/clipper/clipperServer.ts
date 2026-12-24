@@ -1,5 +1,6 @@
 import http from 'node:http';
 
+import type { PageSelection } from '../../lib/core/import/pageSelectionLocator.js';
 import { canonicalWebLinkSource } from '../../lib/core/import/webLinkLibraryMatch.js';
 import { REMOTE_WEB_PAGE_MAX_BYTES } from '../../lib/platform/remoteImageResourceContract.js';
 import { readPublicPageUrl } from '../import/publicPageUrl.js';
@@ -14,7 +15,8 @@ export const CLIPPER_PATHS = {
 } as const;
 
 const SMALL_BODY_MAX_BYTES = 4096;
-const EXTENSION_ORIGIN = /^chrome-extension:\/\/[a-p]{32}$/;
+/** Chrome and Edge name the extension itself; Firefox gives it a random address in each browser it is installed in. */
+const EXTENSION_ORIGIN = /^(?:chrome-extension:\/\/[a-p]{32}|moz-extension:\/\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/;
 
 export interface ClipperServerOptions {
   connect: (origin: string, requestId: string | null) => ClipperConnectionAnswer;
@@ -50,21 +52,38 @@ function readFields(body: string): Record<string, unknown> | null {
   }
 }
 
-function readPage(body: string): ClippedPage | null {
-  const { html, save_copy: saveCopy, url } = readFields(body) ?? {};
-  if (typeof html !== 'string' || !html.trim() || typeof url !== 'string' || !readPublicPageUrl(url)) return null;
-  return { html, saveCopy: saveCopy === true, url };
+function readSelection(value: unknown): PageSelection | null {
+  const { context, text } = (value ?? {}) as Record<string, unknown>;
+  if (typeof text !== 'string' || !text.trim()) return null;
+  return { context: typeof context === 'string' ? context.trim() : '', text: text.trim() };
 }
 
-/** A second click while the page is still being saved waits for the first one. */
+function readPage(body: string): ClippedPage | null {
+  const { html, save_copy: saveCopy, selection: sentSelection, url } = readFields(body) ?? {};
+  if (typeof html !== 'string' || !html.trim() || typeof url !== 'string' || !readPublicPageUrl(url)) return null;
+  const selection = readSelection(sentSelection);
+  return { html, saveCopy: saveCopy === true, url, ...(selection ? { selection } : {}) };
+}
+
+/**
+ * One page is saved by one request at a time, so clicking twice cannot make two articles. The same request again
+ * shares the first one's answer; one with other selected text runs after it.
+ */
 function createImportOnce(importPage: ClipperServerOptions['importPage']) {
   const running = new Map<string, Promise<ClipOutcome>>();
+  const lastBySource = new Map<string, Promise<ClipOutcome>>();
   return (page: ClippedPage) => {
-    const key = `${page.saveCopy ? 'copy' : 'page'} ${canonicalWebLinkSource(page.url)}`;
+    const source = canonicalWebLinkSource(page.url);
+    const key = JSON.stringify([source, page.saveCopy, page.selection?.text ?? '']);
     const started = running.get(key);
     if (started) return started;
-    const task = importPage(page).finally(() => running.delete(key));
+    const before = lastBySource.get(source)?.catch(() => undefined);
+    const task = (before ? before.then(() => importPage(page)) : importPage(page)).finally(() => {
+      running.delete(key);
+      if (lastBySource.get(source) === task) lastBySource.delete(source);
+    });
     running.set(key, task);
+    lastBySource.set(source, task);
     return task;
   };
 }

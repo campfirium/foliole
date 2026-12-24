@@ -93,6 +93,15 @@ it('keeps one article when the page is saved twice at once and again later', asy
   expect(savedArticles()).toHaveLength(1);
 });
 
+it('puts two passages sent at the same time into one article', async () => {
+  const pages = ['中文正文也要完整保留。', '不在正文里的一句话。'].map((text) => ({ html: PAGE, selection: { context: '', text }, url: URL_OF_PAGE }));
+  const [first, second] = await Promise.all(pages.map((page) => send(page)));
+
+  expect([first!.body.highlight, second!.body.highlight]).toEqual(['added', 'unlocated']);
+  expect(second!.body.node_id).toBe(first!.body.node_id);
+  expect(savedArticles()).toHaveLength(1);
+});
+
 it('adds another article only when asked, and leaves the first one alone', async () => {
   const first = await send({ html: PAGE, url: URL_OF_PAGE });
   const copy = await send({ html: PAGE, save_copy: true, url: URL_OF_PAGE });

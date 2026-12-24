@@ -3,7 +3,24 @@ import { app, dialog, type BrowserWindow, type MessageBoxOptions } from 'electro
 /** The extension published by Foliole. Its ID comes from the `key` in `extension/manifest.json`. */
 const OFFICIAL_EXTENSION_IDS = new Set(['jejhdoffbnpiifbcpjifbnhmogbjegdp']);
 
+/** Firefox does not say which extension is asking, so the user has to know. */
+function resolveFirefoxDialogOptions(locale: string): MessageBoxOptions {
+  const text = locale.toLowerCase().startsWith('zh')
+    ? {
+      buttons: ['不允许', '允许'],
+      detail: '如果你刚刚在 Firefox 里点了“Foliole 网页剪藏”，就可以允许。Firefox 不会说明是哪个扩展在请求，不是你点的就不要允许。',
+      message: '允许 Firefox 里的扩展保存网页？'
+    }
+    : {
+      buttons: ['Don’t Allow', 'Allow'],
+      detail: 'Allow this if you have just clicked Foliole Web Clipper in Firefox. Firefox does not say which extension is asking, so do not allow it if you did not click.',
+      message: 'Allow an extension in Firefox to save pages?'
+    };
+  return { ...text, cancelId: 0, defaultId: 0, noLink: true, type: 'question' };
+}
+
 function resolveClipperConnectionDialogOptions(origin: string, locale: string): MessageBoxOptions {
+  if (origin.startsWith('moz-extension://')) return resolveFirefoxDialogOptions(locale);
   const id = origin.slice('chrome-extension://'.length);
   const official = OFFICIAL_EXTENSION_IDS.has(id);
   const text = locale.toLowerCase().startsWith('zh')
