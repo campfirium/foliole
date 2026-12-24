@@ -1,7 +1,9 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
 
 import type { DocumentOutlineSection, DocumentPositionEntry } from '../features/editor/model/documentOutlineNavigation';
+import { getDismissedFadeTextOpacity, shouldFadeDismissedRowText } from '../features/nodes/components/nodeIconAppearanceSettings';
 import { NodeTreeRowIcon } from '../features/nodes/components/NodeTreeRowIcon';
+import type { NodeTreeRowIconState } from '../features/nodes/components/NodeTreeRowIconModel';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 
 const outlineButtonClassName = 'min-h-11 min-w-0 flex-1 py-3 text-left text-sm font-normal text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-50';
@@ -40,6 +42,7 @@ export function OutlineSectionHeading(props: {
 
 export function OutlineEntryRow(props: {
   entry: DocumentPositionEntry;
+  iconState: NodeTreeRowIconState;
   depth: number;
   count: number;
   expanded: boolean;
@@ -50,10 +53,12 @@ export function OutlineEntryRow(props: {
   const t = useTranslation();
   const entry = props.entry;
   const label = entry.text || t('desktop.search.context.untitled');
+  const iconKind = entry.kind === 'item' ? 'review' : 'reading';
+  const faded = entry.kind !== 'folder' && props.iconState === 'dismissed' && shouldFadeDismissedRowText(iconKind);
   const contents = <>
-    <span aria-hidden="true" className="mt-0.5 shrink-0"><NodeTreeRowIcon baseOnly
-      kind={entry.kind === 'item' ? 'review' : entry.kind === 'folder' ? props.expanded ? 'folder-open' : 'folder-closed' : 'reading'} state="pending" /></span>
-    <span className="min-w-0 flex-1 break-words">{label}</span>
+    <span aria-hidden="true" className="mt-0.5 shrink-0"><NodeTreeRowIcon
+      kind={entry.kind !== 'folder' ? iconKind : props.expanded ? 'folder-open' : 'folder-closed'} state={props.iconState} /></span>
+    <span className="min-w-0 flex-1 break-words" style={faded ? { opacity: getDismissedFadeTextOpacity(iconKind) } : undefined}>{label}</span>
   </>;
   return <div className="flex items-center border-b border-companion-divider" style={{ paddingLeft: Math.min(props.depth, 6) * 12 }}>
     {entry.action === 'container' ? <span className={`${outlineButtonClassName} flex items-start gap-2`}>{contents}</span>

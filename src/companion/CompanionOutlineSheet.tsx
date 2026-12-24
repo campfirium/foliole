@@ -4,6 +4,7 @@ import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapsho
 import type { EditorTextAnchorDecoration } from '../features/editor/adapters/EditorAdapter';
 import { collectDocumentOutlineNavigation, countDirectOutlineObjects } from '../features/editor/model/documentOutlineNavigation';
 import { collectVisibleOutlineRows } from '../features/editor/model/documentOutlineVisibleRows';
+import { resolveNodeLearningIconState } from '../features/nodes/components/nodeLearningIconState';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { resolveCompanionDirectoryCounts } from '../shared/platform/companion/browse/companionDirectoryCounts';
 import { AppEmptyState } from '../shared/ui';
@@ -42,6 +43,8 @@ function OutlineContents(props: OutlineSheetProps & { scrollElementRef: MutableR
     markManual();
     setCollapsed(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
   }
+  const nodesById = props.snapshot?.nodesById ?? {};
+  const iconState = (id: string) => resolveNodeLearningIconState(nodesById[id], nodesById);
   async function select(id: string) {
     const entry = model.entries[id];
     if (entry?.action === 'position' && entry.selection) props.onSelect(entry.selection);
@@ -51,7 +54,7 @@ function OutlineContents(props: OutlineSheetProps & { scrollElementRef: MutableR
     {navigation.error ? <p className="py-3 text-sm text-error" role="alert">{t('companion.reading.outline.openError')}</p> : null}
     {rows.length ? <VirtualListSurface items={rows} getItemKey={row => row.key} estimateSize={() => 56}
       scrollElementRef={props.scrollElementRef} accountForOffset measureItems overscan={4} renderItem={row => row.entry
-        ? <OutlineEntryRow entry={row.entry} depth={row.depth}
+        ? <OutlineEntryRow entry={row.entry} iconState={iconState(row.entry.id)} depth={row.depth}
           count={countDirectOutlineObjects(row.entry.childIds, model.entries)} expanded={expandedEntries.has(row.entry.id)}
           onToggle={() => toggleEntry(row.entry!.id)}
           disabled={navigation.busy || (row.entry.action === 'card' && (!props.onOpenNode || props.activity?.editing === true))} onSelect={() => void select(row.entry!.id)} />

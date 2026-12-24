@@ -1,6 +1,5 @@
 import { useMemo, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type RefObject } from 'react';
 
-import { nodeReadingSummary, nodeReviewSummary } from '../../../../lib/core/nodes/nodeLearningSummary';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { resolveNodeDisplayTitle, resolveSystemEntryDisplayName } from '../../../shared/localization/systemEntryNames';
 import { VirtualListSurface, type VirtualListRenderMeta } from '../../../shared/ui';
@@ -10,20 +9,20 @@ import type { NodeTreeRow } from '../model/nodeTree';
 import { isHomeNode, isInboxNode, isTrashNode, isVirtualRootNode } from '../model/specialNodes';
 import {
   isFsrsWorkspaceListNode,
-  isVisuallyInactiveWorkspaceListReadingTopic,
   type WorkspaceListNodesById
 } from '../model/workspaceListNode';
 
 import { FolderSectionHeading, useFolderSectionStack } from './FolderSectionStack';
 import { getNavigationTitleFontSize } from './navigationTypographySettings';
 import { getDismissedFadeTextOpacity, shouldFadeDismissedRowText } from './nodeIconAppearanceSettings';
+import { resolveNodeLearningIconState } from './nodeLearningIconState';
 import { resolveNodeListRowGap, resolveNodeTreeRowVirtualSize } from './nodeListRowSpacingSettings';
 import { NodeListStateSurface } from './NodeListStateSurface';
 import type { useNodeListDragController } from './NodeListTreeDrag';
 import { createNodeListRowKeydownHandler } from './NodeListTreeKeyboard';
 import type { NodeSelectModifiers } from './NodeListTreeState';
 import { NodeTreeRow as NodeTreeRowItem } from './NodeTreeRow';
-import { resolveNodeTreeRowIconKind, resolveNodeTreeRowIconState, type NodeTreeRowIconKind } from './NodeTreeRowIconModel';
+import { resolveNodeTreeRowIconKind, type NodeTreeRowIconKind } from './NodeTreeRowIconModel';
 import { TrashListRows } from './TrashListRows';
 import { TrashUndoAction } from './TrashUndoAction';
 import { useNodeListFolderDragExpand } from './useNodeListFolderDragExpand';
@@ -132,13 +131,7 @@ function resolveNodeListRowModel(props: NodeListRowsProps, row: NodeTreeRow) {
   const isVirtualRoot = isVirtualRootNode(node);
   const isDerivedNode = Boolean(node?.anchorLink);
   const isReviewCard = isFsrsWorkspaceListNode(node);
-  const isInactiveReadingTopic = isVisuallyInactiveWorkspaceListReadingTopic(node, props.nodesById);
-  const nodeIconState = resolveNodeTreeRowIconState({
-    isDismissed: isInactiveReadingTopic,
-    hasEnteredSchedule: isReviewCard
-      ? nodeReviewSummary(node)?.lastReviewAt !== null && nodeReviewSummary(node)?.lastReviewAt !== undefined
-      : (nodeReadingSummary(node)?.repetitionCount ?? 0) > 0
-  });
+  const nodeIconState = resolveNodeLearningIconState(node, props.nodesById);
   const nodeIconKind = resolveNodeTreeRowIconKind({
     hasChildren: props.isTrashViewOpen ? false : row.hasChildren,
     isCollapsed: props.isTrashViewOpen ? false : props.collapsedNodeIds.has(row.node.id),

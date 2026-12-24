@@ -140,3 +140,19 @@ it('uses fresh membership while a card opening waits for a save', async () => {
   await act(async () => { finish(); });
   expect(view.onOpenNode).not.toHaveBeenCalled();
 });
+
+it('shows whether each Topic and Item is untouched, already handled or dismissed', () => {
+  const fixture = createOutlineFixture();
+  const { nodesById } = fixture.snapshot;
+  const reading = { state: 'active', repetitionCount: 1 };
+  Object.assign(nodesById.alpha!, { reading });
+  Object.assign(nodesById.manual!, { reading: { ...reading, state: 'dismissed' } });
+  Object.assign(nodesById.item!, { review: { lastReviewAt: '2026-12-01T00:00:00.000Z' } });
+  renderOutline(fixture);
+  const state = (name: string) => screen.getByRole('button', { name }).querySelector('[data-node-icon]')?.getAttribute('data-node-icon-state');
+  expect(state('Opening passage')).toBe('pending');
+  expect(state('Alpha passage')).toBe('scheduled');
+  expect(state('Beta passage')).toBe('scheduled');
+  expect(state('Manual topic')).toBe('dismissed');
+  expect(screen.getByText('Manual topic')).toHaveStyle({ opacity: '0.6' });
+});

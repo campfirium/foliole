@@ -190,8 +190,15 @@ function resolveFormalReviewItemKind(kind: NodeKind | null | undefined): Workspa
   return null;
 }
 
+type ReviewItemKindNode = {
+  anchorLink?: { kind: string } | null | undefined;
+  hasReveal?: boolean | undefined;
+  kind?: WorkspaceListNode['kind'] | undefined;
+  review?: object | null | undefined;
+};
+
 export function getWorkspaceListReviewItemKind(
-  node: WorkspaceListNode | null | undefined
+  node: ReviewItemKindNode | null | undefined
 ): WorkspaceListReviewItemKind {
   if (!node) {
     return 'none';
@@ -212,7 +219,7 @@ export function getWorkspaceListReviewItemKind(
   return 'reading';
 }
 
-export function isFsrsWorkspaceListNode(node: WorkspaceListNode | null | undefined) {
+export function isFsrsWorkspaceListNode(node: ReviewItemKindNode | null | undefined) {
   return getWorkspaceListReviewItemKind(node) === 'fsrs';
 }
 
