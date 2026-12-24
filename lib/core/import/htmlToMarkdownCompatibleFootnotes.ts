@@ -1,6 +1,6 @@
 import type { DefaultTreeAdapterTypes } from 'parse5';
 
-import { getAttribute } from './htmlToMarkdownCompatibleUtils.js';
+import { findContentBlocks, findMediaElements, getAttribute } from './htmlToMarkdownCompatibleUtils.js';
 
 type HtmlNode = DefaultTreeAdapterTypes.Node;
 type HtmlElement = DefaultTreeAdapterTypes.Element;
@@ -16,6 +16,8 @@ interface RenderedHtmlFootnoteDefinition {
   backlinkIds: string[];
   label: string;
   markdown: string;
+  /** Images and embedded content inside the note, which its text cannot carry. */
+  media: HtmlElement[];
   note: string;
 }
 
@@ -23,6 +25,7 @@ const FOOTNOTE_DEFINITION_PATTERN = /^\s*(?:\[(?<bracketLabel>[^\]\n]+)\]|(?<pla
 const FOOTNOTE_ATTRIBUTE_PATTERN = /(?:^|[^a-z])(annot|annotation|note|noteref|footnote|footnoteref|fn|fnref)(?:[^a-z]|$)/i;
 const FOOTNOTE_FRAGMENT_PATTERN = /^(annot|annotation|note|noteref|footnote|footnoteref|fn|fnref)\d*$/i;
 const FOOTNOTE_REFERENCE_FRAGMENT_PATTERN = /^ref\d+$/i;
+const FOOTNOTE_MARKER_TAGS = new Set(['a', 'span', 'sup']);
 
 export function collectHtmlFootnoteDefinitions(nodes: HtmlNode[]) {
   const definitions: HtmlFootnoteDefinitions = {
@@ -77,6 +80,7 @@ export function renderFootnoteDefinitionBlock(node: HtmlNode): RenderedHtmlFootn
     backlinkIds: collectHrefFragments(node),
     label,
     markdown: `^[${label}] ${note}`,
+    media: findMediaElements(node),
     note
   };
 }
@@ -147,10 +151,20 @@ function normalizeFootnoteNote(text: string) {
 }
 
 function isFootnoteDefinitionCandidate(node: HtmlElement, hasBracketLabel: boolean) {
+  if (!holdsSingleNote(node)) {
+    return false;
+  }
   if (hasBracketLabel || hasFootnoteLikeSignals(node)) {
     return true;
   }
   return Boolean(findLeadingMarkerElement(node)) || collectHrefFragments(node).some((fragment) => isFootnoteFragment(fragment));
+}
+
+/** Several paragraphs are body text or a list of notes, unless their container is marked as one note. */
+function holdsSingleNote(node: HtmlElement) {
+  const blocks = findContentBlocks(node);
+  return blocks.length <= 1
+    || (hasFootnoteLikeSignals(node) && blocks.filter((block) => renderFootnoteDefinitionBlock(block)).length <= 1);
 }
 
 function lookupFootnoteNoteByBacklink(node: HtmlElement, definitions: HtmlFootnoteDefinitions) {
@@ -179,7 +193,7 @@ function findLeadingMarkerElement(node: HtmlElement) {
     if (!('tagName' in child)) {
       continue;
     }
-    return normalizeFootnoteLabel(getNodeText(child)) ? child : null;
+    return FOOTNOTE_MARKER_TAGS.has(child.tagName) && normalizeFootnoteLabel(getNodeText(child)) ? child : null;
   }
   return null;
 }

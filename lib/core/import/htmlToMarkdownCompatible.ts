@@ -131,7 +131,7 @@ function renderBlockNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, f
   if (node.tagName === 'table') return renderEquationLayoutTable(node, activeMathConverter) ?? [renderTable(node, warnings, footnoteDefinitions, renderInlineNodes)];
   if (node.tagName === 'ul' || node.tagName === 'ol') return renderList(node, warnings, footnoteDefinitions);
   const footnoteDefinition = renderFootnoteDefinitionBlock(node);
-  if (footnoteDefinition) return [footnoteDefinition.markdown];
+  if (footnoteDefinition) return [footnoteDefinition.markdown, ...renderBlockNodes(footnoteDefinition.media, warnings, footnoteDefinitions)];
   if (/^h[1-6]$/.test(node.tagName)) {
     const level = Number.parseInt(node.tagName.slice(1), 10);
     const heading = normalizeInline(renderInlineNodes(node.childNodes, warnings, footnoteDefinitions));

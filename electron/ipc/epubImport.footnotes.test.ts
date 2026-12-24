@@ -37,7 +37,7 @@ afterEach(async () => {
   await fs.rm(tempRoot, { recursive: true, force: true });
 });
 
-async function writeEpub(fileName: string, entries: Array<{ content: string; name: string }>) {
+async function writeEpub(fileName: string, entries: Array<{ content: string | Uint8Array; name: string }>) {
   const filePath = path.join(tempRoot, fileName);
   await fs.writeFile(filePath, createTestZip(entries.map((entry) => ({ ...entry, compression: 'store' as const }))));
   return filePath;
@@ -88,4 +88,33 @@ it('maps paired epub footnotes into hover-ready markers without misclassifying o
   // A link back into the page it sits in has nowhere else to go, so only its text stays.
   expect(children[0]?.content).toContain('Chapter jump 1 stays a real link.');
   expect(children[0]?.content).not.toContain('Chapter jump ^[1]');
+});
+
+it('keeps the paragraphs and image of a section that opens with its number', async () => {
+  const filePath = await writeEpub('numbered-section.epub', [
+    { content: 'application/epub+zip', name: 'mimetype' },
+    {
+      content:
+        '<?xml version="1.0"?><container version="1.0"><rootfiles><rootfile full-path="OPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+      name: 'META-INF/container.xml'
+    },
+    {
+      content:
+        '<?xml version="1.0"?><package version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata><dc:title>Numbered Book</dc:title></metadata><manifest><item id="chapter" href="Text/chapter.xhtml" media-type="application/xhtml+xml"/><item id="image" href="Images/sample.jpg" media-type="image/jpeg"/></manifest><spine><itemref idref="chapter"/></spine></package>',
+      name: 'OPS/book.opf'
+    },
+    {
+      content:
+        '<?xml version="1.0" encoding="utf-8" standalone="no"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter</title></head><body><div><p class="section-num">2</p><p><br /></p><p>First paragraph.</p><p>Second paragraph.</p><div class="illus"><img alt="" src="../Images/sample.jpg" /></div><p>Third paragraph.</p></div></body></html>',
+      name: 'OPS/Text/chapter.xhtml'
+    },
+    { content: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), name: 'OPS/Images/sample.jpg' }
+  ]);
+
+  const imported = await runEpubImport(source(filePath), '2026-12-24T09:10:00.000Z');
+  const [chapter] = readImportedChildren(imported.nodeId as string);
+
+  expect(chapter?.content).toMatch(
+    /2\n\nFirst paragraph\.\n\nSecond paragraph\.\n\n!\[\]\(asset:\/\/[^)]+\)\n\nThird paragraph\.$/
+  );
 });

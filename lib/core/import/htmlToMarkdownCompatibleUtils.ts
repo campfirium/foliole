@@ -121,3 +121,30 @@ export function findElements(nodes: HtmlNode[], tagNames: string[]) {
 export function isBlockNode(node: HtmlNode) {
   return 'tagName' in node && BLOCK_TAGS.has(node.tagName);
 }
+
+/** The innermost blocks under a node that hold text or media, each of which reads as a paragraph of its own. */
+export function findContentBlocks(node: HtmlElement): HtmlElement[] {
+  return node.childNodes.flatMap((child) => {
+    if (!('tagName' in child)) return [];
+    const inner = findContentBlocks(child);
+    if (inner.length > 0) return inner;
+    return (isBlockNode(child) || child.tagName === 'li') && hasContent(child) ? [child] : [];
+  });
+}
+
+/** The outermost images and embedded content under a node, which its plain text leaves out. */
+export function findMediaElements(node: HtmlElement): HtmlElement[] {
+  return node.childNodes.flatMap((child) => {
+    if (!('tagName' in child)) return [];
+    return isMediaElement(child) ? [child] : findMediaElements(child);
+  });
+}
+
+function isMediaElement(node: HtmlElement) {
+  return node.tagName === 'img' || EMBEDDED_TAGS.has(node.tagName);
+}
+
+function hasContent(node: HtmlNode): boolean {
+  if ('value' in node && node.nodeName === '#text') return Boolean(node.value.trim());
+  return 'tagName' in node && (isMediaElement(node) || node.childNodes.some(hasContent));
+}
