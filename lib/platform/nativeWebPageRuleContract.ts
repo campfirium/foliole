@@ -37,7 +37,11 @@ export type WebPageRuleSaveResult =
   /** Another rule covers exactly this site or path, and saving would replace it unseen. */
   | { status: 'scope_taken' };
 
+/** The article of the page a link panel shows, as Markdown; `none` leaves the page itself on screen. */
+export type LinkPanelArticle = { content: string; kind: 'article' } | { kind: 'none' };
+
 export interface NativeWebPageRuleCommandMap {
+  [NATIVE_COMMANDS.readLinkPanelArticle]: { args: { webContentsId: number }; result: LinkPanelArticle };
   [NATIVE_COMMANDS.listWebPageRules]: { args: undefined; result: WebPageRuleOverview };
   [NATIVE_COMMANDS.saveWebPageRule]: { args: WebPageRuleSaveArgs; result: WebPageRuleSaveResult };
   [NATIVE_COMMANDS.deleteWebPageRule]: { args: { scope: string }; result: boolean };

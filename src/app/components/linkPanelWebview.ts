@@ -6,6 +6,7 @@ import type { LinkPanelRecord } from './linkPanelState';
 export type LinkPanelWebviewTag = HTMLElement & {
   canGoBack: () => boolean;
   canGoForward: () => boolean;
+  getWebContentsId: () => number;
   goBack: () => void;
   goForward: () => void;
   insertCSS: (css: string) => Promise<string>;

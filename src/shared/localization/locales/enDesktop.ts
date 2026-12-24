@@ -113,6 +113,8 @@ export const EN_DESKTOP_TRANSLATIONS = {
   'desktop.linkPanels.region': 'Link panels',
   'desktop.linkPanels.back': 'Back',
   'desktop.linkPanels.forward': 'Forward',
+  'desktop.linkPanels.showText': 'Show text',
+  'desktop.linkPanels.showPage': 'Show web page',
   'desktop.linkPanels.openInBrowser': 'Open in browser',
   'desktop.linkPanels.close': 'Close',
   'desktop.linkPreview.region': 'Linked topic preview',

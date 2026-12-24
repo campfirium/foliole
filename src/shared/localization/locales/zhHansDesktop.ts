@@ -115,6 +115,8 @@ export const ZH_HANS_DESKTOP_TRANSLATIONS: Partial<Record<TranslationKey, string
   'desktop.linkPanels.region': '链接面板',
   'desktop.linkPanels.back': '后退',
   'desktop.linkPanels.forward': '前进',
+  'desktop.linkPanels.showText': '显示正文',
+  'desktop.linkPanels.showPage': '显示网页',
   'desktop.linkPanels.openInBrowser': '在浏览器中打开',
   'desktop.linkPanels.close': '关闭',
   'desktop.linkPreview.region': '链接主题预览',

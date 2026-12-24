@@ -3,7 +3,7 @@ const PROBE_TIMEOUT_MS = 5_000;
 export const LINK_PANEL_WEBVIEW_PROPS = {
   partition: 'foliole-link-panels',
   referrerpolicy: 'no-referrer',
-  webpreferences: 'contextIsolation=yes, sandbox=yes, nodeIntegration=no'
+  webpreferences: 'contextIsolation=yes, sandbox=yes, nodeIntegration=no, transparent=no'
 } as const;
 
 type WebviewFailureEvent = Event & { isMainFrame?: boolean };
