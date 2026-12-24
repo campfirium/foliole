@@ -10,8 +10,8 @@ const swift = fs.readFileSync('ios/App/App/FolioleRemoteImageFiles.swift', 'utf8
 it('Android passes the web app referer to image requests only', () => {
   expect(java).toContain('call.getString("referer")');
   expect(java).toContain('connection.setRequestProperty("Referer", referer)');
-  expect(java).toMatch(/fetch\(required\(call, "url"\), MAX_BYTES, 15000, 30000, false, referer\(call\)\)/);
-  expect(java).toMatch(/PAGE_MAX_BYTES, 15000, 15000, true, null\)/);
+  expect(java).toMatch(/fetch\(required\(call, "url"\), MAX_BYTES, 15000, 30000, false, referer\(call\), null\)/);
+  expect(java).toMatch(/PAGE_MAX_BYTES, 15000, 15000, true, null, call\.getString\("postJson"\)\)/);
   expect(java).toContain('Invalid referer');
 });
 
