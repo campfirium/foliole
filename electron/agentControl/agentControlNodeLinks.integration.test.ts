@@ -18,11 +18,11 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 
+import { syncNodeSearchIndexForNodeIds } from '../../lib/core/database/workspaceSearchIndex.js';
 import { runAgentCli } from '../../scripts/agent-control/foliole-agent.mjs';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { upsertNodeSnapshot } from '../database/nodeMutations.js';
-import { syncNodeSearchIndexForNodeIds } from '../../lib/core/database/workspaceSearchIndex.js';
 
 import { createAgentControlHttpServer } from './agentControlServer.js';
 
