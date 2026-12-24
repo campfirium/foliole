@@ -44,11 +44,32 @@ it('keeps the transcript under its chapters, each paragraph linked to its moment
   expect(transcriptMissing).toBeUndefined();
   expect(html.split('\n')).toEqual([
     `<p>A Channel · <a href="https://www.youtube.com/watch?v=${ID}">https://www.youtube.com/watch?v=${ID}</a></p>`,
+    '<p>First line<br>second line</p>',
+    '<p>More &lt;here&gt;</p>',
+    '<hr>',
     '<h2>Intro</h2>',
     `<p><a href="https://www.youtube.com/watch?v=${ID}">0:00</a> Welcome &lt;everyone&gt;.</p>`,
     '<h2>2024: a year</h2>',
     `<p><a href="https://www.youtube.com/watch?v=${ID}&amp;t=3671s">1:01:11</a> The second part.</p>`
   ]);
+});
+
+it('puts the date, views, largest cover and linked description above the transcript', async () => {
+  const details = {
+    shortDescription: 'More: https://a.example/?b=1&c=2。然后 (https://d.example/x).', viewCount: '980505',
+    thumbnail: { thumbnails: [{ url: 'https://i.ytimg.com/vi/a/big.jpg?v=1&w=2', width: 1920 }, { url: 'https://i.ytimg.com/vi/a/small.jpg', width: 168 }] }
+  };
+  const player = {
+    ...youtubePlayerAnswer({ captionTracks: [{ languageCode: 'en' }] }, details),
+    microformat: { playerMicroformatRenderer: { publishDate: '2025-10-03T08:11:25-07:00' } }
+  };
+  expect((await article(youtube(player))).html.split('\n').slice(1, 5)).toEqual([
+    '<p>2025-10-03 · 980,505 views</p>',
+    '<p><img src="https://i.ytimg.com/vi/a/big.jpg?v=1&amp;w=2" alt=""></p>',
+    '<p>More: <a href="https://a.example/?b=1&amp;c=2">https://a.example/?b=1&amp;c=2</a>。然后 (<a href="https://d.example/x">https://d.example/x</a>).</p>',
+    '<hr>'
+  ]);
+  expect((await article(youtube({ ...player, playabilityStatus: { status: 'UNPLAYABLE' } }))).html).not.toContain('<img');
 });
 
 it('asks for the language spoken in the video, not a translation or a dub', async () => {

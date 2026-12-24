@@ -15,7 +15,13 @@ export interface YoutubeVideo {
   chapters: YoutubeChapter[];
   description: string;
   id: string;
+  /** The day it was published, as YYYY-MM-DD. */
+  published: string | null;
+  /** The address of its cover picture. */
+  thumbnail: string | null;
   title: string;
+  /** How often it had been watched when it was saved. */
+  views: number | null;
 }
 
 /** A paragraph ends at the first finished sentence past this many characters of Latin text, or at twice that without one. */
@@ -63,19 +69,30 @@ export function groupYoutubeCaptions(captions: YoutubeCaption[]): YoutubeCaption
   return paragraphs;
 }
 
+/** A line of plain text with the addresses in it as links, which end before the punctuation that follows them. */
+function lineHtml(line: string) {
+  return line.split(/(https?:\/\/[^\s<>"\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]*[^\s<>"'.,;:!?)\]\u3000-\u30ff\u3400-\u9fff\uff00-\uffef])/)
+    .map((part, index) => (index % 2 ? `<a href="${escapeHtml(part)}">${escapeHtml(part)}</a>` : escapeHtml(part))).join('');
+}
+
 function descriptionHtml(description: string) {
   return description.split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean)
-    .map((block) => `<p>${block.split('\n').map(escapeHtml).join('<br>')}</p>`);
+    .map((block) => `<p>${block.split('\n').map(lineHtml).join('<br>')}</p>`);
 }
 
 /**
- * The article a video is kept as: where it came from, then its transcript with a link to the moment each paragraph
- * starts, under the video's own chapters. Without a transcript, what its author wrote about it.
+ * The article a video is kept as: where it came from, its cover and what its author wrote about it, then its
+ * transcript with a link to the moment each paragraph starts, under the video's own chapters.
  */
-export function youtubeVideoHtml({ channel, chapters, description, id }: Omit<YoutubeVideo, 'title'>) {
+export function youtubeVideoHtml({ channel, chapters, description, id, published, thumbnail, views }: Omit<YoutubeVideo, 'title'>) {
   const watch = youtubeWatchUrl(id);
   const parts = [`<p>${channel ? `${escapeHtml(channel)} · ` : ''}<a href="${watch}">${watch}</a></p>`];
-  if (chapters.length === 0) return [...parts, ...descriptionHtml(description)].join('\n');
+  const facts = [published, views === null ? null : `${views.toLocaleString('en-US')} views`].filter(Boolean).join(' · ');
+  if (facts) parts.push(`<p>${facts}</p>`);
+  if (thumbnail) parts.push(`<p><img src="${escapeHtml(thumbnail)}" alt=""></p>`);
+  const about = descriptionHtml(description);
+  parts.push(...about);
+  if (about.length > 0 && chapters.length > 0) parts.push('<hr>');
   for (const { captions, title } of chapters) {
     if (title) parts.push(`<h2>${escapeHtml(title)}</h2>`);
     for (const { seconds, text } of groupYoutubeCaptions(captions)) {

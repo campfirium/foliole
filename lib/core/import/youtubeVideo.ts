@@ -16,7 +16,7 @@ export interface YoutubeVideoArticle {
   kind: 'article';
   title: string;
   titleInHtml: false;
-  /** The video has no transcript, or none could be read; the article holds its description instead. */
+  /** The video has no transcript, or none could be read; the article holds only its description. */
   transcriptMissing?: true;
   wordCount: number;
 }
@@ -30,8 +30,12 @@ interface PlayerResponse {
   captions?: { playerCaptionsTracklistRenderer?: {
     audioTracks?: { audioTrackId?: string; defaultCaptionTrackIndex?: number }[]; captionTracks?: CaptionTrack[];
   } };
+  microformat?: { playerMicroformatRenderer?: { publishDate?: string } };
   playabilityStatus?: { status?: string };
-  videoDetails?: { author?: string; shortDescription?: string; title?: string };
+  videoDetails?: {
+    author?: string; shortDescription?: string; thumbnail?: { thumbnails?: { url?: string; width?: number }[] };
+    title?: string; viewCount?: string;
+  };
 }
 
 const API = 'https://www.youtube.com/youtubei/v1';
@@ -52,6 +56,13 @@ function spokenLanguage(player: PlayerResponse | null) {
   const original = audioTracks.find(({ audioTrackId }) => audioTrackId?.endsWith('.4'))?.audioTrackId?.slice(0, -2);
   const usual = captionTracks[audioTracks[0]?.defaultCaptionTrackIndex ?? 0];
   return original || captionTracks.find(({ kind }) => kind === 'asr')?.languageCode || usual?.languageCode || 'en';
+}
+
+/** The largest cover YouTube lists. For a video nobody can play any more, such as an ended broadcast, it lists ones that are gone. */
+function coverOf(player: PlayerResponse | null) {
+  if (player?.playabilityStatus?.status === 'UNPLAYABLE') return null;
+  const covers = (player?.videoDetails?.thumbnail?.thumbnails ?? []).filter(({ url }) => url);
+  return covers.sort((a, b) => (b.width ?? 0) - (a.width ?? 0))[0]?.url ?? null;
 }
 
 /** The transcript panel's request names its video in a protobuf message: field 149 holding the ID and a 1. */
@@ -107,7 +118,7 @@ export function readYoutubeTranscript(response: unknown): YoutubeChapter[] {
   }).filter(({ captions }) => captions.length > 0);
 }
 
-/** Reads a video as an article: its transcript in the language it is spoken in, or its description without one. */
+/** Reads a video as an article: its transcript in the language it is spoken in, or without one, only what is known about it. */
 export async function readYoutubeVideo(videoId: string, { knownTitle, post }: YoutubeRequests): Promise<YoutubeVideoRead> {
   const ask = (path: string, hl: string, body: object) =>
     post(`${API}/${path}?prettyPrint=false`, { context: { client: { ...CLIENT, hl } }, ...body });
@@ -125,7 +136,9 @@ export async function readYoutubeVideo(videoId: string, { knownTitle, post }: Yo
     panelId: 'PAmodern_transcript_view', params: transcriptParams(videoId)
   }));
   const finalUrl = youtubeWatchUrl(videoId);
-  const html = youtubeVideoHtml({ channel, chapters, description, id: videoId });
+  const views = /^\d+$/.test(player?.videoDetails?.viewCount ?? '') ? Number(player?.videoDetails?.viewCount) : null;
+  const published = /^\d{4}-\d{2}-\d{2}/.exec(player?.microformat?.playerMicroformatRenderer?.publishDate ?? '')?.[0] ?? null;
+  const html = youtubeVideoHtml({ channel, chapters, description, id: videoId, published, thumbnail: coverOf(player), views });
   return {
     article: {
       finalUrl, html, kind: 'article', title, titleInHtml: false, wordCount: countFeedWords(feedHtmlToPlainText(html, finalUrl)),
