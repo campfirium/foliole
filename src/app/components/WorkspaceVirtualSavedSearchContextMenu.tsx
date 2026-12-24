@@ -1,6 +1,7 @@
 import { FileCode2, FolderPlus, ListMinus, Trash2 } from 'lucide-react';
 
 import { isManualVirtualNodeFilter } from '../../../lib/core/nodes/virtualNodeFilter';
+import { NodeCopyLinkContextMenuItem } from '../../features/nodes/components/NodeCopyLinkContextMenuItem';
 import { NodeContextMenuItem, NodeContextMenuSeparator } from '../../features/nodes/components/nodeListContextMenuPresentation';
 import { NodeRenameContextMenuItem } from '../../features/nodes/components/NodeRenameContextMenuItem';
 import { requestNodeRename } from '../../features/nodes/components/NodeTreeRowRename';
@@ -117,6 +118,7 @@ export function WorkspaceVirtualSavedSearchContextMenu({
           requestNodeRename(nodeId);
           onClose();
         }} />
+        <NodeCopyLinkContextMenuItem nodeId={nodeId} />
         {isSavedSearch ? (
           <>
             <ConvertDiveDirectoryMenuItem nodeId={nodeId} target="dive" onClose={onClose} />

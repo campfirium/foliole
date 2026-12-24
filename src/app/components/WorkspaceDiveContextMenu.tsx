@@ -2,6 +2,7 @@ import { Bell, FolderPlus, ListMinus, Play, Target, Trash2 } from 'lucide-react'
 import { useContext } from 'react';
 
 import { DIVE_SECTION_ROW_ID, type Dive } from '../../../lib/core/nodes/dive';
+import { NodeCopyLinkContextMenuItem } from '../../features/nodes/components/NodeCopyLinkContextMenuItem';
 import { NodeContextMenuItem } from '../../features/nodes/components/nodeListContextMenuPresentation';
 import { NodeRenameContextMenuItem } from '../../features/nodes/components/NodeRenameContextMenuItem';
 import { requestNodeRename } from '../../features/nodes/components/NodeTreeRowRename';
@@ -85,6 +86,7 @@ export function DiveContextMenu(props: {
             {!props.dive || repository?.rename ? (
               <NodeRenameContextMenuItem onSelect={() => { onClose(); requestNodeRename(context.id); }} />
             ) : null}
+            {dive ? <NodeCopyLinkContextMenuItem nodeId={dive.id} /> : null}
             {props.dive ? <DeleteDiveMenuItem diveId={props.dive.id} onClose={onClose} /> : null}
           </>
         )}

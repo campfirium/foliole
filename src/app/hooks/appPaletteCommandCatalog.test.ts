@@ -33,6 +33,7 @@ const enabledOptions: BuildAppPaletteItemsOptions = {
   canRepairTable: true,
   canMoveToNode: true,
   canRenameNode: true,
+  canCopyNodeLink: true,
   canRedoWorkspaceAction: true,
   canReimportSelectedTopic: true,
   canResetImportData: true,

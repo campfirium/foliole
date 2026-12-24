@@ -197,6 +197,7 @@ it('selects via row clicks, Shift/Cmd+A, and right-click context menu without ch
   expect(within(ctx).getByRole('menuitem', { name: 'Add to Virtual…' })).toBeInTheDocument();
   expect(within(ctx).getByRole('menuitem', { name: 'Select all' })).toBeInTheDocument();
   expect(within(ctx).getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
+  expect(within(ctx).queryByRole('menuitem', { name: 'Copy Link' })).toBeNull();
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(screen.queryByTestId('folder-list-context-menu')).toBeNull();
   expect(screen.getByRole('toolbar', { name: 'Select several' })).toHaveTextContent('3 selected');

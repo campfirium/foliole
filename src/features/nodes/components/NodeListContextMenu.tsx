@@ -16,6 +16,7 @@ export interface NodeListContextMenuProps {
   onClose: () => void;
   readwiseOriginalEpubTargetId?: string | null;
   pdfExportTargetId?: string | null;
+  copyLinkTargetId?: string | null;
   onCreateCommand: (commandId: string) => void;
   onCreateTopicFromClipboard?: () => void;
   onAddToDive?: () => void;

@@ -53,6 +53,7 @@ interface PaletteCommandRunnerArgs
   goToNode: () => void;
   moveToNode: () => void;
   renameNode: () => void;
+  copyNodeLink: () => void;
   goParent: () => void;
   gradeReviewCard: (grade: 1 | 2 | 3 | 4) => void;
   importDirectory: () => Promise<boolean>;
@@ -250,6 +251,7 @@ export function createPaletteCommandRunner(args: PaletteCommandRunnerArgs) {
     const handled = runAppCommand(id, {
       ...createPaletteCommandActions(args, toggleReviewMode, splitTrace),
       ...goToActions,
+      copyNodeLink: args.copyNodeLink,
       openMaterialHistory: () => args.openMaterialHistory?.()
     });
     if (!handled) {

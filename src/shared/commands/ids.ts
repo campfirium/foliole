@@ -20,6 +20,7 @@ export const APP_COMMAND_IDS = {
   openMaterialHistory: 'navigation.openMaterialHistory',
   moveToNode: 'navigation.moveToNode',
   renameNode: 'workspace.renameNode',
+  copyNodeLink: 'workspace.copyNodeLink',
   findInTopic: 'document.findInTopic',
   toggleComparisonView: 'document.toggleComparisonView',
   splitTopic: 'document.splitTopic',

@@ -29,6 +29,7 @@ export const MACOS_DEFAULT_APP_COMMAND_SHORTCUTS: DefaultCommandShortcuts = {
   [APP_COMMAND_IDS.goParent]: { primary: { key: 'ArrowUp', metaKey: true } },
   [APP_COMMAND_IDS.goToLastChild]: { primary: { key: 'ArrowDown', metaKey: true } },
   [APP_COMMAND_IDS.renameNode]: { primary: { key: 'F2' } },
+  [APP_COMMAND_IDS.copyNodeLink]: { primary: { key: 'c', metaKey: true, shiftKey: true } },
   [APP_COMMAND_IDS.createFolder]: { primary: { key: 'n', metaKey: true, shiftKey: true } },
   [APP_COMMAND_IDS.createTopic]: { primary: { key: 'n', metaKey: true } },
   [APP_COMMAND_IDS.createItem]: { primary: { key: 'n', metaKey: true, altKey: true } },

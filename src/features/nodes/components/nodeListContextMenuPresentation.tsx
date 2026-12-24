@@ -2,6 +2,7 @@ import {
   FilePlus2,
   FolderPlus,
   Layers,
+  Link,
   ListRestart,
   ListPlus,
   SmilePlus,
@@ -71,5 +72,6 @@ export const RelearnMenuIcon = ListRestart;
 export const DismissMenuIcon = SmilePlus;
 /** Distinct from the edit pen so rename and edit never share an icon. */
 export const RenameMenuIcon = TextCursorInput;
+export const CopyLinkMenuIcon = Link;
 /** Distinct from creating a review item (ListPlus), which can sit in the same menu. */
 export const AddToDiveMenuIcon = Layers;

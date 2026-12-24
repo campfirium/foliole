@@ -7,6 +7,7 @@ import { definedProps } from '../../shared/lib/definedProps';
 import type { Translate } from '../../shared/localization/LocalizationProvider';
 import { translate } from '../../shared/localization/translations';
 import { isDesktopRuntime } from '../../shared/platform/runtime';
+import { getDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
 
 import { localizePaletteCommandDescription } from './appPaletteCommandDescriptions';
 import { APP_PALETTE_COMMANDS } from './appPaletteCommandList';
@@ -40,6 +41,7 @@ export interface BuildAppPaletteItemsOptions extends ReviewPaletteCommandOptions
   canCleanFormatting?: boolean;
   canAnnotateSelection: boolean;
   canRenameNode: boolean;
+  canCopyNodeLink: boolean;
   canReimportSelectedTopic: boolean;
   canResetImportData: boolean;
   canToggleDevTools: boolean;
@@ -113,6 +115,9 @@ function isWorkspaceCommandEnabled(id: string, options: BuildAppPaletteItemsOpti
   }
   if (id === APP_COMMAND_IDS.renameNode) {
     return options.canRenameNode;
+  }
+  if (id === APP_COMMAND_IDS.copyNodeLink) {
+    return options.canCopyNodeLink;
   }
   return null;
 }
@@ -216,6 +221,7 @@ export function getAppPaletteCommands(options: BuildAppPaletteItemsOptions) {
   const translateEnglish: Translate = (key, params) => translate('en', key, params);
   return APP_PALETTE_COMMANDS.filter(({ id }) => {
     if (id === APP_COMMAND_IDS.toggleDevTools) return options.canToggleDevTools;
+    if (id === APP_COMMAND_IDS.copyNodeLink) return !getDemoRuntimeState().isDemo;
     if (id === APP_COMMAND_IDS.importSuperMemo) return isDesktopRuntime();
     if (id === APP_COMMAND_IDS.toggleFeedView || id === APP_COMMAND_IDS.goToFeed) return isDesktopRuntime();
     return true;

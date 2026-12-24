@@ -24,6 +24,7 @@ function createPaletteOptions(isReviewMode: boolean) {
     canAnnotateSelection: true,
     canRepairTable: true,
     canRenameNode: true,
+    canCopyNodeLink: true,
     canReimportSelectedTopic: true,
     canResetImportData: true,
     canToggleDevTools: true,

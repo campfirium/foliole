@@ -173,6 +173,7 @@ it('keeps current-node commands disabled when a non-node surface owns the center
   ]) {
     const state = enabledState(null, overrides);
     expect(state[APP_COMMAND_IDS.renameNode]).toBe(false);
+    expect(state[APP_COMMAND_IDS.copyNodeLink]).toBe(false);
     expect(state[APP_COMMAND_IDS.enterPriorityMode]).toBe(false);
     expect(state[APP_COMMAND_IDS.findInTopic]).toBe(false);
     expect(state[APP_COMMAND_IDS.addSelectionNote]).toBe(false);
@@ -183,6 +184,8 @@ it('targets the active review-only item without enabling annotations or topic-on
   const state = enabledState('node-1', { isReviewOnly: true });
 
   expect(state[APP_COMMAND_IDS.renameNode]).toBe(true);
+  expect(state[APP_COMMAND_IDS.copyNodeLink]).toBe(true);
+  expect(enabledState('special-inbox')[APP_COMMAND_IDS.copyNodeLink]).toBe(false);
   expect(state[APP_COMMAND_IDS.enterPriorityMode]).toBe(true);
   expect(state[APP_COMMAND_IDS.addSelectionNote]).toBe(false);
   expect(state[APP_COMMAND_IDS.findInTopic]).toBe(false);
@@ -263,6 +266,7 @@ it('disables hidden Main editor, node, and history commands while Feed is open',
     APP_COMMAND_IDS.publishToDiscourse,
     APP_COMMAND_IDS.publishToWordPress,
     APP_COMMAND_IDS.renameNode,
+    APP_COMMAND_IDS.copyNodeLink,
     APP_COMMAND_IDS.moveToNode,
     APP_COMMAND_IDS.enterPriorityMode,
     APP_COMMAND_IDS.goBack,

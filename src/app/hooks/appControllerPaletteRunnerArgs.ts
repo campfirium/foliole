@@ -1,5 +1,6 @@
 import { requestFormatCleanup } from '../../features/editor/model/formatCleanupRequests';
 import { requestNodeRename } from '../../features/nodes/components/NodeTreeRowRename';
+import { copyNodeLink } from '../../features/nodes/nodeLinkCopy';
 import type { useAppearanceSettings } from '../../features/settings/context/AppearanceSettingsProvider';
 import type { CommandPaletteItem } from '../../shared/commands/types';
 import type { Translate } from '../../shared/localization/LocalizationProvider';
@@ -72,6 +73,7 @@ function createRestartAppCommand(args: {
 }
 
 function createPaletteNavigationActions(args: {
+  demoOperationTranslate: Translate;
   nav: ReturnType<typeof useWorkspaceControllerState>['nav'];
   runtime: ReturnType<typeof useWorkspaceControllerState>['runtime'];
   ws: ReturnType<typeof useWorkspaceSelectors>;
@@ -83,6 +85,7 @@ function createPaletteNavigationActions(args: {
     goParent: args.nav.handleGoParent,
     goToNode: () => undefined,
     moveToNode: () => undefined,
+    copyNodeLink: () => void copyNodeLink(args.ws.activeNodeId, args.demoOperationTranslate),
     renameNode: () =>
       requestNodeRename(args.ws.activeNodeId, () => args.runtime.editorRef.current?.focus())
   };

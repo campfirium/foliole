@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { canNodeAcceptMovedChildren } from '../../features/nodes/model/nodeContainers';
 import { canNodeBeMoved } from '../../features/nodes/model/nodeMovementRules';
+import { resolveCopyableNodeLink } from '../../features/nodes/nodeLinkCopy';
 import {
   resolveReviewFirstChildNodeId,
   resolveReviewSiblingNodeId,
@@ -130,6 +131,7 @@ function buildPaletteOptions(
     ...buildEditorPaletteOptions({ ...args, isFeedViewOpen: feedViewOpen }),
     canImportFile: args.formalImportAvailable,
     canImportFolder: args.formalImportAvailable,
+    canCopyNodeLink: !feedViewOpen && !args.isViewingTrashNode && Boolean(resolveCopyableNodeLink(args.activeNodeId)),
     canRenameNode: !feedViewOpen && Boolean(args.activeNodeId) && !args.isViewingTrashNode,
     canReimportSelectedTopic: !feedViewOpen && canReimportSelectedTopic(args),
     canResetImportData: args.formalImportAvailable,

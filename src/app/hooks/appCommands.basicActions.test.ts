@@ -58,6 +58,7 @@ function createCommandActions(overrides: Partial<Parameters<typeof runAppCommand
     goToNode: () => undefined,
     moveToNode: () => undefined,
     renameNode: () => undefined,
+    copyNodeLink: () => undefined,
     goParent: () => undefined,
     toggleDismissedTopicsVisibility: () => undefined,
     toggleImmersiveMode: () => undefined,
@@ -274,4 +275,12 @@ it('runs review navigation commands through the shared command handler', () => {
   expect(reviewScrollReadingDown).toHaveBeenCalledTimes(1);
   expect(reviewScrollReadingUp).toHaveBeenCalledTimes(1);
   expect(deleteReviewSourceTopic).toHaveBeenCalledTimes(1);
+});
+
+it('runs copy link through the shared command handler', () => {
+  const copyNodeLink = vi.fn();
+
+  expectCommandRuns(APP_COMMAND_IDS.copyNodeLink, { copyNodeLink });
+
+  expect(copyNodeLink).toHaveBeenCalledTimes(1);
 });

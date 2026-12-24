@@ -138,6 +138,7 @@ function buildNodeListMenuVisibility(
 ) {
   const showDismissEntireTopicAction = menuState.isNotesMenu && hasDismissEntireTopicTargets(menuState.contextTargets, props.nodesById);
   return {
+    copyLinkTargetId: menuState.contextTargets.length === 1 ? menuState.primaryTargetId : null,
     showDeleteAction: menuState.showDeleteAction,
     showAddToVirtualFolderAction: menuState.showAddToVirtualFolderAction && Boolean(props.onAddToVirtualFolder),
     showDismissAction: menuState.isNotesMenu && !showDismissEntireTopicAction && hasDismissTargets(menuState.primaryTargetId ? [menuState.primaryTargetId] : [], props.nodesById),

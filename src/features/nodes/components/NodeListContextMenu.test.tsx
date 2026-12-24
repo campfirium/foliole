@@ -240,3 +240,20 @@ it('does not show action help for actions without help copy', () => {
   });
   expect(screen.queryByRole('tooltip')).toBeNull();
 });
+
+it('offers Copy Link after Rename for one target, and never for Inbox, several targets or Trash', () => {
+  const labels = () => within(screen.getByRole('menu')).getAllByRole('menuitem').map((item) => item.textContent);
+  const { unmount } = renderWithLocalization(<NodeListContextMenu {...noopProps()} copyLinkTargetId="node-1" />);
+  expect(labels().slice(2, 4)).toEqual(['Rename', 'Copy Link']);
+  unmount();
+
+  for (const props of [
+    { copyLinkTargetId: 'special-inbox' },
+    { copyLinkTargetId: null },
+    { copyLinkTargetId: 'node-1', isTrashMenu: true }
+  ]) {
+    const view = renderWithLocalization(<NodeListContextMenu {...noopProps()} {...props} />);
+    expect(labels(), JSON.stringify(props)).not.toContain('Copy Link');
+    view.unmount();
+  }
+});

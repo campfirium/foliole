@@ -15,7 +15,9 @@ import {
 
 import { FOLDER_TOPIC_ITEM_APP_COMMAND_IDS } from '../../../../lib/core/nodes/folderTopicItemCommands';
 import { useTranslation, type Translate } from '../../../shared/localization/LocalizationProvider';
+import { resolveCopyableNodeLink } from '../nodeLinkCopy';
 
+import { NodeCopyLinkContextMenuItem } from './NodeCopyLinkContextMenuItem';
 import { NODE_LIST_CONTEXT_ACTION_HELP, resolveNodeListActionHelp } from './nodeListContextActionHelp';
 import type { NodeListContextMenuProps } from './NodeListContextMenu';
 import {
@@ -56,6 +58,7 @@ function TrashMenuItems({
 function shouldShowEditGroup(props: NoteMenuItemsProps) {
   return Boolean(
     (props.showRenameAction && props.onRenameNode) ||
+    resolveCopyableNodeLink(props.copyLinkTargetId) ||
     (!props.showRootCreateOnly && (
     (props.showPasteIntoNodeAction && props.onPasteIntoNode) ||
     props.onAddToDive ||
@@ -108,6 +111,7 @@ function renderEditItems(t: Translate, props: NoteMenuItemsProps, helpEnabled: b
   return (
     <>
       {props.showRenameAction && props.onRenameNode ? <NodeRenameContextMenuItem onSelect={props.onRenameNode} /> : null}
+      <NodeCopyLinkContextMenuItem nodeId={props.copyLinkTargetId} />
       {!props.showRootCreateOnly && props.showPasteIntoNodeAction && props.onPasteIntoNode ? <NodeContextMenuItem {...helpProps(NODE_LIST_CONTEXT_ACTION_HELP.pasteClipboardTopic)} icon={Clipboard} onSelect={props.onPasteIntoNode}>{t('desktop.nodeList.menu.pasteAsTopic')}</NodeContextMenuItem> : null}
       {!props.showRootCreateOnly && props.showMoveToNodeAction && props.onMoveToNode ? <NodeContextMenuItem icon={MoveRight} onSelect={props.onMoveToNode}>{t('desktop.nodeList.menu.moveTo')}</NodeContextMenuItem> : null}
       {!props.showRootCreateOnly && props.onAddToDive ? (
@@ -200,6 +204,7 @@ export function NodeListContextMenuItems(props: NodeListContextMenuProps) {
       onCreateCommand={props.onCreateCommand}
       {...(props.readwiseOriginalEpubTargetId !== undefined ? { readwiseOriginalEpubTargetId: props.readwiseOriginalEpubTargetId } : {})}
       {...(props.pdfExportTargetId !== undefined ? { pdfExportTargetId: props.pdfExportTargetId } : {})}
+      {...(props.copyLinkTargetId !== undefined ? { copyLinkTargetId: props.copyLinkTargetId } : {})}
       onDeleteNode={props.onDeleteNode}
       {...(props.onDismissEntireTopic ? { onDismissEntireTopic: props.onDismissEntireTopic } : {})}
       {...(props.onDismissNode ? { onDismissNode: props.onDismissNode } : {})}

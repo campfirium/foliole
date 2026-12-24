@@ -50,6 +50,7 @@ interface RunAppCommandActions {
   openMaterialHistory?: () => void;
   moveToNode: () => void;
   renameNode: () => void;
+  copyNodeLink: () => void;
   goParent: () => void;
   toggleImmersiveMode: () => void;
   toggleDismissedTopicsVisibility: () => void;
@@ -213,6 +214,7 @@ function createNavigationCommandHandlers(
     [APP_COMMAND_IDS.openMaterialHistory]: () => actions.openMaterialHistory?.(),
     [APP_COMMAND_IDS.moveToNode]: actions.moveToNode,
     [APP_COMMAND_IDS.renameNode]: actions.renameNode,
+    [APP_COMMAND_IDS.copyNodeLink]: actions.copyNodeLink,
     [APP_COMMAND_IDS.goParent]: actions.goParent,
     [APP_COMMAND_IDS.toggleImmersiveMode]: actions.toggleImmersiveMode,
     [APP_COMMAND_IDS.toggleDismissedTopicsVisibility]: actions.toggleDismissedTopicsVisibility,

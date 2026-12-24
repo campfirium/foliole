@@ -60,6 +60,7 @@ function createCommandActions(overrides: Partial<Parameters<typeof runAppCommand
     goToNode: () => undefined,
     moveToNode: () => undefined,
     renameNode: () => undefined,
+    copyNodeLink: () => undefined,
     goParent: () => undefined,
     toggleDismissedTopicsVisibility: () => undefined,
     toggleImmersiveMode: () => undefined,

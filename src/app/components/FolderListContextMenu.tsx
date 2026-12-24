@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { PUSH_QUEUE_PRIORITIES } from '../../../lib/core/review/unifiedPushQueueRules';
+import { copyNodeLink, resolveCopyableNodeLink } from '../../features/nodes/nodeLinkCopy';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { appFloatingSurfaceClassName } from '../../shared/ui';
 import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
@@ -106,6 +107,9 @@ function RootItems({ actions, nodeId, onAddToDive, onAddToIndex, onClose, onOpen
       {pickedCount <= 1 ? (
         <>
           <MenuItem onClick={run(() => onOpen(nodeId))}>{t('desktop.folderList.pick.open')}</MenuItem>
+          {resolveCopyableNodeLink(nodeId) ? (
+            <MenuItem onClick={run(() => copyNodeLink(nodeId, t))}>{t('desktop.command.copyLink')}</MenuItem>
+          ) : null}
           <MenuSep />
         </>
       ) : null}
@@ -154,7 +158,7 @@ export function FolderListContextMenu(props: {
   useDismissibleSurface({ enabled: Boolean(props.menu), onDismiss: props.onClose });
   if (!props.menu) return null;
   const left = Math.max(8, Math.min(window.innerWidth - 224, props.menu.x));
-  const top = Math.max(8, Math.min(window.innerHeight - 360, props.menu.y));
+  const top = Math.max(8, Math.min(window.innerHeight - 392, props.menu.y));
 
   return createPortal(
     <>
