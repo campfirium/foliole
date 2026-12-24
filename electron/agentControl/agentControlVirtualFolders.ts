@@ -4,6 +4,7 @@ import { readTopicCollections } from '../../lib/core/nodes/topicCollectionsFront
 import { isManualVirtualNodeFilter, parseVirtualNodeFilter } from '../../lib/core/nodes/virtualNodeFilter.js';
 import { openDatabaseConnection } from '../database/connection.js';
 
+import { projectAgentMaterialLink } from './agentControlMaterialIdentity.js';
 import { normalizeOptionalLimit } from './agentControlMaterials.js';
 
 export const AGENT_CONTROL_VIRTUAL_FOLDER_LIST_LIMIT = 50;
@@ -34,13 +35,14 @@ export interface AgentVirtualFolderSummary {
   created_at: string;
   id: string;
   item_count: number;
+  link?: string;
   title: string;
   updated_at: string;
 }
 
 export interface AgentVirtualFolderItem {
   id: string;
-  material: { id: string; kind: string; title: string; updated_at: string };
+  material: { id: string; kind: string; link?: string; title: string; updated_at: string };
   material_id: string;
   position: number;
   status: 'available';
@@ -163,13 +165,20 @@ function orderedMemberTopics(folder: FolderRow, rows: AgentVirtualFolderTopicRow
 }
 
 function toSummary(row: FolderRow, itemCount: number): AgentVirtualFolderSummary {
-  return { created_at: row.created_at, id: row.id, item_count: itemCount, title: row.title, updated_at: row.updated_at };
+  return {
+    created_at: row.created_at,
+    id: row.id,
+    item_count: itemCount,
+    ...projectAgentMaterialLink(row.id),
+    title: row.title,
+    updated_at: row.updated_at
+  };
 }
 
 function toItem(row: AgentVirtualFolderTopicRow, index: number): AgentVirtualFolderItem {
   return {
     id: row.id,
-    material: { id: row.id, kind: row.kind, title: row.title, updated_at: row.updated_at },
+    material: { id: row.id, kind: row.kind, ...projectAgentMaterialLink(row.id), title: row.title, updated_at: row.updated_at },
     material_id: row.id,
     position: (index + 1) * 10,
     status: 'available'

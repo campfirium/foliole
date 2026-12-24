@@ -4,6 +4,7 @@ import { openDatabaseConnection } from '../database/connection.js';
 
 import {
   projectAgentMaterialIdentity,
+  projectAgentMaterialLink,
   type AgentMaterialSpecialKind
 } from './agentControlMaterialIdentity.js';
 
@@ -23,6 +24,7 @@ export interface AgentMaterialSearchResult {
   excerpt: string;
   id: string;
   kind: WorkspaceSearchResult['kind'];
+  link?: string;
   match: Record<string, unknown> | null;
   parent_titles: string[];
   special_kind?: AgentMaterialSpecialKind;
@@ -64,6 +66,8 @@ function projectSearchIdentity(
   result: WorkspaceSearchResult,
   cache: Map<string, ReturnType<typeof projectAgentMaterialIdentity>>
 ) {
+  // A PDF hit is a location inside a saved material; its ID is that material's ID.
+  if (result.kind === 'pdf') return projectAgentMaterialLink(result.id);
   if (result.kind !== 'node') return {};
   return resolveNodeIdentity(result.id, cache);
 }

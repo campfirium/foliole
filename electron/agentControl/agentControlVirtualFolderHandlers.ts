@@ -1,5 +1,7 @@
 import type http from 'node:http';
 
+import { resolveNodeIdInput } from '../../lib/platform/nodeLink.js';
+
 import { recordAgentControlAuditEvent } from './agentControlAudit.js';
 import {
   normalizeBodyObject,
@@ -108,7 +110,7 @@ export async function handleVirtualFolderRead(
   if (!requireAuthorized(request, response, options, capability)) return;
   const body = await readJsonBodyOrFail(request, response, options, capability);
   if (!body) return;
-  const id = typeof body.id === 'string' ? body.id.trim() : '';
+  const id = resolveNodeIdInput(body.id);
   if (!id) {
     recordRequest({ capability, errorCategory: 'invalid_request', options, request, result: 'failed' });
     sendJson(response, 400, { error: 'invalid_request' });

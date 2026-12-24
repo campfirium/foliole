@@ -71,6 +71,13 @@ describe('foliole agent cli discovery', () => {
     expect(json.output.notes.join(' ')).toContain('every currently visible Topic ID exactly once');
   });
 
+  it('tells an agent that was handed a link how to read it', async () => {
+    const overview = await runAgentCli(['help'], { env: {} });
+    expect(overview.output).toContain('foliole materials/read --id <link>');
+    const read = await runAgentCli(['materials/read', '--help'], { env: {} });
+    expect(read.output).toContain('foliole materials/read --id foliole://node/<id>');
+  });
+
   it('lists command groups and accepts nested command aliases', async () => {
     const group = await runAgentCli(['materials', '--help'], { env: {} });
     expect(group.status).toBe(0);

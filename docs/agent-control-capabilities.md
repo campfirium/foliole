@@ -144,6 +144,16 @@ This sets the material-level priority for a Topic (including an excerpt), Item, 
 
 Use `include_relations: true` with `materials/read`, or `--include-relations true` in the CLI. The `relations.source` field identifies the original Foliole material and includes the stored anchor kind and locator when available. An anchor marked unmapped has a null locator. The `relations.backlinks` array uses the desktop backlink lookup for wiki links and includes the referring material IDs and context. The existing material read permission applies.
 
+### Links to content
+
+`foliole://node/<ID>` names one Topic, excerpt, Item, Folder, or virtual Folder in the local library. `materials/read`, `materials/list-children` (`parent_id`), and `virtual-folders/read` accept a link wherever they accept an ID. Query parameters are ignored. A malformed link returns 400 `invalid_request`; a well-formed link to content that is not in this library returns 404 `not_found`.
+
+```sh
+foliole materials/read --id foliole://node/<id> --content-mode full
+```
+
+Reads, their parents and children, child lists, virtual Folders, and node and PDF search results carry a `link` next to the ID. Feed posts and external documents that are not saved to the library have none, and neither do trash listings. Writes still take plain IDs. The link itself never changes content.
+
 ### Creating a text excerpt
 
 Read a Topic with `materials/read` and `content_mode: "full"`. Then send the returned ID and `updated_at` to `POST /agent-control/v1/materials/create-text-excerpt`:

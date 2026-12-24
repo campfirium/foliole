@@ -38,6 +38,8 @@ export const FLAG_DESCRIPTIONS = {
   url: 'Web page address, starting with http:// or https://.'
 };
 
+const LINK_NOTE = 'Accepts an ID or a link such as foliole://node/<id>. Results include a link that opens the content in Foliole.';
+
 export const COMMAND_DETAILS = {
   'materials/create': details(
     [
@@ -61,6 +63,10 @@ export const COMMAND_DETAILS = {
     'Search trashed titles with --query. A matching descendant returns its trashed root.',
     'Use next_offset as --offset for the next page. Pass the result ID and updated_at to materials/restore.'
   ]),
+  'materials/list-children': details([LINK_NOTE], ['foliole materials/list-children --parent-id foliole://node/<id>']),
+  'materials/read': details([LINK_NOTE], [
+    'foliole materials/read --id foliole://node/<id> --content-mode full'
+  ]),
   'materials/move': guardedWrite('Run materials/read first and pass its updated_at value.'),
   'materials/reorder': details([
     'Replaces the complete direct-child order for the selected Folder or workspace root.',
@@ -77,6 +83,7 @@ export const COMMAND_DETAILS = {
     'Adds the supplied Topics without removing existing Topics from the virtual Folder.'
   ]),
   'virtual-folders/delete-soft': guardedWrite('Moves the virtual Folder to trash; it does not permanently delete it.'),
+  'virtual-folders/read': details([LINK_NOTE]),
   'virtual-folders/remove-items': details([
     'Removes only the supplied Topics; other Topics remain in the virtual Folder.'
   ]),

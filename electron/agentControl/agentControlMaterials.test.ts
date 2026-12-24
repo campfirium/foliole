@@ -131,9 +131,10 @@ it('reads a bounded material payload by explicit id', async () => {
         deleted: false,
         id: 'child',
         kind: 'topic',
+        link: 'foliole://node/child',
         parent_id: 'root',
         parent_titles: ['Root'],
-        parents: [{ id: 'root', title: 'Root' }],
+        parents: [{ id: 'root', link: 'foliole://node/root', title: 'Root' }],
         title: 'Child',
         updated_at: '2026-07-05T00:00:03.000Z'
       }

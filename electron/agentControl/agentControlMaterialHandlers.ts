@@ -1,5 +1,7 @@
 import type http from 'node:http';
 
+import { resolveNodeIdInput } from '../../lib/platform/nodeLink.js';
+
 import { recordAgentControlAuditEvent } from './agentControlAudit.js';
 import { readAgentControlMaterialLearning } from './agentControlMaterialLearning.js';
 import { isPageOffset } from './agentControlMaterialListHandlers.js';
@@ -86,7 +88,7 @@ export async function handleMaterialRead(
   if (!requireAuthorized(request, response, options, capability)) return;
   const body = await readJsonBodyOrFail(request, response, options, capability);
   if (!body) return;
-  const id = typeof body.id === 'string' ? body.id.trim() : '';
+  const id = resolveNodeIdInput(body.id);
   const contentMode = body.content_mode;
   const includeLearning = body.include_learning;
   const includeRelations = body.include_relations;

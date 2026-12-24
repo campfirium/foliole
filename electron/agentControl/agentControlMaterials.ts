@@ -3,7 +3,11 @@ import { requireResolvedNodeBody, type NodeBodyRow } from '../../lib/core/databa
 import { joinNodeFrontmatterAndBody } from '../../lib/core/markdown/leadingFrontmatter.js';
 import { openDatabaseConnection } from '../database/connection.js';
 
-import { projectAgentMaterialIdentity, type AgentMaterialSpecialKind } from './agentControlMaterialIdentity.js';
+import {
+  projectAgentMaterialIdentity,
+  projectAgentMaterialLink,
+  type AgentMaterialSpecialKind
+} from './agentControlMaterialIdentity.js';
 import {
   readAgentControlMaterialListParent,
   type AgentMaterialListParentSummary
@@ -46,6 +50,7 @@ export interface AgentMaterialReadPayload {
   deleted: boolean;
   id: string;
   kind: string;
+  link?: string;
   parent_id: string | null;
   parent_titles: string[];
   parents: AgentMaterialParentSummary[];
@@ -59,6 +64,7 @@ export interface AgentMaterialReadPayload {
 
 export interface AgentMaterialParentSummary {
   id: string;
+  link?: string;
   title: string;
 }
 
@@ -68,6 +74,7 @@ export interface AgentMaterialChildSummary {
   has_content: boolean;
   id: string;
   kind: string;
+  link?: string;
   special_kind?: AgentMaterialSpecialKind;
   title: string;
   updated_at: string;
@@ -129,7 +136,7 @@ export function readAgentControlMaterial(nodeId: string, contentMode: 'preview' 
     kind: node.kind,
     parent_id: node.parent_id,
     parent_titles: rows.slice(1).reverse().map((row) => row.title),
-    parents: rows.slice(1).reverse().map((row) => ({ id: row.id, title: row.title })),
+    parents: rows.slice(1).reverse().map((row) => ({ id: row.id, ...projectAgentMaterialLink(row.id), title: row.title })),
     ...(node.kind === 'item' ? projectAgentMaterialReveal(node.reveal, contentLimit) : {}),
     ...projectAgentMaterialIdentity(node),
     title: node.title,

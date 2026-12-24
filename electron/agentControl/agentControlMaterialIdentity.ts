@@ -1,3 +1,5 @@
+import { buildNodeLink } from '../../lib/platform/nodeLink.js';
+
 export type AgentMaterialAnchorKind = 'cloze' | 'highlight';
 export type AgentMaterialSpecialKind = 'home' | 'inbox' | 'trash' | 'virtual' | 'virtual-root';
 
@@ -14,14 +16,21 @@ export interface AgentMaterialIdentityInput {
 
 export interface AgentMaterialIdentityProjection {
   anchor_kind?: AgentMaterialAnchorKind;
+  link?: string;
   special_kind?: AgentMaterialSpecialKind;
 }
 
 export function projectAgentMaterialIdentity(input: AgentMaterialIdentityInput): AgentMaterialIdentityProjection {
   return {
+    ...projectAgentMaterialLink(input.id),
     ...projectAnchorKind(input.anchor_link),
     ...projectSpecialKind(input)
   };
+}
+
+export function projectAgentMaterialLink(id: string): { link?: string } {
+  const link = buildNodeLink(id);
+  return link ? { link } : {};
 }
 
 function projectAnchorKind(rawAnchorLink: string | null): Pick<AgentMaterialIdentityProjection, 'anchor_kind'> | object {

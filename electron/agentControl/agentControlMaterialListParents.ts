@@ -1,7 +1,11 @@
 import type { DatabaseRow } from '../../lib/core/database/driver.js';
 import { openDatabaseConnection } from '../database/connection.js';
 
-import { projectAgentMaterialIdentity, type AgentMaterialSpecialKind } from './agentControlMaterialIdentity.js';
+import {
+  projectAgentMaterialIdentity,
+  projectAgentMaterialLink,
+  type AgentMaterialSpecialKind
+} from './agentControlMaterialIdentity.js';
 import type { AgentMaterialParentSummary } from './agentControlMaterials.js';
 
 interface MaterialListParentRow extends DatabaseRow {
@@ -19,6 +23,7 @@ export interface AgentMaterialListParentSummary {
   deleted: boolean;
   id: string;
   kind: string;
+  link?: string;
   parent_titles: string[];
   parents: AgentMaterialParentSummary[];
   special_kind?: AgentMaterialSpecialKind;
@@ -51,7 +56,7 @@ export function readAgentControlMaterialListParent(parentId: string | null): Age
     id: parent.id,
     kind: parent.kind,
     parent_titles: rows.slice(1).reverse().map((row) => row.title),
-    parents: rows.slice(1).reverse().map((row) => ({ id: row.id, title: row.title })),
+    parents: rows.slice(1).reverse().map((row) => ({ id: row.id, ...projectAgentMaterialLink(row.id), title: row.title })),
     ...projectAgentMaterialIdentity(parent),
     title: parent.title,
     updated_at: parent.updated_at

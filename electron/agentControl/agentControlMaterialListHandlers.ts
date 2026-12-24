@@ -1,5 +1,7 @@
 import type http from 'node:http';
 
+import { resolveNodeIdInput } from '../../lib/platform/nodeLink.js';
+
 import { recordAgentControlAuditEvent } from './agentControlAudit.js';
 import {
   AGENT_CONTROL_MATERIAL_CHILDREN_LIMIT,
@@ -80,7 +82,7 @@ export async function handleMaterialListChildren(
   }
   const body = await readJsonBodyOrFail(request, response, options, capability);
   if (!body) return;
-  const parentId = typeof body.parent_id === 'string' ? body.parent_id.trim() : null;
+  const parentId = resolveNodeIdInput(body.parent_id) || null;
   const offset = body.offset;
   if ((Object.hasOwn(body, 'parent_id') && !parentId)
     || (offset !== undefined && !isPageOffset(offset))) {
