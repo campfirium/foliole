@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, BookOpenText, Check, Globe, Minus, Plus, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, BookOpen, Check, Minus, PanelTop, Plus, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { useLocalization } from '../../shared/localization/LocalizationProvider';
@@ -28,7 +28,7 @@ export function useLinkPanelViewLabel(actions: LinkPanelActions) {
 }
 
 export function LinkPanelViewIcon({ showsText }: { showsText: boolean }) {
-  return showsText ? <Globe {...ICON} /> : <BookOpenText {...ICON} />;
+  return showsText ? <PanelTop {...ICON} /> : <BookOpen {...ICON} />;
 }
 
 function Item(props: { checked?: boolean; disabled?: boolean; hint?: string; icon?: ReactNode; label: string; onSelect: () => void }) {

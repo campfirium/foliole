@@ -10,7 +10,8 @@ import { LinkPanelMenuItems, LinkPanelSaveIcon, LinkPanelViewIcon, useLinkPanelS
 import type { LinkPanelRecord } from './linkPanelState';
 import type { LinkPanelActions } from './useLinkPanelActions';
 
-const BUTTON_CLASS_NAME = 'text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground';
+/** One shade for the whole row, the site name included, so no icon stands out. */
+const BUTTON_CLASS_NAME = 'text-foreground/50 hover:bg-foreground/[0.04] hover:text-foreground';
 const HOVER_BUTTON_CLASS_NAME = 'absolute right-4 top-1 size-7 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100';
 
 type OnMenuOpenChange = (isOpen: boolean) => void;
@@ -113,7 +114,7 @@ export function LinkPanelToolbar(props: { actions: LinkPanelActions; onMenuOpenC
           {getSiteName(props.url)}
         </button>
         <AppIconButton
-          className="size-6 text-foreground/50 hover:bg-foreground/[0.04] hover:text-foreground"
+          className={`size-6 ${BUTTON_CLASS_NAME}`}
           icon={<ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.8} />}
           label={t('desktop.linkPanels.openInBrowser')}
           onClick={actions.openInBrowser}
