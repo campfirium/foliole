@@ -1,4 +1,4 @@
-import { BookOpenText } from 'lucide-react';
+import { BookOpenText, Globe } from 'lucide-react';
 import { useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 
@@ -103,7 +103,16 @@ export function LinkPanelToolbar(props: { actions: LinkPanelActions; onMenuOpenC
     <div className="flex h-11 shrink-0 items-center gap-1 bg-canvas px-4 pt-1">
       <AppIconButton className={BUTTON_CLASS_NAME} disabled={!actions.canGoBack} icon={<ArrowLeftIcon />} label={t('desktop.linkPanels.back')} onClick={actions.goBack} title={t('desktop.linkPanels.back')} />
       <AppIconButton className={BUTTON_CLASS_NAME} disabled={!actions.canGoForward} icon={<ArrowRightIcon />} label={t('desktop.linkPanels.forward')} onClick={actions.goForward} title={t('desktop.linkPanels.forward')} />
-      <span className="min-w-0 flex-1 truncate px-1 text-ui-base text-foreground/50" title={props.url}>{getSiteName(props.url)}</span>
+      <div className="flex min-w-0 flex-1">
+        <button
+          className="app-focus-control min-w-0 truncate rounded-md px-1 text-ui-base text-foreground/50 hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          onClick={actions.copyAddress}
+          title={`${t('desktop.linkPanels.copyAddress')}\n${props.url}`}
+          type="button"
+        >
+          {getSiteName(props.url)}
+        </button>
+      </div>
       {actions.hasText ? (
         <AppIconButton
           aria-pressed={actions.showsText}
@@ -121,6 +130,13 @@ export function LinkPanelToolbar(props: { actions: LinkPanelActions; onMenuOpenC
         label={saveLabel}
         onClick={actions.save}
         title={saveLabel}
+      />
+      <AppIconButton
+        className={BUTTON_CLASS_NAME}
+        icon={<Globe aria-hidden="true" size={16} strokeWidth={1.8} />}
+        label={t('desktop.linkPanels.openInBrowser')}
+        onClick={actions.openInBrowser}
+        title={t('desktop.linkPanels.openInBrowser')}
       />
       <MoreMenu actions={actions} full={false} onOpenChange={props.onMenuOpenChange} />
     </div>

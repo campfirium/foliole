@@ -86,6 +86,11 @@ test('a preview saves its page and folds into its title bar', async ({ desktopWi
     await panel.getByRole('button', { name: /^(Back|后退|返回)$/ }).click();
     await expect(saved).toBeVisible();
 
+    await expect(panel.getByRole('button', { name: /^(Open in browser|在浏览器中打开)$/ })).toBeVisible();
+    await panel.getByRole('button', { name: '127.0.0.1' }).click();
+    await expect(desktopWindow.getByText(/^(Address copied\.|已复制网址。)$/)).toBeVisible();
+    await desktopWindow.screenshot({ path: '.tmp/artifacts/link-panel-article/toolbar.png' });
+
     // A right click on the title bar opens every command, and compact mode leaves only that bar.
     const fontSize = () => text.evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
     const before = await fontSize();

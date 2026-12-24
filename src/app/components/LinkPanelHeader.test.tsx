@@ -7,7 +7,10 @@ import { renderWithLocalization } from '../../shared/localization/testLocalizati
 import type { LinkPanelRecord } from './linkPanelState';
 import { changeLinkPanelView } from './linkPanelView';
 
-const mocks = vi.hoisted(() => ({ notice: vi.fn(), save: vi.fn() }));
+const mocks = vi.hoisted(() => ({ notice: vi.fn(), openExternal: vi.fn(), save: vi.fn() }));
+vi.mock('../../shared/platform/runtimeExternalNavigation', async (original) => ({
+  ...await original<typeof import('../../shared/platform/runtimeExternalNavigation')>(), openExternalUrl: mocks.openExternal
+}));
 vi.mock('../../shared/platform/linkPanelArticle', () => ({
   readLinkPanelArticle: vi.fn().mockResolvedValue({ inLibrary: false, kind: 'none' }), saveLinkPanelPage: mocks.save
 }));
@@ -42,6 +45,16 @@ it('names the site beside the navigation and has no close button', () => {
   expect(within(dialog()).queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
 });
 
+it('copies the address from the site name and opens the browser from its own button', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  fireEvent.click(within(dialog()).getByRole('button', { name: 'example.com' }));
+  expect(writeText).toHaveBeenCalledWith(panel.currentUrl);
+  await waitFor(() => expect(mocks.notice).toHaveBeenLastCalledWith('Address copied.', 'success'));
+  fireEvent.click(within(dialog()).getByRole('button', { name: 'Open in browser' }));
+  expect(mocks.openExternal).toHaveBeenCalledWith(panel.currentUrl);
+});
+
 it('closes from the title bar menu', () => {
   openTitleMenu();
   fireEvent.click(screen.getByRole('menuitem', { name: /Close/ }));
@@ -54,7 +67,7 @@ it('keeps every command in the menu once compact, and comes back from there', ()
   expect(within(dialog()).queryByText('example.com')).not.toBeInTheDocument();
   expect(within(dialog()).getByRole('button', { name: 'More' })).toBeInTheDocument();
   openTitleMenu();
-  for (const name of ['Back', 'Save to Inbox', 'Open in browser', 'Copy address']) {
+  for (const name of ['Back', 'Save to Inbox', 'Open in browser']) {
     expect(screen.getByRole('menuitem', { name })).toBeInTheDocument();
   }
   fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Compact mode' }));

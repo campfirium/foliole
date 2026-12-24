@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpenText, Check, Copy, ExternalLink, Minus, Plus, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpenText, Check, Globe, Minus, Plus, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { useLocalization } from '../../shared/localization/LocalizationProvider';
@@ -68,6 +68,7 @@ function ToolbarItems({ actions }: { actions: LinkPanelActions }) {
         <Item checked={actions.showsText} icon={<BookOpenText {...ICON} />} label={t('desktop.linkPanels.textOnly')} onSelect={actions.toggleText} />
       ) : null}
       <Item disabled={actions.isSaving} icon={<LinkPanelSaveIcon inLibrary={actions.inLibrary} />} label={saveLabel} onSelect={actions.save} />
+      <Item icon={<Globe {...ICON} />} label={t('desktop.linkPanels.openInBrowser')} onSelect={actions.openInBrowser} />
     </>
   );
 }
@@ -79,9 +80,7 @@ export function LinkPanelMenuItems({ actions, full }: { actions: LinkPanelAction
       <ZoomRow actions={actions} />
       <AppDropdownMenuSeparator />
       {full ? <ToolbarItems actions={actions} /> : null}
-      <Item icon={<ExternalLink {...ICON} />} label={t('desktop.linkPanels.openInBrowser')} onSelect={actions.openInBrowser} />
-      <Item icon={<Copy {...ICON} />} label={t('desktop.linkPanels.copyAddress')} onSelect={actions.copyAddress} />
-      <AppDropdownMenuSeparator />
+      {full ? <AppDropdownMenuSeparator /> : null}
       <Item checked={actions.compact} label={t('desktop.linkPanels.compact')} onSelect={actions.toggleCompact} />
       <Item hint="Esc" icon={<X {...ICON} />} label={t('desktop.linkPanels.close')} onSelect={actions.close} />
     </>
