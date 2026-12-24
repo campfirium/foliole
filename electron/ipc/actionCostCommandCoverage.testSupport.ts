@@ -110,7 +110,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     loadDesktopHostCapabilities loadInitialLibrarySetup loadLoginItemSettings loadSplitTopicPreferences
     loadPerformanceMemorySnapshot openExternalUrl openGlobalCaptureAccessibilitySettings openImportPermissionSettings
     openSyncGroupLocalNetworkSettings openWindowsDefaultAppSettings openImportRoot chooseInitialLibraryLocation
-    confirmInitialLibrarySetup desktopSupportLog copyDiagnosticReport resolveAppPaths clearLinkPanelBrowsingData
+    confirmInitialLibrarySetup desktopSupportLog copyDiagnosticReport resolveAppPaths clearLinkPanelBrowsingData readLinkPanelArticle
     setAppDisplayScale windowClose windowSidebarLayoutMetrics windowIsMaximized windowMinimize windowRestartDevApp
     windowRestartApp windowSetNativeControlsVisible windowToggleDevTools windowToggleMaximize syncAppMenuState
     loadSystemColorMode saveAppSettingsState loadSystemEntryDisplayNames saveSystemEntryDisplayNames
