@@ -47,7 +47,7 @@ export function renderSummary(report) {
     line('.cache 30 天未用', steps.cache),
     line('隔离区到期删除', steps.quarantinePurge),
     line('无任务号目录移入隔离区', steps.quarantine),
-    line('内盘旧 Electron 安装包', steps.toolDownloads),
+    line('内盘工具旧下载', steps.toolDownloads),
     ''
   ];
   if (steps.worktrees?.held?.length) {

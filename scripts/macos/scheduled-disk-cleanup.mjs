@@ -26,6 +26,7 @@ export function cleanupConfig({ homeDirectory = os.homedir(), repoRoot = REPO_RO
     artifactsRoot,
     closedHelper: path.join(homeDirectory, '.codex/skills/foliole-local-cleanup/scripts/closed_task_artifacts.py'),
     electronCacheRoot: path.join(homeDirectory, 'Library/Caches/electron'),
+    githubCacheRoot: path.join(homeDirectory, '.cache/gh'),
     helperInterpreter: 'python3',
     helperReportRoot: path.join(artifactsRoot, 'local-cleanup'),
     internalVolume: '/',
@@ -125,8 +126,8 @@ export function runRound({ config = cleanupConfig(), env = process.env, nowMs = 
     ['templates', () => templateStep(config, apply)],
     ['retention', () => retentionSteps(config, apply, nowMs)],
     ['artifacts', () => artifactSteps(config, apply, nowMs)],
-    ['toolDownloads', () => toolDownloadStep({ apply, electronCacheRoot: config.electronCacheRoot, nowMs,
-      projectRoots: [config.repoRoot, config.projectsRoot, config.udVolume] })]
+    ['toolDownloads', () => toolDownloadStep({ apply, electronCacheRoot: config.electronCacheRoot, githubCacheRoot: config.githubCacheRoot,
+      nowMs, projectRoots: [config.repoRoot, config.projectsRoot, config.udVolume] })]
   ];
   for (const [name, step] of plan) {
     if (apply && fs.existsSync(config.a5LeasePath)) { report.interruptedBy = 'A5 设备锁被占用'; break; }
