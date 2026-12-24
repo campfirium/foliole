@@ -169,8 +169,8 @@ it('creates the chosen child type from the first-level article menu', async () =
   expect(menu.getByRole('button', { name: 'Rename' })).toBeVisible();
   expect(menu.getByRole('button', { name: 'Move to...' })).toBeVisible();
   expect(menu.queryByRole('button', { name: 'Info' })).toBeNull();
-  expect(menu.getAllByRole('button').filter(button => button.textContent !== 'Close').slice(-6).map(button => button.textContent))
-    .toEqual(['Rename', 'Move to...', 'Add to Dive…', 'Shelve', 'Create Topic', 'Create Item']);
+  expect(menu.getAllByRole('button').filter(button => button.textContent !== 'Close').slice(-7).map(button => button.textContent))
+    .toEqual(['Rename', 'Copy Foliole Link', 'Move to...', 'Add to Dive…', 'Shelve', 'Create Topic', 'Create Item']);
   // Dismiss and Move to Trash sit with the reading rows, above the organize rows.
   const labels = menu.getAllByRole('button').map(button => button.textContent ?? '');
   expect(labels.slice(0, labels.indexOf('Rename')).join('|')).toContain('Dismiss topic|Move to Trash');
