@@ -8,8 +8,8 @@ import { expect, test } from './harness/fixtures';
 import { expectWorkspaceShell } from './harness/settings';
 
 const SHORTCUT = process.platform === 'darwin' ? 'Meta+Shift+C' : 'Control+Shift+C';
-const COPY_LINK = /^(Copy Link|复制链接)$/;
-const COPIED = /^(Link copied\.|已复制链接)$/;
+const COPY_LINK = /^(Copy Foliole Link|复制 Foliole 链接)$/;
+const COPIED = /^(Foliole link copied\.|已复制 Foliole 链接)/;
 
 async function openSeededTopic(page: Page, id: string, title: string, content: string) {
   await page.evaluate(async (node) => {

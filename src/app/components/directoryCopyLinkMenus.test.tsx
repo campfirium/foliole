@@ -9,7 +9,7 @@ import { WorkspaceVirtualSavedSearchContextMenu } from './WorkspaceVirtualSavedS
 
 afterEach(cleanup);
 
-const copyLink = () => screen.queryByRole('menuitem', { name: 'Copy Link' });
+const copyLink = () => screen.queryByRole('menuitem', { name: 'Copy Foliole Link' });
 
 function renderDiveMenu(id: string, dive?: Dive, source?: { diveId: string; nodeId: string }) {
   render(<DiveContextMenu context={{ id, left: 0, top: 0, ...(source ? { source } : {}) }} dive={dive}

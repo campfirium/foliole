@@ -27,7 +27,7 @@ it('copies only the link and says so', async () => {
   await copyNodeLink('node-1', t);
 
   expect(writeText).toHaveBeenCalledExactlyOnceWith('foliole://node/node-1');
-  expect(showAppRuntimeNotice).toHaveBeenCalledExactlyOnceWith('Link copied.', 'success');
+  expect(showAppRuntimeNotice).toHaveBeenCalledExactlyOnceWith('Foliole link copied. Paste it to an agent to read this content.', 'success');
 });
 
 it('reports a failed copy instead of claiming success', async () => {
@@ -35,7 +35,7 @@ it('reports a failed copy instead of claiming success', async () => {
 
   await copyNodeLink('node-1', t);
 
-  expect(showAppRuntimeNotice).toHaveBeenCalledExactlyOnceWith('Could not copy the link.', 'error');
+  expect(showAppRuntimeNotice).toHaveBeenCalledExactlyOnceWith('Could not copy the Foliole link.', 'error');
 });
 
 it('has no link for built-in places, missing content or the web Demo', async () => {

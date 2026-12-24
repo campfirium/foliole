@@ -197,7 +197,7 @@ it('selects via row clicks, Shift/Cmd+A, and right-click context menu without ch
   expect(within(ctx).getByRole('menuitem', { name: 'Add to Virtual…' })).toBeInTheDocument();
   expect(within(ctx).getByRole('menuitem', { name: 'Select all' })).toBeInTheDocument();
   expect(within(ctx).getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
-  expect(within(ctx).queryByRole('menuitem', { name: 'Copy Link' })).toBeNull();
+  expect(within(ctx).queryByRole('menuitem', { name: 'Copy Foliole Link' })).toBeNull();
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(screen.queryByTestId('folder-list-context-menu')).toBeNull();
   expect(screen.getByRole('toolbar', { name: 'Select several' })).toHaveTextContent('3 selected');
@@ -226,7 +226,7 @@ it('offers Copy Link on a single row in the list menu', async () => {
   const row = screen.getByRole('list').querySelector('[data-folder-list-item-id="b"] > div')!;
   fireEvent.contextMenu(row, { clientX: 200, clientY: 200 });
   const menu = screen.getByTestId('folder-list-context-menu');
-  expect(within(menu).getByRole('menuitem', { name: 'Copy Link' })).toBeInTheDocument();
+  expect(within(menu).getByRole('menuitem', { name: 'Copy Foliole Link' })).toBeInTheDocument();
 });
 
 it('shows the default view as an icon, filters from any layout, and hides duplicate table sort text', async () => {
