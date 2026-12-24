@@ -117,9 +117,7 @@ vi.mock('./windowRuntimeDiagnostics.js', () => ({
   applyStartupWindowPresentation: vi.fn(),
   presentInitialRendererWindow: mocks.presentInitialRendererWindow
 }));
-vi.mock('./sync/desktopCompanionSyncPreference.js', () => ({
-  isDesktopCompanionSyncParticipating: mocks.isDesktopCompanionSyncParticipating
-}));
+vi.mock('./sync/desktopCompanionSyncPreference.js', () => ({ isDesktopCompanionSyncParticipating: mocks.isDesktopCompanionSyncParticipating }));
 vi.mock('./sync/lanWorkspaceSyncServer.js', () => ({
   ensureLanWorkspaceSyncServer: mocks.ensureLanWorkspaceSyncServer,
   setLanWorkspaceSyncJoinRequestHandler: vi.fn(),
