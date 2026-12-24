@@ -54,6 +54,13 @@ it('shows the page once it loaded without an article', async () => {
   expect(shown()).toBe('page:');
 });
 
+it('shows a video or front page without waiting for it to finish loading', async () => {
+  mocks.read.mockResolvedValue({ kind: 'page' });
+  await emit('did-navigate', { url: 'https://a.example/' });
+  await emit('dom-ready');
+  expect(shown()).toBe('page:');
+});
+
 it('shows a slow page as it is and does not swap it away when the article arrives', async () => {
   await emit('did-navigate', { url: 'https://a.example/slow' });
   act(() => { vi.advanceTimersByTime(4_000); });

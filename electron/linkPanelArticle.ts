@@ -37,7 +37,8 @@ function findLinkPanel(id: unknown, sender: WebContents | undefined) {
 export async function readLinkPanelArticle(id: unknown, sender: WebContents | undefined): Promise<LinkPanelArticle> {
   const contents = findLinkPanel(id, sender);
   const url = contents?.getURL() ?? '';
-  if (!contents || !mayHoldArticle(url)) return NO_ARTICLE;
+  if (!contents) return NO_ARTICLE;
+  if (!mayHoldArticle(url)) return { kind: 'page' };
   try {
     // The frame's own call answers while the page is still loading; the one on the contents waits until it is done.
     const html: unknown = await contents.mainFrame.executeJavaScript('document.documentElement.outerHTML');

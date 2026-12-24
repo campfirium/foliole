@@ -36,7 +36,7 @@ it('leaves pages without an article, front pages and videos as they are', async 
   expect(await readLinkPanelArticle(7, host)).toEqual({ kind: 'none' });
   for (const url of ['https://a.example/', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'about:blank']) {
     const read = panel(ARTICLE, url);
-    expect(await readLinkPanelArticle(7, host)).toEqual({ kind: 'none' });
+    expect(await readLinkPanelArticle(7, host)).toEqual({ kind: 'page' });
     expect(read).not.toHaveBeenCalled();
   }
 });

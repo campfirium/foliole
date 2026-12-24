@@ -46,7 +46,8 @@ function watchArticles(webview: LinkPanelWebviewTag, update: (change: (state: Ar
     const current = visit;
     const result = await readLinkPanelArticle(webview.getWebContentsId()).catch(() => null);
     if (current !== visit) return;
-    update((state) => applyRead(state, result?.kind === 'article' ? result.content : null, options));
+    const final = options.final || result?.kind === 'page';
+    update((state) => applyRead(state, result?.kind === 'article' ? result.content : null, { ...options, final }));
   };
   const wait = () => {
     window.clearTimeout(waitTimer);
