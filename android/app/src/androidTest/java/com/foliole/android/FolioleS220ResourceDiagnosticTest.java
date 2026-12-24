@@ -68,10 +68,8 @@ public final class FolioleS220ResourceDiagnosticTest {
 
     private static Activity openNode(Instrumentation instrumentation, Context context,
         Bundle args) {
-        String groupId = args.getString("resourceGroupId", "");
         String nodeId = args.getString("resourceNodeId", "");
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("foliole://node/v1?group="
-            + Uri.encode(groupId) + "&id=" + Uri.encode(nodeId)));
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("foliole://node/" + Uri.encode(nodeId)));
         intent.addCategory(Intent.CATEGORY_BROWSABLE);
         intent.setPackage(context.getPackageName());
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

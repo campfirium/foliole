@@ -9,7 +9,7 @@ describe('mobile URL host registration', () => {
     const ios = read('ios/App/App/Info.plist');
     expect(android).toContain('android.intent.action.VIEW');
     expect(android).toContain('android.intent.category.BROWSABLE');
-    expect(android).toContain('android:scheme="foliole" android:host="node" android:path="/v1"');
+    expect(android).toContain('android:scheme="foliole" android:host="node" android:pathPrefix="/"');
     expect(android).toContain('android:launchMode="singleTask"');
     expect(ios).toMatch(/<key>CFBundleURLSchemes<\/key>\s*<array><string>foliole<\/string><\/array>/u);
   });

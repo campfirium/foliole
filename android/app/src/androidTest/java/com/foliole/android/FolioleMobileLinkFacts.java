@@ -3,7 +3,6 @@ package com.foliole.android;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.net.Uri;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -12,23 +11,15 @@ import java.util.Collections;
 import java.util.List;
 
 final class FolioleMobileLinkFacts {
-    final String groupId;
     final List<String> topics;
 
-    private FolioleMobileLinkFacts(String groupId, List<String> topics) {
-        this.groupId = groupId;
+    private FolioleMobileLinkFacts(List<String> topics) {
         this.topics = topics;
     }
 
     static FolioleMobileLinkFacts read(Context context) {
         String path = context.getDatabasePath("foliole-companionSQLite.db").getAbsolutePath();
         try (SQLiteDatabase db = SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE)) {
-            String group;
-            try (Cursor cursor = db.rawQuery(
-                "SELECT group_id FROM sync_group_local_state WHERE singleton_id=1 AND state='active'", null)) {
-                if (!cursor.moveToFirst()) throw new IllegalStateException("A local test Sync Group is required.");
-                group = cursor.getString(0);
-            }
             List<String> topics = new ArrayList<>();
             try (Cursor cursor = db.rawQuery(
                 "WITH RECURSIVE hidden(id) AS (SELECT id FROM nodes WHERE deleted_at IS NOT NULL " +
@@ -38,7 +29,7 @@ final class FolioleMobileLinkFacts {
                 while (cursor.moveToNext()) topics.add(cursor.getString(0));
             }
             if (topics.size() < 2) throw new IllegalStateException("Two readable local test topics are required.");
-            return new FolioleMobileLinkFacts(group, topics);
+            return new FolioleMobileLinkFacts(topics);
         }
     }
 
@@ -74,7 +65,6 @@ final class FolioleMobileLinkFacts {
     }
 
     String link(String topicId) {
-        return new Uri.Builder().scheme("foliole").authority("node").path("/v1")
-            .appendQueryParameter("group", groupId).appendQueryParameter("id", topicId).build().toString();
+        return "foliole://node/" + topicId;
     }
 }

@@ -48,17 +48,15 @@ public class FolioleMobileNodeLinkTest {
             assertRejected(instrumentation, context, webView,
                 facts.link("t111-missing-topic"), facts.topics.get(1));
             assertRejected(instrumentation, context, webView,
-                facts.link(facts.topics.get(0)) + "&command=delete", facts.topics.get(1));
-            assertRejected(instrumentation, context, webView,
-                facts.link(facts.topics.get(0)).replace(facts.groupId, "t111-other-group"), facts.topics.get(1));
+                facts.link("../" + facts.topics.get(0)), facts.topics.get(1));
             warmOpen(context, facts.link(facts.topics.get(0)));
             waitForTopic(instrumentation, webView, facts.topics.get(0), false);
-            assertEquals("Navigation must preserve content and group facts", protectedBefore,
+            assertEquals("Navigation must preserve content", protectedBefore,
                 FolioleMobileLinkFacts.protectedFingerprint(context));
             Bundle evidence = new Bundle();
             evidence.putString("foliole_mobile_link", new JSONObject().put("cold", true)
                 .put("foreground", true).put("missingRejected", true).put("invalidRejected", true)
-                .put("wrongGroupRejected", true).put("reopen", true)
+                .put("reopen", true)
                 .put("stateChanges", stateAudit.verify(context, facts.topics))
                 .put("protectedFingerprint", protectedBefore).put("protectedDataPreserved", true).toString());
             instrumentation.sendStatus(0, evidence);

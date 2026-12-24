@@ -171,13 +171,20 @@ function ShellReader(props: ShellReadableArticleProps) {
   );
 }
 
+/** A folder opens as its own listing; following it as a backlink would show an empty article instead. */
+function openLinkedNode({ onSelectBreadcrumbNode, surface, workspaceSync }: ShellReadableArticleProps, targetId: string) {
+  const openedNodeId = surface.readableArticle?.nodeId;
+  if (workspaceSync.state.workspace_snapshot?.nodesById[targetId]?.kind === 'folder') {
+    (onSelectBreadcrumbNode ?? surface.handleSelectBrowseNode)(targetId);
+  } else if (openedNodeId) surface.handleOpenBacklink(openedNodeId, targetId);
+}
+
 export function CompanionShellReadableArticle(props: ShellReadableArticleProps) {
   const { surface } = props;
-  const openedNodeId = surface.readableArticle?.nodeId;
   return <CompanionReadingSession>
     <CompanionNodeLinkProvider isEditing={() => surface.readingActivity.editing === true}
       snapshot={props.workspaceSync.state.workspace_snapshot}
-      onOpenNode={targetId => { if (openedNodeId) surface.handleOpenBacklink(openedNodeId, targetId); }}>
+      onOpenNode={targetId => openLinkedNode(props, targetId)}>
       <ShellReader {...props} />
     </CompanionNodeLinkProvider>
   </CompanionReadingSession>;

@@ -36,6 +36,7 @@ export const EN_COMPANION_APP_TRANSLATIONS = {
   'companion.webLink.largePdf.unfinished': 'The PDF did not finish downloading. The link is still in your library, so you can try again later.',
   'companion.search.unavailable': 'This result is no longer available.',
   'companion.search.refresh': 'Try Again',
+  'companion.link.copied': 'Foliole link copied.',
   'companion.link.unavailable': 'This link cannot be opened in this library.',
   'companion.link.dismiss': 'Close',
   'companion.app.retry': 'Retry',

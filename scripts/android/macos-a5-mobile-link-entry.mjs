@@ -13,7 +13,7 @@ export function assertMobileLinkOutput(output) {
   }
   const match = output.match(/foliole_mobile_link=(\{[^\n]+\})/u);
   const facts = match ? JSON.parse(match[1]) : null;
-  for (const key of ['cold', 'foreground', 'missingRejected', 'invalidRejected', 'wrongGroupRejected', 'reopen', 'protectedDataPreserved']) {
+  for (const key of ['cold', 'foreground', 'missingRejected', 'invalidRejected', 'reopen', 'protectedDataPreserved']) {
     if (facts?.[key] !== true) throw new Error(`Android URL evidence is missing: ${key}`);
   }
   return facts;

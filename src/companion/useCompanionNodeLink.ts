@@ -4,7 +4,6 @@ import {
   createMobileNodeLinkNavigation, type MobileNodeLinkContext, type MobileNodeLinkResult
 } from '../shared/platform/companion/navigation/mobileNodeLink';
 import { subscribeMobileNodeLinks } from '../shared/platform/companion/navigation/mobileNodeLinkRuntime';
-import { loadCompanionSyncGroup } from '../shared/platform/companion/sync/syncGroupStore';
 
 export function useCompanionNodeLink(args: MobileNodeLinkContext & { open(nodeId: string): void }) {
   const current = useRef(args);
@@ -14,7 +13,6 @@ export function useCompanionNodeLink(args: MobileNodeLinkContext & { open(nodeId
   useEffect(() => {
     const session = createMobileNodeLinkNavigation({
       getContext: () => current.current,
-      loadGroup: loadCompanionSyncGroup,
       open: (nodeId) => current.current.open(nodeId),
       report: setResult
     });
@@ -22,6 +20,6 @@ export function useCompanionNodeLink(args: MobileNodeLinkContext & { open(nodeId
     const unsubscribe = subscribeMobileNodeLinks(session.receive, () => setResult('unavailable'));
     return () => { session.stop(); unsubscribe(); navigation.current = null; };
   }, []);
-  useEffect(() => { void navigation.current?.flush(); }, [args.ready, args.snapshot]);
+  useEffect(() => { navigation.current?.flush(); }, [args.ready, args.snapshot]);
   return { result, dismiss: () => setResult(null) };
 }

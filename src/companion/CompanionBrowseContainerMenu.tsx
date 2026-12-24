@@ -9,7 +9,7 @@ import { CompanionDirectoryConversionRows, useDirectoryConversionMenu } from './
 import { CompanionMenuRow } from './CompanionMenuSheet';
 import { canEditCompanionNodeReviewOptions } from './CompanionNodeReviewOptions';
 import { useCompanionWorkspaceActions } from './CompanionWorkspaceActions';
-import { CompanionWorkspaceMenuActions, getCompanionWorkspaceMenuOptions } from './CompanionWorkspaceMenuActions';
+import { CompanionWorkspaceMenuActions, canCopyCompanionNodeLink, getCompanionWorkspaceMenuOptions } from './CompanionWorkspaceMenuActions';
 import type { WorkspaceNodeSheetState } from './CompanionWorkspaceNodeSheet';
 
 /** The page the top-right menu belongs to; menu items act on this container or its list. */
@@ -83,6 +83,8 @@ function DiveSection({ nodeId, onClose }: { nodeId: string; onClose(): void }) {
   return <>
     <div className={sectionClass}>{title}</div>
     <CompanionMenuRow disabled={disabled} label={t('desktop.command.rename')} onSelect={() => open('rename')} />
+    {canCopyCompanionNodeLink(workspace.snapshot, nodeId) && <CompanionMenuRow label={t('desktop.command.copyLink')}
+      onSelect={() => { onClose(); workspace.copyLink(nodeId); }} />}
     <CompanionMenuRow disabled={disabled} label={t('desktop.nodeList.dive.settings')} onSelect={() => open('dive-settings')} />
     {menu?.target === 'index' && <CompanionMenuRow disabled={disabled} label={t('desktop.nodeList.dive.convertToIndex')}
       onSelect={() => open('convert-to-index')} />}

@@ -56,7 +56,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="foliole" android:host="node" android:path="/v1" />
+                <data android:scheme="foliole" android:host="node" android:pathPrefix="/" />
             </intent-filter>
 
             <intent-filter>

@@ -38,7 +38,7 @@ public final class FolioleResourceLanTest {
         }
         String nodeId = args.getString("resourceNodeId", "");
         String groupId = args.getString("resourceGroupId", "");
-        String url = "foliole://node/v1?group=" + Uri.encode(groupId) + "&id=" + Uri.encode(nodeId);
+        String url = "foliole://node/" + Uri.encode(nodeId);
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
         intent.addCategory(Intent.CATEGORY_BROWSABLE);
         intent.setPackage(context.getPackageName());

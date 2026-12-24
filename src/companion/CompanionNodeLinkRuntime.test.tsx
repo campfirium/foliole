@@ -1,11 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ receive: null as null | ((url: string) => void), loadGroup: vi.fn() }));
+const mocks = vi.hoisted(() => ({ receive: null as null | ((url: string) => void) }));
 vi.mock('../shared/platform/companion/navigation/mobileNodeLinkRuntime', () => ({
   subscribeMobileNodeLinks: (receive: (url: string) => void) => { mocks.receive = receive; return vi.fn(); }
 }));
-vi.mock('../shared/platform/companion/sync/syncGroupStore', () => ({ loadCompanionSyncGroup: mocks.loadGroup }));
 
 import { CompanionNodeLinkRuntime } from './CompanionNodeLinkRuntime';
 import type { CompanionShellModel } from './CompanionShell';
@@ -18,9 +17,7 @@ function model() {
     handleExitSearchExternalDocument: vi.fn(), handleExitSearchPdf: vi.fn(), handleExitSearchFeedItem: vi.fn()
   } as unknown as CompanionShellModel;
 }
-const url = 'foliole://node/v1?group=group-A&id=article-2';
-
-beforeEach(() => { mocks.loadGroup.mockResolvedValue({ group_id: 'group-A' }); });
+const url = 'foliole://node/article-2';
 
 describe('companion system link entry', () => {
   it('opens through existing navigation and clears search overlays', async () => {

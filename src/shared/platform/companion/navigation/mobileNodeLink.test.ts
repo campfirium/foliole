@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { WorkspaceSnapshot } from '../../../../../lib/core/database/workspaceSnapshot';
-import { buildMobileNodeLink } from '../../../../../lib/platform/mobileNodeLinkContract';
+import { DIVE_NODE_FILTER } from '../../../../../lib/core/nodes/dive';
+import { createManualVirtualNodeFilter } from '../../../../../lib/core/nodes/virtualNodeFilter';
+import { buildNodeLink } from '../../../../../lib/platform/nodeLink';
 
 import { canOpenMobileNodeLink, createMobileNodeLinkNavigation } from './mobileNodeLink';
 
@@ -14,48 +16,58 @@ function snapshot(): WorkspaceSnapshot {
     nodesById: { 'topic-A': record('topic-A', 'topic'), 'folder-A': record('folder-A', 'folder') },
     trashedNodeIds: [], untitledSequenceByParent: {} };
 }
-const link = (nodeId = 'topic-A', groupId = 'group-A') => buildMobileNodeLink({ nodeId, groupId });
+const link = (nodeId = 'topic-A') => buildNodeLink(nodeId);
 
 function harness(ready = true) {
   const context = { ready, snapshot: snapshot() as WorkspaceSnapshot | null };
   const open = vi.fn();
   const report = vi.fn();
-  const loadGroup = vi.fn(async (): Promise<{ group_id: string } | null> => ({ group_id: 'group-A' }));
-  const session = createMobileNodeLinkNavigation({ getContext: () => context, loadGroup, open, report });
-  return { context, loadGroup, open, report, session };
+  const session = createMobileNodeLinkNavigation({ getContext: () => context, open, report });
+  return { context, open, report, session };
 }
 
 describe('mobile external navigation', () => {
-  it('waits for readiness and selects the latest valid request', async () => {
+  it('waits for readiness and selects the latest valid request', () => {
     const h = harness(false);
     h.session.receive(link());
     h.session.receive(link('folder-A'));
-    expect(h.loadGroup).not.toHaveBeenCalled();
+    expect(h.open).not.toHaveBeenCalled();
     h.context.ready = true;
-    await h.session.flush();
+    h.session.flush();
+    h.session.flush();
     expect(h.open).toHaveBeenCalledExactlyOnceWith('folder-A');
   });
-  it('allows subsequent intentional opens with no time threshold', async () => {
+  it('allows subsequent intentional opens with no time threshold', () => {
     const h = harness();
     h.session.receive(link());
-    await vi.waitFor(() => expect(h.open).toHaveBeenCalledTimes(1));
     h.session.receive(link());
-    await vi.waitFor(() => expect(h.open).toHaveBeenCalledTimes(2));
+    expect(h.open.mock.calls).toEqual([['topic-A'], ['topic-A']]);
   });
-  it.each(['wrong_library', 'missing', 'unavailable', 'invalid_link'])('keeps selection on %s', async (failure) => {
+  it.each(['missing', 'invalid_link'])('keeps selection on %s', (failure) => {
     const h = harness();
-    if (failure === 'wrong_library') h.loadGroup.mockResolvedValue(null);
     if (failure === 'missing') h.context.snapshot = null;
-    if (failure === 'unavailable') h.loadGroup.mockRejectedValue(new Error('storage failed'));
     h.session.receive(failure === 'invalid_link' ? 'file:///tmp/data' : link());
-    await vi.waitFor(() => expect(h.report).toHaveBeenCalledWith(failure));
+    expect(h.report).toHaveBeenCalledExactlyOnceWith(failure);
     expect(h.open).not.toHaveBeenCalled();
   });
-  it('rejects a different active group even when the node ID exists', async () => {
-    const h = harness();
-    h.session.receive(link('topic-A', 'group-B'));
-    await vi.waitFor(() => expect(h.report).toHaveBeenCalledWith('wrong_library'));
+  it('checks the target against the library as it is once ready', () => {
+    const h = harness(false);
+    h.session.receive(link());
+    h.context.snapshot!.nodesById['topic-A']!.deletedAt = '2026-09-20';
+    h.context.ready = true;
+    h.session.flush();
+    expect(h.report).toHaveBeenCalledExactlyOnceWith('missing');
     expect(h.open).not.toHaveBeenCalled();
+  });
+  it('does not navigate after disposal', () => {
+    const h = harness(false);
+    h.session.receive(link());
+    h.session.stop();
+    h.context.ready = true;
+    h.session.flush();
+    h.session.receive(link());
+    expect(h.open).not.toHaveBeenCalled();
+    expect(h.report).not.toHaveBeenCalled();
   });
 });
 
@@ -90,21 +102,18 @@ describe('mobile link visibility and cancellation', () => {
     state.nodesById['topic-A']!.hasContent = true;
     expect(canOpenMobileNodeLink(state, 'topic-A')).toBe(true);
   });
-  it('ignores obsolete async completions and checks the current snapshot', async () => {
-    const h = harness();
-    let resolve!: (group: { group_id: string }) => void;
-    h.loadGroup.mockReturnValueOnce(new Promise((done) => { resolve = done; }));
-    h.session.receive(link());
-    h.session.receive(link('folder-A'));
-    resolve({ group_id: 'group-A' });
-    await vi.waitFor(() => expect(h.open).toHaveBeenCalledExactlyOnceWith('folder-A'));
-  });
-  it('does not navigate after disposal during group lookup', async () => {
-    const h = harness();
-    h.session.receive(link());
-    h.session.stop();
-    await Promise.resolve();
-    expect(h.open).not.toHaveBeenCalled();
-    expect(h.report).not.toHaveBeenCalled();
+  it('opens excerpts, cards, folders, indexes and Dives', () => {
+    const state = snapshot();
+    const add = (id: string, change: object) => {
+      state.nodesById[id] = { ...state.nodesById['topic-A']!, id, ...change };
+      state.nodeOrder.push(id);
+    };
+    add('excerpt', { parentNodeId: 'topic-A', anchorLink: { startOffset: 0, endOffset: 4, selectedText: 'Read' } });
+    add('card', { kind: 'item', reveal: 'Answer' });
+    add('index', { kind: 'folder', content: '', parentNodeId: 'special-virtual-root', virtualFilter: createManualVirtualNodeFilter() });
+    add('dive', { kind: 'folder', content: '', virtualFilter: DIVE_NODE_FILTER });
+    for (const id of ['topic-A', 'excerpt', 'card', 'folder-A', 'index', 'dive']) {
+      expect(canOpenMobileNodeLink(state, id), id).toBe(true);
+    }
   });
 });

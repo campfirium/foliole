@@ -1,17 +1,46 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useRef, type ReactNode } from 'react';
 
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
+import { parseNodeLink } from '../../lib/platform/nodeLink';
 import { resolveInternalLink } from '../features/nodes/model/internalLinks';
 import type { Node } from '../features/nodes/model/nodeTypes';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
+import type { TranslationKey } from '../shared/localization/translations';
+import { canOpenMobileNodeLink } from '../shared/platform/companion/navigation/mobileNodeLink';
+import { isFolioleLink } from '../shared/platform/nodeLinkOpen';
 
-const NOTICE_DURATION_MS = 3000;
+import { useCompanionNotice } from './CompanionNotice';
 
-const CompanionNodeLinkContext = createContext<((title: string) => void) | null>(null);
+type LinkTarget = { nodeId: string } | { problem: TranslationKey };
 
-/** Opens the topic a `[[...]]` link in the body points at; null where the surface cannot navigate. */
-export function useCompanionNodeLinkOpener() {
+interface CompanionBodyLinks {
+  /** Opens the topic a `[[...]]` link points at. */
+  openTitle(title: string): void;
+  /** Opens a `foliole://node/<ID>` link inside the app; other addresses are left alone. */
+  openAddress(href: string): void;
+}
+
+const CompanionNodeLinkContext = createContext<CompanionBodyLinks | null>(null);
+
+/** Null where the surface cannot navigate. */
+export function useCompanionBodyLinks() {
   return useContext(CompanionNodeLinkContext);
+}
+
+function resolveTitle(snapshot: WorkspaceSnapshot | null | undefined, title: string): LinkTarget {
+  const target = snapshot ? resolveInternalLink({
+    nodeOrder: snapshot.nodeOrder,
+    nodesById: snapshot.nodesById as unknown as Record<string, Node>,
+    trashedNodeIds: snapshot.trashedNodeIds,
+    title
+  }) : { status: 'missing' as const };
+  if (target.status === 'found') return { nodeId: target.nodeId };
+  return { problem: target.status === 'deleted' ? 'desktop.links.targetDeleted' : 'desktop.links.targetNotFound' };
+}
+
+function resolveAddress(snapshot: WorkspaceSnapshot | null | undefined, href: string): LinkTarget {
+  const nodeId = parseNodeLink(href);
+  return nodeId && canOpenMobileNodeLink(snapshot ?? null, nodeId) ? { nodeId } : { problem: 'desktop.nodeLink.missing' };
 }
 
 /** The phone never creates a topic for an unknown title: it says so and stays where it is. */
@@ -22,31 +51,24 @@ export function CompanionNodeLinkProvider(props: {
   snapshot: WorkspaceSnapshot | null | undefined;
 }) {
   const t = useTranslation();
-  const [message, setMessage] = useState<string | null>(null);
-  const latest = useRef(props);
-  latest.current = props;
-  useEffect(() => {
-    if (!message) return undefined;
-    const timer = setTimeout(() => setMessage(null), NOTICE_DURATION_MS);
-    return () => clearTimeout(timer);
-  }, [message]);
-  const open = useCallback((title: string) => {
-    const { isEditing, onOpenNode, snapshot } = latest.current;
-    if (isEditing()) return;
-    const target = snapshot ? resolveInternalLink({
-      nodeOrder: snapshot.nodeOrder,
-      nodesById: snapshot.nodesById as unknown as Record<string, Node>,
-      trashedNodeIds: snapshot.trashedNodeIds,
-      title
-    }) : { status: 'missing' as const };
-    if (target.status === 'found') onOpenNode(target.nodeId);
-    else setMessage(t(target.status === 'deleted' ? 'desktop.links.targetDeleted' : 'desktop.links.targetNotFound'));
-  }, [t]);
-  const value = useMemo(() => open, [open]);
+  const notice = useCompanionNotice();
+  const latest = useRef({ ...props, t, notice });
+  latest.current = { ...props, t, notice };
+  const value = useMemo<CompanionBodyLinks>(() => {
+    const open = (resolve: typeof resolveTitle, link: string) => {
+      const current = latest.current;
+      if (current.isEditing()) return;
+      const target = resolve(current.snapshot, link);
+      if ('nodeId' in target) current.onOpenNode(target.nodeId);
+      else current.notice.show(current.t(target.problem));
+    };
+    return {
+      openTitle: title => open(resolveTitle, title),
+      openAddress: href => { if (isFolioleLink(href)) open(resolveAddress, href); }
+    };
+  }, []);
   return <CompanionNodeLinkContext.Provider value={value}>
     {props.children}
-    {message ? <div className="pointer-events-none fixed inset-x-0 bottom-24 z-floating flex justify-center px-4" role="status">
-      <p className="max-w-full rounded-full bg-companion-subtle px-4 py-2 text-sm text-foreground shadow-popover">{message}</p>
-    </div> : null}
+    {notice.element}
   </CompanionNodeLinkContext.Provider>;
 }

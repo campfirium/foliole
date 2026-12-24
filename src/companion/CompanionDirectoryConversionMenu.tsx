@@ -10,6 +10,7 @@ import { companionIndexSourcePromptKeys } from './CompanionIndexSourceForm';
 import { useCompanionListInteraction } from './CompanionListViewport';
 import { CompanionMenuRow, CompanionMenuSheet } from './CompanionMenuSheet';
 import { useCompanionWorkspaceActions } from './CompanionWorkspaceActions';
+import { canCopyCompanionNodeLink } from './CompanionWorkspaceMenuActions';
 import type { WorkspaceNodeSheetState } from './CompanionWorkspaceNodeSheet';
 
 function IndexMembershipMenuActions({ disabled, hasSources, openSheet }: {
@@ -68,6 +69,8 @@ export function CompanionDirectoryConversionRows({ menu, onClose }: {
       onSelect={() => openSheet(target === 'dive' ? 'convert-to-dive' : 'convert-to-index')} />}
     {workspace && canRename && <CompanionMenuRow disabled={disabled}
       label={t('desktop.command.rename')} onSelect={() => openSheet('rename')} />}
+    {workspace && canCopyCompanionNodeLink(workspace.snapshot, nodeId) && <CompanionMenuRow label={t('desktop.command.copyLink')}
+      onSelect={() => { onClose(); workspace.copyLink(nodeId); }} />}
     {workspace && canTrash && <CompanionMenuRow destructive disabled={disabled}
       label={t('companion.workspace.delete')} onSelect={() => openSheet('delete')} />}
     {workspace && canRestore && <CompanionMenuRow disabled={disabled}

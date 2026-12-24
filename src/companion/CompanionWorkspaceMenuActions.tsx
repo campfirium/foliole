@@ -4,9 +4,11 @@ import type { ReactNode } from 'react';
 import { canUseDiveSource } from '../../lib/core/database/diveSourceEligibility';
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import { canCreateChildNodeKind } from '../../lib/core/nodes/folderTopicItemCommands';
-import { AddToDiveMenuIcon, RenameMenuIcon } from '../features/nodes/components/nodeListContextMenuPresentation';
+import { hasDeletedAncestor } from '../../lib/core/review/queue/reviewQueuePlannerHelpers';
+import { AddToDiveMenuIcon, CopyLinkMenuIcon, RenameMenuIcon } from '../features/nodes/components/nodeListContextMenuPresentation';
 import { collectTopicDismissIds, findEntireTopicRootId } from '../features/nodes/model/nodeDismissTargets';
 import { canNodeBeMoved } from '../features/nodes/model/nodeMovementRules';
+import { resolveCopyableNodeLink } from '../features/nodes/nodeLinkCopy';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { canDelayTopic } from '../store/topicDelayReading';
 import { canDismissWorkspaceNode } from '../store/workspaceDismissChanges';
@@ -38,6 +40,12 @@ function findDismissibleEntireTopic(nodeId: string, nodes: MenuNodes) {
   const rootId = findEntireTopicRootId(nodeId, nodes);
   const root = rootId && rootId !== nodeId ? nodes[rootId] : undefined;
   return root?.currentVersionId && canDismissCompanionTopicBranch(root, nodes) ? root : null;
+}
+
+/** Content in Trash has no link to offer: opening it would only say that it is missing. */
+export function canCopyCompanionNodeLink(snapshot: WorkspaceSnapshot | null | undefined, nodeId: string) {
+  const node = snapshot?.nodesById[nodeId];
+  return Boolean(node && !hasDeletedAncestor(node, snapshot.nodesById) && resolveCopyableNodeLink(nodeId));
 }
 
 /** Same icons as the desktop node context menu for the same commands. */
@@ -95,6 +103,8 @@ export function CompanionWorkspaceMenuActions({ nodeId, onSelect, onSaved, hasRe
     {children}
     {promoteRemoval && <>{dismissRow}{entireTopicRow}{trashRow}{afterRemoval}</>}
     {mutable && row(t('desktop.command.rename'), () => select('rename'), false, RenameMenuIcon)}
+    {canCopyCompanionNodeLink(actions.snapshot, nodeId) && row(t('desktop.command.copyLink'),
+      () => { actions.copyLink(nodeId); onSaved?.(); }, false, CopyLinkMenuIcon)}
     {canMove && row(t('desktop.command.moveToNode'), () => select('move'), false, MoveRight)}
     {canAddToDive && row(t('desktop.nodeList.menu.addToDive'), () => select('add-to-dive'), false, AddToDiveMenuIcon)}
     {mutable && !actions.flowActive && canDelayTopic(node) && row(t('desktop.reviewDelay.dialog'), () => select('postpone'), false, CalendarClock)}

@@ -8,27 +8,24 @@ final class FoliolePhysicalT111LinkUITests: XCTestCase {
     @available(iOS 16.4, *)
     func testColdTargetAndRejectedLinks() throws {
         let environment = ProcessInfo.processInfo.environment
-        guard let group = environment["FOLIOLE_T111_GROUP_ID"],
-              let node = environment["FOLIOLE_T111_NODE_ID"],
+        guard let node = environment["FOLIOLE_T111_NODE_ID"],
               let expectedText = environment["FOLIOLE_T111_TARGET_TEXT"] else {
-            throw XCTSkip("T111 requires an isolated library's group, node, and expected text.")
+            throw XCTSkip("T111 requires an isolated library's node and expected text.")
         }
 
         let app = XCUIApplication(bundleIdentifier: "com.campfirium.foliole.ios.dev")
         app.launchArguments = ["--foliole-physical-acceptance",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
 
-        let target = URL(string: "foliole://node/v1?group=\(group)&id=\(node)")!
+        let target = URL(string: "foliole://node/\(node)")!
         app.open(target)
         XCTAssertTrue(app.staticTexts[expectedText].waitForExistence(timeout: 45),
                       "The cold system URL did not show the target text.")
         attachScreenshot(named: "T111-Fri-cold-target")
 
-        let missing = URL(string: "foliole://node/v1?group=\(group)&id=missing-t111-node")!
-        let malformed = URL(string: "foliole://node/v1?group=\(group)&id=\(node)&extra=1")!
-        let wrongGroup = URL(string: "foliole://node/v1?group=t111-other-group&id=\(node)")!
-        for (name, url) in [("missing", missing), ("malformed", malformed),
-                            ("wrong-group", wrongGroup)] {
+        let missing = URL(string: "foliole://node/missing-t111-node")!
+        let malformed = URL(string: "foliole://node/../\(node)")!
+        for (name, url) in [("missing", missing), ("malformed", malformed)] {
             app.open(url)
             let rejection = app.staticTexts["This link cannot be opened in this library."]
             XCTAssertTrue(rejection.waitForExistence(timeout: 45),
@@ -46,8 +43,7 @@ final class FoliolePhysicalT111LinkUITests: XCTestCase {
     @available(iOS 16.4, *)
     func testFolderLinkShowsExactDestination() throws {
         let environment = ProcessInfo.processInfo.environment
-        guard let group = environment["FOLIOLE_T111_GROUP_ID"],
-              let folder = environment["FOLIOLE_T111_FOLDER_ID"],
+        guard let folder = environment["FOLIOLE_T111_FOLDER_ID"],
               let title = environment["FOLIOLE_T111_FOLDER_TITLE"] else {
             throw XCTSkip("T111 requires an isolated library's folder identity and title.")
         }
@@ -55,7 +51,7 @@ final class FoliolePhysicalT111LinkUITests: XCTestCase {
         let app = XCUIApplication(bundleIdentifier: "com.campfirium.foliole.ios.dev")
         app.launchArguments = ["--foliole-physical-acceptance",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        let url = URL(string: "foliole://node/v1?group=\(group)&id=\(folder)")!
+        let url = URL(string: "foliole://node/\(folder)")!
         app.terminate()
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 15))
         app.open(url)
@@ -69,9 +65,6 @@ final class FoliolePhysicalT111LinkUITests: XCTestCase {
 
     @available(iOS 16.4, *)
     func testDeletedTopicLinkIsRejected() throws {
-        guard let group = ProcessInfo.processInfo.environment["FOLIOLE_T111_GROUP_ID"] else {
-            throw XCTSkip("T111 requires the isolated library's group identity.")
-        }
         let app = XCUIApplication(bundleIdentifier: "com.campfirium.foliole.ios.dev")
         app.launchArguments = ["--foliole-physical-acceptance",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -95,7 +88,7 @@ final class FoliolePhysicalT111LinkUITests: XCTestCase {
         }
         attachScreenshot(named: "T111-Fri-deleted-topic-in-trash")
 
-        let deleted = URL(string: "foliole://node/v1?group=\(group)&id=node-49")!
+        let deleted = URL(string: "foliole://node/node-49")!
         app.open(deleted)
         XCTAssertTrue(app.staticTexts["This link cannot be opened in this library."].waitForExistence(timeout: 45),
                       "A real deleted topic link did not show a rejection.")

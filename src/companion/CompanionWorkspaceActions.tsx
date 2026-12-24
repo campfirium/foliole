@@ -31,6 +31,7 @@ import { resolveCompanionHistoryLabel } from './companionHistoryActionLabel';
 import { CompanionMenuRow } from './CompanionMenuSheet';
 import { CompanionWorkspaceNodeSheet, type WorkspaceNodeSheetState } from './CompanionWorkspaceNodeSheet';
 import { previewCompanionCreate, previewCompanionTopicDismiss, previewCompanionTrash } from './companionWorkspacePreview';
+import { useCompanionCopyNodeLink } from './useCompanionCopyNodeLink';
 import { useCompanionTrashRestore } from './useCompanionTrashRestore';
 import { useCompanionWorkspaceHistoryAvailability, useCompanionWorkspaceTransaction } from './useCompanionWorkspaceHistory';
 
@@ -41,6 +42,7 @@ type Actions = {
   open(state: WorkspaceNodeSheetState): void;
   /** Shows a folder (or the library root for `null`) after a move that asked to follow its target. */
   goToNode?(nodeId: string | null): void;
+  copyLink(nodeId: string): void;
   execute(command: WorkspaceMetadataCommand, onSaved?: () => void): Promise<void>;
   convertDirectory(nodeId: string, target: DiveDirectoryConversionTarget, expectedFilter: string): void;
   addToDive(diveId: string, sourceId: string): void;
@@ -143,6 +145,7 @@ export function CompanionWorkspaceActionsProvider(props: {
   const key = companionFlowHistoryKey(props.snapshot?.libraryScope ?? '');
   const availability = useCompanionWorkspaceHistoryAvailability(key);
   const { run, busy, pending, failure, clearFailure } = useCompanionWorkspaceTransaction({ ...props, afterRefresh: () => setSheet(null) });
+  const { copyLink, notice: copyLinkNotice } = useCompanionCopyNodeLink();
   const trash = useCompanionTrashRestore({ snapshot: props.snapshot, run, captureFlow: props.captureFlow });
   const open = (state: WorkspaceNodeSheetState | null) => {
     if (!pending) clearFailure();
@@ -161,7 +164,7 @@ export function CompanionWorkspaceActionsProvider(props: {
       if (restored && (entry.type !== 'nodes.change' || entry.beforeSession)) props.restoreFlow(restored);
     });
   }
-  const actions: Actions = { snapshot: props.snapshot, flowActive: props.flowActive, busy, pending, failure, ...availability, open,
+  const actions: Actions = { snapshot: props.snapshot, flowActive: props.flowActive, busy, pending, failure, ...availability, open, copyLink,
     ...(props.goToNode ? { goToNode: props.goToNode } : {}),
     convertDirectory: (nodeId, target, expectedFilter) => void run(() => convertCompanionDiveDirectory(nodeId, target, expectedFilter),
       undefined, 'desktop.nodeList.dive.convertFailed'),
@@ -171,8 +174,7 @@ export function CompanionWorkspaceActionsProvider(props: {
     ...createBatchWriteActions(run, props.leaveDismissedFlowCard), ...createNodeOptionActions(run), ...createTopicPostponeAction(run),
     changeIndexSources: (indexId, sourceIds, change) => void run(() => changeCompanionIndexSources(indexId, sourceIds, change),
       undefined, change === 'add' ? 'companion.index.addSourceFailed' : 'companion.index.removeSourceFailed'),
-    chooseRestorePlacement: trash.choosePlacement, restoreBatch: trash.restoreBatch,
-    retryRefresh: () => void run(async () => {}),
+    chooseRestorePlacement: trash.choosePlacement, restoreBatch: trash.restoreBatch, retryRefresh: () => void run(async () => {}),
     execute: (command, onSaved) => command.type === 'restore' ? trash.restoreOne(command.nodeId, onSaved) : run(async () => {
       await mutateCompanionWorkspace(command, command.type === 'set-priority' ? undefined : props.captureFlow?.());
     }, onSaved, command.type === 'create' ? createFailureKeys[command.kind] : metadataFailureKeys[command.type],
@@ -186,7 +188,7 @@ export function CompanionWorkspaceActionsProvider(props: {
         {t('companion.selection.refresh')}</button>}
     </div>}
     {!failure && !sheet && trash.skippedNotice}
-    {trash.placementSheet}
+    {trash.placementSheet}{copyLinkNotice}
     {sheet && <CompanionWorkspaceNodeSheet key={JSON.stringify(sheet)} state={sheet} onClose={() => open(null)} />}
   </Context.Provider>;
 }
