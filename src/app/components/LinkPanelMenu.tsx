@@ -24,7 +24,7 @@ export function LinkPanelSaveIcon({ inLibrary }: { inLibrary: boolean }) {
 /** Both name and picture what a click brings, so the two states never look alike. */
 export function useLinkPanelViewLabel(actions: LinkPanelActions) {
   const { t } = useLocalization();
-  return t(actions.showsText ? 'desktop.linkPanels.showPage' : 'desktop.linkPanels.textOnly');
+  return t(actions.showsText ? 'desktop.linkPanels.originalView' : 'desktop.linkPanels.readerView');
 }
 
 export function LinkPanelViewIcon({ showsText }: { showsText: boolean }) {

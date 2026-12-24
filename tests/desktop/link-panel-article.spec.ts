@@ -39,8 +39,8 @@ async function withLinks(desktopWindow: Page, run: (context: { origin: string; p
 
 test('a link opens as its article, switches to the web page and falls back to it', async ({ desktopWindow }) => {
   await withLinks(desktopWindow, async ({ origin, panel, text }) => {
-    const showPage = panel.getByRole('button', { name: /^(Show web page|显示网页)$/ });
-    const showText = panel.getByRole('button', { name: /^(Text only|只看正文)$/ });
+    const showPage = panel.getByRole('button', { name: /^(Original View|原始视图)$/ });
+    const showText = panel.getByRole('button', { name: /^(Reader View|阅读视图)$/ });
 
     await desktopWindow.locator(`[data-md-link-url="${origin}/one"]`).click();
     await expect(text).toContainText('Part one');
