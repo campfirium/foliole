@@ -227,6 +227,16 @@ const sanitizedCompletedReadwiseProgressPayload = {
     expect(ipcSend).toHaveBeenLastCalledWith('foliole:node-link-listening', false);
   });
 
+  it('hands over the page whose capture is to be fixed', () => {
+    const { exposeInMainWorld, ipcOn, ipcSend } = executePreload();
+    const handler = vi.fn();
+    exposeInMainWorld.mock.calls[0]?.[1].onWebPageRepairRequested(handler);
+    expect(ipcSend).toHaveBeenLastCalledWith('foliole:web-page-repair-listening', true);
+    ipcOn.mock.calls[0]?.[1]({}, { url: 'https://example.com/a', ignored: true });
+    ipcOn.mock.calls[0]?.[1]({}, {});
+    expect(handler.mock.calls).toEqual([[{ url: 'https://example.com/a' }]]);
+  });
+
   it('forwards sanitized Readwise Reader import progress events through preload', () => {
     const { exposeInMainWorld, ipcOn } = executePreload();
     const electronApi = exposeInMainWorld.mock.calls[0]?.[1];

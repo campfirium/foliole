@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
-import { subscribeNodeLinkOpen } from '../../shared/platform/nodeLinkOpen';
+import { subscribeNodeLinkOpen } from '../../shared/platform/runtime/nodeLinkOpen';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { isCanonicalTrashedNodeId } from '../../shared/workspaceCanonicalSelectors';
 import { useWorkspaceStore } from '../../store/workspaceStore';

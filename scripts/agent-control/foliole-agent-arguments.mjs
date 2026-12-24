@@ -21,7 +21,7 @@ export function buildAgentCliBody(command, flags) {
   if (command === 'virtual-folders/update') return buildVirtualFolderUpdateBody(flags);
   if (command === 'web-capture/inspect') {
     return requireFields(flags, ['url'], [
-      'content_selector', 'title_selector', 'remove_selector', 'links_selector', 'find', 'selector', 'show', 'offset', 'limit'
+      'content_selector', 'title_selector', 'remove_selector', 'links_selector', 'find', 'selector', 'show', 'page_source', 'offset', 'limit'
     ]);
   }
   if (command === 'web-capture/refetch-post') return buildRefetchPostBody(flags);

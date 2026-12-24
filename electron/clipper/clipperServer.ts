@@ -11,6 +11,7 @@ import type { ClipOutcome, ClippedPage } from './clipperPageImport.js';
 export const CLIPPER_PATHS = {
   connections: '/clipper/v1/connections',
   pages: '/clipper/v1/pages',
+  repairs: '/clipper/v1/repairs',
   status: '/clipper/v1/status'
 } as const;
 
@@ -23,6 +24,8 @@ export interface ClipperServerOptions {
   importPage: (page: ClippedPage) => Promise<ClipOutcome>;
   instance: string;
   isAuthorized: (origin: string, authorization: string | undefined) => boolean;
+  /** Keeps the page for an agent and opens the repair in Foliole. */
+  repairPage: (page: ClippedPage) => void;
 }
 
 function sendJson(response: http.ServerResponse, status: number, payload: object) {
@@ -101,13 +104,20 @@ export function createClipperHttpServer(options: ClipperServerOptions) {
     sendJson(response, 200, options.connect(origin, typeof requestId === 'string' ? requestId : null));
   };
 
-  const save = async (origin: string, request: http.IncomingMessage, response: http.ServerResponse) => {
+  const receivePage = async (
+    origin: string, request: http.IncomingMessage, response: http.ServerResponse, use: (page: ClippedPage) => object | Promise<object>
+  ) => {
     if (!options.isAuthorized(origin, request.headers.authorization)) return sendJson(response, 401, { error: 'unauthorized' });
     const body = await readBody(request, REMOTE_WEB_PAGE_MAX_BYTES);
     if (body === null) return sendJson(response, 413, { error: 'page_too_large' });
     const page = readPage(body);
     if (!page) return sendJson(response, 400, { error: 'invalid_request' });
-    return sendJson(response, 200, await importOnce(page));
+    return sendJson(response, 200, await use(page));
+  };
+
+  const repair = (page: ClippedPage) => {
+    options.repairPage(page);
+    return { status: 'repair_opened' };
   };
 
   const handle = async (request: http.IncomingMessage, response: http.ServerResponse) => {
@@ -116,7 +126,8 @@ export function createClipperHttpServer(options: ClipperServerOptions) {
     if (request.method !== 'POST') return sendJson(response, 404, { error: 'not_found' });
     if (request.url === CLIPPER_PATHS.status) return sendJson(response, 200, { app: 'foliole', instance: options.instance });
     if (request.url === CLIPPER_PATHS.connections) return connect(origin, request, response);
-    if (request.url === CLIPPER_PATHS.pages) return save(origin, request, response);
+    if (request.url === CLIPPER_PATHS.pages) return receivePage(origin, request, response, importOnce);
+    if (request.url === CLIPPER_PATHS.repairs) return receivePage(origin, request, response, repair);
     return sendJson(response, 404, { error: 'not_found' });
   };
 

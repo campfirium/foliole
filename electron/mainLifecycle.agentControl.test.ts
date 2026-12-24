@@ -83,6 +83,7 @@ vi.mock('./mainWindowLifecycle.js', () => ({
 vi.mock('./mainWindowRegistry.js', () => ({ getMainWindow: vi.fn(), setMainWindow: vi.fn() }));
 vi.mock('./mirror/mirrorSyncScheduler.js', () => ({ flushMirrorSync: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('./nodeLinkOpen.js', () => ({ installNodeLinkOpenLifecycle: () => ({ markStarted: vi.fn(), receiveArgv: () => false }), isFolioleLinkArg: () => false }));
+vi.mock('./webPageRepairRequest.js', () => ({ installWebPageRepairRequests: vi.fn() }));
 vi.mock('./runtimeMainSupport.js', () => ({ bindEmbeddedLinkPanelContents: vi.fn(), installMainRuntimeDiagnostics: vi.fn() }));
 vi.mock('./securityScopedBookmarks.js', () => ({
   restoreSecurityScopedBookmarks: mocks.restoreSecurityScopedBookmarks,

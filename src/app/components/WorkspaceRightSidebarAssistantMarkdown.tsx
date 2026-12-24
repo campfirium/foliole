@@ -7,7 +7,7 @@ import {
 import type { MouseEvent, ReactNode } from 'react';
 
 import { parseNodeLink } from '../../../lib/platform/nodeLink';
-import { isFolioleLink, requestNodeLinkOpen } from '../../shared/platform/nodeLinkOpen';
+import { isFolioleLink, requestNodeLinkOpen } from '../../shared/platform/runtime/nodeLinkOpen';
 
 const markdownParser = baseMarkdownParser.configure([Table, TaskList, Strikethrough]);
 type MarkdownNode = ReturnType<typeof markdownParser.parse>['topNode'];

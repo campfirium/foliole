@@ -1,7 +1,7 @@
 import { normalizeOpenExternalUrl } from '../../../lib/platform/externalUrl';
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 
-import { isFolioleLink, requestNodeLinkOpen } from './nodeLinkOpen';
+import { isFolioleLink, requestNodeLinkOpen } from './runtime/nodeLinkOpen';
 import { getRuntimeInvoke } from './runtimeInvoke';
 import { logRuntimeWarning } from './runtimeLogging';
 

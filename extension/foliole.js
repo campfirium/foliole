@@ -76,8 +76,8 @@ async function connect({ instance, port }, onWaiting) {
   }
 }
 
-/** Sends the page and returns `{ status }`: Foliole's answer, or what kept the page from reaching it. */
-export async function savePage(page, onWaiting) {
+/** Sends the page to be saved (`pages`) or to have its capture fixed (`repairs`) and returns `{ status }`: Foliole's answer, or what kept the page from reaching it. */
+export async function sendPage(path, page, onWaiting) {
   const foliole = await findFoliole();
   if (!foliole) return { status: 'closed' };
   let { key } = await readConnection(foliole.instance);
@@ -89,7 +89,7 @@ export async function savePage(page, onWaiting) {
         if (!connection.key) return connection;
         key = connection.key;
       }
-      const { answer, status } = await post(foliole.port, 'pages', page, { key, timeoutMs: SAVE_TIMEOUT_MS });
+      const { answer, status } = await post(foliole.port, path, page, { key, timeoutMs: SAVE_TIMEOUT_MS });
       if (status !== 401) return status === 200 ? answer : { status: answer.error };
       key = undefined;
       await writeConnection(foliole.instance, {});

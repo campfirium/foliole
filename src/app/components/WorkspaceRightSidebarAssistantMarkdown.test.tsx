@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
-import { subscribeNodeLinkOpen } from '../../shared/platform/nodeLinkOpen';
+import { subscribeNodeLinkOpen } from '../../shared/platform/runtime/nodeLinkOpen';
 
 import { WorkspaceRightSidebarAssistantMarkdown } from './WorkspaceRightSidebarAssistantMarkdown';
 

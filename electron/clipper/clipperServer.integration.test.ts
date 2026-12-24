@@ -17,8 +17,11 @@ vi.mock('../ipc/paths.js', () => ({
 
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
+import { readClippedWebPage, releaseClippedWebPages } from '../import/clippedWebPages.js';
+import { inspectWebLink } from '../import/webLinkInspect.js';
 
 import { importClippedPage } from './clipperPageImport.js';
+import { repairClippedPage } from './clipperPageRepair.js';
 import { CLIPPER_PATHS, createClipperHttpServer } from './clipperServer.js';
 
 const ORIGIN = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
@@ -31,6 +34,8 @@ let endpoint = '';
 let server: http.Server;
 let tempRoot = '';
 const notifyImported = vi.fn();
+const openMainWindow = vi.fn(async () => null);
+const requestRepair = vi.fn();
 const localFetch = globalThis.fetch;
 const networkFetch = vi.fn(async () => { throw new Error('The page must not be downloaded again.'); });
 
@@ -38,26 +43,28 @@ beforeEach(async () => {
   tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-clipper-'));
   appDataDir = path.join(tempRoot, 'app-data');
   initializeDatabase();
-  notifyImported.mockClear();
+  for (const mock of [notifyImported, openMainWindow, requestRepair]) mock.mockClear();
   networkFetch.mockClear();
   vi.stubGlobal('fetch', networkFetch);
   server = createClipperHttpServer({
     connect: () => ({ status: 'denied' }), importPage: (page) => importClippedPage(page, { notifyImported }), instance: 'test',
-    isAuthorized: (origin, authorization) => origin === ORIGIN && authorization === 'Bearer dev-key'
+    isAuthorized: (origin, authorization) => origin === ORIGIN && authorization === 'Bearer dev-key',
+    repairPage: (page) => repairClippedPage(page, { openMainWindow, requestRepair })
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}${CLIPPER_PATHS.pages}`;
+  endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 
 afterEach(async () => {
   vi.unstubAllGlobals();
+  releaseClippedWebPages();
   await new Promise((resolve) => server.close(resolve));
   closeDatabaseConnection();
   await fs.rm(tempRoot, { force: true, recursive: true });
 });
 
-async function send(page: object, headers: Record<string, string> = {}) {
-  const response = await localFetch(endpoint, {
+async function send(page: object, headers: Record<string, string> = {}, path: keyof typeof CLIPPER_PATHS = 'pages') {
+  const response = await localFetch(`${endpoint}${CLIPPER_PATHS[path]}`, {
     body: JSON.stringify(page), headers: { Authorization: 'Bearer dev-key', Origin: ORIGIN, ...headers }, method: 'POST'
   });
   return { body: await response.json() as Record<string, unknown>, status: response.status };
@@ -128,6 +135,19 @@ it.each([
 ])('refuses %s and saves nothing', async (_name, headers, status) => {
   expect((await send({ html: PAGE, url: URL_OF_PAGE }, headers)).status).toBe(status);
   expect(savedArticles()).toEqual([]);
+});
+
+it('gives a page to an agent only when the user asks to have it fixed', async () => {
+  await send({ html: PAGE, url: URL_OF_PAGE });
+  expect(readClippedWebPage(URL_OF_PAGE)).toBeNull();
+
+  const { body } = await send({ html: PAGE, url: URL_OF_PAGE }, {}, 'repairs');
+  expect(body).toEqual({ status: 'repair_opened' });
+  expect([openMainWindow.mock.calls.length, requestRepair.mock.calls]).toEqual([1, [[URL_OF_PAGE]]]);
+  expect(await inspectWebLink({ url: URL_OF_PAGE })).toMatchObject({ page_source: 'browser', result: { status: 'article', title: 'Long post' } });
+  expect(networkFetch).not.toHaveBeenCalled();
+  expect((await send({ html: PAGE, url: URL_OF_PAGE }, { Authorization: '' }, 'repairs')).status).toBe(401);
+  expect(savedArticles()).toHaveLength(1);
 });
 
 it('answers why a bot check or a page without an article is not saved', async () => {

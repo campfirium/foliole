@@ -4,10 +4,12 @@ import type { BrowserWindow } from 'electron';
 
 import { isHiddenNativeDesktopTest } from '../hiddenNativeDesktopTest.js';
 import { notifyManagedInboxUpdated } from '../import/managedInboxEvents.js';
+import { requestWebPageRepair } from '../webPageRepairRequest.js';
 
 import { confirmClipperConnection } from './clipperConnectionDialog.js';
 import { createClipperConnectionRequests } from './clipperConnectionRequests.js';
 import { importClippedPage } from './clipperPageImport.js';
+import { repairClippedPage } from './clipperPageRepair.js';
 import { createClipperHttpServer } from './clipperServer.js';
 import { isClipperKeyGranted, loadClipperSettings, saveClipperSettings } from './clipperSettings.js';
 
@@ -44,7 +46,8 @@ export async function startClipper(openMainWindow: () => Promise<BrowserWindow |
     }),
     importPage: (page) => importClippedPage(page, { notifyImported: notifyManagedInboxUpdated }),
     instance: settings.instance,
-    isAuthorized: (origin, authorization) => isClipperKeyGranted(loadClipperSettings().grants, origin, authorization)
+    isAuthorized: (origin, authorization) => isClipperKeyGranted(loadClipperSettings().grants, origin, authorization),
+    repairPage: (page) => repairClippedPage(page, { openMainWindow, requestRepair: requestWebPageRepair })
   });
   for (const port of CLIPPER_PORTS) {
     if (!(await listen(server, port))) continue;

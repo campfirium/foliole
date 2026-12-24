@@ -76,5 +76,14 @@
   },
   "permission": {
     "message": "The browser does not let this extension reach Foliole on this computer. Click again and allow it."
+  },
+  "repair": {
+    "message": "Fix page capture…"
+  },
+  "repair_opening": {
+    "message": "Opening the repair in Foliole…"
+  },
+  "repair_opened": {
+    "message": "The repair is open in Foliole."
   }
 }

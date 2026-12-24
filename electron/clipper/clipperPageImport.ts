@@ -3,6 +3,7 @@ import type { PageSelection } from '../../lib/core/import/pageSelectionLocator.j
 import type { NativeNodeMutationPatchResult, NativeWebLinkFallback } from '../../lib/platform/nativeContract.js';
 import { runWebLinkImport, type WebLinkImportDeps } from '../import/webLinkImport.js';
 import { peekWebLinkLibraryTopic } from '../import/webLinkLibrary.js';
+import type { WebPage } from '../import/webPageRead.js';
 
 import { addClippedHighlight, type ClipHighlightOutcome } from './clipperHighlight.js';
 
@@ -29,6 +30,13 @@ export interface ClipperImportDeps extends Pick<WebLinkImportDeps, 'localizeImag
   notifyImported: (importId: string, patch?: NativeNodeMutationPatchResult | null) => void;
 }
 
+/** The sent page, in the form a download of it would have. */
+export function toWebPage({ html, url }: Pick<ClippedPage, 'html' | 'url'>): WebPage {
+  return {
+    bytes: new TextEncoder().encode(html), contentType: 'text/html; charset=utf-8', etag: null, finalUrl: url, kind: 'ok', lastModified: null
+  };
+}
+
 /**
  * Imports the page the user has open the way its link would be, reading the sent HTML in place of a download.
  * A page the library or its trash already holds is only reported, unless the user asked for a copy.
@@ -48,12 +56,7 @@ async function importArticle(page: ClippedPage, deps: ClipperImportDeps): Promis
   const outcome = await runWebLinkImport(page.url, undefined, {
     findExisting: async () => null,
     ...(localizeImages ? { localizeImages } : {}),
-    ...(parseArxivLink(page.url) ? {} : {
-      fetchPage: async () => ({
-        bytes: new TextEncoder().encode(page.html), contentType: 'text/html; charset=utf-8', etag: null, finalUrl: page.url,
-        kind: 'ok' as const, lastModified: null
-      })
-    })
+    ...(parseArxivLink(page.url) ? {} : { fetchPage: async () => toWebPage(page) })
   });
   if (outcome.kind === 'fallback') return { node_id: null, status: outcome.fallback.reason };
   const { import_id: importId, node_id: nodeId, node_mutation_patch: patch, web_link_fallback: notice } = outcome.result;

@@ -3,6 +3,7 @@ import { arxivHtmlUrl, parseArxivLink } from '../../lib/core/import/arxivLink.js
 import { readWebLinkArticle } from '../../lib/core/import/webLinkArticleSource.js';
 import { matchWebPageRule, type WebPageRule } from '../../lib/core/import/webPageRule.js';
 
+import { readClippedWebPage } from './clippedWebPages.js';
 import { keepLastWebPage } from './keptWebPage.js';
 import type { WebPageInspection, WebPagePart, WebPagePartRequest } from './webPageInspect.js';
 import {
@@ -12,6 +13,15 @@ import { runWebPageInspectJobOffMainThread } from './webPageWorkerClient.js';
 
 const keptPage = keepLastWebPage<WebPage>();
 export const releaseInspectedWebPage = keptPage.release;
+
+/** The page as the user sent it from the browser, unless the agent asks for what the website answers. */
+function readSentPage({ pageSource, url }: WebLinkInspectRequest) {
+  const sent = pageSource === 'website' ? null : readClippedWebPage(url);
+  return {
+    page: sent === 'expired' ? null : sent,
+    page_source: sent === 'expired' ? 'website_browser_page_expired' as const : sent ? 'browser' as const : 'website' as const
+  };
+}
 
 async function fetchInspectedPage(url: string): Promise<WebPageResponse> {
   const kept = keptPage.read(url);
@@ -24,6 +34,8 @@ async function fetchInspectedPage(url: string): Promise<WebPageResponse> {
 export interface WebLinkInspectRequest {
   limit?: number | undefined;
   offset?: number | undefined;
+  /** `website` leaves out the page the user sent from the browser. */
+  pageSource?: 'website' | undefined;
   /** Returns this part of the page's own HTML instead of the imported article. */
   part?: WebPagePartRequest | undefined;
   /** Tried in place of the saved rules, whatever its scope. */
@@ -37,14 +49,15 @@ function failure(outcome: { fallback: { reason: string; status?: number } }) {
 
 async function inspectPart(url: string, part: WebPagePartRequest, request: WebLinkInspectRequest) {
   const paper = parseArxivLink(url);
-  const response = await fetchInspectedPage(paper ? arxivHtmlUrl(paper) : url);
+  const { page: sent, page_source } = readSentPage(request);
+  const response = sent ?? await fetchInspectedPage(paper ? arxivHtmlUrl(paper) : url);
   const failed = webPageFailure(response);
   if (failed) return { result: failure(failed.outcome) };
   const page = response as WebPage;
   const read = await runWebPageInspectJobOffMainThread({
     input: { bytes: page.bytes, contentType: page.contentType }, part, task: 'read'
   }) as WebPagePart;
-  const shared = { final_url: page.finalUrl, match_count: read.matchCount };
+  const shared = { final_url: page.finalUrl, match_count: read.matchCount, page_source };
   if (read.kind === 'find') return { ...shared, matches: read.matches };
   return { ...shared, html: sliceAideMaterialText(read.html, request.offset, request.limit) };
 }
@@ -66,17 +79,19 @@ function describeRule(rule: WebPageRule | null, tested: boolean, inspection: Web
 async function inspectArticle(url: string, request: WebLinkInspectRequest) {
   const seen: { finalUrl: string | null; inspection: WebPageInspection | null; rule: WebPageRule | null } =
     { finalUrl: null, inspection: null, rule: null };
+  const { page: sent, page_source } = readSentPage(request);
   const source = await readWebLinkArticle(url, (pageUrl, paperOnly) => readWebPageArticle({
     extract: async (input) => {
       const inspection = await runWebPageInspectJobOffMainThread({ input, task: 'inspect' }) as WebPageInspection;
       Object.assign(seen, { finalUrl: input.url, inspection, rule: input.rule ?? request.testRule ?? null });
       return inspection.article;
     },
-    fetchPage: fetchInspectedPage,
+    fetchPage: async (address) => sent ?? fetchInspectedPage(address),
     resolveRule: async (finalUrl) => request.testRule ?? matchWebPageRule(await readSavedWebPageRules(), finalUrl)
   }, pageUrl, paperOnly));
   const shared = {
     final_url: seen.finalUrl,
+    page_source,
     rule: seen.inspection ? describeRule(seen.rule, Boolean(request.testRule), seen.inspection) : null,
     selector_matches: seen.inspection?.selectors ?? null
   };

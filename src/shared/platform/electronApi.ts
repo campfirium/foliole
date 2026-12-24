@@ -97,6 +97,8 @@ export interface ElectronAPI {
   onExternalFolderScansChanged?: (handler: (payload: NativeExternalFolderScansChange) => void) => () => void;
   onGlobalCaptureNavigate?: (handler: (payload: GlobalCaptureNavigatePayload) => void) => () => void;
   onNodeLinkOpened?: (handler: (payload: { nodeId: string }) => void) => () => void;
+  /** The user asked, from the browser extension, to have the capture of this page fixed. */
+  onWebPageRepairRequested?: (handler: (payload: { url: string }) => void) => () => void;
   onManagedInboxUpdated: (handler: (payload: ManagedInboxUpdatedPayload | string) => void) => () => void;
   onNativeMenuCommand: (handler: (commandId: string) => void) => () => void;
   onNativeKeyboardInput?: (handler: (payload: NativeKeyboardInputPayload) => void) => () => void;

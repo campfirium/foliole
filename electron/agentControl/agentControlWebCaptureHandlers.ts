@@ -111,14 +111,15 @@ function isPosition(value: unknown): value is number | undefined {
 
 /** What to look at: the article with the saved rules or a rule to try, or one part of the page's HTML. */
 function readInspectRequest(body: Body): WebLinkInspectRequest | { error: string } | null {
-  const { content_selector: content, find, limit, offset, remove_selector: remove, selector, show, title_selector: title } = body;
+  const { content_selector: content, find, limit, offset, page_source: pageSource, remove_selector: remove, selector, show, title_selector: title } = body;
   if (![content, find, remove, selector, title].every(optionalText) || !isPosition(limit) || !isPosition(offset)) return null;
   if (show !== undefined && show !== 'article' && show !== 'page') return null;
+  if (pageSource !== undefined && pageSource !== 'website') return null;
   const url = readPublicPageUrl(body.url);
   if (!url) return { error: 'invalid_url' };
   const tested = Boolean(content || remove || title);
   if ([tested, find, selector, show === 'page'].filter(Boolean).length > 1) return { error: 'conflicting_options' };
-  const request: WebLinkInspectRequest = { limit, offset, url: url.toString() };
+  const request: WebLinkInspectRequest = { limit, offset, pageSource, url: url.toString() };
   if (tested) {
     if (!content) return { error: 'missing_content_selector' };
     request.testRule = prepareWebPageRule({

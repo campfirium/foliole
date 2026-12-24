@@ -63,6 +63,7 @@ import { recoverDesktopSyncGroupDiscovery } from './sync/desktopSyncGroupAutoSyn
 import { stopLanWorkspaceSyncServer } from './sync/lanWorkspaceSyncServer.js';
 import { settleUnsavedContentForWindows } from './unsavedContentCloseGuard.js';
 import { createUnsavedContentConfirmation } from './unsavedContentDialog.js';
+import { installWebPageRepairRequests } from './webPageRepairRequest.js';
 
 export interface MainLifecycleArgs {
   activateMainWindow: (window: BrowserWindow) => Promise<void>;
@@ -194,6 +195,7 @@ export function installMainLifecycle(args: MainLifecycleArgs) {
     return openOrCreateMainWindow(args, externalDocumentFileOpen.setReadyWindow);
   };
   const nodeLinkOpen = installNodeLinkOpenLifecycle(openMainWindow);
+  installWebPageRepairRequests();
   installEarlyMainLifecycle(args.runtimeMode, process.argv);
   installActivateLifecycle(openMainWindow);
   installSecondInstanceLifecycle(capturePanelLaunchIntent.request, nodeLinkOpen.receiveArgv, openMainWindow, externalDocumentFileOpen.enqueueFromArgv);

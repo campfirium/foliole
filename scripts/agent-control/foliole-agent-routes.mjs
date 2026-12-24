@@ -108,7 +108,7 @@ export const AGENT_CONTROL_ROUTE_REGISTRY = /** @type {const} */ ([
   registryRoute('product', 'POST', 'web-capture/inspect', 'webCapture.inspect', {
     capabilityOrder: 23,
     cli: cliRoute('web-capture/inspect', 'Show what importing a web page gives, or try a rule without saving it.', optionalAndRequired(
-      ['content-selector', 'title-selector', 'remove-selector', 'links-selector', 'find', 'selector', 'show', 'offset', 'limit'], ['url']
+      ['content-selector', 'title-selector', 'remove-selector', 'links-selector', 'find', 'selector', 'show', 'page-source', 'offset', 'limit'], ['url']
     ))
   }),
   registryRoute('product', 'POST', 'web-capture/refetch-post', 'webCapture.refetchPost', {

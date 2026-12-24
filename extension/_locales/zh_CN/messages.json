@@ -76,5 +76,14 @@
   },
   "permission": {
     "message": "浏览器不让此扩展连接本机的 Foliole。请再点一次并允许。"
+  },
+  "repair": {
+    "message": "修复网页抓取…"
+  },
+  "repair_opening": {
+    "message": "正在 Foliole 里打开修复…"
+  },
+  "repair_opened": {
+    "message": "已在 Foliole 里打开修复。"
   }
 }

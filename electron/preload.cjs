@@ -15,6 +15,8 @@ const IPC_DESKTOP_UPDATE_STATE_EVENT_CHANNEL = 'foliole:desktop-update-state';
 const IPC_GLOBAL_CAPTURE_NAVIGATE_CHANNEL = 'foliole:global-capture-navigate';
 const IPC_NODE_LINK_OPENED_CHANNEL = 'foliole:node-link-opened';
 const IPC_NODE_LINK_LISTENING_CHANNEL = 'foliole:node-link-listening';
+const IPC_WEB_PAGE_REPAIR_REQUESTED_CHANNEL = 'foliole:web-page-repair-requested';
+const IPC_WEB_PAGE_REPAIR_LISTENING_CHANNEL = 'foliole:web-page-repair-listening';
 const IPC_MANAGED_INBOX_UPDATED_EVENT_CHANNEL = 'foliole:managed-inbox-updated';
 const IPC_MENU_EVENT_CHANNEL = 'foliole:native-menu-command';
 const IPC_READWISE_BOOK_EPUB_PROGRESS_EVENT_CHANNEL = 'foliole:readwise-book-epub-progress';
@@ -35,7 +37,7 @@ const IPC_EXTERNAL_DOCUMENT_FILE_OPENED_CHANNEL = 'foliole:external-document-fil
 const IPC_ASSISTANT_TURN_EVENT_CHANNEL = 'foliole:assistant-turn-event';
 
 const SUBSCRIBABLE_CHANNELS = new Set([
-  IPC_MANAGED_INBOX_UPDATED_EVENT_CHANNEL, IPC_GLOBAL_CAPTURE_NAVIGATE_CHANNEL, IPC_NODE_LINK_OPENED_CHANNEL, IPC_MENU_EVENT_CHANNEL, IPC_READWISE_BOOK_EPUB_PROGRESS_EVENT_CHANNEL, IPC_READWISE_READER_IMPORT_PROGRESS_EVENT_CHANNEL,
+  IPC_MANAGED_INBOX_UPDATED_EVENT_CHANNEL, IPC_GLOBAL_CAPTURE_NAVIGATE_CHANNEL, IPC_NODE_LINK_OPENED_CHANNEL, IPC_WEB_PAGE_REPAIR_REQUESTED_CHANNEL, IPC_MENU_EVENT_CHANNEL, IPC_READWISE_BOOK_EPUB_PROGRESS_EVENT_CHANNEL, IPC_READWISE_READER_IMPORT_PROGRESS_EVENT_CHANNEL,
   IPC_SEARCH_INDEX_REBUILD_STATUS_EVENT_CHANNEL, IPC_SEARCH_ALIASES_CHANGED_EVENT_CHANNEL, IPC_WORKSPACE_CONTENT_CHANGED_EVENT_CHANNEL, IPC_WORKSPACE_SYNC_APPLIED_EVENT_CHANNEL, IPC_WINDOW_RESIZED_EVENT_CHANNEL, IPC_NATIVE_KEYBOARD_INPUT_EVENT_CHANNEL,
   IPC_SYNC_GROUP_JOIN_REQUESTS_CHANGED_CHANNEL, IPC_SYNC_GROUP_OVERVIEW_CHANGED_CHANNEL, IPC_SYNC_GROUP_DISCOVERY_CHANGED_CHANNEL, IPC_EXTERNAL_DOCUMENT_FILE_OPENED_CHANNEL, IPC_ASSISTANT_TURN_EVENT_CHANNEL,
   IPC_DESKTOP_UPDATE_STATE_EVENT_CHANNEL, IPC_SYSTEM_COLOR_MODE_CHANGED_EVENT_CHANNEL, IPC_DATABASE_BACKUPS_CHANGED_EVENT_CHANNEL,
@@ -150,6 +152,10 @@ function subscribe(channel, handler) {
       handler({
         nodeId: typeof payload?.nodeId === 'string' ? payload.nodeId : ''
       });
+      return;
+    }
+    if (channel === IPC_WEB_PAGE_REPAIR_REQUESTED_CHANNEL) {
+      if (typeof payload?.url === 'string') handler({ url: payload.url });
       return;
     }
     if (channel === IPC_MENU_EVENT_CHANNEL) {
@@ -309,6 +315,16 @@ function subscribe(channel, handler) {
   };
 }
 
+/** The host holds these messages until it hears that somebody listens. */
+function subscribeToHeld(channel, listeningChannel, handler) {
+  const unsubscribe = subscribe(channel, handler);
+  ipcRenderer.send(listeningChannel, true);
+  return () => {
+    unsubscribe();
+    ipcRenderer.send(listeningChannel, false);
+  };
+}
+
 const electronApi = {
   invoke: (command, args) => ipcRenderer.invoke(IPC_INVOKE_CHANNEL, { command, args }),
   logDiagnosticEvent: (input) => ipcRenderer.invoke(IPC_DIAGNOSTIC_LOG_CHANNEL, input),
@@ -319,14 +335,9 @@ const electronApi = {
   onRuntimeStateChanged: (handler) => subscribe(IPC_RUNTIME_STATE_CHANGED_EVENT_CHANNEL, handler),
   onManagedInboxUpdated: (handler) => subscribe(IPC_MANAGED_INBOX_UPDATED_EVENT_CHANNEL, handler),
   onGlobalCaptureNavigate: (handler) => subscribe(IPC_GLOBAL_CAPTURE_NAVIGATE_CHANNEL, handler),
-  onNodeLinkOpened: (handler) => {
-    const unsubscribe = subscribe(IPC_NODE_LINK_OPENED_CHANNEL, handler);
-    ipcRenderer.send(IPC_NODE_LINK_LISTENING_CHANNEL, true);
-    return () => {
-      unsubscribe();
-      ipcRenderer.send(IPC_NODE_LINK_LISTENING_CHANNEL, false);
-    };
-  },
+  onNodeLinkOpened: (handler) => subscribeToHeld(IPC_NODE_LINK_OPENED_CHANNEL, IPC_NODE_LINK_LISTENING_CHANNEL, handler),
+  onWebPageRepairRequested: (handler) =>
+    subscribeToHeld(IPC_WEB_PAGE_REPAIR_REQUESTED_CHANNEL, IPC_WEB_PAGE_REPAIR_LISTENING_CHANNEL, handler),
   onNativeMenuCommand: (handler) => subscribe(IPC_MENU_EVENT_CHANNEL, handler),
   onNativeKeyboardInput: (handler) => subscribe(IPC_NATIVE_KEYBOARD_INPUT_EVENT_CHANNEL, handler),
   onReadwiseBookEpubProgress: (handler) => subscribe(IPC_READWISE_BOOK_EPUB_PROGRESS_EVENT_CHANNEL, handler),

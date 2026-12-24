@@ -8,7 +8,7 @@ import type { Node } from '../features/nodes/model/nodeTypes';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import type { TranslationKey } from '../shared/localization/translations';
 import { canOpenMobileNodeLink } from '../shared/platform/companion/navigation/mobileNodeLink';
-import { isFolioleLink } from '../shared/platform/nodeLinkOpen';
+import { isFolioleLink } from '../shared/platform/runtime/nodeLinkOpen';
 import { openExternalUrl } from '../shared/platform/runtimeExternalNavigation';
 
 import { useCompanionNotice } from './CompanionNotice';

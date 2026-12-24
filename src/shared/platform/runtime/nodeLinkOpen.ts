@@ -1,7 +1,6 @@
-import { parseNodeLink } from '../../../lib/platform/nodeLink';
-
-import { getElectronAPI } from './electronApi';
-import { isDesktopRuntime } from './runtime';
+import { parseNodeLink } from '../../../../lib/platform/nodeLink';
+import { getElectronAPI } from '../electronApi';
+import { isDesktopRuntime } from '../runtime';
 
 /** Receives a node ID, or an empty string when the link itself is broken. */
 type NodeLinkHandler = (nodeId: string) => void;

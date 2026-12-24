@@ -21,6 +21,7 @@ import {
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 
+import { keepClippedWebPage, readClippedWebPage, releaseClippedWebPages } from './clippedWebPages.js';
 import { runWebLinkImport } from './webLinkImport.js';
 import { releaseInspectedWebPage } from './webLinkInspect.js';
 
@@ -51,6 +52,7 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.unstubAllGlobals();
   releaseInspectedWebPage();
+  releaseClippedWebPages();
   await closeAgentControlTestServer(server);
   closeDatabaseConnection();
   await fs.rm(tempRoot, { force: true, recursive: true });
@@ -138,4 +140,42 @@ it('refuses addresses it must not open and requests it cannot read', async () =>
   expect((await inspect({ find: 'a', selector: 'p' })).body).toEqual({ error: 'conflicting_options' });
   expect((await inspect({ limit: 'many' })).status).toBe(400);
   expect(pageFetch).not.toHaveBeenCalled();
+});
+
+it('reads the page the user sent from the browser, and downloads it only when asked to', async () => {
+  const seen = `<html><head><title>Members</title></head><body><div class="post"><h1>Members</h1><p>${TEXT.repeat(6)}</p></div></body></html>`;
+  keepClippedWebPage('https://short.example/1?utm_source=share', {
+    bytes: new TextEncoder().encode(seen), contentType: 'text/html; charset=utf-8', etag: null, finalUrl: 'https://short.example/1', kind: 'ok', lastModified: null
+  });
+  const sent = await inspect({ content_selector: '.post' });
+  expect(sent.body).toMatchObject({ final_url: 'https://short.example/1', page_source: 'browser', result: { status: 'article', title: 'Members' } });
+  expect((await inspect({ find: 'Members' })).body).toMatchObject({ page_source: 'browser' });
+  expect(pageFetch).not.toHaveBeenCalled();
+  expect((await inspect({ page_source: 'website' })).body).toMatchObject({ final_url: FINAL_URL, page_source: 'website' });
+  expect((await inspect({ page_source: 'cache' })).status).toBe(400);
+});
+
+it('says that a page sent from the browser is gone instead of passing off a download as it', () => {
+  vi.useFakeTimers();
+  try {
+    const page = { bytes: new TextEncoder().encode(PAGE), contentType: null, etag: null, finalUrl: FINAL_URL, kind: 'ok' as const, lastModified: null };
+    keepClippedWebPage(FINAL_URL, page);
+    vi.advanceTimersByTime(9 * 60_000);
+    expect(readClippedWebPage(FINAL_URL)).toBe(page);
+    vi.advanceTimersByTime(9 * 60_000);
+    expect(readClippedWebPage(FINAL_URL)).toBe(page);
+    vi.advanceTimersByTime(10 * 60_000);
+    expect(readClippedWebPage(FINAL_URL)).toBe('expired');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('names an expired page in the answer', async () => {
+  vi.useFakeTimers({ toFake: ['clearTimeout', 'setTimeout'] });
+  const page = { bytes: new TextEncoder().encode(PAGE), contentType: null, etag: null, finalUrl: FINAL_URL, kind: 'ok' as const, lastModified: null };
+  keepClippedWebPage('https://short.example/1', page);
+  vi.advanceTimersByTime(10 * 60_000);
+  vi.useRealTimers();
+  expect((await inspect()).body).toMatchObject({ final_url: FINAL_URL, page_source: 'website_browser_page_expired' });
 });
