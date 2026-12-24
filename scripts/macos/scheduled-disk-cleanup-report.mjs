@@ -18,7 +18,8 @@ export function freedBytes(report) {
   const steps = report.steps;
   const sum = (items = []) => items.reduce((total, item) => total + (item.bytes ?? 0), 0);
   return sum(steps.closedTasks?.removed) + (steps.templates?.bytes ?? 0) + (steps.registeredRuns?.bytes ?? 0)
-    + (steps.tmpLoose?.bytes ?? 0) + sum(steps.cache?.removed) + sum(steps.quarantinePurge?.removed);
+    + (steps.tmpLoose?.bytes ?? 0) + sum(steps.cache?.removed) + sum(steps.quarantinePurge?.removed)
+    + sum(steps.toolDownloads?.removed);
 }
 
 function line(name, step) {
@@ -46,6 +47,7 @@ export function renderSummary(report) {
     line('.cache 30 天未用', steps.cache),
     line('隔离区到期删除', steps.quarantinePurge),
     line('无任务号目录移入隔离区', steps.quarantine),
+    line('内盘旧 Electron 安装包', steps.toolDownloads),
     ''
   ];
   if (steps.worktrees?.held?.length) {
