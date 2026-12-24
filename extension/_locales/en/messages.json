@@ -3,7 +3,7 @@
     "message": "Foliole Web Clipper"
   },
   "description": {
-    "message": "Saves the page you are reading to Foliole."
+    "message": "Save the web page you are reading to Foliole. Needs the Foliole desktop app."
   },
   "action_title": {
     "message": "Save to Foliole"
@@ -85,5 +85,11 @@
   },
   "repair_opened": {
     "message": "The repair is open in Foliole."
+  },
+  "not_found": {
+    "message": "Foliole was not found. Install and open the Foliole desktop app first."
+  },
+  "get_foliole": {
+    "message": "Get Foliole"
   }
 }

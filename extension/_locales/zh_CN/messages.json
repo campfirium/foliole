@@ -3,7 +3,7 @@
     "message": "Foliole 网页剪藏"
   },
   "description": {
-    "message": "把正在看的网页存进 Foliole。"
+    "message": "把正在看的网页存进 Foliole。需要安装 Foliole 桌面版。"
   },
   "action_title": {
     "message": "存进 Foliole"
@@ -85,5 +85,11 @@
   },
   "repair_opened": {
     "message": "已在 Foliole 里打开修复。"
+  },
+  "not_found": {
+    "message": "没有找到 Foliole。请先安装并打开 Foliole 桌面版。"
+  },
+  "get_foliole": {
+    "message": "获取 Foliole"
   }
 }

@@ -10,6 +10,7 @@ import {
 
 import { useWebPageRepairDraft } from './useWebPageRepairDraft';
 import { useWorkspaceRightSidebarAssistantPanelController } from './useWorkspaceRightSidebarAssistantPanelController';
+import { WebPageRepairCopy } from './WebPageRepairCopy';
 import { WorkspaceRightSidebarAssistantComposer } from './WorkspaceRightSidebarAssistantComposer';
 import { AssistantConversationView } from './WorkspaceRightSidebarAssistantConversationView';
 import { AssistantPanelToolbar } from './WorkspaceRightSidebarAssistantHeaders';
@@ -31,7 +32,7 @@ export function FolioleAideReadyContent(props: {
   const [showHistory, setShowHistory] = useState(true);
   const [newConversationRequest, setNewConversationRequest] = useState<number | null>(null);
   const openInput = useCallback(() => setNewConversationRequest((current) => (current ?? 0) + 1), []);
-  useWebPageRepairDraft(props.controller, openInput);
+  const repairDraft = useWebPageRepairDraft(props.controller, openInput);
   const conversationOpen = newConversationRequest !== null || isConversationOpen(props.controller);
   const closeConversation = () => {
     props.controller.handleNewThread();
@@ -61,7 +62,10 @@ export function FolioleAideReadyContent(props: {
         <AssistantConversationView
           controller={props.controller}
           focusRequest={newConversationRequest}
-          materialTags={<AssistantMaterialTags {...props} />}
+          materialTags={<>
+            {repairDraft ? <WebPageRepairCopy className="mb-2" onCopied={repairDraft.remove} target={repairDraft.target} /> : null}
+            <AssistantMaterialTags {...props} />
+          </>}
         />
       ) : <AssistantHomeView {...props} historyVisible={showHistory} />}
     </>

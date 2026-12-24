@@ -45,6 +45,12 @@ async function findFoliole() {
   return found[0] ?? null;
 }
 
+/** Whether this browser was ever connected, which takes an installed Foliole. */
+async function hasConnected() {
+  const stored = await chrome.storage.local.get(null);
+  return Object.entries(stored).some(([name, connection]) => name.startsWith(slot('')) && connection.key);
+}
+
 /** The key, or why there is none yet. An answer given later is picked up by the next click. */
 async function connect({ instance, port }, onWaiting) {
   const deadline = Date.now() + CONNECT_WAIT_MS;
@@ -79,7 +85,7 @@ async function connect({ instance, port }, onWaiting) {
 /** Sends the page to be saved (`pages`) or to have its capture fixed (`repairs`) and returns `{ status }`: Foliole's answer, or what kept the page from reaching it. */
 export async function sendPage(path, page, onWaiting) {
   const foliole = await findFoliole();
-  if (!foliole) return { status: 'closed' };
+  if (!foliole) return { status: await hasConnected() ? 'closed' : 'not_found' };
   let { key } = await readConnection(foliole.instance);
   try {
     // A key Foliole no longer knows is asked for again, once.

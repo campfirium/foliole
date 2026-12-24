@@ -90,3 +90,15 @@ it('offers the request for another agent without a model, and copies only on the
   expect(writeText.mock.calls[0]![0]).toContain('foliole web-capture/inspect --url "https://example.com/a"');
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Copy for another agent' })).not.toBeInTheDocument());
 });
+
+it('also offers the request for another agent when Aide could take it, and then leaves only what was typed', async () => {
+  renderPanel();
+  fireEvent.change(await input(), { target: { value: 'Half a question' } });
+  expect(screen.queryByRole('button', { name: 'Copy for another agent' })).not.toBeInTheDocument();
+  act(() => requestWebPageRepair(PAGE));
+  fireEvent.click(await screen.findByRole('button', { name: 'Copy for another agent' }));
+  await waitFor(async () => expect((await input()).value).toBe('Half a question'));
+  expect(writeText.mock.calls[0]![0]).toContain('foliole web-capture/inspect --url "https://example.com/a"');
+  expect(screen.queryByRole('button', { name: 'Copy for another agent' })).not.toBeInTheDocument();
+  expect(assistantRuntime.sendAssistantMessage).not.toHaveBeenCalled();
+});

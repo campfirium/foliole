@@ -51,7 +51,11 @@ export function showNotice({ action, text, tone }) {
   box.append(mark, line, brand);
   if (action) {
     const button = document.createElement(action.href ? 'a' : 'button');
-    if (action.href) button.href = action.href;
+    if (action.href) {
+      button.href = action.href;
+      // A website opens beside the page the user wants to save, not in its place.
+      if (action.href.startsWith('https:')) button.target = '_blank';
+    }
     button.className = 'action';
     button.textContent = action.label;
     button.addEventListener('click', () => {

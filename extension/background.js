@@ -3,6 +3,7 @@ import { showNotice } from './notice.js';
 
 const SAVE_COPY = { label: 'save_copy', message: 'save-copy' };
 const REPAIR = { label: 'repair', message: 'repair' };
+const GET_FOLIOLE = { href: 'https://foliole.app/', label: 'get_foliole' };
 const OPEN_FOLIOLE = { href: 'foliole://open', label: 'open_foliole' };
 
 /** How each answer looks: its color, and the button under it. The words are the message of the same name. */
@@ -18,6 +19,7 @@ const NOTICES = {
   in_trash: { action: SAVE_COPY, tone: 'warning' },
   interrupted: { tone: 'warning' },
   no_article: { action: REPAIR, tone: 'warning' },
+  not_found: { action: GET_FOLIOLE, tone: 'warning' },
   page_too_large: { tone: 'warning' },
   pending: { tone: 'warning' },
   permission: { tone: 'warning' },
