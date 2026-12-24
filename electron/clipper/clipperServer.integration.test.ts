@@ -1,0 +1,111 @@
+// @vitest-environment node
+import { promises as fs } from 'node:fs';
+import type http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+let appDataDir = '';
+vi.mock('../ipc/paths.js', () => ({
+  resolveAppPaths: () => ({
+    app_cache_dir: path.join(appDataDir, 'cache'), app_config_dir: path.join(appDataDir, 'config'),
+    app_data_dir: appDataDir, app_log_dir: path.join(appDataDir, 'logs')
+  })
+}));
+
+import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
+import { initializeDatabase } from '../database/migrate.js';
+
+import { importClippedPage } from './clipperPageImport.js';
+import { CLIPPER_SAVE_PATH, createClipperHttpServer } from './clipperServer.js';
+
+const ORIGIN = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
+const URL_OF_PAGE = 'https://weibo.example/1234/post';
+const TEXT = 'Incremental reading keeps many articles moving a little every day instead of finishing one at once. ';
+const PAGE = `<html><head><title>Long post</title></head><body><nav>Home</nav>
+  <article><h1>Long post</h1><p>${TEXT.repeat(8)}</p><p>中文正文也要完整保留。</p></article></body></html>`;
+
+let endpoint = '';
+let server: http.Server;
+let tempRoot = '';
+const notifyImported = vi.fn();
+const localFetch = globalThis.fetch;
+const networkFetch = vi.fn(async () => { throw new Error('The page must not be downloaded again.'); });
+
+beforeEach(async () => {
+  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-clipper-'));
+  appDataDir = path.join(tempRoot, 'app-data');
+  initializeDatabase();
+  notifyImported.mockClear();
+  networkFetch.mockClear();
+  vi.stubGlobal('fetch', networkFetch);
+  server = createClipperHttpServer({
+    allowedOrigin: ORIGIN, importPage: (page) => importClippedPage(page, { notifyImported }), key: 'dev-key'
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}${CLIPPER_SAVE_PATH}`;
+});
+
+afterEach(async () => {
+  vi.unstubAllGlobals();
+  await new Promise((resolve) => server.close(resolve));
+  closeDatabaseConnection();
+  await fs.rm(tempRoot, { force: true, recursive: true });
+});
+
+async function send(page: object, headers: Record<string, string> = {}) {
+  const response = await localFetch(endpoint, {
+    body: JSON.stringify(page), headers: { Authorization: 'Bearer dev-key', Origin: ORIGIN, ...headers }, method: 'POST'
+  });
+  return { body: await response.json() as Record<string, unknown>, status: response.status };
+}
+
+function savedArticles() {
+  return openDatabaseConnection().driver.queryAll<{ content: string; source_locator: string }>(
+    'SELECT n.content, s.source_locator FROM import_sources s JOIN nodes n ON n.id = s.latest_node_id');
+}
+
+it('saves the page as sent, without downloading it, and shows it in the open windows', async () => {
+  const { body, status } = await send({ html: PAGE, url: `${URL_OF_PAGE}?utm_source=share` });
+
+  expect({ ...body, status }).toMatchObject({ node_id: expect.any(String), status: 200 });
+  expect(body.status).toBe('saved');
+  const [article, ...others] = savedArticles();
+  expect(others).toEqual([]);
+  expect(article!.source_locator).toBe(URL_OF_PAGE);
+  expect(article!.content).toContain('Incremental reading keeps many articles');
+  expect(article!.content).toContain('中文正文也要完整保留。');
+  expect(article!.content).not.toContain('Home');
+  expect(networkFetch).not.toHaveBeenCalled();
+  expect(notifyImported).toHaveBeenCalledOnce();
+});
+
+it('keeps one article when the page is saved twice at once and again later', async () => {
+  const page = { html: PAGE, url: URL_OF_PAGE };
+  const [first, second] = await Promise.all([send(page), send(page)]);
+  const later = await send(page);
+
+  expect(second.body.node_id).toBe(first.body.node_id);
+  expect(later.body).toEqual({ node_id: first.body.node_id, status: 'existing' });
+  expect(savedArticles()).toHaveLength(1);
+});
+
+it.each([
+  ['a web page', { Origin: 'https://evil.example' }, 403],
+  ['another extension', { Origin: 'chrome-extension://ponmlkjihgfedcbaponmlkjihgfedcba' }, 403],
+  ['a wrong key', { Authorization: 'Bearer other' }, 401]
+])('refuses %s and saves nothing', async (_name, headers, status) => {
+  expect((await send({ html: PAGE, url: URL_OF_PAGE }, headers)).status).toBe(status);
+  expect(savedArticles()).toEqual([]);
+});
+
+it('answers why a bot check or a page without an article is not saved', async () => {
+  const blocked = await send({ html: '<html><head><title>Just a moment...</title></head><body><p>Verify you are human</p></body></html>', url: URL_OF_PAGE });
+  const empty = await send({ html: '<html><head><title>Feed</title></head><body><p>Nothing here</p></body></html>', url: URL_OF_PAGE });
+  const local = await send({ html: PAGE, url: 'file:///etc/hosts' });
+
+  expect([blocked.body.status, empty.body.status, local.status]).toEqual(['blocked', 'no_article', 400]);
+  expect(savedArticles()).toEqual([]);
+});

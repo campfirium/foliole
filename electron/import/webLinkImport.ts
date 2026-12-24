@@ -24,7 +24,8 @@ import { withTextImportNodeMutationPatch } from './importNodeMutationPatch.js';
 import { openWebLinkLibraryTopic, type WebLinkExistingTopic } from './webLinkLibrary.js';
 import type { WebPageExtractInput } from './webPageExtract.js';
 import {
-  fetchWebPage, readSavedWebPageRules, readWebPageArticle, webLinkFallback, webPageArticlePayload, type WebLinkFallbackOutcome
+  fetchWebPage, readSavedWebPageRules, readWebPageArticle, webLinkFallback, webPageArticlePayload, type WebLinkFallbackOutcome,
+  type WebPageResponse
 } from './webPageRead.js';
 import { extractWebPageOffMainThread } from './webPageWorkerClient.js';
 
@@ -36,6 +37,8 @@ const LARGE_PAPER_PDF_TIMEOUT_MS = 6 * 60 * 60_000;
 export interface WebLinkImportDeps {
   extract?: (input: WebPageExtractInput) => Promise<WebPageArticleResult>;
   fetch?: FeedFetch;
+  /** Gives the page the link names in place of fetching it, such as one the user has open in a browser. */
+  fetchPage?: (url: string) => Promise<WebPageResponse>;
   listRules?: () => Promise<WebPageRule[]>;
   findExisting?: (url: string) => Promise<WebLinkExistingTopic | null>;
   localizeImages?: (markdown: string, sourceOrigin: string | null) => Promise<{
@@ -145,7 +148,7 @@ export async function runWebLinkImport(url: string, args: NativeTextImportArgs |
     }
   };
   const source = await readWebLinkArticle(url, (pageUrl, paperOnly) =>
-    readWebPageArticle({ extract, fetchPage: (address) => fetchWebPage(fetch, address), resolveRule }, pageUrl, paperOnly));
+    readWebPageArticle({ extract, fetchPage: deps.fetchPage ?? ((address) => fetchWebPage(fetch, address)), resolveRule }, pageUrl, paperOnly));
   if (source.kind === 'paper-pdf') return importArxivPdf(source.paper, url, args, fetch);
   if (source.kind === 'failed') return source.outcome;
   const article = source.article;

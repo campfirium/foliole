@@ -21,3 +21,6 @@ src-tauri/
 /.tmp
 /.cache
 .tmp-vitest/
+
+# Local key of the clipper extension trial
+extension/dev-config.json

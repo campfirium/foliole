@@ -5,6 +5,7 @@ import { resolveFolioleAppVersion } from './appVersion.js';
 import { clearAppQuittingForBackgroundPresence, markAppQuittingForBackgroundPresence } from './backgroundPresence.js';
 import { shouldShowInitialWindow } from './backgroundStartup.js';
 import { createBeforeQuitCoordinator } from './beforeQuitCoordinator.js';
+import { stopClipperDevServer } from './clipper/clipperDevServer.js';
 import { beginDatabaseStartup, markDatabaseStartupFailed } from './database/databaseReadiness.js';
 import { waitForApplicationDatabaseRestoreSettlement } from './database/databaseRestoreSettlement.js';
 import { loadOrCreateDesktopDeviceId } from './database/deviceIdentity.js';
@@ -106,6 +107,7 @@ function installBeforeQuitLifecycle() {
       stopDesktopSecurityScopedAccess();
       disposeAssistantCommandAdapter();
       void stopDevScreenshotServer().catch((error) => appendMainProcessDiagnosticLog('dev_screenshot_stop_failed', { error }));
+      stopClipperDevServer();
       void stopAgentControlApiServer().catch((error) => appendMainProcessDiagnosticLog('agent_control_stop_failed', { error }));
       void stopLanWorkspaceSyncServer().catch((error) => appendMainProcessDiagnosticLog('lan_sync_stop_failed', { error }));
     },

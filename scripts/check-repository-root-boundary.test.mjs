@@ -29,6 +29,7 @@ async function createFixtureRoot() {
     'dist',
     'docs',
     'electron',
+    'extension',
     'android',
     'assets',
     'build',
@@ -95,7 +96,7 @@ describe('check-repository-root-boundary', () => {
     expect(cliResult.result.activeRootSemantics.releases).toBe('release metadata');
     expect(output).toContain('status: VIOLATION');
     expect(output).toContain('unauthorized=.tmp-fixture,playwright-report,test-results');
-    expect(output).toContain('allowed=android,artifacts,assets,build,docs,electron,ios,lib,public,releases,scripts,src,tests,.agents,.claude,.codex,.git,.github,.githooks,.lab');
+    expect(output).toContain('allowed=android,artifacts,assets,build,docs,electron,extension,ios,lib,public,releases,scripts,src,tests,.agents,.claude,.codex,.git,.github,.githooks,.lab');
     expect(output).not.toContain('ref');
     expect(cliResult.result.exemptRoots).toContain('.cache');
     expect(output).not.toContain('src-tauri');

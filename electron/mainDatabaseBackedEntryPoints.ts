@@ -3,6 +3,7 @@ import { app, type BrowserWindow } from 'electron';
 import { ensureAgentControlApiServer } from './agentControl/agentControlServer.js';
 import { resolveFolioleAppVersion } from './appVersion.js';
 import { installBackgroundTray } from './backgroundPresence.js';
+import { startClipperDevServer } from './clipper/clipperDevServer.js';
 import { appendMainProcessDiagnosticLog } from './diagnostics/mainProcessDiagnostics.js';
 import { installGlobalClipShortcut } from './globalClipShortcut.js';
 import { installGlobalCaptureToastOpenHandler } from './globalClipToastNavigation.js';
@@ -37,4 +38,5 @@ export function installDatabaseBackedEntryPoints(
     openMainWindow
   });
   startAgentControlApiLifecycle();
+  void startClipperDevServer(app).catch((error) => appendMainProcessDiagnosticLog('clipper_dev_start_failed', { error }));
 }

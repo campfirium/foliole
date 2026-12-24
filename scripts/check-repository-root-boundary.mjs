@@ -10,6 +10,7 @@ const ACTIVE_ROOT_SEMANTICS = new Map([
   ['build', 'host packaging and resource inputs, not build output'],
   ['docs', 'documentation'],
   ['electron', 'host runtime'],
+  ['extension', 'browser extension source'],
   ['ios', 'host project'],
   ['lib', 'shared runtime library'],
   ['public', 'shared Vite public static copied into target outputs'],
