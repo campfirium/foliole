@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, useRef, type ReactNode } from 'react';
 
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
+import { normalizeOpenExternalUrl } from '../../lib/platform/externalUrl';
 import { parseNodeLink } from '../../lib/platform/nodeLink';
 import { resolveInternalLink } from '../features/nodes/model/internalLinks';
 import type { Node } from '../features/nodes/model/nodeTypes';
@@ -8,6 +9,7 @@ import { useTranslation } from '../shared/localization/LocalizationProvider';
 import type { TranslationKey } from '../shared/localization/translations';
 import { canOpenMobileNodeLink } from '../shared/platform/companion/navigation/mobileNodeLink';
 import { isFolioleLink } from '../shared/platform/nodeLinkOpen';
+import { openExternalUrl } from '../shared/platform/runtimeExternalNavigation';
 
 import { useCompanionNotice } from './CompanionNotice';
 
@@ -16,7 +18,7 @@ type LinkTarget = { nodeId: string } | { problem: TranslationKey };
 interface CompanionBodyLinks {
   /** Opens the topic a `[[...]]` link points at. */
   openTitle(title: string): void;
-  /** Opens a `foliole://node/<ID>` link inside the app; other addresses are left alone. */
+  /** Opens a `foliole://node/<ID>` link inside the app and web or mail addresses outside it. */
   openAddress(href: string): void;
 }
 
@@ -64,7 +66,11 @@ export function CompanionNodeLinkProvider(props: {
     };
     return {
       openTitle: title => open(resolveTitle, title),
-      openAddress: href => { if (isFolioleLink(href)) open(resolveAddress, href); }
+      openAddress: href => {
+        if (isFolioleLink(href)) open(resolveAddress, href);
+        // Only absolute addresses: a relative one would resolve against the app's own origin and replace the app.
+        else if (!latest.current.isEditing() && normalizeOpenExternalUrl(href)) void openExternalUrl(href);
+      }
     };
   }, []);
   return <CompanionNodeLinkContext.Provider value={value}>
