@@ -43,6 +43,7 @@ import {
 import { resolveReadwiseJoinDecision, selectReadwiseImportDevice } from '../sync/readwiseGroupSetup.js';
 import { activateReadwiseWithHandoff } from '../sync/readwiseOwnerHandoff.js';
 
+import { handleBrowserClipperCommand } from './browserClipperCommands.js';
 import { asBoolean, asLiteralUnion, asNullableString, asString } from './commandParsers.js';
 import { listCssSnippetFiles, resolveCssSnippetDirectory } from './cssSnippetFiles.js';
 import { loadDatabaseMaintenanceStatus } from './databaseMaintenanceStatus.js';
@@ -122,7 +123,8 @@ async function handleAppSettingsCommand(command: string, args: Record<string, un
   if (command === NATIVE_COMMANDS.loadSystemEntryDisplayNames) return loadSystemEntryDisplayNames();
   if (command === NATIVE_COMMANDS.saveSystemEntryDisplayNames)
     return saveSystemEntryDisplayNames(args.payload);
-  const folderListResult = handleFolderListCommand(command, args) ?? handleWebPageRuleCommand(command, args);
+  const folderListResult = handleFolderListCommand(command, args) ?? handleWebPageRuleCommand(command, args)
+    ?? handleBrowserClipperCommand(command, args);
   if (folderListResult !== undefined) return folderListResult;
   if (command !== NATIVE_COMMANDS.saveAppSettingsState) return undefined;
   if (args.pdfPreference !== undefined) {

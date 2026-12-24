@@ -105,3 +105,13 @@ it('passes a broken link on as nothing found', () => {
   openUrl('foliole://elsewhere/x');
   expect(openedIds(contents)).toEqual(['']);
 });
+
+it('only brings the window up for a link that names no content', () => {
+  const openMainWindow = vi.fn().mockResolvedValue(null);
+  installNodeLinkOpenLifecycle(openMainWindow).markStarted();
+  const contents = new FakeContents();
+  listen(contents);
+  openUrl('foliole://open');
+  expect(openMainWindow).toHaveBeenCalledOnce();
+  expect(contents.send).not.toHaveBeenCalled();
+});

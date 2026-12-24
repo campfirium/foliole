@@ -31,6 +31,7 @@ import { SETTINGS_CLI_SEARCH_ROW_ID, SETTINGS_MODELS_SEARCH_ROW_ID, SETTINGS_SUP
 import { useLocalizedSettingsSearchRow } from '../useLocalizedSettingsSearchRows';
 
 import { SettingsAgentControlSection } from './SettingsAgentControlSection';
+import { SettingsBrowserExtensionSection } from './SettingsBrowserExtensionSection';
 import { SettingsCaptureSection } from './SettingsCaptureSection';
 import { SettingsCliSection } from './SettingsCliSection';
 import { SettingsExperimentalFeaturesSection } from './SettingsExperimentalFeaturesSection';
@@ -195,6 +196,7 @@ export function SettingsGeneralSection({
           searchRowId={SETTINGS_CLI_SEARCH_ROW_ID}
           title={t('settings.general.externalAccess.section')}
         >
+          <SettingsBrowserExtensionSection />
           <SettingsCliSection />
           <SettingsAgentControlSection />
         </SettingsSection>

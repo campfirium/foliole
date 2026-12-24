@@ -4,6 +4,9 @@ import { parseNodeLink } from '../lib/platform/nodeLink.js';
 
 import { IPC_NODE_LINK_LISTENING_CHANNEL, IPC_NODE_LINK_OPENED_CHANNEL } from './ipc/contracts.js';
 
+/** Only brings Foliole up; the browser extension offers it when Foliole is closed. */
+const FOLIOLE_OPEN_LINK = /^foliole:\/\/open\/?$/iu;
+
 export function isFolioleLinkArg(arg: string) {
   return /^foliole:/iu.test(arg);
 }
@@ -52,6 +55,7 @@ export function installNodeLinkOpenLifecycle(openMainWindow: () => Promise<Brows
     listener.send(IPC_NODE_LINK_OPENED_CHANNEL, { nodeId });
   };
   const receive = (link: string) => {
+    if (FOLIOLE_OPEN_LINK.test(link)) return windowRequest.request();
     pendingNodeId = parseNodeLink(link) ?? '';
     windowRequest.request();
     deliver();

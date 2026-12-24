@@ -19,7 +19,7 @@ import { closeDatabaseConnection, openDatabaseConnection } from '../database/con
 import { initializeDatabase } from '../database/migrate.js';
 
 import { importClippedPage } from './clipperPageImport.js';
-import { CLIPPER_SAVE_PATH, createClipperHttpServer } from './clipperServer.js';
+import { CLIPPER_PATHS, createClipperHttpServer } from './clipperServer.js';
 
 const ORIGIN = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
 const URL_OF_PAGE = 'https://weibo.example/1234/post';
@@ -42,10 +42,11 @@ beforeEach(async () => {
   networkFetch.mockClear();
   vi.stubGlobal('fetch', networkFetch);
   server = createClipperHttpServer({
-    allowedOrigin: ORIGIN, importPage: (page) => importClippedPage(page, { notifyImported }), key: 'dev-key'
+    connect: () => ({ status: 'denied' }), importPage: (page) => importClippedPage(page, { notifyImported }), instance: 'test',
+    isAuthorized: (origin, authorization) => origin === ORIGIN && authorization === 'Bearer dev-key'
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}${CLIPPER_SAVE_PATH}`;
+  endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}${CLIPPER_PATHS.pages}`;
 });
 
 afterEach(async () => {
@@ -92,9 +93,28 @@ it('keeps one article when the page is saved twice at once and again later', asy
   expect(savedArticles()).toHaveLength(1);
 });
 
+it('adds another article only when asked, and leaves the first one alone', async () => {
+  const first = await send({ html: PAGE, url: URL_OF_PAGE });
+  const copy = await send({ html: PAGE, save_copy: true, url: URL_OF_PAGE });
+
+  expect(copy.body.status).toBe('saved');
+  expect(copy.body.node_id).not.toBe(first.body.node_id);
+  expect(savedArticles()).toHaveLength(2);
+});
+
+it('says that a page is in the trash without bringing it back', async () => {
+  const first = await send({ html: PAGE, url: URL_OF_PAGE });
+  const { driver } = openDatabaseConnection();
+  driver.execute('UPDATE nodes SET deleted_at = ? WHERE id = ?', ['2026-12-01T00:00:00.000Z', first.body.node_id as string]);
+
+  expect((await send({ html: PAGE, url: URL_OF_PAGE })).body).toEqual({ node_id: first.body.node_id, status: 'in_trash' });
+  expect(driver.queryOne<{ deleted_at: string | null }>('SELECT deleted_at FROM nodes WHERE id = ?', [first.body.node_id as string])!.deleted_at)
+    .not.toBeNull();
+});
+
 it.each([
   ['a web page', { Origin: 'https://evil.example' }, 403],
-  ['another extension', { Origin: 'chrome-extension://ponmlkjihgfedcbaponmlkjihgfedcba' }, 403],
+  ['another extension', { Origin: 'chrome-extension://ponmlkjihgfedcbaponmlkjihgfedcba' }, 401],
   ['a wrong key', { Authorization: 'Bearer other' }, 401]
 ])('refuses %s and saves nothing', async (_name, headers, status) => {
   expect((await send({ html: PAGE, url: URL_OF_PAGE }, headers)).status).toBe(status);

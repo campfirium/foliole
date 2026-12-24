@@ -16,6 +16,7 @@ interface SearchRowDefinition {
 
 export const SETTINGS_CLI_SEARCH_ROW_ID = 'about-cli';
 export const SETTINGS_LEARNING_IMPORT_SEARCH_ROW_ID = 'general-learning-import';
+export const SETTINGS_BROWSER_EXTENSION_SEARCH_ROW_ID = 'general-browser-extension';
 export const SETTINGS_SUPER_MEMO_SEARCH_ROW_ID = 'general-supermemo-migration';
 export const SETTINGS_MODELS_SEARCH_ROW_ID = 'general-models';
 
@@ -43,6 +44,7 @@ const SETTINGS_SEARCH_ROW_DEFINITIONS: SearchRowDefinition[] = [
   row('general', QUIT_ON_CLOSE_SEARCH_ROW_ID, 'settings.general.quitOnClose.title', 'settings.general.quitOnClose.description'),
   row('general', 'general-custom-copy', 'settings.customCopy.row', 'settings.customCopy.description', 'settings.customCopy.searchTerms'),
   row('general', 'general-action-help', 'settings.appearance.actionHelp.row', 'settings.appearance.actionHelp.description'),
+  row('general', SETTINGS_BROWSER_EXTENSION_SEARCH_ROW_ID, 'settings.general.browserExtension.title', 'settings.general.browserExtension.description', 'settings.general.browserExtension.searchTerms'),
   row('general', SETTINGS_CLI_SEARCH_ROW_ID, 'settings.search.aboutCli.title', 'settings.search.aboutCli.description', 'settings.search.aboutCli.terms', 'settings.general.externalAccess.section'),
   row('general', SETTINGS_LEARNING_IMPORT_SEARCH_ROW_ID, 'settings.general.agentControl.learningImport', 'settings.general.agentControl.learningImportDescription', 'settings.general.agentControl.searchTerms'),
   row('general', SETTINGS_SUPER_MEMO_SEARCH_ROW_ID, 'settings.general.dataMigration.superMemo', 'desktop.superMemoDrafts.description', 'desktop.superMemoDrafts.title', 'desktop.superMemoDrafts.searchTerms', 'settings.general.dataMigration.section'),

@@ -1,4 +1,7 @@
+import { EN_SETTINGS_BROWSER_EXTENSION_TRANSLATIONS } from './enSettingsBrowserExtension';
+
 export const EN_SETTINGS_AIDE_TRANSLATIONS = {
+  ...EN_SETTINGS_BROWSER_EXTENSION_TRANSLATIONS,
   'settings.general.agentControl.learningImport': 'Allow learning progress imports',
   'settings.general.externalAccess.section': 'External access',
   'settings.general.dataMigration.section': 'Data migration',

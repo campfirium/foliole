@@ -1,17 +1,20 @@
 import { parseArxivLink } from '../../lib/core/import/arxivLink.js';
 import type { NativeNodeMutationPatchResult, NativeWebLinkFallback } from '../../lib/platform/nativeContract.js';
 import { runWebLinkImport, type WebLinkImportDeps } from '../import/webLinkImport.js';
+import { peekWebLinkLibraryTopic } from '../import/webLinkLibrary.js';
 
 /** A page as the browser shows it, sent by the clipper extension. */
 export interface ClippedPage {
   html: string;
+  /** The user asked for another article although the library holds this page. */
+  saveCopy: boolean;
   url: string;
 }
 
 export interface ClipOutcome {
   node_id: string | null;
   /** `saved`, or why the page is not a new article. */
-  status: 'saved' | NativeWebLinkFallback['reason'];
+  status: 'in_trash' | 'saved' | NativeWebLinkFallback['reason'];
 }
 
 export interface ClipperImportDeps extends Pick<WebLinkImportDeps, 'localizeImages'> {
@@ -21,11 +24,15 @@ export interface ClipperImportDeps extends Pick<WebLinkImportDeps, 'localizeImag
 
 /**
  * Imports the page the user has open the way its link would be, reading the sent HTML in place of a download.
+ * A page the library or its trash already holds is only reported, unless the user asked for a copy.
  * An arXiv paper still comes from its web version, whichever of its pages is open.
  */
 export async function importClippedPage(page: ClippedPage, deps: ClipperImportDeps): Promise<ClipOutcome> {
   const { localizeImages, notifyImported } = deps;
+  const existing = page.saveCopy ? null : await peekWebLinkLibraryTopic(page.url);
+  if (existing) return { node_id: existing.nodeId, status: existing.deleted ? 'in_trash' : 'existing' };
   const outcome = await runWebLinkImport(page.url, undefined, {
+    findExisting: async () => null,
     ...(localizeImages ? { localizeImages } : {}),
     ...(parseArxivLink(page.url) ? {} : {
       fetchPage: async () => ({

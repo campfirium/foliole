@@ -29,7 +29,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     dismissNodeTextAlternative promoteNodeTextAlternative acceptIncomingUpdate dismissIncomingUpdate
     importIncomingUpdateAsNew restoreRemovedSource saveWatchedFolderConflict
     importClipboardImageAttachment importLocalImageAttachment importRemoteImageAttachment forgetRemoteImageLearnedSource
-    saveRemoteImageSourceOrigin saveFolderListSortMemory saveFolderListView saveFolderListViewLook manageFolderListView listWebPageRules saveWebPageRule deleteWebPageRule saveDiveTarget
+    saveRemoteImageSourceOrigin saveFolderListSortMemory saveFolderListView saveFolderListViewLook manageFolderListView listWebPageRules saveWebPageRule deleteWebPageRule loadBrowserClipperState setBrowserClipperEnabled removeBrowserClipperConnection saveDiveTarget
     loadNodePdfCompressionSource applyNodePdfCompression replaceNodePdf listUsedAttachments applyAttachmentPdfCompression applyAttachmentImageCompression openAttachmentFile
   `),
   /** Applies or reads sync data; needs a second library as the peer. */

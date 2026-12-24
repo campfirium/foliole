@@ -1,4 +1,4 @@
-import { findWebLinkLibraryTopic, restoreWebLinkTopic } from '../../lib/core/import/webLinkLibraryMatch.js';
+import { findWebLinkLibraryTopic, restoreWebLinkTopic, type WebLinkLibraryMatch } from '../../lib/core/import/webLinkLibraryMatch.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadOrCreateDesktopHostName } from '../database/hostProfile.js';
@@ -10,6 +10,11 @@ import { scheduleMirrorSync } from '../mirror/mirrorSyncScheduler.js';
 export interface WebLinkExistingTopic {
   nodeId: string;
   restored: boolean;
+}
+
+/** The Topic already holding a page, left where it is even when that is the trash. */
+export function peekWebLinkLibraryTopic(url: string): Promise<WebLinkLibraryMatch | null> {
+  return runWithDatabaseConnectionOwner(() => findWebLinkLibraryTopic(createBetterSqliteDbPort(openFeedDatabase()), url));
 }
 
 /**

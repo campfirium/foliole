@@ -3,6 +3,7 @@ import { Readability } from '@mozilla/readability';
 import { decodeFeedBytes } from '../feed/normalizeFeedItem.js';
 import { countFeedWords, feedHtmlToPlainText, sanitizeFeedHtml } from '../feed/sanitizeFeedHtml.js';
 
+import { isPageFooter, readPageFooterText, webPageArticleTitle } from './webPageArticleChecks.js';
 import type { WebPageRule } from './webPageRule.js';
 import { readWebPageRuleContent } from './webPageRuleArticle.js';
 import { readUndeclaredWesternPage } from './westernPageText.js';
@@ -36,7 +37,8 @@ const BLOCK_PAGE_PATTERNS = [
   /checking your browser/i,
   /enable javascript and cookies to continue/i,
   /captcha/i,
-  /请完成安全验证|人机验证|访问被拒绝/
+  /(?:do not|don['’]t) have permission to (?:access|view)/i,
+  /请完成安全验证|人机验证|访问被拒绝|(?:没有|无)[^。\n]{0,12}(?:查看|访问|阅读)权限/
 ];
 
 export function looksLikeBlockedPage(title: string, text: string) {
@@ -131,10 +133,11 @@ export function readRuleArticle(document: Document, url: string, rule: WebPageRu
   const content = readWebPageRuleContent(document, rule);
   if (!content) return null;
   const html = sanitizeFeedHtml(content.html, url);
-  const wordCount = countFeedWords(feedHtmlToPlainText(html, url));
+  const text = feedHtmlToPlainText(html, url);
+  const wordCount = countFeedWords(text);
   if (wordCount < 80 && looksLikeBlockedPage(pageTitle, pageText)) return { kind: 'blocked' };
   if (wordCount === 0 && !/<img\b/i.test(html)) return null;
-  const title = content.title || pageTitle.trim() || new URL(url).hostname;
+  const title = webPageArticleTitle(content.title || pageTitle, text, url);
   return { html, kind: 'article', title, titleInHtml: false, wordCount };
 }
 
@@ -169,12 +172,14 @@ export function extractWebPageArticle(
 }
 
 function detectArticle(document: Document, url: string, pageTitle: string, pageText: string): WebPageArticleResult {
+  const footerText = readPageFooterText(document);
   const article = new Readability(document, { keepClasses: false }).parse();
   if (!article?.content) return { kind: missingArticleKind(url, pageTitle, pageText) };
   const html = sanitizeFeedHtml(article.content, url);
-  const wordCount = countFeedWords(feedHtmlToPlainText(html, url));
+  const text = feedHtmlToPlainText(html, url);
+  const wordCount = countFeedWords(text);
   if (wordCount < 80 && looksLikeBlockedPage(pageTitle, pageText)) return { kind: 'blocked' };
-  if (wordCount < WEB_ARTICLE_MIN_WORDS) return { kind: missingArticleKind(url, pageTitle, pageText) };
-  const title = (article.title ?? '').trim() || pageTitle.trim() || new URL(url).hostname;
+  if (wordCount < WEB_ARTICLE_MIN_WORDS || isPageFooter(html, footerText)) return { kind: missingArticleKind(url, pageTitle, pageText) };
+  const title = webPageArticleTitle((article.title ?? '').trim() || pageTitle, text, url);
   return { html, kind: 'article', title, titleInHtml: false, wordCount };
 }
