@@ -13,7 +13,6 @@ import { decodeWebPageBytes, extractWebPageArticle } from '../../../../../lib/co
 import { matchWebPageRule, type WebPageRule } from '../../../../../lib/core/import/webPageRule';
 import type { NativeWebLinkFallback } from '../../../../../lib/platform/nativeImportContract';
 import { REMOTE_FILE_READ_MAX_BYTES, REMOTE_IMAGE_MAX_REDIRECTS, type RemoteFileDownload } from '../../../../../lib/platform/remoteImageResourceContract';
-import { isAllowedRemoteImageHostname } from '../../../../../lib/platform/remoteImageUrlGuard';
 import { INBOX_NODE_ID } from '../../../../features/nodes/model/specialNodes';
 import { requireAvailableCompanionRuntime } from '../../companionRuntimeCapabilities';
 import { FolioleCompanionSync } from '../../companionWorkspaceRuntimeRepository';
@@ -24,13 +23,14 @@ import { decodeCompanionFileBytes } from '../sync/framed/companionFileBytes';
 import { runCompanionHistoryMutation } from './companionFlowHistory';
 import { importCompanionImageResource } from './companionImageImporter';
 import { persistCompanionImportedTextWithDb } from './companionImportedText';
+import { publicUrl, readCompanionPage, readCompanionYoutubeVideo } from './companionRemotePage';
 import { restoreCompanionBatchFromTrash } from './companionWorkspaceBatchRestore';
 import { readIosCompanionDatabase } from './iosCompanionActiveDatabase';
 
 /** A shared or pasted link either became a Topic, or says why it stays a plain link. */
 export type CompanionWebLinkOutcome =
-  | { kind: 'imported'; nodeId: string; notice?: 'existing' | 'restored' | 'rule_missed' }
-  | { kind: 'fallback'; reason: Exclude<NativeWebLinkFallback['reason'], 'existing' | 'restored' | 'paper_pdf' | 'rule_missed' | 'too_large'> }
+  | { kind: 'imported'; nodeId: string; notice?: 'existing' | 'no_transcript' | 'restored' | 'rule_missed' }
+  | { kind: 'fallback'; reason: Exclude<NativeWebLinkFallback['reason'], 'existing' | 'no_transcript' | 'restored' | 'paper_pdf' | 'rule_missed' | 'too_large'> }
   /** An arXiv paper with no web version yet, which comes in as its PDF through the file import. */
   | { kind: 'paper'; paper: ArxivPaper; url: string };
 
@@ -67,45 +67,15 @@ function isHtmlContentType(contentType: string | undefined) {
   return !contentType || /^(text\/html|application\/xhtml\+xml)\b/i.test(contentType.trim());
 }
 
-function publicUrl(value: string) {
-  const url = new URL(value);
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
-      !isAllowedRemoteImageHostname(url.hostname)) return null;
-  return url.toString();
-}
-
-type PageResponse =
-  | { kind: 'ok'; bytes: Uint8Array; contentType: string | undefined; finalUrl: string }
-  | { kind: 'http-error'; status: number }
-  | { kind: 'too-large' }
-  | { kind: 'unreachable' };
-
-async function readPage(read: NonNullable<CompanionWebLinkDeps['readPage']>, start: string): Promise<PageResponse> {
-  let url = publicUrl(start);
-  try {
-    for (let redirect = 0; url && redirect <= REMOTE_IMAGE_MAX_REDIRECTS; redirect += 1) {
-      const response = await read({ url });
-      if ([301, 302, 303, 307, 308].includes(response.status) && response.location) {
-        url = publicUrl(new URL(response.location, url).toString());
-        continue;
-      }
-      if (response.tooLarge) return { kind: 'too-large' };
-      if (response.status < 200 || response.status >= 300) return { kind: 'http-error', status: response.status };
-      const raw = atob(response.bytesBase64 ?? '');
-      return { kind: 'ok', bytes: Uint8Array.from(raw, (char) => char.charCodeAt(0)), contentType: response.contentType, finalUrl: url };
-    }
-  } catch { /* offline, refused or timed out */ }
-  return { kind: 'unreachable' };
-}
-
 type FallbackOutcome = Extract<CompanionWebLinkOutcome, { kind: 'fallback' }>;
 /** The article with the address its page finally answered from, after redirects. */
-type ArticleRead = WebLinkPageRead<Extract<ReturnType<typeof extractWebPageArticle>, { kind: 'article' }> & { finalUrl: string }, FallbackOutcome>;
+type ArticleRead = WebLinkPageRead<Extract<ReturnType<typeof extractWebPageArticle>, { kind: 'article' }> &
+  { finalUrl: string; transcriptMissing?: true }, FallbackOutcome>;
 
 async function readArticle(read: NonNullable<CompanionWebLinkDeps['readPage']>, pageUrl: string, paperOnly: boolean,
   listRules: NonNullable<CompanionWebLinkDeps['listRules']>):
   Promise<ArticleRead> {
-  const response = await readPage(read, pageUrl);
+  const response = await readCompanionPage(read, pageUrl);
   if (response.kind === 'unreachable') return { kind: 'failed', outcome: { kind: 'fallback', reason: 'unreachable' } };
   if (response.kind === 'too-large') return { kind: 'too-large', outcome: { kind: 'fallback', reason: 'no_article' } };
   if (response.kind === 'http-error') {
@@ -195,7 +165,11 @@ export async function importCompanionWebLink(url: string, parentNodeId = INBOX_N
   }
   const read = deps.readPage ?? ((args) => FolioleCompanionSync.readRemoteWebPage(args));
   const listRules = deps.listRules ?? (() => readIosCompanionDatabase(readWebPageRulesFromPort));
-  const source = await readWebLinkArticle(url, (pageUrl, paperOnly) => readArticle(read, pageUrl, paperOnly, listRules));
+  const source = await readWebLinkArticle(url, (pageUrl, paperOnly) => readArticle(read, pageUrl, paperOnly, listRules),
+    async (videoId): Promise<ArticleRead> => {
+      const video = await readCompanionYoutubeVideo(read, videoId);
+      return video.kind === 'article' ? video : { kind: 'failed', outcome: { kind: 'fallback', reason: video.reason } };
+    });
   if (source.kind === 'paper-pdf') return { kind: 'paper', paper: source.paper, url };
   if (source.kind === 'failed') return source.outcome;
   const article = source.article;
@@ -212,7 +186,8 @@ export async function importCompanionWebLink(url: string, parentNodeId = INBOX_N
   });
   const nodeId = await (deps.persist ?? persistWebPage)(prepared,
     { imageSources: images.imageSources, parentNodeId, resources: images.resources });
-  return { kind: 'imported', nodeId, ...(article.ruleMissed ? { notice: 'rule_missed' as const } : {}) };
+  const notice = article.ruleMissed ? 'rule_missed' : article.transcriptMissing ? 'no_transcript' : null;
+  return { kind: 'imported', nodeId, ...(notice ? { notice } : {}) };
 }
 
 export type CompanionPaperDownload =
@@ -245,7 +220,7 @@ function downloadedFileRange(path: string, read: typeof FolioleCompanionSync.rea
 export async function downloadCompanionArxivPdf(paper: ArxivPaper, url: string,
   deps: Pick<CompanionWebLinkDeps, 'download' | 'readPage' | 'readRange' | 'remove'> & { unlimited?: boolean } = {}):
   Promise<CompanionPaperDownload> {
-  const abstract = await readPage(deps.readPage ?? ((args) => FolioleCompanionSync.readRemoteWebPage(args)), arxivAbsUrl(paper));
+  const abstract = await readCompanionPage(deps.readPage ?? ((args) => FolioleCompanionSync.readRemoteWebPage(args)), arxivAbsUrl(paper));
   const title = abstract.kind === 'ok' ? readArxivCitationTitle(new TextDecoder().decode(abstract.bytes.subarray(0, 64 * 1024))) : null;
   const download = deps.download ?? ((args) => FolioleCompanionSync.downloadRemoteFile(args));
   const remove = deps.remove ?? ((args) => FolioleCompanionSync.removeDownloadedFile(args));

@@ -212,6 +212,7 @@ export const EN_DESKTOP_FOLDER_LIST_TRANSLATIONS = {
   'desktop.workspaceActivity.import.webLink.largePdf.download': 'Download and import',
   'desktop.workspaceActivity.import.webLink.largePdf.downloading': 'Downloading PDF…',
   'desktop.workspaceActivity.import.webLink.largePdf.unfinished': 'The PDF did not finish downloading. The link is still in your library, so you can try again later.',
+  'desktop.workspaceActivity.import.webLink.no_transcript': 'This video has no transcript to import, so its link and description were saved.',
   'desktop.workspaceActivity.import.webLink.not_web_page': 'This link isn\'t a web page, so only the link was saved. Download the file and import it instead.',
   'desktop.workspaceActivity.import.file.loading': 'Importing file...',
   'desktop.workspaceActivity.import.file.imported': 'File imported',

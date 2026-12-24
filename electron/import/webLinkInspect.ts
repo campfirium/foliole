@@ -10,6 +10,7 @@ import {
   fetchWebPage, readSavedWebPageRules, readWebPageArticle, webPageArticlePayload, webPageFailure, type WebPage, type WebPageResponse
 } from './webPageRead.js';
 import { runWebPageInspectJobOffMainThread } from './webPageWorkerClient.js';
+import { readYoutubeArticle } from './youtubeVideoRead.js';
 
 const keptPage = keepLastWebPage<WebPage>();
 export const releaseInspectedWebPage = keptPage.release;
@@ -88,9 +89,9 @@ async function inspectArticle(url: string, request: WebLinkInspectRequest) {
     },
     fetchPage: async (address) => sent ?? fetchInspectedPage(address),
     resolveRule: async (finalUrl) => request.testRule ?? matchWebPageRule(await readSavedWebPageRules(), finalUrl)
-  }, pageUrl, paperOnly));
+  }, pageUrl, paperOnly), (videoId) => readYoutubeArticle(globalThis.fetch, videoId));
   const shared = {
-    final_url: seen.finalUrl,
+    final_url: seen.finalUrl ?? (source.kind === 'article' ? source.article.finalUrl : null),
     page_source,
     rule: seen.inspection ? describeRule(seen.rule, Boolean(request.testRule), seen.inspection) : null,
     selector_matches: seen.inspection?.selectors ?? null

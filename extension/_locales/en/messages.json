@@ -50,6 +50,9 @@
   "no_article": {
     "message": "No article was found on this page. Nothing was saved."
   },
+  "no_transcript": {
+    "message": "Saved to Foliole without a transcript, because none was found."
+  },
   "page_too_large": {
     "message": "This page is too large to save."
   },

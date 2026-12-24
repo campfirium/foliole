@@ -11,6 +11,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -23,14 +24,14 @@ final class FolioleRemoteImageFiles {
     private static final int PAGE_MAX_BYTES = 20 * 1024 * 1024;
 
     static JSObject read(PluginCall call) throws Exception {
-        JSObject result = fetch(required(call, "url"), MAX_BYTES, 15000, 30000, false, referer(call));
+        JSObject result = fetch(required(call, "url"), MAX_BYTES, 15000, 30000, false, referer(call), null);
         if (result == null) throw new IllegalArgumentException("Image too large");
         return result;
     }
 
-    /** One public page, without following redirects; a body over 5 MB answers tooLarge instead of its bytes. */
+    /** One public page, or the answer to postJson, without following redirects; a body over 20 MB answers tooLarge instead of its bytes. */
     static JSObject readPage(PluginCall call) throws Exception {
-        JSObject result = fetch(required(call, "url"), PAGE_MAX_BYTES, 15000, 15000, true, null);
+        JSObject result = fetch(required(call, "url"), PAGE_MAX_BYTES, 15000, 15000, true, null, call.getString("postJson"));
         return result != null ? result : new JSObject().put("status", 200).put("tooLarge", true);
     }
 
@@ -134,8 +135,8 @@ final class FolioleRemoteImageFiles {
         return value;
     }
 
-    private static JSObject fetch(String value, int limit, int connectTimeout, int readTimeout, boolean contentType, String referer)
-        throws Exception {
+    private static JSObject fetch(String value, int limit, int connectTimeout, int readTimeout, boolean contentType, String referer,
+        String postJson) throws Exception {
         URL url = new URL(value);
         if (!(url.getProtocol().equals("https") || url.getProtocol().equals("http")) || url.getUserInfo() != null) {
             throw new IllegalArgumentException("Invalid URL");
@@ -146,6 +147,13 @@ final class FolioleRemoteImageFiles {
         connection.setReadTimeout(readTimeout);
         if (referer != null) connection.setRequestProperty("Referer", referer);
         try {
+            if (postJson != null) {
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/json");
+                try (OutputStream body = connection.getOutputStream()) {
+                    body.write(postJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+            }
             int status = connection.getResponseCode();
             JSObject result = new JSObject().put("status", status);
             String location = connection.getHeaderField("Location");

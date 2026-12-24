@@ -26,6 +26,6 @@ it.each(['existing', 'restored'] as const)('does not claim a new save for %s', (
   expect(metaOf(reason)).not.toContain(SAVED);
 });
 
-it.each([undefined, 'paper_pdf', 'rule_missed'] as const)('keeps the ordinary line when the page arrived (%s)', (reason) => {
+it.each([undefined, 'no_transcript', 'paper_pdf', 'rule_missed'] as const)('keeps the ordinary line when the page arrived (%s)', (reason) => {
   expect(metaOf(reason)).toContain(SAVED);
 });

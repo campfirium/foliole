@@ -28,6 +28,7 @@ import {
   type WebPageResponse
 } from './webPageRead.js';
 import { extractWebPageOffMainThread } from './webPageWorkerClient.js';
+import { readYoutubeArticle } from './youtubeVideoRead.js';
 
 const IMAGE_LOCALIZATION_BUDGET_MS = 30_000;
 const PAPER_PDF_TIMEOUT_MS = 120_000;
@@ -39,6 +40,8 @@ export interface WebLinkImportDeps {
   fetch?: FeedFetch;
   /** Gives the page the link names in place of fetching it, such as one the user has open in a browser. */
   fetchPage?: (url: string) => Promise<WebPageResponse>;
+  /** The title a browser shows for the page, which keeps a video whose site does not answer. */
+  knownTitle?: string;
   listRules?: () => Promise<WebPageRule[]>;
   findExisting?: (url: string) => Promise<WebLinkExistingTopic | null>;
   localizeImages?: (markdown: string, sourceOrigin: string | null) => Promise<{
@@ -148,7 +151,8 @@ export async function runWebLinkImport(url: string, args: NativeTextImportArgs |
     }
   };
   const source = await readWebLinkArticle(url, (pageUrl, paperOnly) =>
-    readWebPageArticle({ extract, fetchPage: deps.fetchPage ?? ((address) => fetchWebPage(fetch, address)), resolveRule }, pageUrl, paperOnly));
+    readWebPageArticle({ extract, fetchPage: deps.fetchPage ?? ((address) => fetchWebPage(fetch, address)), resolveRule }, pageUrl, paperOnly),
+  (videoId) => readYoutubeArticle(fetch, videoId, deps.knownTitle));
   if (source.kind === 'paper-pdf') return importArxivPdf(source.paper, url, args, fetch);
   if (source.kind === 'failed') return source.outcome;
   const article = source.article;
@@ -169,7 +173,8 @@ export async function runWebLinkImport(url: string, args: NativeTextImportArgs |
     }
     return withTextImportNodeMutationPatch(native);
   });
-  return { kind: 'imported', result: article.ruleMissed ? { ...result, web_link_fallback: { reason: 'rule_missed', url } } : result };
+  const notice = article.ruleMissed ? 'rule_missed' : article.transcriptMissing ? 'no_transcript' : null;
+  return { kind: 'imported', result: notice ? { ...result, web_link_fallback: { reason: notice, url } } : result };
 }
 
 /**

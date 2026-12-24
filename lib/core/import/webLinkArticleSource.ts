@@ -1,4 +1,5 @@
 import { ar5ivHtmlUrl, arxivHtmlUrl, parseArxivLink, type ArxivPaper } from './arxivLink.js';
+import { parseYoutubeVideoId } from './youtubeLink.js';
 
 /** What one page read gave; every outcome short of an article carries why, for a link that is not a paper. */
 export type WebLinkPageRead<A, O> =
@@ -23,12 +24,15 @@ export type WebLinkPageReader<A, O> = (pageUrl: string, paperOnly: boolean) => P
  * Where a linked page's article comes from, shared by desktop and phone. An arXiv link reads arXiv's own web version;
  * when that is missing, ar5iv's conversion of the latest version, but never for a link naming one version, since
  * ar5iv keeps a single version per paper. A paper with neither, or a web version past the size limit, comes in as
- * its PDF. A refused or unreachable arXiv answers why instead.
+ * its PDF. A refused or unreachable arXiv answers why instead. A YouTube video is read by `readVideo`, whose article
+ * is its transcript.
  */
-export async function readWebLinkArticle<A, O>(url: string, read: WebLinkPageReader<A, O>): Promise<WebLinkArticleSource<A, O>> {
+export async function readWebLinkArticle<A, O>(url: string, read: WebLinkPageReader<A, O>,
+  readVideo: (videoId: string) => Promise<WebLinkPageRead<A, O>>): Promise<WebLinkArticleSource<A, O>> {
+  const videoId = parseYoutubeVideoId(url);
   const paper = parseArxivLink(url);
   if (!paper) {
-    const page = await read(url, false);
+    const page = await (videoId ? readVideo(videoId) : read(url, false));
     return page.kind === 'article' ? page : { kind: 'failed', outcome: page.outcome };
   }
   const official = await read(arxivHtmlUrl(paper), true);

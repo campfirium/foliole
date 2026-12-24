@@ -6,17 +6,21 @@ import type { DbPort } from '../sync/dbPort.js';
 import { applyLocalNodeVersionsWithDbPort } from '../sync/localNodeVersionApply.js';
 
 import { arxivAbsUrl, parseArxivLink } from './arxivLink.js';
+import { parseYoutubeVideoId, youtubeWatchUrl } from './youtubeLink.js';
 
 /** Query parameters that only say where a click came from. */
 const TRACKING_PARAMS = /^(?:utm_\w+|spm|fbclid|gclid|dclid|msclkid|mc_cid|mc_eid|igshid|yclid|_hsenc|_hsmi|share_source|share_medium)$/i;
 
 /**
  * The address a web link import records as its source: no fragment or tracking parameters, and an arXiv
- * paper by its abstract page whichever of its abstract, PDF or web addresses was given.
+ * paper by its abstract page whichever of its abstract, PDF or web addresses was given. A YouTube video is
+ * recorded by its own page, without the playlist or moment it was opened at.
  */
 export function canonicalWebLinkSource(url: string) {
   const paper = parseArxivLink(url);
   if (paper) return arxivAbsUrl(paper);
+  const videoId = parseYoutubeVideoId(url);
+  if (videoId) return youtubeWatchUrl(videoId);
   let parsed: URL;
   try {
     parsed = new URL(url);

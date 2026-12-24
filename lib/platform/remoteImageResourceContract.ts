@@ -28,7 +28,8 @@ export interface RemoteWebPageResponse {
 }
 
 export interface RemoteWebPagePlugin {
-  readRemoteWebPage(args: { url: string }): Promise<RemoteWebPageResponse>;
+  /** Reads with GET, or sends `postJson` as a JSON body with POST. */
+  readRemoteWebPage(args: { postJson?: string; url: string }): Promise<RemoteWebPageResponse>;
   /** Stops past REMOTE_FILE_DOWNLOAD_PROMPT_BYTES unless `unlimited`, which the user's yes to a large file sets. */
   downloadRemoteFile(args: { url: string; unlimited?: boolean }): Promise<RemoteFileDownload>;
   removeDownloadedFile(args: { path: string }): Promise<void>;

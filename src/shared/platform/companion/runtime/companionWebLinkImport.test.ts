@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { youtubePanelAnswer, youtubePlayerAnswer } from '../../../../../lib/core/import/youtubeTranscriptFixture';
 import type { RemoteWebPageResponse } from '../../../../../lib/platform/remoteImageResourceContract';
 
 import { downloadCompanionArxivPdf, importCompanionWebLink, type CompanionWebLinkDeps } from './companionWebLinkImport';
@@ -212,4 +213,21 @@ it('keeps the link as a note when the page text cannot be read', async () => {
   await expect(importCompanionWebLink('https://old.example/unknown.html', undefined, deps(readPage)))
     .resolves.toEqual({ kind: 'fallback', reason: 'no_article' });
   expect(persist).not.toHaveBeenCalled();
+});
+
+it('keeps a shared video as its transcript, and says when it has none', async () => {
+  const json = (value: object) => encode(JSON.stringify(value));
+  let captions: object | null = { captionTracks: [{ kind: 'asr', languageCode: 'zh' }] };
+  const readPage = vi.fn(async ({ url }: { postJson?: string; url: string }) => json(url.includes('/player?')
+    ? youtubePlayerAnswer(captions) : youtubePanelAnswer([{ lines: [[65, '今天讲这个']] }])));
+  await expect(importCompanionWebLink('https://youtu.be/aircAruvnKk?si=x', undefined, deps(readPage)))
+    .resolves.toEqual({ kind: 'imported', nodeId: 'node-page' });
+  const [prepared] = persist.mock.calls[0]!;
+  expect(prepared.sourceLocator).toBe('https://www.youtube.com/watch?v=aircAruvnKk');
+  expect(prepared.content).toContain('[1:05](https://www.youtube.com/watch?v=aircAruvnKk&t=65s) 今天讲这个');
+  expect(JSON.parse(readPage.mock.calls[1]![0].postJson!)).toMatchObject({ context: { client: { hl: 'zh' } } });
+
+  captions = null;
+  await expect(importCompanionWebLink('https://youtu.be/jfKfPfyJRdk', undefined, deps(readPage)))
+    .resolves.toEqual({ kind: 'imported', nodeId: 'node-page', notice: 'no_transcript' });
 });

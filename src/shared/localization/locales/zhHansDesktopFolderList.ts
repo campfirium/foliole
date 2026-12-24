@@ -214,6 +214,7 @@ export const ZH_HANS_DESKTOP_FOLDER_LIST_TRANSLATIONS: Partial<Record<Translatio
   'desktop.workspaceActivity.import.webLink.largePdf.download': '下载并导入',
   'desktop.workspaceActivity.import.webLink.largePdf.downloading': '正在下载 PDF…',
   'desktop.workspaceActivity.import.webLink.largePdf.unfinished': 'PDF 没有下载完成。链接仍在资料库里，可稍后再试。',
+  'desktop.workspaceActivity.import.webLink.no_transcript': '没有取到这个视频的字幕，已保存链接和简介。',
   'desktop.workspaceActivity.import.webLink.not_web_page': '此链接不是网页，只保存了链接。可下载文件后导入。',
   'desktop.workspaceActivity.import.file.loading': '正在导入文件...',
   'desktop.workspaceActivity.import.file.imported': '文件已导入',

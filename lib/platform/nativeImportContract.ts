@@ -116,11 +116,12 @@ export interface NativeSkippedImportImages {
 /**
  * What a single copied or shared link fell back to: a plain link note instead of an imported article; for
  * `paper_pdf`, the PDF of an arXiv paper that has no web version; for `rule_missed`, the article the automatic
- * detection found because the site's custom rule found nothing; for `existing` and `restored`, the Topic
+ * detection found because the site's custom rule found nothing; for `no_transcript`, a YouTube video kept without its
+ * transcript; for `existing` and `restored`, the Topic
  * that already held the page, opened instead of importing it again.
  */
 export interface NativeWebLinkFallback {
-  reason: 'blocked' | 'existing' | 'no_article' | 'not_web_page' | 'paper_pdf' | 'restored' | 'rule_missed' |
+  reason: 'blocked' | 'existing' | 'no_article' | 'no_transcript' | 'not_web_page' | 'paper_pdf' | 'restored' | 'rule_missed' |
     'too_large' | 'unreachable';
   status?: number;
   /** For `too_large`: the PDF's size when the server gave it, else null. */

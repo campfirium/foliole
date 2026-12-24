@@ -1,5 +1,7 @@
+import { decodeXmlEntities } from '../../lib/core/feed/feedXml.js';
 import { parseArxivLink } from '../../lib/core/import/arxivLink.js';
 import type { PageSelection } from '../../lib/core/import/pageSelectionLocator.js';
+import { parseYoutubeVideoId } from '../../lib/core/import/youtubeLink.js';
 import type { NativeNodeMutationPatchResult, NativeWebLinkFallback } from '../../lib/platform/nativeContract.js';
 import { runWebLinkImport, type WebLinkImportDeps } from '../import/webLinkImport.js';
 import { peekWebLinkLibraryTopic } from '../import/webLinkLibrary.js';
@@ -41,12 +43,18 @@ export function toWebPage({ html, url }: Pick<ClippedPage, 'html' | 'url'>): Web
  * Imports the page the user has open the way its link would be, reading the sent HTML in place of a download.
  * A page the library or its trash already holds is only reported, unless the user asked for a copy.
  * Selected text becomes a highlight of the article, whether the article is new or already there.
- * An arXiv paper still comes from its web version, whichever of its pages is open.
+ * An arXiv paper still comes from its web version, whichever of its pages is open, and a YouTube video from its transcript.
  */
 export async function importClippedPage(page: ClippedPage, deps: ClipperImportDeps): Promise<ClipOutcome> {
   const outcome = await importArticle(page, deps);
   if (!page.selection || !outcome.node_id || outcome.status === 'in_trash') return outcome;
   return { ...outcome, highlight: await addClippedHighlight(outcome.node_id, page.selection) };
+}
+
+/** The title of an open video, without the unread count and site name YouTube adds around it. */
+function readVideoTitle(html: string) {
+  const title = /<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1] ?? '';
+  return decodeXmlEntities(title).replace(/^\(\d+\+?\)\s*/, '').replace(/\s*-\s*YouTube$/, '').trim();
 }
 
 async function importArticle(page: ClippedPage, deps: ClipperImportDeps): Promise<ClipOutcome> {
@@ -56,7 +64,8 @@ async function importArticle(page: ClippedPage, deps: ClipperImportDeps): Promis
   const outcome = await runWebLinkImport(page.url, undefined, {
     findExisting: async () => null,
     ...(localizeImages ? { localizeImages } : {}),
-    ...(parseArxivLink(page.url) ? {} : { fetchPage: async () => toWebPage(page) })
+    ...(parseArxivLink(page.url) ? {} : { fetchPage: async () => toWebPage(page) }),
+    ...(parseYoutubeVideoId(page.url) ? { knownTitle: readVideoTitle(page.html) } : {})
   });
   if (outcome.kind === 'fallback') return { node_id: null, status: outcome.fallback.reason };
   const { import_id: importId, node_id: nodeId, node_mutation_patch: patch, web_link_fallback: notice } = outcome.result;

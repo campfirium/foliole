@@ -15,6 +15,7 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 
+import { youtubePanelAnswer, youtubePlayerAnswer } from '../../lib/core/import/youtubeTranscriptFixture.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { readClippedWebPage, releaseClippedWebPages } from '../import/clippedWebPages.js';
@@ -157,4 +158,23 @@ it('answers why a bot check or a page without an article is not saved', async ()
 
   expect([blocked.body.status, empty.body.status, local.status]).toEqual(['blocked', 'no_article', 400]);
   expect(savedArticles()).toEqual([]);
+});
+
+it('saves an open video as its transcript, or says that it has none', async () => {
+  const captions = { captionTracks: [{ kind: 'asr', languageCode: 'en' }] };
+  const answers = vi.fn<typeof fetch>(async (url) => Response.json(String(url).includes('/player?')
+    ? youtubePlayerAnswer(captions) : youtubePanelAnswer([{ lines: [[65, 'What is said in it.']], title: 'Chapter 1: Start' }])));
+  vi.stubGlobal('fetch', answers);
+  const watched = 'https://www.youtube.com/watch?v=aircAruvnKk&t=90s';
+  expect((await send({ html: PAGE, url: watched })).body.status).toBe('saved');
+  const [video] = savedArticles();
+  expect(video!.source_locator).toBe('https://www.youtube.com/watch?v=aircAruvnKk');
+  expect(video!.content).toContain('## Start');
+  expect(video!.content).toContain('[1:05](https://www.youtube.com/watch?v=aircAruvnKk&t=65s) What is said in it.');
+  expect((await send({ html: PAGE, url: 'https://youtu.be/aircAruvnKk' })).body.status).toBe('existing');
+
+  answers.mockRejectedValue(new Error('offline'));
+  const unread = await send({ html: '<html><head><title>(3) Tom &amp; Ann - YouTube</title></head></html>', url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk' });
+  expect(unread.body.status).toBe('no_transcript');
+  expect(savedArticles().map(({ content }) => content).join('\n')).toContain('# Tom & Ann');
 });

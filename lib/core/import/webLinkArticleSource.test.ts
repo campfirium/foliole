@@ -1,10 +1,13 @@
 import { expect, it, vi } from 'vitest';
 
-import { readWebLinkArticle, type WebLinkPageRead } from './webLinkArticleSource.js';
+import { readWebLinkArticle as readSource, type WebLinkPageRead } from './webLinkArticleSource.js';
 
 type Read = WebLinkPageRead<string, string>;
 const article = (text: string): Read => ({ kind: 'article', article: text });
 const missing: Read = { kind: 'missing', outcome: 'no_article' };
+
+const noVideo = vi.fn();
+const readWebLinkArticle = (url: string, read: Parameters<typeof readSource<string, string>>[1]) => readSource(url, read, noVideo);
 
 function reader(pages: Record<string, Read>) {
   return vi.fn<(url: string, paperOnly: boolean) => Promise<Read>>(async (url) => pages[url] ?? missing);
@@ -49,4 +52,12 @@ it('reads an ar5iv link as its arXiv paper, and any other page as itself', async
   const page = reader({ 'https://blog.example/post': { kind: 'too-large', outcome: 'no_article' } });
   await expect(readWebLinkArticle('https://blog.example/post', page)).resolves.toEqual({ kind: 'failed', outcome: 'no_article' });
   expect(page).toHaveBeenCalledWith('https://blog.example/post', false);
+});
+
+it('reads a YouTube video by its ID, not as a page', async () => {
+  const read = reader({});
+  const readVideo = vi.fn(async () => article('transcript'));
+  await expect(readSource('https://youtu.be/aircAruvnKk?t=3', read, readVideo)).resolves.toEqual(article('transcript'));
+  expect(readVideo).toHaveBeenCalledWith('aircAruvnKk');
+  expect(read).not.toHaveBeenCalled();
 });

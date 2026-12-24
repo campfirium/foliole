@@ -19,6 +19,7 @@ const NOTICES = {
   in_trash: { action: SAVE_COPY, tone: 'warning' },
   interrupted: { tone: 'warning' },
   no_article: { action: REPAIR, tone: 'warning' },
+  no_transcript: { tone: 'warning' },
   not_found: { action: GET_FOLIOLE, tone: 'warning' },
   page_too_large: { tone: 'warning' },
   pending: { tone: 'warning' },
@@ -31,7 +32,7 @@ const NOTICES = {
 
 /** Selected text matters more than an article that was already there. */
 function noticeName({ highlight, status }) {
-  if (!highlight || status === 'rule_missed') return status;
+  if (!highlight || status === 'rule_missed' || status === 'no_transcript') return status;
   return highlight === 'added' && status === 'saved' ? 'saved_highlight' : `highlight_${highlight}`;
 }
 

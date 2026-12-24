@@ -64,7 +64,11 @@ export function readSavedWebPageRules() {
 }
 
 /** The article with the address its page finally answered from, after redirects. */
-export type WebPageArticle = Extract<WebPageArticleResult, { kind: 'article' }> & { finalUrl: string };
+export type WebPageArticle = Extract<WebPageArticleResult, { kind: 'article' }> & {
+  finalUrl: string;
+  /** A YouTube video that came without its transcript. */
+  transcriptMissing?: true;
+};
 
 /** Reads one page's article. An import and an agent's inspection both go through here, so they give the same result. */
 export async function readWebPageArticle(

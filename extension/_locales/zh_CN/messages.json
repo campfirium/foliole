@@ -50,6 +50,9 @@
   "no_article": {
     "message": "没有在此网页上找到正文，没有保存。"
   },
+  "no_transcript": {
+    "message": "已存进 Foliole，但没有取到字幕。"
+  },
   "page_too_large": {
     "message": "此网页太大，无法保存。"
   },

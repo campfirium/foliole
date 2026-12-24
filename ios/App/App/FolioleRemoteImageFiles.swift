@@ -18,7 +18,7 @@ extension FolioleCompanionSyncPlugin {
 
     @objc func readRemoteWebPage(_ call: CAPPluginCall) {
         Task {
-            do { call.resolve(try await FolioleRemoteImageFiles.readPage(call.getString("url") ?? "")) }
+            do { call.resolve(try await FolioleRemoteImageFiles.readPage(call.getString("url") ?? "", postJson: call.getString("postJson"))) }
             catch { call.reject("Page download failed: \(error.localizedDescription)") }
         }
     }
@@ -66,9 +66,9 @@ enum FolioleRemoteImageFiles {
         return result
     }
 
-    /** One public page, without following redirects; a body over 5 MB answers tooLarge instead of its bytes. */
-    static func readPage(_ value: String) async throws -> JSObject {
-        try await fetch(value, limit: pageMaxBytes, request: 15, resource: 60, contentType: true) ?? ["status": 200, "tooLarge": true]
+    /** One public page, or the answer to `postJson`, without following redirects; a body over 20 MB answers tooLarge instead of its bytes. */
+    static func readPage(_ value: String, postJson: String? = nil) async throws -> JSObject {
+        try await fetch(value, limit: pageMaxBytes, request: 15, resource: 60, contentType: true, postJson: postJson) ?? ["status": 200, "tooLarge": true]
     }
 
     /** Past this the app asks before downloading; `unlimited` is that yes. */
@@ -155,7 +155,7 @@ enum FolioleRemoteImageFiles {
     }
 
     private static func fetch(_ value: String, limit: Int, request: TimeInterval, resource: TimeInterval,
-                              contentType: Bool = false, referer: String? = nil) async throws -> JSObject? {
+                              contentType: Bool = false, referer: String? = nil, postJson: String? = nil) async throws -> JSObject? {
         guard let url = URL(string: value), ["http", "https"].contains(url.scheme ?? ""),
               url.user == nil, url.password == nil else { throw invalid("Invalid URL") }
         let configuration = URLSessionConfiguration.ephemeral
@@ -169,6 +169,11 @@ enum FolioleRemoteImageFiles {
             guard let page = URL(string: referer), ["http", "https"].contains(page.scheme ?? ""),
                   page.user == nil, page.password == nil else { throw invalid("Invalid referer") }
             urlRequest.setValue(referer, forHTTPHeaderField: "Referer")
+        }
+        if let postJson {
+            urlRequest.httpMethod = "POST"
+            urlRequest.httpBody = Data(postJson.utf8)
+            urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         let (stream, response) = try await session.bytes(for: urlRequest)
         guard let http = response as? HTTPURLResponse else { throw invalid("Invalid response") }
