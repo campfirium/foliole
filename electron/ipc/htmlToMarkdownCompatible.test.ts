@@ -125,12 +125,12 @@ describe('convertHtmlToMarkdownCompatible URL hygiene', () => {
 });
 
 describe('convertHtmlToMarkdownCompatible footnotes', () => {
-  it('keeps pure superscript footnote markers visible instead of flattening them into body text', () => {
+  it('keeps an unmarked superscript number raised instead of flattening it into body text', () => {
     const result = convertHtmlToMarkdownCompatible(`
       <p>Weight<sup class="calibre8">1</sup> matters.</p>
     `);
 
-    expect(result.content).toContain('Weight^[1] matters.');
+    expect(result.content).toContain('Weight¹ matters.');
     expect(result.warnings).toEqual([]);
   });
 

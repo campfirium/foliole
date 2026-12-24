@@ -5,10 +5,10 @@ import {
   collectHtmlFootnoteDefinitions,
   renderFootnoteDefinitionBlock,
   renderInlineFootnoteReference,
-  renderInlineSuperscriptFootnote,
   type HtmlFootnoteDefinitions
 } from './htmlToMarkdownCompatibleFootnotes.js';
 import { isMathElement, renderMathElement } from './htmlToMarkdownCompatibleMath.js';
+import { renderSuperscriptNumber } from './htmlToMarkdownCompatibleSuperscripts.js';
 import { renderTable } from './htmlToMarkdownCompatibleTables.js';
 import {
   buildEmbedPlaceholder,
@@ -130,7 +130,7 @@ function renderBlockNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, f
   if (node.tagName === 'blockquote') return [prefixLines(joinBlocks(node.childNodes, warnings, footnoteDefinitions), '> ')];
   if (node.tagName === 'table') return renderEquationLayoutTable(node, activeMathConverter) ?? [renderTable(node, warnings, footnoteDefinitions, renderInlineNodes)];
   if (node.tagName === 'ul' || node.tagName === 'ol') return renderList(node, warnings, footnoteDefinitions);
-  const footnoteDefinition = renderFootnoteDefinitionBlock(node);
+  const footnoteDefinition = renderFootnoteDefinitionBlock(node, footnoteDefinitions.linkedIds);
   if (footnoteDefinition) return [footnoteDefinition.markdown, ...renderBlockNodes(footnoteDefinition.media, warnings, footnoteDefinitions)];
   if (/^h[1-6]$/.test(node.tagName)) {
     const level = Number.parseInt(node.tagName.slice(1), 10);
@@ -199,8 +199,8 @@ function renderInlineNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, 
     if (/^\^\[[^\]\n]+\](?:\{.*\})?$/.test(inline)) {
       return inline;
     }
-    const superscriptFootnote = renderInlineSuperscriptFootnote(node);
-    if (superscriptFootnote) return superscriptFootnote;
+    const superscriptNumber = renderSuperscriptNumber(node);
+    if (superscriptNumber) return superscriptNumber;
     if (inline) {
       return inline;
     }
@@ -214,8 +214,6 @@ function renderInlineNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, 
     if (isHeadingPermalink(node, label, href)) return '';
     return `[${label || href}](${href})`;
   }
-  const superscriptFootnote = renderInlineSuperscriptFootnote(node);
-  if (superscriptFootnote) return superscriptFootnote;
   return applyInlineFormatting(node, inline);
 }
 

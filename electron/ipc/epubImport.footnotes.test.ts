@@ -105,7 +105,7 @@ it('keeps the paragraphs and image of a section that opens with its number', asy
     },
     {
       content:
-        '<?xml version="1.0" encoding="utf-8" standalone="no"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter</title></head><body><div><p class="section-num">2</p><p><br /></p><p>First paragraph.</p><p>Second paragraph.</p><div class="illus"><img alt="" src="../Images/sample.jpg" /></div><p>Third paragraph.</p></div></body></html>',
+        '<?xml version="1.0" encoding="utf-8" standalone="no"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter</title></head><body><div><p class="section-num">2</p><p><br /></p><p>First paragraph.</p><p>Second paragraph.</p><div class="illus"><img alt="" src="../Images/sample.jpg" /></div><p>Third paragraph, 20 m<sup>2</sup> and 10<sup>-3</sup>.</p></div></body></html>',
       name: 'OPS/Text/chapter.xhtml'
     },
     { content: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), name: 'OPS/Images/sample.jpg' }
@@ -115,6 +115,6 @@ it('keeps the paragraphs and image of a section that opens with its number', asy
   const [chapter] = readImportedChildren(imported.nodeId as string);
 
   expect(chapter?.content).toMatch(
-    /2\n\nFirst paragraph\.\n\nSecond paragraph\.\n\n!\[\]\(asset:\/\/[^)]+\)\n\nThird paragraph\.$/
+    /2\n\nFirst paragraph\.\n\nSecond paragraph\.\n\n!\[\]\(asset:\/\/[^)]+\)\n\nThird paragraph, 20 m² and 10⁻³\.$/
   );
 });

@@ -56,3 +56,37 @@ describe('footnote definitions', () => {
     `)).toBe('One^[1]{See}.\n\n^[1] See\n\n![Map](map.jpg)');
   });
 });
+
+describe('superscript numbers', () => {
+  it.each([
+    ['10<sup>6</sup>', '10⁶'],
+    ['20 m<sup class="calibre8">2</sup>', '20 m²'],
+    ['10<sup>-3</sup>', '10⁻³'],
+    ['10<sup>\u2212<i>12</i></sup>', '10⁻¹²'],
+    ['Ca<sup>2+</sup>', 'Ca²⁺'],
+    ['<sup>14</sup>C dating', '¹⁴C dating']
+  ])('keeps %s as a small number', (html, expected) => {
+    expect(convert(`<p>${html}</p>`)).toBe(expected);
+  });
+
+  it('keeps a power inside a note paragraph as a small number', () => {
+    expect(convert('<p class="note">A room of 20 m<sup>2</sup>.</p>')).toBe('A room of 20 m².');
+  });
+
+  it.each([
+    '<sup><a href="other.xhtml#c5">1</a></sup>',
+    '<sup class="noteref">1</sup>',
+    '<sup epub:type="noteref">1</sup>',
+    '<span class="footnote"><sup>1</sup></span>',
+    '<sup>[1]</sup>'
+  ])('keeps %s as a footnote marker', (html) => {
+    expect(convert(`<p>Weight${html} matters.</p>`)).toBe('Weight^[1] matters.');
+  });
+
+  it('pairs a linked footnote with a note whose own number is a plain superscript', () => {
+    expect(convert(`
+      <p>Weight<a href="#n1"><sup>1</sup></a> of 20 m<sup>2</sup>.</p>
+      <p id="n1"><sup>1</sup> About 10<sup>6</sup> grams.</p>
+    `)).toBe('Weight^[1]{About 10⁶ grams.} of 20 m².\n\n^[1] About 10⁶ grams.');
+  });
+});

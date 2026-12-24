@@ -1,5 +1,13 @@
 import type { DefaultTreeAdapterTypes } from 'parse5';
 
+import {
+  getNodeText,
+  hasFootnoteLikeSignals,
+  isFootnoteSuperscript,
+  normalizeFootnoteLabel,
+  normalizeWhitespace,
+  walkNodes
+} from './htmlToMarkdownCompatibleSuperscripts.js';
 import { findContentBlocks, findMediaElements, getAttribute } from './htmlToMarkdownCompatibleUtils.js';
 
 type HtmlNode = DefaultTreeAdapterTypes.Node;
@@ -9,6 +17,8 @@ export interface HtmlFootnoteDefinitions {
   byAnchorId: Map<string, string>;
   byBacklinkId: Map<string, string>;
   byLabel: Map<string, string>;
+  /** Every place in the document that a link points to. */
+  linkedIds: ReadonlySet<string>;
 }
 
 interface RenderedHtmlFootnoteDefinition {
@@ -22,7 +32,6 @@ interface RenderedHtmlFootnoteDefinition {
 }
 
 const FOOTNOTE_DEFINITION_PATTERN = /^\s*(?:\[(?<bracketLabel>[^\]\n]+)\]|(?<plainLabel>\d+))\s*(?<note>.+)$/s;
-const FOOTNOTE_ATTRIBUTE_PATTERN = /(?:^|[^a-z])(annot|annotation|note|noteref|footnote|footnoteref|fn|fnref)(?:[^a-z]|$)/i;
 const FOOTNOTE_FRAGMENT_PATTERN = /^(annot|annotation|note|noteref|footnote|footnoteref|fn|fnref)\d*$/i;
 const FOOTNOTE_REFERENCE_FRAGMENT_PATTERN = /^ref\d+$/i;
 const FOOTNOTE_MARKER_TAGS = new Set(['a', 'span', 'sup']);
@@ -31,13 +40,14 @@ export function collectHtmlFootnoteDefinitions(nodes: HtmlNode[]) {
   const definitions: HtmlFootnoteDefinitions = {
     byAnchorId: new Map(),
     byBacklinkId: new Map(),
-    byLabel: new Map()
+    byLabel: new Map(),
+    linkedIds: new Set(nodes.flatMap((node) => ('tagName' in node ? collectHrefFragments(node) : [])))
   };
   walkNodes(nodes, (node) => {
     if (!('tagName' in node) || !('childNodes' in node)) {
       return;
     }
-    const rendered = renderFootnoteDefinitionBlock(node);
+    const rendered = renderFootnoteDefinitionBlock(node, definitions.linkedIds);
     if (!rendered) {
       return;
     }
@@ -58,7 +68,7 @@ export function collectHtmlFootnoteDefinitions(nodes: HtmlNode[]) {
   return definitions;
 }
 
-export function renderFootnoteDefinitionBlock(node: HtmlNode): RenderedHtmlFootnoteDefinition | null {
+export function renderFootnoteDefinitionBlock(node: HtmlNode, linkedIds: ReadonlySet<string>): RenderedHtmlFootnoteDefinition | null {
   if (!('tagName' in node) || !('childNodes' in node)) {
     return null;
   }
@@ -72,7 +82,7 @@ export function renderFootnoteDefinitionBlock(node: HtmlNode): RenderedHtmlFootn
   }
   const label = normalizeFootnoteLabel(match.groups.bracketLabel ?? match.groups.plainLabel ?? '');
   const note = normalizeFootnoteNote(match.groups.note ?? '');
-  if (!label || !note || note === label || !isFootnoteDefinitionCandidate(node, Boolean(match.groups.bracketLabel))) {
+  if (!label || !note || note === label || !isFootnoteDefinitionCandidate(node, Boolean(match.groups.bracketLabel), linkedIds)) {
     return null;
   }
   return {
@@ -102,69 +112,29 @@ export function renderInlineFootnoteReference(node: HtmlElement, definitions: Ht
   return note ? `^[${label}]{${escapeFootnoteText(note)}}` : `^[${label}]`;
 }
 
-export function renderInlineSuperscriptFootnote(node: HtmlElement) {
-  if (node.tagName !== 'sup') {
-    return null;
-  }
-  const label = normalizeFootnoteLabel(getNodeText(node));
-  return label ? `^[${label}]` : null;
-}
-
-function walkNodes(nodes: HtmlNode[], visit: (node: HtmlNode) => void) {
-  for (const node of nodes) {
-    visit(node);
-    if ('childNodes' in node) {
-      walkNodes(node.childNodes, visit);
-    }
-  }
-}
-
-function getNodeText(node: HtmlNode): string {
-  if (node.nodeName === '#text') {
-    return 'value' in node ? normalizeWhitespace(node.value) : '';
-  }
-  if (!('childNodes' in node)) {
-    return '';
-  }
-  return normalizeWhitespace(node.childNodes.map((child) => getNodeText(child)).join(' '));
-}
-
-function normalizeWhitespace(text: string) {
-  return text.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-function normalizeFootnoteLabel(text: string) {
-  const trimmed = text.trim();
-  if (!trimmed) {
-    return null;
-  }
-  const bracketMatch = trimmed.match(/^\[(.+)\]$/);
-  const candidate = (bracketMatch?.[1] ?? trimmed).trim();
-  if (!/^\d+$/.test(candidate)) {
-    return null;
-  }
-  return candidate;
-}
-
 function normalizeFootnoteNote(text: string) {
   return normalizeWhitespace(text);
 }
 
-function isFootnoteDefinitionCandidate(node: HtmlElement, hasBracketLabel: boolean) {
-  if (!holdsSingleNote(node)) {
+function isFootnoteDefinitionCandidate(node: HtmlElement, hasBracketLabel: boolean, linkedIds: ReadonlySet<string>) {
+  if (!holdsSingleNote(node, linkedIds)) {
     return false;
   }
   if (hasBracketLabel || hasFootnoteLikeSignals(node)) {
     return true;
   }
-  return Boolean(findLeadingMarkerElement(node)) || collectHrefFragments(node).some((fragment) => isFootnoteFragment(fragment));
+  const marker = findLeadingMarkerElement(node);
+  // A bare superscript can open body text, as in an isotope, so it marks a note only when a link leads here.
+  const marksNote = marker !== null
+    && (marker.tagName !== 'sup' || isFootnoteSuperscript(marker) || collectNodeIds(node).some((id) => linkedIds.has(id)));
+  return marksNote || collectHrefFragments(node).some((fragment) => isFootnoteFragment(fragment));
 }
 
 /** Several paragraphs are body text or a list of notes, unless their container is marked as one note. */
-function holdsSingleNote(node: HtmlElement) {
+function holdsSingleNote(node: HtmlElement, linkedIds: ReadonlySet<string>) {
   const blocks = findContentBlocks(node);
   return blocks.length <= 1
-    || (hasFootnoteLikeSignals(node) && blocks.filter((block) => renderFootnoteDefinitionBlock(block)).length <= 1);
+    || (hasFootnoteLikeSignals(node) && blocks.filter((block) => renderFootnoteDefinitionBlock(block, linkedIds)).length <= 1);
 }
 
 function lookupFootnoteNoteByBacklink(node: HtmlElement, definitions: HtmlFootnoteDefinitions) {
@@ -174,11 +144,6 @@ function lookupFootnoteNoteByBacklink(node: HtmlElement, definitions: HtmlFootno
 
 function isFootnoteReferenceCandidate(node: HtmlElement, hrefFragment: string) {
   return hasFootnoteLikeSignals(node) || isFootnoteFragment(hrefFragment);
-}
-
-function hasFootnoteLikeSignals(node: HtmlElement) {
-  const attributeValues = node.attrs.flatMap((attribute) => [attribute.name, attribute.value]);
-  return attributeValues.some((value) => FOOTNOTE_ATTRIBUTE_PATTERN.test(value));
 }
 
 function findLeadingMarkerElement(node: HtmlElement) {
