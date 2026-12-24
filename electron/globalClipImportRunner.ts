@@ -51,7 +51,8 @@ export async function importWithGlobalClipToast(args: {
       args.log('global_clip_import_empty');
       return await reportGlobalClipIssue({ ...args, status: 'empty' });
     }
-    args.toast.update('success', result.node_id, result.source_name);
+    const webLinkReason = result.web_link_fallback?.reason;
+    args.toast.update('success', result.node_id, result.source_name, ...(webLinkReason ? [webLinkReason] : []));
     return result;
   } finally {
     if (args.clipboardRestore) {

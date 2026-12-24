@@ -35,6 +35,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.unstubAllGlobals();
   closeDatabaseConnection();
   await fs.rm(appDataDir, { recursive: true, force: true });
 });
@@ -101,4 +102,15 @@ it('supports capture inside an existing database owner', async () => {
   const result = await runWithDatabaseConnectionOwner(() => runTextCaptureToInbox('Nested thought'));
   expect(loadNodeBodyResolution(openDatabaseConnection().driver, result!.node_id!)?.content)
     .toContain('Nested thought');
+});
+
+it('keeps a typed link and tells the capture notice why its page was not imported', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('denied', { status: 403 })));
+  const capture = captureText('https://blog.example/posts/reading');
+  const result = await capture.result;
+
+  expect(loadNodeBodyResolution(openDatabaseConnection().driver, result!.node_id!)?.content)
+    .toContain('https://blog.example/posts/reading');
+  expect(capture.toast.update).toHaveBeenCalledWith('success', result!.node_id, result!.source_name, 'blocked');
+  expect(capture.presentIssue).not.toHaveBeenCalled();
 });

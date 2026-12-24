@@ -2,7 +2,8 @@
 
 import { beforeEach, expect, it, vi } from 'vitest';
 
-const { notifyManagedInboxUpdated, runPreparedImport } = vi.hoisted(() => ({
+const { notifyManagedInboxUpdated, runPreparedImport, runWebLinkImport } = vi.hoisted(() => ({
+  runWebLinkImport: vi.fn(),
   notifyManagedInboxUpdated: vi.fn(),
   runPreparedImport: vi.fn(() => ({
     contentFingerprint: 'content-fp',
@@ -23,6 +24,7 @@ const { notifyManagedInboxUpdated, runPreparedImport } = vi.hoisted(() => ({
 
 vi.mock('../database/importPipeline.js', () => ({ runPreparedImport }));
 vi.mock('../import/managedInboxEvents.js', () => ({ notifyManagedInboxUpdated }));
+vi.mock('../import/webLinkImport.js', () => ({ runWebLinkImport }));
 
 import { runTextCaptureToInbox } from './importTextCapture.js';
 
@@ -54,4 +56,20 @@ it('ignores empty typed capture text', async () => {
   await expect(runTextCaptureToInbox('   ')).resolves.toBeNull();
   expect(runPreparedImport).not.toHaveBeenCalled();
   expect(notifyManagedInboxUpdated).not.toHaveBeenCalled();
+});
+
+it('imports the page behind a typed link instead of saving the link as text', async () => {
+  runWebLinkImport.mockResolvedValue({ kind: 'imported', result: { import_id: 'import-web', node_id: 'node-web', node_mutation_patch: null } });
+
+  await expect(runTextCaptureToInbox(' https://blog.example/posts/reading ')).resolves.toMatchObject({ node_id: 'node-web' });
+  expect(runWebLinkImport).toHaveBeenCalledWith('https://blog.example/posts/reading', undefined);
+  expect(runPreparedImport).not.toHaveBeenCalled();
+  expect(notifyManagedInboxUpdated.mock.calls[0]?.[0]).toBe('import-web');
+});
+
+it('saves typed text that only mentions a link without fetching', async () => {
+  await runTextCaptureToInbox('Read later: https://blog.example/posts/reading');
+
+  expect(runWebLinkImport).not.toHaveBeenCalled();
+  expect(runPreparedImport).toHaveBeenCalledTimes(1);
 });

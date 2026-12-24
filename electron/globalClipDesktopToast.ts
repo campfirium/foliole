@@ -13,7 +13,8 @@ import {
   resolveToastDisplayMs,
   type GlobalClipDesktopToast,
   type GlobalClipToastLocale,
-  type GlobalClipToastStatus
+  type GlobalClipToastStatus,
+  type GlobalClipWebLinkReason
 } from './globalClipDesktopToastState.js';
 import { installGlobalClipDesktopToastTestHook } from './globalClipDesktopToastTestHook.js';
 import { refreshToastWindowTheme } from './globalClipDesktopToastTheme.js';
@@ -29,7 +30,11 @@ const TOAST_WINDOW_HEIGHT = TOAST_HEIGHT + TOAST_GUTTER * 2;
 const TOAST_WINDOW_WIDTH = TOAST_WIDTH + TOAST_GUTTER * 2;
 const WM_LBUTTONUP = 0x0202;
 
-function closeToastAfterDisplay(toastWindow: BrowserWindow, status: GlobalClipToastStatus) {
+function closeToastAfterDisplay(
+  toastWindow: BrowserWindow,
+  status: GlobalClipToastStatus,
+  webLinkReason: GlobalClipWebLinkReason | null
+) {
   if (status === 'pending') {
     return;
   }
@@ -37,7 +42,7 @@ function closeToastAfterDisplay(toastWindow: BrowserWindow, status: GlobalClipTo
     if (!toastWindow.isDestroyed()) {
       toastWindow.close();
     }
-  }, resolveToastDisplayMs(status));
+  }, resolveToastDisplayMs(status, process.platform, webLinkReason));
 }
 
 function createToastWindow() {
@@ -125,6 +130,7 @@ export function showGlobalClipDesktopToast(status: GlobalClipToastStatus = 'succ
   let currentStatus = status;
   let currentPreviewTitle: string | null = null;
   let navigationTargetNodeId: string | null = null;
+  let currentWebLinkReason: GlobalClipWebLinkReason | null = null;
   let activeLocale: GlobalClipToastLocale = 'en';
   let isLoaded = false;
   let closeScheduled = false;
@@ -136,10 +142,11 @@ export function showGlobalClipDesktopToast(status: GlobalClipToastStatus = 'succ
       return;
     }
     closeScheduled = true;
-    closeToastAfterDisplay(toastWindow, currentStatus);
+    closeToastAfterDisplay(toastWindow, currentStatus, currentWebLinkReason);
   };
-  const update = (nextStatus: GlobalClipToastStatus, targetNodeId?: string | null, previewTitle?: string | null) => {
+  const update: GlobalClipDesktopToast['update'] = (nextStatus, targetNodeId, previewTitle, webLinkReason) => {
     currentStatus = nextStatus;
+    currentWebLinkReason = webLinkReason ?? null;
     navigationTargetNodeId = nextStatus === 'success' && targetNodeId ? targetNodeId : null;
     currentPreviewTitle = nextStatus === 'success' ? previewTitle ?? currentPreviewTitle : null;
     if (isLoaded && !toastWindow.isDestroyed()) {
@@ -149,7 +156,7 @@ export function showGlobalClipDesktopToast(status: GlobalClipToastStatus = 'succ
       }
       toastWindow.webContents.send(GLOBAL_CAPTURE_TOAST_TARGET_CHANNEL, { nodeId: navigationTargetNodeId });
       void toastWindow.webContents.executeJavaScript(
-        buildToastUpdateScript(nextStatus, navigationTargetNodeId, currentPreviewTitle, activeLocale),
+        buildToastUpdateScript(nextStatus, navigationTargetNodeId, currentPreviewTitle, activeLocale, currentWebLinkReason),
         true
       );
     }
@@ -160,7 +167,7 @@ export function showGlobalClipDesktopToast(status: GlobalClipToastStatus = 'succ
       if (!toastWindow.isDestroyed()) {
         activeLocale = theme.strings.locale;
         isLoaded = true;
-        update(currentStatus, navigationTargetNodeId, currentPreviewTitle);
+        update(currentStatus, navigationTargetNodeId, currentPreviewTitle, currentWebLinkReason);
         positionToastForDisplay(toastWindow);
         toastWindow.showInactive();
         globalThis.setTimeout(() => prepareGlobalClipDesktopToastWindow(), 0);

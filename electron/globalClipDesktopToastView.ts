@@ -7,15 +7,23 @@ import {
 import { buildBrandMarkHtml } from './globalClipDesktopToastBrand.js';
 import {
   resolveToastText,
+  resolveWebLinkToastMeta,
   serializeToastState,
   type GlobalClipToastLocale,
-  type GlobalClipToastStatus
+  type GlobalClipToastStatus,
+  type GlobalClipWebLinkReason
 } from './globalClipDesktopToastState.js';
 
-function resolveToastView(status: GlobalClipToastStatus, previewTitle?: string | null, locale?: GlobalClipToastLocale) {
+function resolveToastView(
+  status: GlobalClipToastStatus,
+  previewTitle?: string | null,
+  locale?: GlobalClipToastLocale,
+  webLinkReason?: GlobalClipWebLinkReason | null
+) {
   const text = resolveToastText(status, locale);
   const preview = previewTitle ? truncateCapturePreview(previewTitle) : '';
-  return { meta: text.meta, title: status === 'success' && preview ? preview : text.title };
+  const webLinkMeta = status === 'success' ? resolveWebLinkToastMeta(webLinkReason, locale) : null;
+  return { meta: webLinkMeta ?? text.meta, title: status === 'success' && preview ? preview : text.title };
 }
 
 export function buildToastHtml(theme: GlobalCaptureFloatingTheme, status: GlobalClipToastStatus) {
@@ -49,9 +57,10 @@ export function buildToastUpdateScript(
   status: GlobalClipToastStatus,
   targetNodeId: string | null,
   previewTitle: string | null,
-  locale?: GlobalClipToastLocale
+  locale?: GlobalClipToastLocale,
+  webLinkReason?: GlobalClipWebLinkReason | null
 ) {
-  const text = resolveToastView(status, previewTitle, locale);
+  const text = resolveToastView(status, previewTitle, locale, webLinkReason);
   return `
     (() => {
       const state = ${serializeToastState(status, locale)};
