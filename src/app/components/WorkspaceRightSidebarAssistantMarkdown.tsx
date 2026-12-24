@@ -4,7 +4,10 @@ import {
   Table,
   TaskList
 } from '@lezer/markdown';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
+
+import { parseNodeLink } from '../../../lib/platform/nodeLink';
+import { isFolioleLink, requestNodeLinkOpen } from '../../shared/platform/nodeLinkOpen';
 
 const markdownParser = baseMarkdownParser.configure([Table, TaskList, Strikethrough]);
 type MarkdownNode = ReturnType<typeof markdownParser.parse>['topNode'];
@@ -136,7 +139,7 @@ function renderLink(node: MarkdownNode, source: string, key: string) {
   if (!match) return <span key={key}>{raw}</span>;
   const href = safeHref(match[2] ?? '');
   return href
-    ? <a className="text-accent underline decoration-current/40 underline-offset-2" href={href} key={key} rel="noreferrer" target="_blank">{match[1]}</a>
+    ? <a className="text-accent underline decoration-current/40 underline-offset-2" href={href} key={key} onClick={openNodeLinkInApp} rel="noreferrer" target="_blank">{match[1]}</a>
     : <span key={key}>{match[1]}</span>;
 }
 
@@ -164,5 +167,12 @@ function trimCodeMarks(value: string) {
 }
 
 function safeHref(value: string) {
-  return /^(https?:|mailto:)/iu.test(value) ? value : null;
+  return /^(https?:|mailto:)/iu.test(value) || parseNodeLink(value) ? value : null;
+}
+
+function openNodeLinkInApp(event: MouseEvent<HTMLAnchorElement>) {
+  const href = event.currentTarget.getAttribute('href') ?? '';
+  if (!isFolioleLink(href)) return;
+  event.preventDefault();
+  requestNodeLinkOpen(href);
 }

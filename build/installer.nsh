@@ -134,6 +134,11 @@ FunctionEnd
   WriteRegStr HKCU "Software\Foliole\Capabilities\FileAssociations" ".md" "Foliole.Markdown"
   WriteRegStr HKCU "Software\Foliole\Capabilities\FileAssociations" ".markdown" "Foliole.Markdown"
   WriteRegStr HKCU "Software\RegisteredApplications" "Foliole" "Software\Foliole\Capabilities"
+
+  WriteRegStr HKCU "Software\Classes\foliole" "" "URL:Foliole Link"
+  WriteRegStr HKCU "Software\Classes\foliole" "URL Protocol" ""
+  WriteRegStr HKCU "Software\Classes\foliole\DefaultIcon" "" "$INSTDIR\Foliole.exe,0"
+  WriteRegStr HKCU "Software\Classes\foliole\shell\open\command" "" '"$INSTDIR\Foliole.exe" "%1"'
 !endif
 !macroend
 
@@ -151,6 +156,10 @@ FunctionEnd
   DeleteRegValue HKCU "Software\Classes\.markdown\OpenWithProgids" "Foliole.Markdown"
   DeleteRegKey HKCU "Software\Classes\Foliole.Markdown"
   DeleteRegKey HKCU "Software\Classes\Applications\Foliole.exe"
+  ReadRegStr $0 HKCU "Software\Classes\foliole\shell\open\command" ""
+  StrCmp $0 '"$INSTDIR\Foliole.exe" "%1"' 0 folioleLinkRegistrationKept
+  DeleteRegKey HKCU "Software\Classes\foliole"
+  folioleLinkRegistrationKept:
   DeleteRegValue HKCU "Software\RegisteredApplications" "Foliole"
   DeleteRegKey HKCU "Software\Foliole\Capabilities"
   DeleteRegKey HKCU "Software\Foliole\Cli"

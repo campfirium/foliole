@@ -13,7 +13,7 @@ import { AppProviders } from './AppProviders';
 import { AppOverlayStack, prewarmAppOverlayStack } from './components/AppOverlayStack';
 import { prewarmImportSourceWorkspace } from './components/ImportSourceWorkspace';
 import { PdfExpandedWidthContext } from './components/pdfExpandedWidthContext';
-import { useGlobalCaptureNavigation } from './components/useGlobalCaptureNavigation';
+import { useWorkspaceArrivalNavigation } from './components/useWorkspaceArrivalNavigation';
 import { WorkspaceDemoViewportGate } from './components/WorkspaceDemoViewportGate';
 import { WorkspaceLayoutWithReviewQueueDialog } from './components/WorkspaceLayoutWithReviewQueueDialog';
 import { prewarmWorkspaceRightSidebarPanels } from './components/workspaceRightSidebarPanelLoaders';
@@ -48,11 +48,7 @@ function AppContent({ startupRouteNodeId }: Pick<AppProps, 'startupRouteNodeId'>
   const isAppReady = Boolean(controller.layoutProps.layoutChrome.isWorkspaceHydrated && isReviewSchedulerSettingsReady);
   useAttachmentObservation(isAppReady && !isDemo);
   const [hasReportedAppReady, setHasReportedAppReady] = useState(false);
-  const handleGlobalCaptureNavigation = useCallback((nodeId: string) => {
-    controller.layoutProps.imports.onCloseImportManagement();
-    controller.layoutProps.navigation.onSelectNode(nodeId);
-  }, [controller.layoutProps.imports, controller.layoutProps.navigation]);
-  useGlobalCaptureNavigation(handleGlobalCaptureNavigation);
+  useWorkspaceArrivalNavigation(isAppReady, controller.layoutProps);
 
   useEffect(() => {
     installWorkspaceDebugBridge();

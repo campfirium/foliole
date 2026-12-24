@@ -212,6 +212,21 @@ const sanitizedCompletedReadwiseProgressPayload = {
     expect(handler).toHaveBeenCalledWith({ nodeId: 'node-1' });
   });
 
+  it('tells the host when the workspace starts and stops listening for opened links', () => {
+    const { exposeInMainWorld, ipcOn, ipcSend } = executePreload();
+    const electronApi = exposeInMainWorld.mock.calls[0]?.[1];
+    const handler = vi.fn();
+
+    const unsubscribe = electronApi.onNodeLinkOpened(handler);
+    ipcOn.mock.calls[0]?.[1]({}, { nodeId: 'node-1', ignored: true });
+    expect(ipcSend).toHaveBeenLastCalledWith('foliole:node-link-listening', true);
+    unsubscribe();
+
+    expect(ipcOn).toHaveBeenCalledWith('foliole:node-link-opened', expect.any(Function));
+    expect(handler).toHaveBeenCalledWith({ nodeId: 'node-1' });
+    expect(ipcSend).toHaveBeenLastCalledWith('foliole:node-link-listening', false);
+  });
+
   it('forwards sanitized Readwise Reader import progress events through preload', () => {
     const { exposeInMainWorld, ipcOn } = executePreload();
     const electronApi = exposeInMainWorld.mock.calls[0]?.[1];

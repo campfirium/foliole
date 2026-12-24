@@ -248,6 +248,17 @@ describe('electron-builder release packaging config', () => {
     expect(config.mac.fileAssociations[0].ext).not.toContain('txt');
   });
 
+  it('opens foliole links with the installed app and cleans up only its own registration', async () => {
+    const config = JSON.parse(await readFile(builderConfigPath, 'utf8'));
+    const installer = await readInstallerNsh();
+    const uninstall = installer.slice(installer.indexOf('!macro customUnInstall'));
+
+    expect(config.mac.protocols).toEqual([{ name: 'Foliole Link', role: 'Viewer', schemes: ['foliole'] }]);
+    expect(installer).toContain('WriteRegStr HKCU "Software\\Classes\\foliole" "URL Protocol" ""');
+    expect(installer).toContain('WriteRegStr HKCU "Software\\Classes\\foliole\\shell\\open\\command" "" \'"$INSTDIR\\Foliole.exe" "%1"\'');
+    expect(uninstall).toMatch(/StrCmp \$0 '"\$INSTDIR\\Foliole\.exe" "%1"' 0 folioleLinkRegistrationKept\s+DeleteRegKey HKCU "Software\\Classes\\foliole"/u);
+  });
+
   it('registers Markdown as a per-user open-with capability without taking over defaults', async () => {
     const installer = await readInstallerNsh();
 

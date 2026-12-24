@@ -1,6 +1,7 @@
 import { normalizeOpenExternalUrl } from '../../../lib/platform/externalUrl';
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 
+import { isFolioleLink, requestNodeLinkOpen } from './nodeLinkOpen';
 import { getRuntimeInvoke } from './runtimeInvoke';
 import { logRuntimeWarning } from './runtimeLogging';
 
@@ -20,6 +21,10 @@ function resolveExternalUrl(target: string) {
 export async function openExternalUrl(target: string) {
   const trimmedTarget = target.trim();
   if (!trimmedTarget) return;
+  if (isFolioleLink(trimmedTarget)) {
+    requestNodeLinkOpen(trimmedTarget);
+    return;
+  }
 
   const resolvedUrl = resolveExternalUrl(trimmedTarget);
   const externalUrl = resolvedUrl ? normalizeOpenExternalUrl(resolvedUrl) : null;

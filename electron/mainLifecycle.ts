@@ -50,6 +50,7 @@ import {
 } from './mainWindowLifecycle.js';
 import { setMainWindow } from './mainWindowRegistry.js';
 import { flushMirrorSync } from './mirror/mirrorSyncScheduler.js';
+import { installNodeLinkOpenLifecycle } from './nodeLinkOpen.js';
 import { flushReadingProgressForWindows } from './readingProgressWindowFlush.js';
 import { stopDesktopReminders } from './reminders/desktopReminderRuntime.js';
 import type { StartupRendererView } from './rendererLoader.js';
@@ -149,11 +150,12 @@ function installWindowAllClosedLifecycle() {
 
 function installSecondInstanceLifecycle(
   requestCapturePanel: (argv: readonly string[], additionalData?: unknown) => boolean,
+  openNodeLink: (argv: readonly string[]) => boolean,
   openMainWindow: () => Promise<BrowserWindow | null>,
   enqueueExternalDocuments: (argv: string[]) => number
 ) {
   app.on('second-instance', (_event, argv, _workingDirectory, additionalData) => {
-    if (!requestCapturePanel(argv, additionalData)) void openMainWindow();
+    if (!requestCapturePanel(argv, additionalData) && !openNodeLink(argv)) void openMainWindow();
     enqueueExternalDocuments(argv);
   });
 }
@@ -187,16 +189,14 @@ export function installMainLifecycle(args: MainLifecycleArgs) {
   const externalDocumentFileOpen = installExternalDocumentFileOpenLifecycle();
   const capturePanelLaunchIntent = createGlobalCapturePanelLaunchIntent(process.argv);
   let startupMainWindowPromise: Promise<BrowserWindow> | null = null;
-  const openMainWindow = () => {
-    if (startupMainWindowPromise) {
-      const pendingWindow = startupMainWindowPromise;
-      return pendingWindow.then(() => openOrCreateMainWindow(args, externalDocumentFileOpen.setReadyWindow));
-    }
+  const openMainWindow = async () => {
+    if (startupMainWindowPromise) await startupMainWindowPromise;
     return openOrCreateMainWindow(args, externalDocumentFileOpen.setReadyWindow);
   };
+  const nodeLinkOpen = installNodeLinkOpenLifecycle(openMainWindow);
   installEarlyMainLifecycle(args.runtimeMode, process.argv);
   installActivateLifecycle(openMainWindow);
-  installSecondInstanceLifecycle(capturePanelLaunchIntent.request, openMainWindow, externalDocumentFileOpen.enqueueFromArgv);
+  installSecondInstanceLifecycle(capturePanelLaunchIntent.request, nodeLinkOpen.receiveArgv, openMainWindow, externalDocumentFileOpen.enqueueFromArgv);
   app.whenReady().then(async () => {
     installSyncGroupResumeRecovery();
     restoreDesktopSecurityScopedAccess();
@@ -240,6 +240,7 @@ export function installMainLifecycle(args: MainLifecycleArgs) {
     } finally {
       startupMainWindowPromise = null;
     }
+    nodeLinkOpen.markStarted();
   });
   installWindowAllClosedLifecycle();
 }

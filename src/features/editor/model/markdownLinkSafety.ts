@@ -1,3 +1,5 @@
+import { parseNodeLink } from '../../../../lib/platform/nodeLink';
+
 const ESCAPABLE_MARKDOWN_CHARACTERS = new Set([
   '!',
   '"',
@@ -78,7 +80,9 @@ export function collectMarkdownEscapedRanges(text: string, offset = 0) {
 }
 
 export function isSafeMarkdownLinkHref(href: string) {
-  const normalized = normalizeMarkdownLinkDestination(href).toLowerCase();
+  const destination = normalizeMarkdownLinkDestination(href);
+  if (parseNodeLink(destination)) return true;
+  const normalized = destination.toLowerCase();
   if (normalized.startsWith('http://') || normalized.startsWith('https://') || normalized.startsWith('mailto:')) {
     return true;
   }

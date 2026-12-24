@@ -38,6 +38,7 @@ export const ZH_HANS_DESKTOP_COMMAND_TRANSLATIONS: Partial<Record<TranslationKey
   'desktop.command.copyLink': '复制 Foliole 链接',
   'desktop.copyLink.copied': '已复制 Foliole 链接，粘贴给 agent 就能读取此内容。',
   'desktop.copyLink.failed': '无法复制 Foliole 链接。',
+  'desktop.nodeLink.missing': '资料库里找不到这个 Foliole 链接对应的内容。',
   'desktop.command.sendToEdge': '发送主题到 {app}',
   'desktop.command.chooseArticleTarget': '发送主题…',
   'desktop.command.edgeContents': '目录',

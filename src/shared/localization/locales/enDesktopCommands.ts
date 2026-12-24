@@ -36,6 +36,7 @@ export const EN_DESKTOP_COMMAND_TRANSLATIONS = {
   'desktop.command.copyLink': 'Copy Foliole Link',
   'desktop.copyLink.copied': 'Foliole link copied. Paste it to an agent to read this content.',
   'desktop.copyLink.failed': 'Could not copy the Foliole link.',
+  'desktop.nodeLink.missing': 'The content this Foliole link points to is not in this library.',
   'desktop.command.sendToEdge': 'Send topic to {app}',
   'desktop.command.chooseArticleTarget': 'Send topic…',
   'desktop.command.edgeContents': 'Contents',

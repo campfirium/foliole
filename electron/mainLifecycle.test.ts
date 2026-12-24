@@ -105,6 +105,7 @@ vi.mock('./ipc/paths.js', () => ({ resolveAppPaths: mocks.resolveAppPaths }));
 vi.mock('./mainDatabaseBackedEntryPoints.js', () => ({ installDatabaseBackedEntryPoints: vi.fn() }));
 vi.mock('./mirror/mirrorSyncScheduler.js', () => ({ flushMirrorSync: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('./mirror/rebuildMirrorOutput.js', () => ({ backfillMissingMirrorOutput: vi.fn() }));
+vi.mock('./nodeLinkOpen.js', () => ({ installNodeLinkOpenLifecycle: () => ({ markStarted: vi.fn(), receiveArgv: () => false }), isFolioleLinkArg: () => false }));
 vi.mock('./runtimeMainSupport.js', () => ({
   bindEmbeddedLinkPanelContents: vi.fn(),
   bindMainWindowNavigationGuard: vi.fn(),

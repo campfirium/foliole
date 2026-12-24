@@ -7,6 +7,7 @@ import { readLocalFile } from './database/localFiles.js';
 import { appendMainProcessDiagnosticLog } from './diagnostics/mainProcessDiagnostics.js';
 import { IPC_EXTERNAL_DOCUMENT_FILE_OPENED_CHANNEL } from './ipc/contracts.js';
 import { ensureMacosFileSecurityScopedAccess } from './macosFileSecurityBookmarks.js';
+import { isFolioleLinkArg } from './nodeLinkOpen.js';
 
 type EnqueuePaths = (paths: string[]) => number;
 
@@ -19,7 +20,7 @@ function isSupportedExternalDocumentPath(value: string) {
 
 export function resolveExternalDocumentFileArgs(argv: string[]) {
   return argv
-    .filter((arg) => arg && !arg.startsWith('-'))
+    .filter((arg) => arg && !arg.startsWith('-') && !isFolioleLinkArg(arg))
     .map((arg) => path.resolve(arg))
     .filter(isSupportedExternalDocumentPath);
 }

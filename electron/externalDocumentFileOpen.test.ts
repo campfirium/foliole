@@ -16,7 +16,8 @@ vi.mock('electron', () => ({
   app: {
     on: vi.fn()
   },
-  dialog: { showOpenDialog: mocks.showOpenDialog }
+  dialog: { showOpenDialog: mocks.showOpenDialog },
+  ipcMain: { on: vi.fn() }
 }));
 
 vi.mock('./database/localFiles.js', () => ({
@@ -52,6 +53,7 @@ it('extracts supported Markdown file paths from launch arguments', () => {
     '--original-process-start-time=123',
     '/Users/example/Inbox/read.md',
     '/Users/example/Inbox/skip.pdf',
+    'foliole://node/topic-1?name=read.md',
     '/Users/example/Inbox/reference.markdown'
   ])).toEqual([
     path.resolve('/Users/example/Inbox/read.md'),

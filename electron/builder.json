@@ -204,6 +204,13 @@
       "NSBonjourServices": ["_foliole-sync._tcp"],
       "NSLocalNetworkUsageDescription": "Foliole finds devices on your local network to join a Sync Group and keep them up to date."
     },
+    "protocols": [
+      {
+        "name": "Foliole Link",
+        "schemes": ["foliole"],
+        "role": "Viewer"
+      }
+    ],
     "fileAssociations": [
       {
         "ext": ["md", "markdown"],

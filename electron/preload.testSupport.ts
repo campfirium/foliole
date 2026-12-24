@@ -12,6 +12,7 @@ export function executePreload(env: Record<string, string | undefined> = {}) {
   const ipcInvoke = vi.fn();
   const ipcOn = vi.fn();
   const ipcRemoveListener = vi.fn();
+  const ipcSend = vi.fn();
   const sandboxRequire = vi.fn((specifier: string) => {
     if (specifier === 'electron') {
       return {
@@ -20,7 +21,7 @@ export function executePreload(env: Record<string, string | undefined> = {}) {
           invoke: ipcInvoke,
           on: ipcOn,
           removeListener: ipcRemoveListener,
-          send: vi.fn()
+          send: ipcSend
         }
       };
     }
@@ -43,6 +44,7 @@ export function executePreload(env: Record<string, string | undefined> = {}) {
     exposeInMainWorld,
     ipcInvoke,
     ipcOn,
+    ipcSend,
     ipcRemoveListener,
     sandboxRequire
   };
