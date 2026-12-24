@@ -221,6 +221,14 @@ it('selects via row clicks, Shift/Cmd+A, and right-click context menu without ch
   expect(onSelectNode).toHaveBeenCalledWith('a');
 });
 
+it('offers Copy Link on a single row in the list menu', async () => {
+  await renderFolder();
+  const row = screen.getByRole('list').querySelector('[data-folder-list-item-id="b"] > div')!;
+  fireEvent.contextMenu(row, { clientX: 200, clientY: 200 });
+  const menu = screen.getByTestId('folder-list-context-menu');
+  expect(within(menu).getByRole('menuitem', { name: 'Copy Link' })).toBeInTheDocument();
+});
+
 it('shows the default view as an icon, filters from any layout, and hides duplicate table sort text', async () => {
   await renderFolder();
   expect(screen.getByRole('button', { name: 'View: List sample' })).toHaveTextContent('');
