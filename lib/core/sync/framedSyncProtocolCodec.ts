@@ -8,9 +8,10 @@ import {
   assertDecodedPayloadType,
   type ProtocolPayloadCase
 } from './framedSyncReceiver.js';
+import { loadFramedSyncRoot } from './framedSyncStaticCodec.js';
 import schema from './generated/framed-sync-v29-schema.json' with { type: 'json' };
 
-const root = protobuf.Root.fromJSON(schema as protobuf.INamespace);
+const root = loadFramedSyncRoot(schema as protobuf.INamespace);
 const protocolMessage = root.lookupType('foliole.sync.v22.ProtocolMessage');
 
 const PAYLOAD_PROPERTIES = Object.freeze({

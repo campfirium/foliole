@@ -8,11 +8,13 @@ import { fileURLToPath } from 'node:url';
 import protobuf from 'protobufjs';
 
 import { maliciousCorpusDocument } from './framed-sync-malicious-corpus.mjs';
+import { framedSyncStaticCodecSource } from './framed-sync-static-codec.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MALICIOUS_OUTPUT = path.join(ROOT, 'lib/core/sync/fixtures/framed-sync-v29-malicious.json');
 const OUTPUT = path.join(ROOT, 'lib/core/sync/fixtures/framed-sync-v29-golden.json');
 const SCHEMA_OUTPUT = path.join(ROOT, 'lib/core/sync/generated/framed-sync-v29-schema.json');
+const CODEC_OUTPUT = path.join(ROOT, 'lib/core/sync/generated/framed-sync-v29-codec.ts');
 const PROTO_PATH = path.join(ROOT, 'lib/core/sync/proto/foliole/sync/v22/framed_sync.proto');
 const protobufRoot = protobuf.loadSync(PROTO_PATH);
 const protocolMessage = protobufRoot.lookupType('foliole.sync.v22.ProtocolMessage');
@@ -246,11 +248,13 @@ async function document() {
 const expected = await document();
 const expectedMalicious = maliciousCorpusDocument(protocolMessage, maliciousFrameTypes);
 const expectedSchema = `${JSON.stringify(protobufRoot.toJSON(), null, 2)}\n`;
+const expectedCodec = framedSyncStaticCodecSource(JSON.parse(expectedSchema));
 if (process.argv.includes('--check')) {
   const actual = await readFile(OUTPUT, 'utf8').catch(() => '');
   const actualMalicious = await readFile(MALICIOUS_OUTPUT, 'utf8').catch(() => '');
   const actualSchema = await readFile(SCHEMA_OUTPUT, 'utf8').catch(() => '');
-  if (actual !== expected || actualMalicious !== expectedMalicious || actualSchema !== expectedSchema) {
+  const actualCodec = await readFile(CODEC_OUTPUT, 'utf8').catch(() => '');
+  if (actual !== expected || actualCodec !== expectedCodec || actualMalicious !== expectedMalicious || actualSchema !== expectedSchema) {
     process.stderr.write('framed sync golden corpus or production schema is stale\n');
     process.exitCode = 1;
   }
@@ -260,4 +264,5 @@ if (process.argv.includes('--check')) {
   await writeFile(MALICIOUS_OUTPUT, expectedMalicious);
   await mkdir(path.dirname(SCHEMA_OUTPUT), { recursive: true });
   await writeFile(SCHEMA_OUTPUT, expectedSchema);
+  await writeFile(CODEC_OUTPUT, expectedCodec);
 }
