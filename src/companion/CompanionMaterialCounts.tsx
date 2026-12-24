@@ -22,7 +22,9 @@ export function CompanionMaterialCounts(props: { counts: CompanionMaterialCount;
 function MaterialCount(props: { count: number; kind: 'reading' | 'review'; label: string }) {
   return <span className="inline-flex items-center">
     <span aria-hidden="true" className="inline-flex items-center">
-      <NodeTreeRowIcon baseOnly kind={props.kind} state="pending" />{props.count}
+      <NodeTreeRowIcon baseOnly kind={props.kind} state="pending" />
+      {/* The number, not the icon, sets the baseline shared with the text beside it. */}
+      <span className="self-baseline">{props.count}</span>
     </span>
     <span className="sr-only">{props.label}</span>
   </span>;
