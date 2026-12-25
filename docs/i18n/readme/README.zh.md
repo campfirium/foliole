@@ -59,7 +59,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 用加权优先级平衡阅读队列
 
-灵活设定优先级
+设定默认学习参数，按需单独覆盖
 
 一键开关顺序阅读
 
@@ -87,7 +87,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 订阅网页，无论是否提供 RSS
 
-随手从其他应用剪辑内容
+随手从其他应用剪藏内容
 
 延续已有积累：从 SuperMemo 迁移，或从 Readwise Reader 同步
 
