@@ -53,7 +53,8 @@ for (const scenario of [
     desktopWindow
   }) => {
     const fixturePath = path.resolve(`.tmp/artifacts/pdf-region-excerpt-${scenario.name}.pdf`);
-    createVisualPdfFixture(fixturePath, scenario.text, 60);
+    // The floating PDF toolbar covers the top of this small page, so the text sits below it.
+    createVisualPdfFixture(fixturePath, scenario.text, 30);
     await importPdf(desktopApp, desktopWindow, fixturePath);
     await fitVisualFixture(desktopWindow);
     const toggle = desktopWindow.getByRole('button', { name: /Region excerpt|区域摘录/ });
@@ -66,6 +67,11 @@ for (const scenario of [
       await expect(text).toHaveCSS('cursor', 'text');
       const bounds = await text.boundingBox();
       if (!bounds) throw new Error('PDF text has no bounds');
+      // The drags below must start on the text itself, not on anything floating over the page.
+      expect(await text.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return document.elementFromPoint(box.x + 2, box.y + box.height / 2) === element;
+      })).toBe(true);
       await desktopWindow.evaluate(() => {
         window.addEventListener('pointerdown', (event) => { document.documentElement.dataset.t158PointerDefault = String(event.defaultPrevented); }, { once: true });
         window.addEventListener('mousedown', (event) => { document.documentElement.dataset.t158MouseDefault = String(event.defaultPrevented); }, { once: true });

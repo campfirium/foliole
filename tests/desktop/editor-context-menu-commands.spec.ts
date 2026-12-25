@@ -9,6 +9,8 @@ const SETTINGS_SCREENSHOT_PATH = path.resolve('.tmp/artifacts/desktop-acceptance
 
 test('adds an editor command to the right-click menu and runs it', async ({ desktopWindow }, testInfo) => {
   await expectWorkspaceShell(desktopWindow);
+  // A new library opens its sample in Flow once. Let that happen before reloading, so Flow is off afterwards.
+  await expect(desktopWindow.getByRole('button', { name: /^(Exit Flow|退出 Flow)$/ })).toBeVisible();
   await desktopWindow.evaluate(() => window.localStorage.setItem('foliole-app-language', 'en'));
   await desktopWindow.reload();
   await expectWorkspaceShell(desktopWindow);
@@ -35,6 +37,7 @@ test('adds an editor command to the right-click menu and runs it', async ({ desk
 
   const editor = desktopWindow.locator('.prompt-editor-host .cm-content');
   await expect(editor).toBeVisible();
+  await desktopWindow.getByRole('button', { name: 'Enter Flow', exact: true }).click();
   await expect(desktopWindow.getByRole('button', { name: 'Exit Flow', exact: true })).toBeVisible();
   await editor.click({ button: 'right' });
   await expect(desktopWindow.getByRole('menuitem', { name: 'Send topic to Edge' })).toBeVisible();
