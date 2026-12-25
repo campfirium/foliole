@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
-import { readLinkPanelArticle } from '../../shared/platform/linkPanelArticle';
+import { readLinkPanelArticle } from '../../shared/platform/external/linkPanelArticle';
 
 import type { LinkPanelWebviewTag } from './linkPanelWebview';
 

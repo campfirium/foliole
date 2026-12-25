@@ -6,7 +6,7 @@ import { loadEditorContextMenuItems } from '../../features/settings/model/editor
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { useArticleTargets } from '../../shared/platform/runtime/articleTargets';
 import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation';
-import { isWebLookupCopyPromptDismissed } from '../../shared/platform/webLookupCopyPrompt';
+import { isWebLookupCopyPromptDismissed } from '../../shared/platform/runtime/webLookupCopyPrompt';
 import {
   getWebLookupEntries,
   resolveWebLookupAction,

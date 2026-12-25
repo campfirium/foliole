@@ -1,7 +1,7 @@
-import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
-import type { LinkPanelArticle, LinkPanelSaveStatus } from '../../../lib/platform/nativeWebPageRuleContract';
+import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
+import type { LinkPanelArticle, LinkPanelSaveStatus } from '../../../../lib/platform/nativeWebPageRuleContract';
 
-import { getRuntimeInvoke } from './runtimeInvoke';
+import { getRuntimeInvoke } from '../runtimeInvoke';
 
 export async function readLinkPanelArticle(webContentsId: number): Promise<LinkPanelArticle> {
   const invoke = getRuntimeInvoke();

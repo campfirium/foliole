@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { writeClipboardText } from '../shared/platform/companion/runtime/textClipboard';
-import { dismissWebLookupCopyPrompt, isWebLookupCopyPromptDismissed } from '../shared/platform/webLookupCopyPrompt';
+import { dismissWebLookupCopyPrompt, isWebLookupCopyPromptDismissed } from '../shared/platform/runtime/webLookupCopyPrompt';
 import { AppButton, AppSelectionDropdownMenuItem, appFloatingSurfaceClassName } from '../shared/ui';
 
 import { openCompanionExternalUrl, resolveCompanionWebLookupActions, type CompanionWebLookupAction } from './companionWebLookup';

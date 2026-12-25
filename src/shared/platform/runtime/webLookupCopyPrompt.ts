@@ -1,6 +1,6 @@
-import { APP_SETTINGS_STORAGE_KEYS } from '../config/appSettings';
+import { APP_SETTINGS_STORAGE_KEYS } from '../../config/appSettings';
 
-import { getWhitelistedLocalStorageItem, setWhitelistedLocalStorageItem } from './storage';
+import { getWhitelistedLocalStorageItem, setWhitelistedLocalStorageItem } from '../storage';
 
 /** Whether the user no longer wants to be told to paste text that is too long to send in a link. */
 export function isWebLookupCopyPromptDismissed() {

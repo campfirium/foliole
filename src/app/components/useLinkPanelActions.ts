@@ -4,7 +4,7 @@ import type { RefObject } from 'react';
 import type { LinkPanelSaveStatus } from '../../../lib/platform/nativeWebPageRuleContract';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import type { TranslationKey } from '../../shared/localization/translations';
-import { saveLinkPanelPage } from '../../shared/platform/linkPanelArticle';
+import { saveLinkPanelPage } from '../../shared/platform/external/linkPanelArticle';
 import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation';
 import { showAppRuntimeNotice, type AppRuntimeNoticeTone } from '../../shared/ui/AppRuntimeNotice';
 

@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({ notice: vi.fn(), openExternal: vi.fn(), save: 
 vi.mock('../../shared/platform/runtimeExternalNavigation', async (original) => ({
   ...await original<typeof import('../../shared/platform/runtimeExternalNavigation')>(), openExternalUrl: mocks.openExternal
 }));
-vi.mock('../../shared/platform/linkPanelArticle', () => ({
+vi.mock('../../shared/platform/external/linkPanelArticle', () => ({
   readLinkPanelArticle: vi.fn().mockResolvedValue({ inLibrary: false, kind: 'none' }), saveLinkPanelPage: mocks.save
 }));
 vi.mock('../../shared/ui/AppRuntimeNotice', async (original) => ({

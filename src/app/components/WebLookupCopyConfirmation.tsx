@@ -2,7 +2,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { useState, type MouseEvent, type PointerEvent } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
-import { dismissWebLookupCopyPrompt } from '../../shared/platform/webLookupCopyPrompt';
+import { dismissWebLookupCopyPrompt } from '../../shared/platform/runtime/webLookupCopyPrompt';
 import { AppButton } from '../../shared/ui';
 
 function keepEventInMenu(event: MouseEvent<HTMLElement> | PointerEvent<HTMLElement>) {

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { LinkPanelWebviewTag } from './linkPanelWebview';
 
 const mocks = vi.hoisted(() => ({ read: vi.fn() }));
-vi.mock('../../shared/platform/linkPanelArticle', () => ({ readLinkPanelArticle: mocks.read }));
+vi.mock('../../shared/platform/external/linkPanelArticle', () => ({ readLinkPanelArticle: mocks.read }));
 
 const { useLinkPanelArticle } = await import('./useLinkPanelArticle');
 
