@@ -34,19 +34,26 @@ async function writeMovedExcerptCollection(directory: string, articleId = 1) {
   ]);
 }
 
-test('previews a moved excerpt under its source article and renders its imported highlight', async ({ desktopWindow, desktopApp }, testInfo) => {
+test('previews the source tree, then imports a moved excerpt under its source article and renders its imported highlight', async ({ desktopWindow, desktopApp }, testInfo) => {
   const dialog = await openPreview(desktopWindow);
   const directory = testInfo.outputPath('source-anchor');
   await writeMovedExcerptCollection(directory);
   await loadSource(desktopApp, dialog, directory, xml);
-  const articleButton = dialog.getByRole('button', { name: /^Source article\s*#1$/ });
-  await expect(articleButton).toBeVisible();
-  const articleBranch = articleButton.locator('xpath=ancestor::li[1]');
-  await expect(articleBranch.getByRole('button', { name: /^Moved excerpt\s*#3$/ })).toBeVisible();
+  // The structure page mirrors the SuperMemo contents tree; the move to the source article happens on import.
+  const topicButton = dialog.getByRole('button', { name: /^Directory topic.*#4$/ });
+  await expect(topicButton).toBeVisible();
+  const topicBranch = topicButton.locator('xpath=ancestor::li[1]');
+  await topicBranch.getByRole('button', { name: /^(Expand #4|展开 #4)$/ }).click();
+  await expect(topicBranch.getByRole('button', { name: /^Moved excerpt.*#3$/ })).toBeVisible();
   await dialog.getByRole('button', { name: parameters }).click();
   await dialog.getByRole('button', { name: gradesStep }).click();
   await dialog.getByRole('button', { name: /^(Import|导入)$/ }).click();
   await expect(superMemoImportComplete(desktopWindow)).toBeVisible();
+  expect(await desktopWindow.evaluate(async () => {
+    const { nodesById } = await window.electronAPI!.invoke('load_workspace_snapshot');
+    const excerpt = Object.values(nodesById).find(node => node.title === 'Moved excerpt');
+    return excerpt?.parentNodeId ? nodesById[excerpt.parentNodeId]?.title : undefined;
+  })).toBe('Source article');
   await superMemoImportComplete(desktopWindow).press('Escape');
   await desktopWindow.keyboard.press('Escape');
   await desktopWindow.getByRole('treeitem', { name: 'SuperMemo', exact: true }).click();
@@ -76,6 +83,7 @@ test('updates the same excerpt and restores its source highlight from the origin
   const update = await openPreview(desktopWindow);
   await loadSource(desktopApp, update, directory);
   const review = await openSuperMemoUpdateReview(update);
+  await review.getByRole('button', { name: /^(Directory changes|目录位置变化)/ }).click();
   await expect(review.getByText(/^(Restore the text anchor|补回文字定位)$/)).toBeVisible();
   expect(await readExcerpt()).toEqual(before);
   await review.getByRole('button', { name: /^(Confirm Update|确认更新)$/ }).click();

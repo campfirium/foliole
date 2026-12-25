@@ -104,7 +104,7 @@ function readImportedTopicLocation(page: Page) {
   return page.evaluate(async () => {
     const snapshot = await window.electronAPI!.invoke('load_workspace_snapshot');
     const topic = Object.values(snapshot.nodesById).find(node => node.title === 'Imported map topic');
-    return { nodeId: topic?.id, parentNodeId: topic?.parentNodeId };
+    return { nodeId: topic?.id };
   });
 }
 
@@ -162,14 +162,14 @@ test('imports a Topic with an inline image and reopens a saved import batch', as
   await desktopWindow.reload();
   await expectWorkspaceShell(desktopWindow);
   await checkRestoredBatchWithoutSource(desktopWindow);
-  const { nodeId, parentNodeId } = await readImportedTopicLocation(desktopWindow);
+  const { nodeId } = await readImportedTopicLocation(desktopWindow);
   const importedCard = await desktopWindow.evaluate(async () => {
     const snapshot = await window.electronAPI!.invoke('load_workspace_snapshot');
     return Object.values(snapshot.nodesById).find(node => node.title === 'Card');
   });
   expect(nodeId).toBeTruthy();
-  expect(parentNodeId).toBeTruthy();
-  expect(importedCard?.parentNodeId).toBe(parentNodeId);
+  // The paired collection names the Topic as the card's source article.
+  expect(importedCard?.parentNodeId).toBe(nodeId);
   const cardDocument = await desktopWindow.evaluate(id => window.electronAPI!.invoke('load_node_document', { nodeId: id! }), importedCard?.id);
   // The sample has no SuperMemo references, so nothing is appended to the question.
   expect(cardDocument?.content).toBe('Question');

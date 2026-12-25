@@ -35,7 +35,7 @@ function expectImportedHierarchy(nodes: Awaited<ReturnType<typeof readWorkspace>
   const root = Object.values(nodes).filter(node => node.kind === 'folder' && node.title === 'SuperMemo' && node.parentNodeId === null);
   expect(root).toHaveLength(1);
   expect(nodes[ids[56]!]?.parentNodeId).toBe(root[0]!.id);
-  expect(nodes[ids[3517]!]?.parentNodeId).toBe(ids[3302]);
+  expect(nodes[ids[3517]!]).toMatchObject({ parentNodeId: ids[825], anchorLink: { kind: 'highlight' } });
   expect(nodes[ids[1148]!]?.parentNodeId).toBe(ids[3302]);
   expect(nodes[ids[797]!]).toMatchObject({ parentNodeId: ids[1148], anchorLink: { kind: 'cloze' } });
   expect(nodes[ids[75]!]?.reading?.state).toBe('dismissed');
