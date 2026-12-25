@@ -172,6 +172,11 @@ test('removes a recorded gesture and keeps it removed after a reload', async ({ 
   await expect(recorded.getByRole('button')).toHaveCount(1);
   await expectAlignedWithBuiltIn(dialog, recorded);
   await expectAlignedWithHeader(dialog);
+  // The line above a lone last cell still spans both columns, and no column line hangs beside it.
+  expect(await recorded.evaluate((cell) => {
+    const line = getComputedStyle(cell, '::after');
+    return [getComputedStyle(cell).borderRightColor, line.borderTopWidth, Math.abs(parseFloat(line.width) - cell.clientWidth) < 1];
+  })).toEqual(['rgba(0, 0, 0, 0)', '1px', true]);
   await attachScreenshot(dialog, testInfo, 't174-5-recorded-gesture');
   await recorded.getByRole('button').click();
   await expect(desktopWindow.getByRole('menuitem', { name: '未绑定' })).toHaveCount(0);
