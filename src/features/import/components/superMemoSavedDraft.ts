@@ -3,7 +3,7 @@ import { DEFAULT_SUPER_MEMO_PRIORITY_BOUNDARIES } from '../../../../lib/core/imp
 import type { SuperMemoGradeMap } from '../../../../lib/core/import/superMemoSchedulePreview';
 import { DEFAULT_SUPER_MEMO_SOURCE_FORMAT, type SuperMemoSourceFormat } from '../../../../lib/core/import/superMemoSourceFormatting';
 import type { RememberedSuperMemoSource, SuperMemoMigrationForm, SuperMemoMigrationSnapshot, SuperMemoSourceLink, SuperMemoSourceSelection } from '../../../../lib/platform/nativeSuperMemoImportContract';
-import { previewRuntimeSuperMemoImport, saveRuntimeSuperMemoSourceLink } from '../../../shared/platform/import/superMemoImportRuntimeRepository';
+import { previewRuntimeSuperMemoImport, readRuntimeRememberedSuperMemoSource, saveRuntimeSuperMemoSourceLink } from '../../../shared/platform/import/superMemoImportRuntimeRepository';
 
 import type { DraftState } from './useSuperMemoDraft';
 
@@ -33,6 +33,22 @@ export function restoreSuperMemoDraft(state: DraftSetters, selection: Remembered
   state.setDraft({ preview: { ...preview, rows }, elements: elements.map(element => ({
     ...element, bodyOrQuestionHtml: [], answerHtml: []
   })), folderChoices });
+}
+
+// A restored panel holds no source text, so dates are recalculated from the saved XML while it is unchanged.
+async function draftSourceContent({ source, target }: DraftState) {
+  if (source?.draft) return source.draft.elements;
+  if (!source || source.xml) return source?.xml;
+  if (target?.originalFilePath && !target.originalElements) return undefined;
+  const saved = await readRuntimeRememberedSuperMemoSource().catch(() => null);
+  return saved?.filePath === source.filePath && saved.collectionDirectory === source.collectionDirectory ? saved.xml : undefined;
+}
+
+export async function previewDraftGrades(state: DraftState, gradeMap: SuperMemoGradeMap) {
+  const { source, result, sourceFormat, target, draft, priorityBoundaries } = state;
+  const content = result ? undefined : await draftSourceContent(state);
+  return content ? previewRuntimeSuperMemoImport(content, source?.collectionDirectory, gradeMap, sourceFormat, target,
+    draft?.folderChoices, undefined, priorityBoundaries) : undefined;
 }
 
 export async function rememberDraftSource(source: SuperMemoSourceSelection, form: SuperMemoMigrationForm, formOnly: boolean, panel?: SuperMemoSourceLink['panel'], snapshot?: SuperMemoMigrationSnapshot, xmlHash?: string) {

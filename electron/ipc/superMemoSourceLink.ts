@@ -64,9 +64,10 @@ async function rememberLink(value: unknown, formOnly: boolean, snapshot: unknown
     if (!previous || previous.filePath !== link.filePath || previous.collectionDirectory !== link.collectionDirectory) {
       throw new Error('supermemo_source_changed');
     }
-    saveMigrationSource(file, store, { ...previous, percent: link.percent, sourceFormat: link.sourceFormat,
+    saveMigrationSource(file, store, savedLinkSchema.parse({ ...previous, percent: link.percent, sourceFormat: link.sourceFormat,
       ...(link.priorityBoundaries ? { priorityBoundaries: link.priorityBoundaries } : {}),
-      ...(link.gradeMap ? { gradeMap: link.gradeMap } : {}), ...(link.folderChoices ? { folderChoices: link.folderChoices } : {}) });
+      ...(link.gradeMap ? { gradeMap: link.gradeMap } : {}), ...(link.folderChoices ? { folderChoices: link.folderChoices } : {}),
+      ...(snapshot ? { snapshot } : {}) }));
   } else {
     const previousPath = store.activeFilePath;
     await assertPickerPaths(link, previousPath ?? undefined);

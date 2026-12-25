@@ -11,7 +11,7 @@ import { parseRuntimeSuperMemoSource, previewRuntimeSuperMemoImport, readRuntime
 import { automaticSourceFormat, createSourceActions } from './superMemoDraftSourceActions';
 import type { DraftTarget, Pending, Source } from './superMemoDraftSourceActions';
 import { previewFailure, superMemoNoticeKind, type SuperMemoNotice } from './superMemoNotice';
-import { mappedSourceFormat, migrationSnapshot, rememberDraftSource } from './superMemoSavedDraft';
+import { mappedSourceFormat, migrationSnapshot, previewDraftGrades, rememberDraftSource } from './superMemoSavedDraft';
 import { useSuperMemoSourceSelection } from './useSuperMemoSourceSelection';
 
 async function applyDraftChange(apply: () => Promise<void>, setBusy: (value: boolean) => void,
@@ -68,17 +68,16 @@ function updateDraftFolder(state: DraftState, id: number, folder: boolean) {
 
 export function useSuperMemoDraft(initialGrades: SuperMemoGradeMap, pickerTitle: string) {
   const state = useDraftState(initialGrades);
-  const { source, result, sourceFormat, target, gradeMap, percent, draft, setBusy, setError, setGradeMap, setDraft,
-    remembered } = state;
+  const { source, result, sourceFormat, gradeMap, percent, draft, setBusy, setError, setGradeMap, setDraft, remembered } = state;
   const selectionActions = useSuperMemoSourceSelection(state, initialGrades);
   const [invalidReferences, setInvalidReferences] = useState<{ source: typeof source; mapping: SuperMemoReferenceMap }>();
   const referenceMap = invalidReferences?.source === source && invalidReferences
     ? invalidReferences.mapping : sourceFormat.referenceMap ?? {};
   const changeGrades = (next: SuperMemoGradeMap) => applyDraftChange(async () => {
-    const nextPreview = source && !result && (source.draft || source.xml)
-      ? await previewRuntimeSuperMemoImport(source.draft?.elements ?? source.xml, source.collectionDirectory, next, sourceFormat, target, draft?.folderChoices) : undefined;
+    const nextPreview = await previewDraftGrades(state, next);
     await saveSuperMemoGradeMap(next);
-    if (remembered) await rememberDraftSource(remembered, { percent, sourceFormat, gradeMap: next }, true);
+    if (remembered) await rememberDraftSource(remembered, { percent, sourceFormat, gradeMap: next }, true,
+      undefined, nextPreview && migrationSnapshot(nextPreview));
     setGradeMap(next);
     if (nextPreview) setDraft(nextPreview);
   }, setBusy, setError);

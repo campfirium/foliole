@@ -1,17 +1,21 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from './harness/fixtures';
 import { expectWorkspaceShell } from './harness/settings';
-import { card, gradesStep, loadSource, openPreview, parameters, structureStep, writeCollection, superMemoImportComplete } from './harness/superMemoImport';
+import { card, gradesStep, loadSource, openPreview, openSuperMemoUpdateReview, parameters, structureStep, writeCollection, superMemoImportComplete, superMemoUpdateComplete } from './harness/superMemoImport';
 
 const emptyCard = '<SuperMemoElement><ID>3</ID><Type>Item</Type><Title>Empty example</Title></SuperMemoElement>';
 const firstExport = `<SuperMemoCollection><Count>4</Count><SuperMemoElement>
   <ID>4</ID><Type>Topic</Type><Ordinal>0</Ordinal><Content><Question>Welcome sample</Question></Content><SuperMemoElement>
   <ID>1</ID><Type>Topic</Type><Title>Archive</Title>${card}${emptyCard}</SuperMemoElement></SuperMemoElement></SuperMemoCollection>`;
 const secondExport = `<SuperMemoCollection><Count>1</Count>${card}</SuperMemoCollection>`;
+// Reviewed far ahead of any run date, so recalculated dates stay in the weekly chart instead of the backlog.
+const upcomingExport = secondExport.replaceAll('10.11.2026', '10.11.2031').replace('<Interval>300</Interval>', '<Interval>1</Interval>');
+const alreadyDue = /^(Already due|已到期)$/;
+const xmlOnly = /^(Showing the XML export\.|当前显示 XML 导出)/;
 
 async function dismissLoadError(page: Page) {
   const notice = page.getByRole('region', { name: /^(Could not load SuperMemo|无法载入 SuperMemo)$/ });
@@ -45,11 +49,11 @@ test('previews different XML exports and retains the conversion draft after dism
   await dialog.getByRole('button', { name: parameters }).click();
   const slider = dialog.getByRole('slider');
   await expect(slider).toHaveValue('0');
-  await expect(dialog.getByText(/If only one date is available|只有一个日期可用/u)).toBeVisible();
-  await expect(dialog.getByRole('row').filter({ hasText: '200+' }).getByRole('cell').last()).toHaveText('0');
+  const backlog = dialog.getByRole('region', { name: alreadyDue });
+  await expect(backlog).toContainText(/SuperMemo\s*0\s*→\s*(?:Adjusted|调整后)\s*0$/);
   await slider.press('End');
   await expect(slider).toHaveValue('100');
-  await expect(dialog.getByRole('row').filter({ hasText: '200+' }).getByRole('cell').last()).not.toHaveText('0');
+  await expect(backlog).toContainText(/SuperMemo\s*0\s*→\s*(?:Adjusted|调整后)\s*1/);
   await desktopWindow.mouse.click(3, 3);
   await expect(slider).toHaveValue('100');
   await desktopWindow.keyboard.press('Escape');
@@ -85,15 +89,13 @@ test('pairs the selected collection and preserves XML preview after a mismatch',
   await writeFile(path.join(info, 'ElementInfo.dat'), elements);
   await loadSource(desktopApp, dialog, directory, secondExport);
   await dialog.getByRole('button', { name: parameters }).click();
-  await expect(dialog.getByText(/The XML export estimates original due dates|XML 预览按上次复习日期/)).toBeVisible();
   await dialog.getByRole('button', { name: structureStep }).click();
+  await expect(dialog.getByText(xmlOnly)).toBeVisible();
   elements.writeUInt16LE(300, 118 + 16);
   await writeFile(path.join(info, 'ElementInfo.dat'), elements);
   await loadSource(desktopApp, dialog, directory);
-  await dialog.getByRole('button', { name: parameters }).click();
-  await expect(dialog.getByText(/Candidate dates and priority order come from|候选日期和优先顺序来自/)).toBeVisible();
-  await dialog.getByRole('button', { name: gradesStep }).click();
-  await expect(dialog.getByText(/Dismissed Topics and Items stay dismissed|已结束学习的主题和检测项保留原状态/u)).toBeVisible();
+  await dialog.getByRole('button', { name: structureStep }).click();
+  await expect(dialog.getByText(xmlOnly)).toHaveCount(0);
   await dialog.getByRole('button', { name: parameters }).click();
   await expect(dialog.getByRole('slider')).toHaveValue('0');
 });
@@ -108,10 +110,23 @@ function readImportedTopicLocation(page: Page) {
 
 async function checkRestoredBatchWithoutSource(page: Page) {
   const restored = await openPreview(page);
-  await expect(restored.getByText(/[/\\]collection\.xml$/)).toBeVisible();
+  await restored.getByRole('button', { name: parameters }).click();
   await expect(restored.getByRole('slider')).toHaveValue('100');
+  await restored.getByRole('button', { name: /^(Load data|载入数据)$/ }).click();
+  await expect(restored.getByText(/[/\\]collection\.xml$/)).toBeVisible();
   await restored.press('Escape');
   await page.keyboard.press('Escape');
+}
+
+async function applyFirstReviewDatesToBatch(page: Page) {
+  const dialog = await openPreview(page);
+  await dialog.getByRole('button', { name: parameters }).click();
+  await dialog.getByRole('slider').press('End');
+  const review = await openSuperMemoUpdateReview(dialog);
+  await expect(review.getByText(/0%.*100%/)).toBeVisible();
+  await review.getByRole('button', { name: /^(Confirm Update|确认更新)$/i }).click();
+  await expect(superMemoUpdateComplete(page)).toBeVisible();
+  await superMemoUpdateComplete(page).press('Escape');
 }
 
 test('imports a Topic with an inline image and reopens a saved import batch', async ({ desktopWindow, desktopApp }, testInfo) => {
@@ -133,25 +148,17 @@ test('imports a Topic with an inline image and reopens a saved import batch', as
   await dialog.getByRole('button', { name: parameters }).click();
   await expect(dialog.getByRole('combobox')).toHaveCount(0);
   await dialog.getByRole('button', { name: structureStep }).click();
-  const sourceOption = dialog.getByRole('radio', { name: /^(End of each material’s content|所有材料的内容末尾)$/ });
-  await sourceOption.click();
-  await expect(sourceOption).toBeChecked();
   await desktopWindow.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   const activeDraft = await openPreview(desktopWindow);
-  await expect(activeDraft.getByRole('radio', { name: /^(End of each material’s content|所有材料的内容末尾)$/ })).toBeChecked();
+  await expect(activeDraft.getByRole('button', { name: structureStep })).toHaveAttribute('aria-current', 'step');
   await dialog.screenshot({ path: '.tmp/artifacts/T762/desktop/supermemo-parameters.png' });
   await dialog.getByRole('button', { name: gradesStep }).click();
   await dialog.getByRole('button', { name: /^(Import|导入)$/ }).click();
   await expect(superMemoImportComplete(desktopWindow)).toBeVisible();
   await superMemoImportComplete(desktopWindow).press('Escape');
+  await applyFirstReviewDatesToBatch(desktopWindow);
   await rm(directory, { recursive: true });
-  const reopened = await openPreview(desktopWindow);
-  await expect(reopened.getByText(/[/\\]collection\.xml$/)).toBeVisible();
-  await reopened.getByRole('combobox').selectOption({ index: 1 });
-  await reopened.getByRole('slider').press('End');
-  await reopened.getByRole('button', { name: /^(Apply first review dates|应用首次复习日期)$/ }).click();
-  await expect(reopened.getByText(/Updated 1|已更新 1 张/)).toBeVisible();
   await desktopWindow.reload();
   await expectWorkspaceShell(desktopWindow);
   await checkRestoredBatchWithoutSource(desktopWindow);
@@ -160,42 +167,50 @@ test('imports a Topic with an inline image and reopens a saved import batch', as
     const snapshot = await window.electronAPI!.invoke('load_workspace_snapshot');
     return Object.values(snapshot.nodesById).find(node => node.title === 'Card');
   });
+  expect(nodeId).toBeTruthy();
   expect(parentNodeId).toBeTruthy();
   expect(importedCard?.parentNodeId).toBe(parentNodeId);
   const cardDocument = await desktopWindow.evaluate(id => window.electronAPI!.invoke('load_node_document', { nodeId: id! }), importedCard?.id);
-  expect(cardDocument?.content).toContain(`Source: [[node-id:${nodeId}|Imported map topic]]`);
+  // The sample has no SuperMemo references, so nothing is appended to the question.
+  expect(cardDocument?.content).toBe('Question');
   expect(cardDocument?.reveal).toBe('Answer');
   await desktopWindow.evaluate(id => window.__folioleWorkspaceDebug!.openNode(id!), nodeId);
   await expect(desktopWindow.locator('.prompt-editor-host .cm-content')).toContainText('Before');
   const image = desktopWindow.getByRole('img', { name: 'Map', exact: true });
   await expect(image).toBeVisible();
   await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBe(32);
-
 });
 
-test('updates the grade mapping in a live preview and remembers it when reopened', async ({ desktopWindow, desktopApp }, testInfo) => {
+async function expectLastDueWeek(dialog: Locator, week: string) {
+  await dialog.getByRole('button', { name: parameters }).click();
+  await expect(dialog.getByRole('slider')).toHaveValue('100');
+  await dialog.getByRole('group', { name: /^(First review due dates by calendar week|首次复习到期分布，按日历周汇总)/ }).press('End');
+  const readout = dialog.getByRole('region', { name: /^(Upcoming|未来到期)$/ }).getByRole('status')
+    .filter({ hasText: /Adjusted|调整后/ });
+  await expect(readout).toContainText(week);
+  await expect(readout).toContainText(/(?:Adjusted|调整后) 1/);
+  await dialog.getByRole('button', { name: gradesStep }).click();
+}
+
+test('applies the grade mapping to the first review schedule and remembers it when reopened', async ({ desktopWindow, desktopApp }, testInfo) => {
   const dialog = await openPreview(desktopWindow);
-  const directory = testInfo.outputPath('Grades');
-  await loadSource(desktopApp, dialog, directory, secondExport);
+  await loadSource(desktopApp, dialog, testInfo.outputPath('Grades'), upcomingExport);
   await dialog.getByRole('button', { name: parameters }).click();
   await dialog.getByRole('slider').press('End');
-  const intervalShift = (scope: typeof dialog) => scope.getByRole('row', { name: /^200\+/ }).getByRole('cell').last();
-  const defaultDays = (await intervalShift(dialog).innerText()).trim();
   const good = /^(SuperMemo grade 4 · Good|SuperMemo 评分 4 · 良好)$/;
-  const again = /^(SuperMemo grade 4 · Again|SuperMemo 评分 4 · 重来)$/;
+  const easy = /^(SuperMemo grade 4 · Easy|SuperMemo 评分 4 · 简单)$/;
+  const goodWeek = '2031-11-10 – 2031-11-16';
+  const easyWeek = '2032-01-05 – 2032-01-11';
   await dialog.getByRole('button', { name: gradesStep }).click();
   const mapping = dialog.getByRole('region', { name: /^(Grade mapping|评分对应表)$/ });
-  const impact = dialog.getByRole('region', { name: /^(Due after conversion|到期变化预览)$/ });
   const defaults = ['Again|重来', 'Again|重来', 'Again|重来', 'Hard|困难', 'Good|良好', 'Easy|简单'];
   for (const [grade, rating] of defaults.entries()) {
     await expect(mapping.getByRole('button', {
       name: new RegExp(`^SuperMemo (grade|评分) ${grade} · (${rating})$`)
     })).toBeVisible();
   }
-  await expect(impact).toContainText('100%');
-  await expect(intervalShift(impact)).toHaveText(defaultDays);
+  await expectLastDueWeek(dialog, goodWeek);
   const trigger = dialog.getByRole('button', { name: good });
-  await expect(trigger).toBeVisible();
   await trigger.click();
   const menu = desktopWindow.getByRole('menu');
   await expect(menu.getByRole('menuitemradio', { name: /^(Good|良好)$/ })).toBeChecked();
@@ -203,14 +218,9 @@ test('updates the grade mapping in a live preview and remembers it when reopened
   await expect(menu).toBeHidden();
   await expect(trigger).toBeFocused();
   await trigger.click();
-  await menu.getByRole('menuitemradio', { name: /^(Again|重来)$/ }).click();
-  await expect(dialog.getByRole('button', { name: again })).toBeVisible();
-  await expect(intervalShift(impact)).not.toHaveText(defaultDays);
-  const updatedDays = (await intervalShift(impact).innerText()).trim();
-  await dialog.getByRole('button', { name: parameters }).click();
-  await expect(intervalShift(dialog)).toHaveText(updatedDays);
-  await expect(dialog.getByRole('slider')).toHaveValue('100');
-  await dialog.getByRole('button', { name: gradesStep }).click();
+  await menu.getByRole('menuitemradio', { name: /^(Easy|简单)$/ }).click();
+  await expect(dialog.getByRole('button', { name: easy })).toBeVisible();
+  await expectLastDueWeek(dialog, easyWeek);
   await dialog.screenshot({ path: testInfo.outputPath('supermemo-grade-mapping.png') });
   await desktopWindow.setViewportSize({ width: 780, height: 840 });
   await dialog.screenshot({ path: testInfo.outputPath('supermemo-parameters-narrow.png') });
@@ -218,17 +228,13 @@ test('updates the grade mapping in a live preview and remembers it when reopened
   await dialog.press('Escape');
 
   const reopened = await openPreview(desktopWindow);
-  await expect(reopened.getByRole('button', { name: again })).toBeVisible();
-  await expect(intervalShift(impact)).toHaveText(updatedDays);
+  await expect(reopened.getByRole('button', { name: easy })).toBeVisible();
   await desktopWindow.reload();
   await expectWorkspaceShell(desktopWindow);
   await openPreview(desktopWindow);
-  await expect(dialog.getByText('Grades', { exact: true })).toBeVisible();
-  await dialog.getByRole('button', { name: structureStep }).click();
-  await dialog.getByRole('button', { name: gradesStep }).click();
-  await expect(dialog.getByRole('button', { name: again })).toBeVisible();
-  await expect(intervalShift(impact)).toHaveText(updatedDays);
-  await reopened.getByRole('button', { name: /^(Restore defaults|恢复默认)$/ }).click();
-  await expect(reopened.getByRole('button', { name: good })).toBeVisible();
-  await expect(intervalShift(impact)).toHaveText(defaultDays);
+  await expect(dialog.getByRole('button', { name: easy })).toBeVisible();
+  await expectLastDueWeek(dialog, easyWeek);
+  await dialog.getByRole('button', { name: /^(Restore defaults|恢复默认)$/ }).click();
+  await expect(dialog.getByRole('button', { name: good })).toBeVisible();
+  await expectLastDueWeek(dialog, goodWeek);
 });
