@@ -76,8 +76,8 @@ function bindingCellClassName(index: number) {
     index > 0 && 'border-t border-settings-divider/55',
     index < 2 && 'lg:border-t-0',
     index >= 2 && 'lg:border-t lg:border-settings-divider/55',
-    // A last row with one cell has nothing to separate, so it drops the column line.
-    index % 2 === 0 ? 'lg:border-r lg:border-settings-divider/55 lg:pr-5 lg:last:border-r-transparent' : 'lg:pl-5',
+    index % 2 === 0 ? 'lg:border-r lg:border-settings-divider/55 lg:pr-5' : 'lg:pl-5',
+    // A last row with one cell still gets a line across both columns.
     index >= 2 && index % 2 === 0 && 'lg:last:relative lg:last:after:absolute lg:last:after:-top-px lg:last:after:left-full lg:last:after:w-full lg:last:after:border-t lg:last:after:border-settings-divider/55'
   );
 }
