@@ -21,7 +21,7 @@ export const card = `<SuperMemoElement><ID>2</ID><Type>Item</Type><Title>Card</T
 
 export async function openPreview(page: Page) {
   const settings = await openSettingsDialog(page);
-  await settings.getByRole('button', { name: /^(General|通用)$/ }).click();
+  await settings.getByRole('button', { name: /^(Import|导入)$/ }).click();
   await settings.getByRole('button', { name: open }).click();
   return page.getByRole('dialog', { name: title });
 }

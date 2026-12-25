@@ -127,7 +127,7 @@ it('shows the default inbox path and lets the user choose a custom location thro
 
   renderWithMouseGestureProvider(<SettingsPanel {...createProps()} />);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Storage' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Import' }));
 
   await waitFor(() => {
     expect(screen.getByTitle('C:\\Users\\Tester\\Documents\\Foliole\\Import\\Inbox')).toBeInTheDocument();
@@ -153,7 +153,7 @@ it('restores the default inbox path through the runtime bridge', async () => {
 
   renderWithMouseGestureProvider(<SettingsPanel {...createProps()} />);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Storage' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Import' }));
 
   await waitFor(() => {
     expect(screen.getByTitle('D:\\Capture\\Inbox')).toBeInTheDocument();
@@ -175,20 +175,20 @@ it('shows Import and Storage folders without exposing internal data folders', as
   await waitFor(() => {
     expect(screen.getByText('Main folder')).toBeInTheDocument();
     expect(screen.getAllByText('Attachments folder').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Inbox folder').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Import folder').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Mirror folder').length).toBeGreaterThan(0);
   });
 
   expect(screen.getByText(/Stores the database and app data/i)).toBeInTheDocument();
-  expect(screen.getByText(/Files placed here are imported as topics/i)).toBeInTheDocument();
-  expect(screen.getByText(/Create folders here to import files into matching Foliole folders/i)).toBeInTheDocument();
   expect(screen.getByText(/Use after recovery or mirror rule changes/i)).toBeInTheDocument();
   expect(screen.getByText(/Use after moving the mirror folder/i)).toBeInTheDocument();
   expect(screen.getByText('Mirror maintenance')).toBeInTheDocument();
   expect(screen.getByText(/Stores images, PDFs, and other files/i)).toBeInTheDocument();
   expect(screen.queryByText('Database location')).not.toBeInTheDocument();
   expect(screen.queryByText('Data subfolder')).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+  expect(screen.getByText(/Files placed here are imported as topics/i)).toBeInTheDocument();
+  expect(screen.getByText(/Create folders here to import files into matching Foliole folders/i)).toBeInTheDocument();
 });
 
 it('shows separate mirror output rebuild feedback from mirror link rebuild', async () => {

@@ -77,8 +77,8 @@ test('keeps quick capture in the left toolbar and clears the title bar', async (
   await expect.poll(async () => (await loadNodeDocument(desktopWindow, nodeId))?.content).toContain(text);
 });
 
-test('organizes controls and keeps capture behavior in General', async ({ desktopSession, desktopWindow }, testInfo) => {
-  const general = await openSettingsCategory(desktopWindow, 'General');
+test('organizes controls and keeps capture behavior on the Import page', async ({ desktopSession, desktopWindow }, testInfo) => {
+  const general = await openSettingsCategory(desktopWindow, 'Import');
   const captureSettings = general.getByRole('region', { name: /^(Global capture settings|全局剪辑设置)$/ });
   await expect(captureSettings.getByText(/leave it empty and press Enter|留空直接按回车/i)).toBeVisible();
   await expect(captureSettings.getByText(/^(Accessibility permission|辅助功能权限)$/)).toBeVisible();

@@ -1,8 +1,8 @@
 import { expect, test } from './harness/fixtures';
 import { openSettingsCategory } from './harness/settings';
 
-test('shows the capture shortcut in General and opens its configuration', async ({ desktopWindow }, testInfo) => {
-  const settings = await openSettingsCategory(desktopWindow, 'General');
+test('shows the capture shortcut on the Import page and opens its configuration', async ({ desktopWindow }, testInfo) => {
+  const settings = await openSettingsCategory(desktopWindow, 'Import');
   const captureSettings = settings.getByRole('region', { name: /^(Global capture settings|全局剪辑设置)$/ });
   const entry = captureSettings.getByRole('button', { name: /Configure shortcut for|设置.*快捷键/ });
   const captureCommand = '(?:Capture to (?:Inbox|收件箱) \\(global\\)|剪辑到收件箱（全局）)';
@@ -19,7 +19,7 @@ test('shows the capture shortcut in General and opens its configuration', async 
   await expect(shortcut).toHaveText(defaultShortcut);
 
   await settings.getByRole('button', { name: new RegExp(`^(?:Clear |清除)${shortcutName}$`) }).click();
-  await openSettingsCategory(desktopWindow, 'General');
+  await openSettingsCategory(desktopWindow, 'Import');
   await expect(entry).toHaveText(/^(Unassigned|未设置)$/);
   await entry.click();
   const addShortcutName = new RegExp(`^(?:Add shortcut for ${captureCommand}|为 ${captureCommand} 添加快捷键)$`);

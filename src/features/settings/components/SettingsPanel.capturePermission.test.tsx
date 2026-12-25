@@ -15,7 +15,7 @@ const capabilities = {
   loginItemSupported: false
 };
 
-function openGeneral(permission = 'denied', toastPositionSupported = true) {
+function openImportPage(permission = 'denied', toastPositionSupported = true) {
   const state = { ...capabilities, globalCapturePermission: permission, globalCaptureToastPositionSupported: toastPositionSupported };
   const invoke = vi.fn(async (command: string) => command === 'load_desktop_host_capabilities' ? { ...state } : null);
   window.electronAPI = {
@@ -27,7 +27,7 @@ function openGeneral(permission = 'denied', toastPositionSupported = true) {
     setNativeHotkeyRecordingActive: vi.fn()
   };
   renderWithMouseGestureProvider(<SettingsPanel {...createProps()} />);
-  fireEvent.click(screen.getByRole('button', { name: 'General' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Import' }));
   return { capture: within(screen.getByRole('region', { name: 'Global capture settings' })), invoke, state };
 }
 
@@ -35,7 +35,7 @@ beforeEach(() => window.localStorage.clear());
 afterEach(() => { delete window.electronAPI; });
 
 it('explains empty Enter and updates the permission after returning from System Settings', async () => {
-  const { capture, invoke, state } = openGeneral();
+  const { capture, invoke, state } = openImportPage();
   const launch = await capture.findByRole('button', { name: 'Open System Settings' });
   expect(capture.getByText('Accessibility permission')).toBeVisible();
   expect(capture.getByText('Not authorized')).toBeVisible();
@@ -50,13 +50,13 @@ it('explains empty Enter and updates the permission after returning from System 
 });
 
 it('omits the permission row on a host that needs no additional authorization', async () => {
-  const { capture } = openGeneral('notRequired', false);
+  const { capture } = openImportPage('notRequired', false);
   expect(await capture.findByText(/leave it empty and press Enter to import the clipboard/i)).toBeVisible();
   expect(capture.queryByText(/accessibility permission|selection access/i)).not.toBeInTheDocument();
 });
 
 it('reports a failed System Settings launch without losing the retry action', async () => {
-  const { capture, invoke } = openGeneral();
+  const { capture, invoke } = openImportPage();
   const launch = await capture.findByRole('button', { name: 'Open System Settings' });
   invoke.mockRejectedValueOnce(new Error('launch failed'));
   fireEvent.click(launch);

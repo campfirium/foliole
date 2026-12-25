@@ -34,9 +34,9 @@ afterEach(() => {
   delete window.electronAPI;
 });
 
-it('keeps capture behavior settings in General instead of the hotkey command list', async () => {
+it('keeps capture behavior settings on the Import page instead of the hotkey command list', async () => {
   renderWithMouseGestureProvider(<SettingsPanel {...createProps()} />);
-  fireEvent.click(await screen.findByRole('button', { name: 'General' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Import' }));
 
   expect(screen.queryByRole('button', { name: 'Capture' })).not.toBeInTheDocument();
   expect(await screen.findByText('Accessibility permission')).toBeInTheDocument();
@@ -69,7 +69,7 @@ it('displays the configured global capture keys and opens that command in Hotkey
       <SettingsPanel {...createProps()} />
     </HotkeySettingsProvider>
   );
-  fireEvent.click(await screen.findByRole('button', { name: 'General' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Import' }));
   const entry = await screen.findByRole('button', { name: /^Configure shortcut for Capture to Inbox/ });
   expect(entry).toHaveTextContent(/Alt\+Q|⌥ Q/u);
 

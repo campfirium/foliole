@@ -109,14 +109,14 @@ vi.mock('../../features/settings/components/SettingsPanel', () => ({
   SettingsPanel: (props: {
     contentNotice?: ReactNode;
     headerNotice?: ReactNode;
-    importCategoryContent?: ReactNode;
+    watchedFoldersContent?: ReactNode;
     onRunSupportCommand?: (commandId: string) => void; previewDesktopSettings?: boolean;
     readwiseReaderCategoryContent?: ReactNode;
   }) => (
     <div data-has-support-command={String(Boolean(props.onRunSupportCommand))} data-preview-desktop-settings={String(props.previewDesktopSettings)} data-testid="settings-panel">
       {props.contentNotice}
       {props.headerNotice}
-      {props.importCategoryContent}
+      {props.watchedFoldersContent}
       {props.previewDesktopSettings ? props.readwiseReaderCategoryContent : null}
     </div>
   )

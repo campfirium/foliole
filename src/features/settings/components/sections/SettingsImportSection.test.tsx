@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { renderWithLocalization } from '../../../../shared/localization/testLocalization';
 
+import { SettingsImportPageSection } from './SettingsImportPageSection';
 import { SettingsImportSection } from './SettingsImportSection';
 import type { SettingsImportSectionProps } from './settingsImportSectionTypes';
 
@@ -49,7 +50,7 @@ it('shows progress rows while library paths load', async () => {
   renderWithLocalization(<SettingsImportSection {...baseProps} isLoadingLibraryPaths />);
 
   const statuses = await screen.findAllByRole('status');
-  expect(statuses).toHaveLength(2);
+  expect(statuses).toHaveLength(1);
   for (const status of statuses) {
     expect(status).toHaveAttribute('aria-busy', 'true');
     expect(status).toHaveTextContent('');
@@ -57,13 +58,12 @@ it('shows progress rows while library paths load', async () => {
 });
 
 it('marks library path and mirror rebuild errors as alerts', async () => {
-  renderWithLocalization(
-    <SettingsImportSection
-      {...baseProps}
-      errorByLocation={{ ...baseProps.errorByLocation, inbox: 'Could not choose a new Inbox folder.' }}
-      mirrorOutputRebuildError="Could not rebuild mirror output."
-    />
-  );
+  const props = {
+    ...baseProps,
+    errorByLocation: { ...baseProps.errorByLocation, inbox: 'Could not choose a new Inbox folder.' },
+    mirrorOutputRebuildError: 'Could not rebuild mirror output.'
+  };
+  renderWithLocalization(<><SettingsImportPageSection {...props} /><SettingsImportSection {...props} /></>);
 
   expect((await screen.findAllByRole('alert')).map((element) => element.textContent)).toEqual([
     'Could not choose a new Inbox folder.',
@@ -82,17 +82,16 @@ it('keeps mirror rows mapped to mirror copy and controls', async () => {
   renderWithLocalization(<SettingsImportSection {...baseProps} />);
 
   expect(await screen.findByRole('heading', { name: 'Mirror folder' })).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: 'Change location' })[3]).toHaveTextContent('Mirror');
+  expect(screen.getAllByRole('button', { name: 'Change location' })[2]).toHaveTextContent('Mirror');
   expect(screen.queryByText('Use current clipboard when nothing is selected')).not.toBeInTheDocument();
 });
 
-it('shows Import above storage and opens the Import folder without making it configurable', async () => {
-  renderWithLocalization(<SettingsImportSection {...baseProps} />);
+it('shows the import folders on the Import page and opens the Import folder without making it configurable', async () => {
+  renderWithLocalization(<SettingsImportPageSection {...baseProps} />);
 
-  expect(await screen.findByRole('heading', { name: 'Import' })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Storage locations' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Import folders' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Import folder' })).toBeInTheDocument();
   screen.getByRole('button', { name: 'Open Import folder' }).click();
   expect(openImportRoot).toHaveBeenCalledOnce();
-  expect(screen.getAllByRole('button', { name: 'Change location' })).toHaveLength(4);
+  expect(screen.getAllByRole('button', { name: 'Change location' })).toHaveLength(1);
 });
