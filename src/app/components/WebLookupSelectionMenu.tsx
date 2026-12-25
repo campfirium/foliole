@@ -1,20 +1,22 @@
 import { CheckCircle2, MessageCircle, Search, XCircle } from 'lucide-react';
-import { Fragment, useState, type MouseEvent, type PointerEvent } from 'react';
+import { Fragment, useState } from 'react';
 
 import { commandMenuKey, loadEditorContextMenuOrder, webLookupMenuKey } from '../../features/settings/model/editorContextMenuOrder';
 import { loadEditorContextMenuItems } from '../../features/settings/model/editorContextMenuSettings';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { useArticleTargets } from '../../shared/platform/runtime/articleTargets';
 import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation';
+import { isWebLookupCopyPromptDismissed } from '../../shared/platform/webLookupCopyPrompt';
 import {
   getWebLookupEntries,
   resolveWebLookupAction,
   type WebLookupEntry
 } from '../../shared/platform/webLookupEntries';
-import { AppButton, appFloatingStateSurfaceClassName, AppSelectionDropdownMenu, AppSelectionDropdownMenuItem } from '../../shared/ui';
+import { appFloatingStateSurfaceClassName, AppSelectionDropdownMenu, AppSelectionDropdownMenuItem } from '../../shared/ui';
 import type { SelectionCommandPayload } from '../contextCommands';
 
 import { EditorContextCommandItem, isEditorContextCommandShown } from './EditorContextCommandItems';
+import { WebLookupCopyConfirmation } from './WebLookupCopyConfirmation';
 
 type WebLookupActionEntry = NonNullable<ReturnType<typeof resolveWebLookupAction>>;
 type Translate = ReturnType<typeof useTranslation>;
@@ -103,52 +105,6 @@ interface WebLookupConfirmationState {
   url: string;
 }
 
-function WebLookupConfirmationPanel(props: {
-  message: string;
-  onCancel: () => void;
-  onContinue: () => void;
-}) {
-  const t = useTranslation();
-  return (
-    <div className="w-80 p-3">
-      <div
-        aria-live="polite"
-        className="flex items-start gap-2 text-sm leading-6 text-foreground/78"
-        role="status"
-      >
-        <CheckCircle2 aria-hidden="true" className="mt-1 size-4 shrink-0 text-success" strokeWidth={1.8} />
-        <span>{props.message}</span>
-      </div>
-      <div className="mt-3 flex justify-end gap-2">
-        <AppButton
-          onClick={props.onCancel}
-          onMouseDown={keepConfirmationButtonEventInMenu}
-          onPointerDown={keepConfirmationButtonEventInMenu}
-          size="sm"
-          variant="ghost"
-        >
-          {t('desktop.webLookup.cancel')}
-        </AppButton>
-        <AppButton
-          className="min-w-24"
-          onClick={props.onContinue}
-          onMouseDown={keepConfirmationButtonEventInMenu}
-          onPointerDown={keepConfirmationButtonEventInMenu}
-          size="sm"
-          variant="default"
-        >
-          {t('desktop.webLookup.continue')}
-        </AppButton>
-      </div>
-    </div>
-  );
-}
-
-function keepConfirmationButtonEventInMenu(event: MouseEvent<HTMLButtonElement> | PointerEvent<HTMLButtonElement>) {
-  event.preventDefault();
-  event.stopPropagation();
-}
-
 function WebLookupActionItems(props: {
   entries: Array<{ action: WebLookupActionEntry; entry: WebLookupEntry }>;
   onSelect: (action: WebLookupActionEntry) => void;
@@ -192,6 +148,10 @@ export function WebLookupSelectionMenu(props: WebLookupSelectionMenuProps) {
     }
     const copied = await copyWebLookupText(action.copyText);
     if (copied) {
+      if (isWebLookupCopyPromptDismissed()) {
+        continueWebLookup(action.url);
+        return;
+      }
       setConfirmation({ message: getCopiedNoticeMessage(action, t), url: action.url });
       return;
     }
@@ -206,7 +166,7 @@ export function WebLookupSelectionMenu(props: WebLookupSelectionMenuProps) {
   return (
     <AppSelectionDropdownMenu left={props.left} onClose={props.onClose} outsidePointerMode="passthrough" preserveAnnotationToolbar top={props.top}>
       {confirmation ? (
-        <WebLookupConfirmationPanel
+        <WebLookupCopyConfirmation
           message={confirmation.message}
           onCancel={props.onClose}
           onContinue={() => continueWebLookup(confirmation.url)}

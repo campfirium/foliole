@@ -197,6 +197,7 @@ export const APP_SETTINGS_STORAGE_KEYS = {
   fullTextSearchIndexStrategy: FULL_TEXT_SEARCH_INDEX_STRATEGY_SETTING_KEY,
   commandShortcutOverrides: 'foliole-command-shortcut-overrides',
   webLookupEntries: 'foliole-web-lookup-entries',
+  webLookupCopyPromptDismissed: 'foliole-web-lookup-copy-prompt-dismissed',
   feedbackRememberedContact: 'foliole-feedback-remembered-contact',
   updateCheckState: 'foliole-update-check-state',
   updateSyncWait: 'foliole-update-sync-wait',

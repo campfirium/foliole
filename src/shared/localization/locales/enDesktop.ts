@@ -49,6 +49,7 @@ export const EN_DESKTOP_TRANSLATIONS = {
   'desktop.webLookup.copyFailed': 'Text is too long to send this way, and Foliole could not copy it.',
   'desktop.webLookup.cancel': 'Cancel',
   'desktop.webLookup.continue': 'Continue',
+  'desktop.webLookup.dontShowAgain': 'Don’t show this again',
   'desktop.webLookup.repairTable': 'Repair table',
   'desktop.annotation.title': 'Annotation',
   'desktop.annotation.comment.placeholder': 'Add an annotation...',

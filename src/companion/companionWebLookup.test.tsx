@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { APP_SETTINGS_STORAGE_KEYS } from '../shared/config/appSettings';
@@ -10,6 +10,7 @@ let opened: string[] = [];
 
 beforeEach(() => {
   window.localStorage.removeItem(APP_SETTINGS_STORAGE_KEYS.webLookupEntries);
+  window.localStorage.removeItem(APP_SETTINGS_STORAGE_KEYS.webLookupCopyPromptDismissed);
   opened = [];
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { opened.push(this.href); });
 });
@@ -41,6 +42,34 @@ it('copies an overlong prompt and opens the target only after confirmation', asy
   expect(opened).toEqual([]);
   fireEvent.click(continueButton);
   expect(opened).toEqual(['https://chatgpt.com/']);
+});
+
+async function askAboutOverlongText() {
+  const view = render(<CompanionSelectionMoreMenu rect={new DOMRect(10, 10, 50, 20)} text={'x'.repeat(6000)} titleText="Walden"
+    onCopied={() => {}} />);
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Chat with ChatGPT' }));
+  await act(async () => {});
+  return view;
+}
+
+it('stops asking once the user continues with the box ticked, but not when they cancel', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+
+  const cancelled = await askAboutOverlongText();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Don’t show this again' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  cancelled.unmount();
+
+  const accepted = await askAboutOverlongText();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Don’t show this again' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  accepted.unmount();
+
+  await askAboutOverlongText();
+  expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
+  expect(opened).toEqual(['https://chatgpt.com/', 'https://chatgpt.com/']);
+  expect(writeText).toHaveBeenCalledTimes(3);
 });
 
 it('lets the phone hide, add and edit its own lookup entries', () => {

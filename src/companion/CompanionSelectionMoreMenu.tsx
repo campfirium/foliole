@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { writeClipboardText } from '../shared/platform/companion/runtime/textClipboard';
+import { dismissWebLookupCopyPrompt, isWebLookupCopyPromptDismissed } from '../shared/platform/webLookupCopyPrompt';
 import { AppButton, AppSelectionDropdownMenuItem, appFloatingSurfaceClassName } from '../shared/ui';
 
 import { openCompanionExternalUrl, resolveCompanionWebLookupActions, type CompanionWebLookupAction } from './companionWebLookup';
@@ -31,11 +32,20 @@ function useGuardedClipboard() {
 
 function OverflowConfirmation(props: { onCancel(): void; onContinue(): void }) {
   const t = useTranslation();
+  const [dontShowAgain, setDontShowAgain] = useState(false);
+  function proceed() {
+    if (dontShowAgain) dismissWebLookupCopyPrompt();
+    props.onContinue();
+  }
   return <div className="p-2" role="status">
     <p className="text-ui-sm leading-5 text-foreground/78">{t('desktop.webLookup.selectionCopied')}</p>
-    <div className="mt-2 flex justify-end gap-2">
+    <label className="mt-1 flex min-h-11 items-center gap-2 text-ui-sm text-foreground/62">
+      <input checked={dontShowAgain} onChange={(event) => setDontShowAgain(event.target.checked)} type="checkbox" />
+      {t('desktop.webLookup.dontShowAgain')}
+    </label>
+    <div className="flex justify-end gap-2">
       <AppButton onClick={props.onCancel} size="sm" variant="ghost">{t('desktop.webLookup.cancel')}</AppButton>
-      <AppButton onClick={props.onContinue} size="sm" variant="default">{t('desktop.webLookup.continue')}</AppButton>
+      <AppButton onClick={proceed} size="sm" variant="default">{t('desktop.webLookup.continue')}</AppButton>
     </div>
   </div>;
 }
@@ -78,7 +88,8 @@ export function CompanionSelectionMoreMenu(props: {
     if (!action.copyText) { openLookup(action.url); return; }
     setError(null);
     const copied = await clipboard.copy(action.copyText);
-    if (copied) setOverflowUrl(action.url);
+    if (copied && isWebLookupCopyPromptDismissed()) openLookup(action.url);
+    else if (copied) setOverflowUrl(action.url);
     else if (copied === false) setError(t('desktop.webLookup.copyFailed'));
   }
   return <div className={`${appFloatingSurfaceClassName('popover')} fixed z-dropdown w-[220px] max-w-[calc(100vw-16px)] overflow-y-auto p-1`}
