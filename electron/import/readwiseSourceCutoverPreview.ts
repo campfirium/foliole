@@ -17,7 +17,9 @@ export async function previewReadwiseSourceCutover(
   options: { countUnrecognized?: boolean } = {}
 ): Promise<NativeReadwiseSourceCutoverPreview> {
   const preview = await runWithDatabaseConnectionOwner(previewOwnedCutover);
-  if (!options.countUnrecognized || preview.status !== 'ready') return preview;
+  // The user is asked before this computer takes over importing, so the count cannot wait for that.
+  const canStillEnable = preview.status === 'ready' || preview.status === 'not_active_host';
+  if (!options.countUnrecognized || !canStillEnable) return preview;
   // This reads the old exported files, so it runs only when the user asks to enable API mode.
   return { ...preview, unrecognized_topic_count: await countUnrecognizedReadwiseTopics() };
 }

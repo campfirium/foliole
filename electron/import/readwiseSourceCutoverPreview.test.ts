@@ -7,6 +7,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 let mockedAppDataDir = '';
+const host = vi.hoisted(() => ({ isActive: true }));
 
 vi.mock('../ipc/paths.js', () => ({
   resolveAppPaths: () => ({
@@ -18,7 +19,7 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 vi.mock('../database/readwiseHostAssignment.js', () => ({
   canCurrentHostRunReadwise: () => true,
-  loadReadwiseHostAssignment: () => ({ current_host_name: 'This Mac', is_active: true })
+  loadReadwiseHostAssignment: () => ({ current_host_name: 'This Mac', is_active: host.isActive })
 }));
 
 import { initializeDatabaseConnection } from '../../lib/core/database/index.js';
@@ -32,6 +33,7 @@ import { previewReadwiseSourceCutover } from './readwiseSourceCutover.js';
 let tempRoot = '';
 
 beforeEach(async () => {
+  host.isActive = true;
   tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-readwise-cutover-preview-'));
   mockedAppDataDir = path.join(tempRoot, 'app-data');
   initializeDatabaseConnection(openDatabaseConnection());
@@ -139,4 +141,18 @@ it('uses the frozen worklist for failures instead of recounting historical Topic
     status: 'migration-in-progress', errorReason: 'readwise_source_cutover_internal_failure', legacyTotal: 27
   });
   expect(await previewReadwiseSourceCutover()).toMatchObject({ completed_count: 2, total_count: 2 });
+});
+
+it('counts unrecognized Topics before this computer takes over importing', async () => {
+  host.isActive = false;
+  const driver = openDatabaseConnection().driver;
+  driver.execute(`INSERT INTO nodes (id,parent_id,kind,title,is_title_manual,content,created_at,updated_at)
+    VALUES ('other-topic',NULL,'topic','Other',0,'body','old','old')`);
+  driver.execute(`INSERT INTO import_sources (source_fingerprint,provider,source_kind,source_name,source_locator,
+    first_imported_at,last_imported_at,last_content_fingerprint,latest_node_id,source_ref,source_location) VALUES
+    ('other','desktop_text_file','markdown','Other.md','Other.md','old','old','hash','other-topic','readwise:other','Other.md')`);
+
+  await expect(previewReadwiseSourceCutover({ countUnrecognized: true })).resolves.toMatchObject({
+    status: 'not_active_host', unrecognized_topic_count: 1
+  });
 });

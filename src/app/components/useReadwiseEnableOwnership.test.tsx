@@ -114,3 +114,34 @@ it('explains unrecognized Topics even when none were imported on this computer',
   ]);
   expect(runtime.start).not.toHaveBeenCalled();
 });
+
+it('leaves the group’s import computer alone when the user declines', async () => {
+  runtime.preview.mockResolvedValue(preview('not_active_host', { unrecognized: 35 }));
+  runtime.confirm.mockResolvedValue(false);
+  clickEnable();
+  await waitFor(() => expect(runtime.confirm).toHaveBeenCalledOnce());
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Enable API mode…' })).toBeEnabled());
+  expect(runtime.activate).not.toHaveBeenCalled();
+  expect(runtime.start).not.toHaveBeenCalled();
+});
+
+it('takes over after one confirmation', async () => {
+  runtime.preview.mockResolvedValueOnce(preview('not_active_host', { unrecognized: 35 }))
+    .mockResolvedValue(preview('ready', { topics: 2 }));
+  runtime.activate.mockResolvedValue({ handoff_pending: false, is_active: true });
+  clickEnable();
+  await waitFor(() => expect(runtime.start).toHaveBeenCalledWith(2));
+  expect(runtime.confirm).toHaveBeenCalledOnce();
+  expect(runtime.confirm.mock.invocationCallOrder[0]!).toBeLessThan(runtime.activate.mock.invocationCallOrder[0]!);
+});
+
+it('keeps showing an earlier wait when the user declines a second request', async () => {
+  runtime.load.mockResolvedValue({ handoff_pending: true, handoff_waiting_for: 'device', is_active: false });
+  runtime.preview.mockResolvedValue(preview('not_active_host', { unrecognized: 35 }));
+  runtime.confirm.mockResolvedValue(false);
+  render(<LocalizationProvider><Probe /></LocalizationProvider>);
+  expect(await screen.findByText(WAITING)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Enable API mode…' }));
+  await waitFor(() => expect(runtime.confirm).toHaveBeenCalledOnce());
+  expect(await screen.findByText(WAITING)).toBeInTheDocument();
+});

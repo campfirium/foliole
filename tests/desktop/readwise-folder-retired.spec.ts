@@ -8,6 +8,7 @@ import { expectWorkspaceShell, openSettingsCategory } from './harness/settings';
 
 const ARTIFACT_DIR = path.resolve('.tmp/artifacts/T904/desktop');
 const ENABLE = /^(Enable API mode…|启用 API 模式…)$/;
+const CONFIRM = /^(Enable and sync|启用并同步)$/;
 
 /** A library an earlier version left behind: folder import enabled, one Topic without a Readwise identity. */
 async function seedFolderImportLibrary(app: ElectronApplication, options: { connected?: boolean; offlineMember?: boolean }) {
@@ -64,6 +65,16 @@ async function reloadWithNotice(window: Page) {
   });
 }
 
+async function isTakeoverRequested(app: ElectronApplication) {
+  return app.evaluate(() => {
+    const pathApi = process.getBuiltinModule('path')!;
+    const require = process.getBuiltinModule('module')!.createRequire(pathApi.join(process.cwd(), 'package.json'));
+    const load = (file: string) => require(pathApi.join(process.cwd(), 'dist/electron', file));
+    return load('database/connection.js').runWithDatabaseConnectionOwner(
+      () => load('sync/readwiseHandoffIntent.js').loadReadwiseHandoffIntent('t904-group') !== null);
+  });
+}
+
 async function chooseApi(window: Page) {
   const dialog = await openSettingsCategory(window, 'ReadwiseReader');
   await dialog.getByRole('radio', { name: /^(API mode|API 模式)$/ }).click();
@@ -94,7 +105,7 @@ test('announces the retired folder import once and explains unrecognized Topics 
   await expect(desktopWindow.getByText(/at least 1 earlier Topics|至少 1 个旧主题/)).toHaveCount(0);
 });
 
-test('waits for the other computer when API mode is enabled in a sync group', async ({ desktopApp, desktopWindow }) => {
+test('takes over from the other computer only after the user confirms', async ({ desktopApp, desktopWindow }) => {
   test.info().annotations.push({ type: 'calibrated-ms', description: String(180_000) });
   await mkdir(ARTIFACT_DIR, { recursive: true });
   await expectWorkspaceShell(desktopWindow);
@@ -102,8 +113,20 @@ test('waits for the other computer when API mode is enabled in a sync group', as
   const notice = await reloadWithNotice(desktopWindow);
   await notice.getByRole('button', { name: /^(Got it|知道了)$/ }).click();
   const dialog = await chooseApi(desktopWindow);
+  const unrecognized = desktopWindow.getByText(/at least 1 earlier Topics|至少 1 个旧主题/);
   await dialog.getByRole('button', { name: ENABLE }).click();
+  await expect(unrecognized).toBeVisible();
+  await desktopWindow.screenshot({ path: path.join(ARTIFACT_DIR, 'confirm-before-takeover.png') });
+  await desktopWindow.getByRole('button', { name: /^(Cancel|取消)$/ }).last().click();
+  await expect(unrecognized).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: ENABLE })).toBeEnabled();
+  expect(await isTakeoverRequested(desktopApp)).toBe(false);
+
+  await dialog.getByRole('button', { name: ENABLE }).click();
+  await expect(unrecognized).toBeVisible();
+  await desktopWindow.getByRole('button', { name: CONFIRM }).click();
   await expect(dialog.getByText(/Waiting for the other computer|正在等待另一台电脑/)).toBeVisible();
   await expect(dialog.getByRole('radio', { name: /^(API mode|API 模式)$/ })).toBeVisible();
+  expect(await isTakeoverRequested(desktopApp)).toBe(true);
   await desktopWindow.screenshot({ path: path.join(ARTIFACT_DIR, 'enable-waiting.png') });
 });

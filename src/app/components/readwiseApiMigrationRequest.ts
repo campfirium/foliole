@@ -1,42 +1,51 @@
+import type { NativeReadwiseSourceCutoverPreview } from '../../../lib/platform/nativeReadwiseSourceCutoverContract';
 import type { Translate } from '../../shared/localization/LocalizationProvider';
 import { previewReadwiseSourceCutoverInRuntime } from '../../shared/platform/import/readwiseSourceCutoverRuntimeRepository';
 import { requestAppConfirmation } from '../../shared/ui';
 
 import type { useReadwiseEnableOwnership } from './useReadwiseEnableOwnership';
 
-type EnableOwnership = Pick<ReturnType<typeof useReadwiseEnableOwnership>, 'acquire' | 'setStatus'>;
+type EnableOwnership = Pick<ReturnType<typeof useReadwiseEnableOwnership>, 'acquire' | 'setStatus' | 'status'>;
 
+/** Asks before taking over: a declined request must leave the group's import computer as it was. */
 export async function requestReadwiseApiMigration(input: {
   beforeStart: () => Promise<void> | void;
   ownership: EnableOwnership;
   start: (initialTotalCount?: number) => Promise<void>;
   t: Translate;
 }) {
-  const preview = await previewForEnabling(input.ownership);
-  if (!preview) return;
-  const completed = preview.status === 'already_completed';
-  if (preview.status !== 'ready' && !completed) return;
+  const previousStatus = input.ownership.status;
+  let preview = await previewForEnabling(input.ownership, { countUnrecognized: true });
+  if (!isEnableable(preview) && preview.status !== 'not_active_host') return;
   const unrecognized = preview.unrecognized_topic_count ?? 0;
-  if (!completed && (preview.topic_count > 0 || unrecognized > 0)
-    && !await confirmMigration(preview.topic_count, unrecognized, input.t)) return;
+  if (preview.status !== 'already_completed' && (preview.topic_count > 0 || unrecognized > 0)
+    && !await confirmMigration(preview.topic_count, unrecognized, input.t)) {
+    // An earlier request may still be waiting, and its message has to stay.
+    input.ownership.setStatus(previousStatus);
+    return;
+  }
+  if (preview.status === 'not_active_host') {
+    input.ownership.setStatus('checking');
+    // A failed or waiting takeover leaves the status the user reads next.
+    if (!await input.ownership.acquire()) return;
+    preview = await previewForEnabling(input.ownership);
+    if (preview.status === 'not_active_host') input.ownership.setStatus('failed');
+    if (!isEnableable(preview)) return;
+  }
   await input.beforeStart();
   await input.start(preview.topic_count);
 }
 
-/** The status left behind by a failed or waiting takeover is what the user reads next. */
-async function previewForEnabling(ownership: EnableOwnership) {
+function isEnableable(preview: NativeReadwiseSourceCutoverPreview) {
+  return preview.status === 'ready' || preview.status === 'already_completed';
+}
+
+async function previewForEnabling(ownership: EnableOwnership, options?: { countUnrecognized: boolean }) {
   ownership.setStatus('checking');
   try {
-    let preview = await previewReadwiseSourceCutoverInRuntime({ countUnrecognized: true });
-    if (preview.status === 'not_active_host') {
-      if (!await ownership.acquire()) return null;
-      preview = await previewReadwiseSourceCutoverInRuntime({ countUnrecognized: true });
-    }
-    ownership.setStatus(preview.status === 'not_active_host' ? 'failed' : null);
-    return preview;
-  } catch (error) {
+    return await previewReadwiseSourceCutoverInRuntime(options);
+  } finally {
     ownership.setStatus(null);
-    throw error;
   }
 }
 
