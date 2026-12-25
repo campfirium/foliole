@@ -21,7 +21,7 @@ import type { LibraryPathLocation, SettingsImportSectionProps } from './settings
 export function getLibraryRows(t: ReturnType<typeof useTranslation>) {
   const rows = new Map(
     createSettingsSearchRows(t)
-      .filter((row) => row.categoryId === 'library')
+      .filter((row) => row.categoryId === 'library' || row.categoryId === 'import')
       .map((row) => [row.id, row])
   );
   return {

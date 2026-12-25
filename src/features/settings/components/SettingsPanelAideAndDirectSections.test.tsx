@@ -16,8 +16,8 @@ it('renders direct Import content in the right panel instead of a jump button', 
   renderWithMouseGestureProvider(
     <SettingsPanel
       {...createProps()}
-      importCategoryContent={<div>Restored import panel content</div>}
-      requestedCategory="import"
+      watchedFoldersContent={<div>Restored import panel content</div>}
+      requestedCategory="watched-folders"
     />
   );
 

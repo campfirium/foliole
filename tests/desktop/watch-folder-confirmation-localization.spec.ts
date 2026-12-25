@@ -19,7 +19,7 @@ test('shows the watch folder trash confirmation in Simplified Chinese', async ({
   await page.reload();
   await expectWorkspaceShell(page);
 
-  const settingsDialog = await openSettingsCategory(page, 'Import');
+  const settingsDialog = await openSettingsCategory(page, 'WatchedFolders');
   const handling = settingsDialog.getByRole('combobox', { name: '处理方式 locale-watch' });
   await handling.selectOption('delete');
   const confirmation = page.getByRole('dialog', { name: '启用导入后移入废纸篓？' });

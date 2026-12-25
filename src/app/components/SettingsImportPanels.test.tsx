@@ -25,7 +25,6 @@ it('shows watched folders directly in settings', () => {
       onChangeTitleStrategy={() => undefined}
       onChooseHighlightFolder={() => undefined}
       onChoosePrimaryFolder={() => undefined}
-      onCloseSettings={() => undefined}
       onCopySource={() => undefined}
       onDeleteSource={() => undefined}
       onDisableKeepImport={() => undefined}
@@ -57,7 +56,6 @@ it('shows a merged local watched source only through its selected workgroup sour
       onChangeTitleStrategy={() => undefined}
       onChooseHighlightFolder={() => undefined}
       onChoosePrimaryFolder={() => undefined}
-      onCloseSettings={() => undefined}
       onCopySource={() => undefined}
       onDeleteSource={() => undefined}
       onDisableKeepImport={() => undefined}

@@ -23,15 +23,13 @@ import {
   settingsFieldClassName
 } from '../../../../shared/ui';
 import { settingsSwitchClassName, settingsSwitchKnobClassName } from '../../../../shared/ui';
-import { SettingsSuperMemoImport } from '../../../import/components/SettingsSuperMemoImport';
 import { requestAideSettingsDialogOpen } from '../../model/aideSettingsDialogRequests';
 import { requestCustomCopyDialogOpen } from '../../model/customCopyDialogRequests';
 import { settingsSearchRowProps } from '../../model/settingsSearch';
-import { SETTINGS_CLI_SEARCH_ROW_ID, SETTINGS_MODELS_SEARCH_ROW_ID, SETTINGS_SUPER_MEMO_SEARCH_ROW_ID } from '../../model/settingsSearchRowCatalog';
+import { SETTINGS_CLI_SEARCH_ROW_ID, SETTINGS_MODELS_SEARCH_ROW_ID } from '../../model/settingsSearchRowCatalog';
 import { useLocalizedSettingsSearchRow } from '../useLocalizedSettingsSearchRows';
 
 import { SettingsAgentControlSection } from './SettingsAgentControlSection';
-import { SettingsCaptureSection } from './SettingsCaptureSection';
 import { SettingsCliSection } from './SettingsCliSection';
 import { SettingsExperimentalFeaturesSection } from './SettingsExperimentalFeaturesSection';
 import { SettingsGeneralSystemSection } from './SettingsGeneralSystemSection';
@@ -174,7 +172,6 @@ export function SettingsGeneralSection({
         <SearchEnhancementRow />
         <SettingsSearchAliasRow preview={previewDesktopSettings} />
       </SettingsSection>
-      <SettingsCaptureSection />
       {showDesktopGroups ? <SettingsMarkdownAssociationSection /> : null}
       <SettingsSection
         ariaLabel={t('settings.general.aide.aria')}
@@ -197,11 +194,6 @@ export function SettingsGeneralSection({
         >
           <SettingsCliSection />
           <SettingsAgentControlSection />
-        </SettingsSection>
-      ) : null}
-      {showDesktopGroups ? (
-        <SettingsSection searchRowId={SETTINGS_SUPER_MEMO_SEARCH_ROW_ID} title={t('settings.general.dataMigration.section')}>
-          <SettingsSuperMemoImport />
         </SettingsSection>
       ) : null}
       {previewDesktopSettings ? null : <SettingsExperimentalFeaturesSection />}

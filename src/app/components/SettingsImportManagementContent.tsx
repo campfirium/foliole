@@ -8,7 +8,6 @@ import { importSourceSelectClassName } from './importSourceWorkspaceModel';
 import { ImportSourceTable } from './ImportSourceWorkspaceTable';
 import { useWatchedFolderBindingState } from './useWatchedFolderBindingState';
 import { WatchedFolderConnections } from './WatchedFolderConnections';
-import { WebPageRulesSection } from './WebPageRulesSection';
 
 const IMPORT_NODE_TITLE_STRATEGIES = ['file_name', 'heading'] as const;
 
@@ -49,7 +48,6 @@ export function SettingsImportManagementContent(props: {
   onChangeAction: (sourceId: string, value: string) => void;
   onChangeTitleStrategy: (value: ImportNodeTitleStrategy) => void;
   onChooseHighlightFolder: (sourceId: string) => void;
-  onCloseSettings: () => void;
   onChoosePrimaryFolder: (sourceId: string) => void;
   onDisableKeepImport: (sourceId: string) => void;
   onCopySource: (sourceId: string) => void;
@@ -87,7 +85,6 @@ export function SettingsImportManagementContent(props: {
           />
         </div>
       </SettingsSection>
-      <WebPageRulesSection onCloseSettings={props.onCloseSettings} />
     </div>
   );
 }

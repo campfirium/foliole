@@ -11,7 +11,7 @@ import {
 import { settingsSearchRowProps, type SettingsSearchRowMeta } from '../../model/settingsSearch';
 
 import { SettingsAttachmentStorageSection } from './SettingsAttachmentStorageSection';
-import { getLibraryRows, ImportPathRows, LibraryPathRows } from './settingsImportSectionLibraryRows';
+import { getLibraryRows, LibraryPathRows } from './settingsImportSectionLibraryRows';
 import type { SettingsImportSectionProps } from './settingsImportSectionTypes';
 
 function MirrorActionRow(props: {
@@ -91,12 +91,6 @@ export function SettingsImportSection(props: SettingsImportSectionProps) {
 
   return (
     <>
-      <SettingsSection
-        ariaLabel={t('settings.library.importSectionAria')}
-        title={t('settings.library.importTitle')}
-      >
-        <ImportPathRows {...props} />
-      </SettingsSection>
       <SettingsSection
         ariaLabel={t('settings.library.sectionAria')}
         title={t('settings.library.title')}

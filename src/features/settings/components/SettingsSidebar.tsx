@@ -2,6 +2,7 @@ import {
   Archive,
   Bell,
   BookOpenText,
+  Download,
   FolderOpen,
   FolderSearch,
   Globe2,
@@ -53,7 +54,8 @@ const CATEGORY_ICONS: Record<SettingsCategoryId, LucideIcon> = {
   'companion-sync': RefreshCw,
   'webdav-sync': HardDrive,
   backups: Archive,
-  import: FolderOpen,
+  import: Download,
+  'watched-folders': FolderOpen,
   'external-search': FolderSearch,
   feed: Rss,
   'readwise-reader': BookOpenText

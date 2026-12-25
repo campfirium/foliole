@@ -15,6 +15,7 @@ import { settingsDesktopAdapters } from './settingsDesktopAdapters';
 import { SettingsImportManagementContent } from './SettingsImportManagementContent';
 import { SettingsReadwiseReaderContent } from './SettingsReadwiseReaderContent';
 import { useImportSourceWorkspaceState } from './useImportSourceWorkspaceState';
+import { WebPageRulesSection } from './WebPageRulesSection';
 
 interface WorkspaceSettingsOverlayContentProps {
   onClose: () => void;
@@ -53,7 +54,8 @@ export function WorkspaceSettingsOverlayContent({
       <SyncItemNavigationContext.Provider value={nodeId => { onClose(); void openSyncItem(nodeId); }}>
       <SettingsPanel
         desktopAdapters={settingsDesktopAdapters}
-        importCategoryContent={<ImportCategoryContent importSettings={importSettings} keepPreview={keepPreview} onClose={onClose} />}
+        watchedFoldersContent={<ImportCategoryContent importSettings={importSettings} keepPreview={keepPreview} />}
+        webPageRulesContent={<WebPageRulesSection onCloseSettings={onClose} />}
         onClose={onClose}
         onRunSupportCommand={onRunSupportCommand}
         readwiseReaderCategoryContent={<ReadwiseReaderCategoryContent importSettings={importSettings} />}
@@ -82,7 +84,6 @@ async function openSyncItem(nodeId: string) {
 function ImportCategoryContent(props: {
   importSettings: ImportSettingsState;
   keepPreview: KeepPreviewState;
-  onClose: () => void;
 }) {
   const { importSettings, keepPreview } = props;
   const t = useTranslation();
@@ -113,7 +114,6 @@ function ImportCategoryContent(props: {
       onChoosePrimaryFolder={(sourceId) =>
         void importSettings.handleChooseFolder(sourceId, 'primaryPath')
       }
-      onCloseSettings={props.onClose}
       onCopySource={importSettings.handleCopySource}
       onDeleteSource={importSettings.handleDeleteSource}
       onDisableKeepImport={(sourceId) =>

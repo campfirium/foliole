@@ -22,6 +22,7 @@ import { SettingsDocumentMenuSection } from './sections/SettingsDocumentMenuSect
 import { SettingsEditorSection } from './sections/SettingsEditorSection';
 import { SettingsExternalSearchSection } from './sections/SettingsExternalSearchSection';
 import { SettingsGeneralSection } from './sections/SettingsGeneralSection';
+import { SettingsImportPageSection } from './sections/SettingsImportPageSection';
 import { SettingsImportSection } from './sections/SettingsImportSection';
 import { SettingsMouseGesturesSection } from './sections/SettingsMouseGesturesSection';
 import { SettingsPublishingSection } from './sections/SettingsPublishingSection';
@@ -56,7 +57,8 @@ export interface SettingsCategoryContentProps {
   mirrorOutputRebuildError: string | null;
   mirrorOutputRebuildFeedback: string | null;
   mirrorPath: string;
-  importCategoryContent?: ReactNode;
+  watchedFoldersContent?: ReactNode;
+  webPageRulesContent?: ReactNode;
   onChangeLocation: (location: 'assets_dir' | 'inbox' | 'library_home' | 'mirror') => void;
   onAddExternalSearchFolder: () => void;
   onChooseExternalAttachmentRoot: (folderId: string) => void;
@@ -91,27 +93,38 @@ function ReviewSettingsContent() {
   return <SettingsReviewSection />;
 }
 
+function libraryPathProps(props: SettingsCategoryContentProps) {
+  return {
+    assetsPath: props.assetsPath,
+    errorByLocation: props.errorByLocation,
+    inboxPath: props.inboxPath,
+    isDesktopRuntime: props.isDesktopRuntime,
+    isLoadingLibraryPaths: props.isLoadingLibraryPaths,
+    isRebuildingMirrorLinks: props.isRebuildingMirrorLinks,
+    isRebuildingMirrorOutput: props.isRebuildingMirrorOutput,
+    libraryHomePath: props.libraryHomePath,
+    mirrorLinkRebuildError: props.mirrorLinkRebuildError,
+    mirrorLinkRebuildFeedback: props.mirrorLinkRebuildFeedback,
+    mirrorOutputRebuildError: props.mirrorOutputRebuildError,
+    mirrorOutputRebuildFeedback: props.mirrorOutputRebuildFeedback,
+    mirrorPath: props.mirrorPath,
+    onChangeLocation: props.onChangeLocation,
+    onRebuildMirrorLinks: props.onRebuildMirrorLinks,
+    onRebuildMirrorOutput: props.onRebuildMirrorOutput,
+    onRestoreDefault: props.onRestoreDefault,
+    pendingLocation: props.pendingLocation,
+  };
+}
+
 function renderLibraryCategory(props: SettingsCategoryContentProps) {
+  return <SettingsImportSection {...libraryPathProps(props)} />;
+}
+
+function renderImportCategory(props: SettingsCategoryContentProps) {
   return (
-    <SettingsImportSection
-      assetsPath={props.assetsPath}
-      errorByLocation={props.errorByLocation}
-      inboxPath={props.inboxPath}
-      isDesktopRuntime={props.isDesktopRuntime}
-      isLoadingLibraryPaths={props.isLoadingLibraryPaths}
-      isRebuildingMirrorLinks={props.isRebuildingMirrorLinks}
-      isRebuildingMirrorOutput={props.isRebuildingMirrorOutput}
-      libraryHomePath={props.libraryHomePath}
-      mirrorLinkRebuildError={props.mirrorLinkRebuildError}
-      mirrorLinkRebuildFeedback={props.mirrorLinkRebuildFeedback}
-      mirrorOutputRebuildError={props.mirrorOutputRebuildError}
-      mirrorOutputRebuildFeedback={props.mirrorOutputRebuildFeedback}
-      mirrorPath={props.mirrorPath}
-      onChangeLocation={props.onChangeLocation}
-      onRebuildMirrorLinks={props.onRebuildMirrorLinks}
-      onRebuildMirrorOutput={props.onRebuildMirrorOutput}
-      onRestoreDefault={props.onRestoreDefault}
-      pendingLocation={props.pendingLocation}
+    <SettingsImportPageSection
+      {...libraryPathProps(props)}
+      {...definedProps({ previewDesktopSettings: props.previewDesktopSettings, webPageRulesContent: props.webPageRulesContent })}
     />
   );
 }
@@ -145,8 +158,8 @@ type LocalizedSettingsCategoryContentProps = SettingsCategoryContentProps & {
 
 function renderFallbackCategory(props: LocalizedSettingsCategoryContentProps) {
   const t = props.t;
-  if (props.activeCategory === 'import') {
-    return props.importCategoryContent ?? <p className="text-sm text-foreground/65">{t('settings.fallback.import')}</p>;
+  if (props.activeCategory === 'watched-folders') {
+    return props.watchedFoldersContent ?? <p className="text-sm text-foreground/65">{t('settings.fallback.import')}</p>;
   }
   if (props.activeCategory === 'readwise-reader') {
     return props.readwiseReaderCategoryContent ?? (
@@ -236,6 +249,8 @@ export function SettingsCategoryContent(props: SettingsCategoryContentProps) {
         : null;
     case 'mouse-gestures':
       return <SettingsMouseGesturesSection />;
+    case 'import':
+      return renderImportCategory(props);
     case 'library':
       return renderLibraryCategory(props);
     case 'external-search':

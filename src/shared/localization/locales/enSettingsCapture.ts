@@ -1,4 +1,6 @@
 export const EN_SETTINGS_CAPTURE_TRANSLATIONS = {
+  'settings.category.intake.label': 'Import',
+  'settings.category.intake.description': 'Bring material into Foliole.',
   'settings.capture.sectionAria': 'Global capture settings',
   'settings.capture.sectionTitle': 'Global capture',
   'settings.capture.sectionDescription': 'Select content in another app and press the shortcut to save it to your Foliole Inbox. With nothing selected, the shortcut opens a text box. Type text to save it, or leave it empty and press Enter to import the clipboard.',

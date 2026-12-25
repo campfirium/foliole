@@ -25,6 +25,7 @@ export type SettingsCategoryId =
   | 'typography'
   | 'library'
   | 'import'
+  | 'watched-folders'
   | 'readwise-reader'
   | 'review'
   | 'reminders'
@@ -54,7 +55,8 @@ const SETTINGS_CATEGORY_DEFINITIONS: Array<{
   { id: 'companion-sync', labelKey: 'settings.category.companionSync.label', descriptionKey: 'settings.category.companionSync.description' },
   { id: 'webdav-sync', labelKey: 'settings.companionSync.webdav.category', descriptionKey: 'settings.companionSync.webdav.description' },
   { id: 'backups', labelKey: 'settings.category.backups.label', descriptionKey: 'settings.category.backups.description' },
-  { id: 'import', labelKey: 'settings.category.import.label', descriptionKey: 'settings.category.import.description' },
+  { id: 'import', labelKey: 'settings.category.intake.label', descriptionKey: 'settings.category.intake.description' },
+  { id: 'watched-folders', labelKey: 'settings.category.import.label', descriptionKey: 'settings.category.import.description' },
   { id: 'external-search', labelKey: 'settings.category.externalSearch.label', descriptionKey: 'settings.category.externalSearch.description' },
   { id: 'feed', labelKey: 'settings.category.feed.label', descriptionKey: 'settings.category.feed.description' },
   { id: 'readwise-reader', labelKey: 'settings.category.readwiseReader.label', descriptionKey: 'settings.category.readwiseReader.description' }
@@ -86,7 +88,7 @@ const SETTINGS_CATEGORY_GROUP_DEFINITIONS: Array<{ categoryIds: SettingsCategory
   },
   {
     labelKey: 'settings.group.sources',
-    categoryIds: ['import', 'external-search', 'feed', 'readwise-reader']
+    categoryIds: ['import', 'watched-folders', 'external-search', 'feed', 'readwise-reader']
   }
 ];
 

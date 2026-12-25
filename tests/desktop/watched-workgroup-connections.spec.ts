@@ -66,7 +66,7 @@ test('shows only other devices above local watched-folder settings', async ({
   await seedTwoDeviceWatchedSources(desktopApp);
   await desktopWindow.reload();
   await expectWorkspaceShell(desktopWindow);
-  const dialog = await openSettingsCategory(desktopWindow, 'Import');
+  const dialog = await openSettingsCategory(desktopWindow, 'WatchedFolders');
   const groupList = dialog.getByRole('region', {
     name: /^(Other devices|其他设备)$/
   });

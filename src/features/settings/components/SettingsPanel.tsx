@@ -35,7 +35,8 @@ interface SettingsPanelProps {
   desktopAdapters?: SettingsDesktopAdapters;
   contentNotice?: ReactNode;
   headerNotice?: ReactNode;
-  importCategoryContent?: ReactNode;
+  watchedFoldersContent?: ReactNode;
+  webPageRulesContent?: ReactNode;
   onClose: () => void;
   previewDesktopSettings?: boolean;
   onRunSupportCommand?: ((commandId: string) => void) | undefined;
@@ -112,7 +113,8 @@ type SettingsPanelBodyProps = {
   mirrorOutputRebuildError: string | null;
   mirrorOutputRebuildFeedback: string | null;
   mirrorPath: string;
-  importCategoryContent?: ReactNode;
+  watchedFoldersContent?: ReactNode;
+  webPageRulesContent?: ReactNode;
   onClose: () => void;
   onChangeLocation: (location: 'assets_dir' | 'inbox' | 'library_home' | 'mirror') => void;
   onAddExternalSearchFolder: () => void;
@@ -165,7 +167,7 @@ function createSettingsCategoryProps(
     mirrorOutputRebuildError: props.mirrorOutputRebuildError,
     mirrorOutputRebuildFeedback: props.mirrorOutputRebuildFeedback,
     mirrorPath: props.mirrorPath,
-    ...definedProps({ importCategoryContent: props.importCategoryContent }),
+    ...definedProps({ watchedFoldersContent: props.watchedFoldersContent, webPageRulesContent: props.webPageRulesContent }),
     onChangeLocation: props.onChangeLocation,
     onAddExternalSearchFolder: props.onAddExternalSearchFolder,
     onChooseExternalAttachmentRoot: props.onChooseExternalAttachmentRoot,

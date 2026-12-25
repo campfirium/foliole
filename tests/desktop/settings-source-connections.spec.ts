@@ -78,7 +78,7 @@ test('keeps watched source connections explicit in desktop settings', async ({
   await desktopWindow.reload();
   await expectWorkspaceShell(desktopWindow);
 
-  const importDialog = await openSettingsCategory(desktopWindow, 'Import');
+  const importDialog = await openSettingsCategory(desktopWindow, 'WatchedFolders');
   const watchedRegion = importDialog.getByRole('region', {
     name: /^(Other devices|其他设备)$/
   });

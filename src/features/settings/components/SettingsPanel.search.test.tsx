@@ -88,17 +88,17 @@ it('searches settings rows and jumps to the matching category row', async () => 
 });
 
 it.each([
-  ['Command line', /Foliole CLI/, 'about-cli'],
-  ['Agent Control', /Allow learning progress imports/, 'general-learning-import'],
-  ['SuperMemo import preview', /Migrate from SuperMemo/, 'general-supermemo-migration']
-])('finds moved settings by their former name (%s)', async (query, label, rowId) => {
+  ['Command line', /Foliole CLI/, 'about-cli', 'General'],
+  ['Agent Control', /Allow learning progress imports/, 'general-learning-import', 'General'],
+  ['SuperMemo import preview', /Migrate from SuperMemo/, 'general-supermemo-migration', 'Import']
+])('finds moved settings by their former name (%s)', async (query, label, rowId, page) => {
   renderWithMouseGestureProvider(<SettingsPanel {...createProps()} requestedCategory="about" />);
   fireEvent.change(screen.getByRole('textbox', { name: 'Search settings' }), {
     target: { value: query }
   });
   fireEvent.click(await screen.findByRole('option', { name: label }));
 
-  expect(screen.getByRole('button', { name: 'General' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('button', { name: page })).toHaveAttribute('aria-current', 'page');
   await waitFor(() => {
     expect(document.querySelector(`[data-settings-search-row-id="${rowId}"]`))
       .toHaveClass('bg-[rgb(var(--role-accent-rgb)_/_0.12)]');
@@ -269,7 +269,7 @@ it('keeps registered row anchors renderable in their categories', async () => {
       <DesktopCustomCssProvider>
         <SettingsPanel
           {...createProps()}
-          importCategoryContent={<WebPageRulesSection onCloseSettings={() => undefined} />}
+          webPageRulesContent={<WebPageRulesSection onCloseSettings={() => undefined} />}
           requestedCategory={category}
         />
       </DesktopCustomCssProvider>

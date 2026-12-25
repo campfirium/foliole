@@ -12,7 +12,7 @@ export const EN_SETTINGS_STORAGE_TRANSLATIONS = {
   ...EN_SETTINGS_WEB_PAGE_RULE_TRANSLATIONS,
 
   'settings.category.library.label': 'Storage',
-  'settings.category.library.description': 'Set import and storage folders.',
+  'settings.category.library.description': 'Set storage folders.',
   'settings.category.backups.label': 'Backups',
   'settings.category.backups.description': 'Manage backup location and retention.',
   'settings.category.import.label': 'Watched folders',
@@ -72,7 +72,7 @@ export const EN_SETTINGS_STORAGE_TRANSLATIONS = {
   'settings.library.home.description': 'Stores the database and app data.',
   'settings.library.assets.description': 'Stores images, PDFs, and other files used by documents.',
   'settings.library.importSectionAria': 'Import folder settings section',
-  'settings.library.importTitle': 'Import',
+  'settings.library.importTitle': 'Import folders',
   'settings.library.inbox.description': 'Files placed here are imported as topics in the app Inbox; original files are moved to the system trash.',
   'settings.library.importRoot.description': 'Create folders here to import files into matching Foliole folders. Files placed at the same relative path as a Mirror file can be reviewed as updates instead of new topics.',
   'settings.library.importRoot.open': 'Open',
