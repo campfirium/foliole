@@ -48,6 +48,7 @@ function renderNode(node: MarkdownNode, source: string): ReactNode {
   if (node.name === 'TaskMarker') return renderTaskMarker(node, source, key);
   if (node.name === 'HorizontalRule') return <hr className="my-2 border-border/80" key={key} />;
   if (node.name === 'HardBreak') return <br key={key} />;
+  if (node.name === 'Escape' && source.slice(node.from, node.to) === '\\|') return '|';
   return <span key={key}>{renderChildren(node, source)}</span>;
 }
 
@@ -67,22 +68,32 @@ function renderTable(node: MarkdownNode, source: string, key: string) {
 }
 
 function renderTableRow(node: MarkdownNode, source: string, header: boolean) {
-  const cells = findChildren(node, 'TableCell');
+  const Cell = header ? 'th' : 'td';
   return (
     <tr key={`${node.name}-${node.from}-${node.to}`}>
-      {cells.map((cell) => {
-        const Cell = header ? 'th' : 'td';
-        return (
-          <Cell
-            className="border border-border/80 px-2 py-1.5 align-top font-normal"
-            key={`${cell.name}-${cell.from}-${cell.to}`}
-          >
-            {renderChildren(cell, source, true)}
-          </Cell>
-        );
-      })}
+      {tableColumns(node, source).map((cell, column) => (
+        <Cell className="border border-border/80 px-2 py-1.5 align-top font-normal" key={column}>
+          {cell ? renderChildren(cell, source, true) : null}
+        </Cell>
+      ))}
     </tr>
   );
+}
+
+// The parser emits no TableCell for an empty cell, so columns are counted from the pipes.
+function tableColumns(row: MarkdownNode, source: string) {
+  const columns: (MarkdownNode | null)[] = [];
+  let cell: MarkdownNode | null = null;
+  let child = row.firstChild;
+  if (child?.name === 'TableDelimiter' && !source.slice(row.from, child.from).trim()) child = child.nextSibling;
+  for (; child; child = child.nextSibling) {
+    if (child.name === 'TableCell') cell = child;
+    if (child.name !== 'TableDelimiter') continue;
+    columns.push(cell);
+    cell = null;
+  }
+  if (cell) columns.push(cell);
+  return columns;
 }
 
 function renderTaskMarker(node: MarkdownNode, source: string, key: string) {
