@@ -1,7 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
-import path from 'node:path';
-import process from 'node:process';
 
 import { qaGit, qaRecordPath, readQaWorkspace } from './qa-workspace-state.mjs';
 import { readChainVerdict } from './chain-verdict-read.mjs';
@@ -85,10 +83,7 @@ export async function integrateQaWorkspace({ repoRoot, validate, verifyRun = ver
       throw new Error('Development changed during integration; preserve the merge for recovery');
     }
     if (!alreadyMerged) {
-      const sequence = execFileSync(process.execPath,
-        [path.join(record.devRoot, 'scripts/git/check-commit-sequence.mjs'), 'next'],
-        { cwd: record.devRoot, encoding: 'utf8' }).trim();
-      qaGit(record.devRoot, 'commit', '-m', [sequence, 'integrate verified QA repairs'].filter(Boolean).join(' '), '-m',
+      qaGit(record.devRoot, 'commit', '-m', 'integrate verified QA repairs', '-m',
         'context: QA repairs were validated independently.\nchange: merge the verified QA prefix after affected integration checks.\nintent: return repairs without importing new development into QA.');
     }
   } catch (error) {

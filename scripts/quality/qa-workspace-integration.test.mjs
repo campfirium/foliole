@@ -30,7 +30,7 @@ function fixture(source = 'dev') {
   rmSync(path.join(dev, '.githooks', 'pre-push'));
   qaGit(dev, 'config', 'core.hooksPath', '.githooks');
   qaGit(dev, 'add', '.');
-  qaGit(dev, 'commit', '-m', '000001 base');
+  qaGit(dev, 'commit', '-m', 'base');
   const remote = path.join(root, 'origin.git');
   execFileSync('git', ['init', '--bare', remote], { stdio: 'pipe' });
   qaGit(dev, 'remote', 'add', 'origin', remote);
@@ -48,8 +48,7 @@ function fixture(source = 'dev') {
 function commit(cwd, file, content) {
   writeFileSync(path.join(cwd, file), content);
   qaGit(cwd, 'add', file);
-  const sequence = execFileSync('node', ['scripts/git/check-commit-sequence.mjs', 'next'], { cwd, encoding: 'utf8' }).trim();
-  qaGit(cwd, 'commit', '-m', `${sequence} ${file}`);
+  qaGit(cwd, 'commit', '-m', file);
   return qaGit(cwd, 'rev-parse', 'HEAD');
 }
 function green(f, tip, scope = 'full') {
@@ -105,7 +104,7 @@ it('returns only a verified prefix, then the rest, with real hooks and independe
   expect(qaGit(f.qa, 'rev-parse', 'HEAD')).toBe(second);
   green(f, second);
   await integrate(f, async cwd => expect(readFileSync(path.join(cwd, 'repair-two'), 'utf8')).toBe('second'));
-  expect(qaGit(f.dev, 'log', '-1', '--format=%s')).toMatch(/^\d{6} integrate verified QA repairs$/u);
+  expect(qaGit(f.dev, 'log', '-1', '--format=%s')).toBe('integrate verified QA repairs');
   expect(qaGit(f.dev, 'status', '--porcelain', '--untracked-files=no')).toBe('');
   expect(realpathSync(path.join(f.dev, '.cache'))).toBe(path.join(f.root, 'cache'));
   const finish = { repoRoot: f.dev, verifyRun: f.verifyRun, verifyVolume: f.verifyVolume, removeRemote: async () => {} };

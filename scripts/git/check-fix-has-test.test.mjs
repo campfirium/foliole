@@ -19,15 +19,16 @@ afterEach(async () => {
 
 describe('bug-fix classification', () => {
   it('treats a fix subject verb or a cited Discussion/issue as a bug fix', () => {
+    expect(isBugFixMessage('fix mobile backlink source navigation')).toBe(true);
     expect(isBugFixMessage('008788 fix mobile backlink source navigation')).toBe(true);
-    expect(isBugFixMessage('008835 lock the reading body\n\ncontext: the body jumped (Discussion #313).')).toBe(true);
-    expect(isBugFixMessage('008800 tune masks\n\ncontext: Issue #265 showed see-through masks.')).toBe(true);
+    expect(isBugFixMessage('lock the reading body\n\ncontext: the body jumped (Discussion #313).')).toBe(true);
+    expect(isBugFixMessage('tune masks\n\ncontext: Issue #265 showed see-through masks.')).toBe(true);
   });
 
   it('ignores feature work, fixtures, dependency PR numbers and reverts', () => {
-    expect(isBugFixMessage('008807 preserve typed formula cloze snapshot fixtures')).toBe(false);
-    expect(isBugFixMessage('008700 update react-pdf\n\ncontext: Renovate proposed react-pdf 11.1.0 (#304).')).toBe(false);
-    expect(isBugFixMessage('Revert "008788 fix mobile backlink source navigation"')).toBe(false);
+    expect(isBugFixMessage('preserve typed formula cloze snapshot fixtures')).toBe(false);
+    expect(isBugFixMessage('update react-pdf\n\ncontext: Renovate proposed react-pdf 11.1.0 (#304).')).toBe(false);
+    expect(isBugFixMessage('Revert "fix mobile backlink source navigation"')).toBe(false);
   });
 
   it('recognizes test files across desktop, Android and iOS layouts', () => {
@@ -40,7 +41,7 @@ describe('bug-fix classification', () => {
 });
 
 describe('evaluateCommit', () => {
-  const fix = '008900 fix tree row count column width\n\ncontext: a.\nchange: b.\nintent: c.';
+  const fix = 'fix tree row count column width\n\ncontext: a.\nchange: b.\nintent: c.';
 
   it('passes a fix that changes a test, and a fix with a no-test reason', () => {
     expect(evaluateCommit({ message: fix, files: ['src/Row.tsx', 'src/Row.test.tsx'] }).status).toBe('has-test');
@@ -54,7 +55,7 @@ describe('evaluateCommit', () => {
   });
 
   it('drops git comment lines and the verbose diff before classifying', () => {
-    const raw = '008901 tune layout\n\ncontext: a.\n# Discussion #313 in a comment\n# ------------------------ >8 ------------------------\nfix Discussion #1';
+    const raw = 'tune layout\n\ncontext: a.\n# Discussion #313 in a comment\n# ------------------------ >8 ------------------------\nfix Discussion #1';
     expect(isBugFixMessage(cleanMessage(raw))).toBe(false);
   });
 });
@@ -80,21 +81,21 @@ it('checks staged files in the commit-msg hook, including an amend of a fix comm
   await writeFile(path.join(repoDir, 'row.ts'), 'export const a = 1;\n');
   git(repoDir, 'add', 'row.ts');
 
-  const blocked = await runHook(repoDir, '000001 fix row width\n\ncontext: a.\n');
+  const blocked = await runHook(repoDir, 'fix row width\n\ncontext: a.\n');
   expect(blocked.status).toBe(1);
   expect(blocked.stderr).toContain('no-test: <reason>');
 
   await writeFile(path.join(repoDir, 'row.test.ts'), 'it.todo("row");\n');
   git(repoDir, 'add', 'row.test.ts');
-  expect((await runHook(repoDir, '000001 fix row width\n\ncontext: a.\n')).status).toBe(0);
-  git(repoDir, 'commit', '-m', '000001 fix row width');
+  expect((await runHook(repoDir, 'fix row width\n\ncontext: a.\n')).status).toBe(0);
+  git(repoDir, 'commit', '-m', 'fix row width');
 
   // Amending only the production file keeps the test from the original commit.
   await writeFile(path.join(repoDir, 'row.ts'), 'export const a = 2;\n');
   git(repoDir, 'add', 'row.ts');
-  expect((await runHook(repoDir, '000001 fix row width\n\ncontext: a.\n')).status).toBe(0);
+  expect((await runHook(repoDir, 'fix row width\n\ncontext: a.\n')).status).toBe(0);
   // A new fix commit with only the production file is blocked.
-  expect((await runHook(repoDir, '000002 fix row width again\n\ncontext: a.\n')).status).toBe(1);
+  expect((await runHook(repoDir, 'fix row width again\n\ncontext: a.\n')).status).toBe(1);
 
   const range = spawnSync('node', [SCRIPT_PATH, 'range', 'HEAD', '--strict'], { cwd: repoDir, encoding: 'utf8' });
   expect(range.status).toBe(0);

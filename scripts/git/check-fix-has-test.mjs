@@ -9,7 +9,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const SEQUENCE_SUBJECT = /^(\d{6})\s+(.*)$/u;
+// Commits up to 010000 open with a six-digit number, which `range` still reads.
+const LEGACY_NUMBER = /^\d{6}\s+/u;
 const FIX_VERB = /^fix\b/iu;
 const BUG_REFERENCE = /\b(?:discussions?|issues?)\s+#\d+/iu;
 const NO_TEST_LINE = /^no-test:\s*(\S.{2,})$/imu;
@@ -31,7 +32,7 @@ export function cleanMessage(raw) {
 
 export function isBugFixMessage(message) {
   const [subject = '', ...body] = message.split(/\r?\n/u);
-  const verbSubject = subject.match(SEQUENCE_SUBJECT)?.[2] ?? subject;
+  const verbSubject = subject.replace(LEGACY_NUMBER, '');
   if (/^revert\b/iu.test(verbSubject)) return false;
   return FIX_VERB.test(verbSubject) || BUG_REFERENCE.test([verbSubject, ...body].join('\n'));
 }
@@ -77,13 +78,10 @@ function readStagedFiles(message) {
   const head = runGit(['rev-parse', '--verify', '-q', 'HEAD'], { allowFailure: true })?.trim();
   if (!head) return splitLines(runGit(['diff', '--cached', '--name-only', '--root']));
   const staged = splitLines(runGit(['diff', '--cached', '--name-only', 'HEAD']));
-  // An amend keeps the HEAD sequence (or, unnumbered, its subject); its files are HEAD's own plus whatever is staged now.
+  // An amend keeps the HEAD subject; its files are HEAD's own plus whatever is staged now.
   const subject = message.split(/\r?\n/u)[0];
-  const sequence = subject.match(SEQUENCE_SUBJECT)?.[1];
   const headSubject = runGit(['show', '-s', '--format=%s', 'HEAD']).trim();
-  const headSequence = headSubject.match(SEQUENCE_SUBJECT)?.[1];
-  const amends = sequence ? sequence === headSequence : subject === headSubject;
-  return amends ? [...new Set([...staged, ...readCommitFiles('HEAD')])] : staged;
+  return subject === headSubject ? [...new Set([...staged, ...readCommitFiles('HEAD')])] : staged;
 }
 
 function checkCommitMessage(messagePath) {

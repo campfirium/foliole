@@ -220,7 +220,7 @@ async function collectCommitEvidence(cwd) {
   };
 }
 
-export function buildCommitNotePrompt({ sequence, task, evidence }) {
+export function buildCommitNotePrompt({ task, evidence }) {
   const filesPreview = evidence.files.length > 0 ? evidence.files.map((file) => `- ${file}`).join('\n') : '- none';
   const diffStat = evidence.diffStat || '(no staged diff stat available)';
   return [
@@ -229,7 +229,6 @@ export function buildCommitNotePrompt({ sequence, task, evidence }) {
     '- Use skill: commit-note',
     'Prepare a commit message for the already staged git changes.',
     'Return only the final commit message block.',
-    sequence ? `Required sequence prefix: ${sequence}` : 'Commit numbering has ended: do not prefix the subject with a number.',
     `Task hint: ${toEnglishTaskHint(task)}`,
     'Staged files:',
     filesPreview,
@@ -238,11 +237,8 @@ export function buildCommitNotePrompt({ sequence, task, evidence }) {
   ].join('\n');
 }
 
-function isValidCommitMessage(message, sequence) {
+function isValidCommitMessage(message) {
   const normalized = message.trim();
-  if (sequence ? !normalized.startsWith(`${sequence} `) : /^\d{6}\s/.test(normalized)) {
-    return false;
-  }
   const lines = normalized.split('\n');
   if (lines.length < 5 || lines[1] !== '') {
     return false;
@@ -293,7 +289,7 @@ async function runCodexPrompt(cwd, prompt) {
   }
 }
 
-export function buildFallbackCommitMessage({ sequence, task, evidence }) {
+export function buildFallbackCommitMessage({ task, evidence }) {
   const subject = truncateWords(createSubjectFromEvidence(task, evidence.files), 10);
   const touchedFiles = evidence.files.slice(0, 3).join(', ');
   const context = `context: automated loop completed ${toEnglishTaskHint(task)}.`;
@@ -301,7 +297,7 @@ export function buildFallbackCommitMessage({ sequence, task, evidence }) {
   const intent = `intent: keep ${truncateWords(buildFileTopic(evidence.files) || 'the changed area', 6)} aligned with the staged implementation.`;
 
   return [
-    [sequence, subject].filter(Boolean).join(' '),
+    subject,
     '',
     context,
     change,
@@ -309,48 +305,22 @@ export function buildFallbackCommitMessage({ sequence, task, evidence }) {
   ].join('\n');
 }
 
-// Numbering ended at this value; an empty sequence means an unnumbered subject.
-const LAST_SEQUENCE = '010000';
-
-export async function getNextCommitSequence(cwd) {
-  const last = await runCommand('git', ['log', '--all', '-1', '--format=%h', `--grep=^${LAST_SEQUENCE} `], { cwd });
-  if (last.stdout.trim()) return '';
-
-  const result = await runCommand('git', ['log', '--pretty=%s', '-n', '200'], { cwd });
-  const subjects = result.stdout.split('\n');
-  let maxSequence = 0;
-
-  for (const subject of subjects) {
-    const match = subject.match(/^(\d{6})\s/);
-    if (!match) {
-      continue;
-    }
-    const value = Number.parseInt(match[1], 10);
-    if (Number.isInteger(value) && value > maxSequence) {
-      maxSequence = value;
-    }
-  }
-
-  return String(maxSequence + 1).padStart(6, '0');
-}
-
 export async function buildCommitMessage(cwd, task, options = {}) {
-  const sequence = await getNextCommitSequence(cwd);
   const evidence = await collectCommitEvidence(cwd);
   const runCommitNote = options.codexRunner ?? runCodexPrompt;
 
   try {
     const generated = normalizeGeneratedCommitMessage(
-      await runCommitNote(cwd, buildCommitNotePrompt({ sequence, task, evidence }))
+      await runCommitNote(cwd, buildCommitNotePrompt({ task, evidence }))
     );
-    if (isValidCommitMessage(generated, sequence)) {
+    if (isValidCommitMessage(generated)) {
       return generated;
     }
   } catch (error) {
     void error;
   }
 
-  return buildFallbackCommitMessage({ sequence, task, evidence });
+  return buildFallbackCommitMessage({ task, evidence });
 }
 
 async function stageTrackedChanges(cwd) {

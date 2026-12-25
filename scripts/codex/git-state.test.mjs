@@ -4,16 +4,16 @@ import process from 'node:process';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { buildCommitMessage, buildCommitNotePrompt, commitTrackedChanges, getNextCommitSequence, runCommand } from './git-state.mjs';
+import { buildCommitMessage, buildCommitNotePrompt, commitTrackedChanges, runCommand } from './git-state.mjs';
 
 const tempDirs = [];
 const tempRoot = path.join(process.cwd(), '.tmp', 'vitest-git-state');
 
 vi.setConfig({ testTimeout: 60000 });
 
-function createCodexRunner(sequence, subject) {
+function createCodexRunner(subject) {
   return async () =>
-    `${sequence} ${subject}\n\ncontext: staged update prepared a repository change.\nchange: capture the staged diff in a structured commit note.\nintent: keep automated commits traceable.`;
+    `${subject}\n\ncontext: staged update prepared a repository change.\nchange: capture the staged diff in a structured commit note.\nintent: keep automated commits traceable.`;
 }
 
 async function createRepo() {
@@ -38,7 +38,6 @@ describe('git-state commitTrackedChanges', () => {
 
   it('builds commit-note prompts with explicit skill trigger and staged evidence', async () => {
     const prompt = buildCommitNotePrompt({
-      sequence: '000136',
       task: 'Adjust platform bridge',
       evidence: {
         added: 12,
@@ -50,26 +49,23 @@ describe('git-state commitTrackedChanges', () => {
     });
 
     expect(prompt).toContain('Use skill: commit-note');
-    expect(prompt).toContain('Required sequence prefix: 000136');
     expect(prompt).toContain('src/shared/platform/bridge.ts');
     expect(prompt).toContain('Task hint: adjust platform bridge');
   });
 
-  it('builds repository-standard commit notes with next numeric sequence', async () => {
+  it('builds repository-standard commit notes from the generated message', async () => {
     const repoDir = await createRepo();
     await writeFile(path.join(repoDir, 'tracked.txt'), 'seed\n');
     await runCommand('git', ['add', 'tracked.txt'], { cwd: repoDir });
-    await runCommand('git', ['commit', '-m', '000135 prior subject', '-m', 'context: seed.', '-m', 'change: seed.', '-m', 'intent: seed.'], { cwd: repoDir });
+    await runCommand('git', ['commit', '-m', 'prior subject', '-m', 'context: seed.', '-m', 'change: seed.', '-m', 'intent: seed.'], { cwd: repoDir });
     await writeFile(path.join(repoDir, 'src-task.ts'), 'export const value = 1;\n');
     await runCommand('git', ['add', 'src-task.ts'], { cwd: repoDir });
 
-    await expect(getNextCommitSequence(repoDir)).resolves.toBe('000136');
-
     const message = await buildCommitMessage(repoDir, 'Adjust platform bridge', {
       codexRunner: async () =>
-        '000136 adjust platform bridge\n\ncontext: bridge actions were incomplete in the staged update.\nchange: wire the staged bridge file into the runtime path.\nintent: keep platform bridge behavior aligned with the implementation.'
+        'adjust platform bridge\n\ncontext: bridge actions were incomplete in the staged update.\nchange: wire the staged bridge file into the runtime path.\nintent: keep platform bridge behavior aligned with the implementation.'
     });
-    expect(message).toContain('000136 adjust platform bridge');
+    expect(message).toContain('adjust platform bridge');
     expect(message).toContain('context: bridge actions were incomplete in the staged update.');
     expect(message).toContain('change: wire the staged bridge file into the runtime path.');
     expect(message).toContain('intent: keep platform bridge behavior aligned with the implementation.');
@@ -79,19 +75,19 @@ describe('git-state commitTrackedChanges', () => {
     const repoDir = await createRepo();
     await writeFile(path.join(repoDir, 'tracked.txt'), 'seed\n');
     await runCommand('git', ['add', 'tracked.txt'], { cwd: repoDir });
-    await runCommand('git', ['commit', '-m', '000135 prior subject', '-m', 'context: seed.', '-m', 'change: seed.', '-m', 'intent: seed.'], { cwd: repoDir });
+    await runCommand('git', ['commit', '-m', 'prior subject', '-m', 'context: seed.', '-m', 'change: seed.', '-m', 'intent: seed.'], { cwd: repoDir });
     await mkdir(path.join(repoDir, 'scripts'), { recursive: true });
     await writeFile(path.join(repoDir, 'scripts', 'sync-bridge.mjs'), 'export const bridge = true;\n');
     await runCommand('git', ['add', 'scripts/sync-bridge.mjs'], { cwd: repoDir });
 
     const message = await buildCommitMessage(
       repoDir,
-      '修正 agent loop 自动提交备注：对齐 `commit-note` 规范，生成 6 位编号英文 subject 和 `context/change/intent` 三行正文，而不是 `auto(task): ...`。',
+      '修正 agent loop 自动提交备注：对齐 `commit-note` 规范，生成英文 subject 和 `context/change/intent` 三行正文，而不是 `auto(task): ...`。',
       { codexRunner: async () => { throw new Error('codex unavailable'); } }
     );
 
     const [subject, , ...bodyLines] = message.split('\n');
-    expect(subject).toMatch(/^\d{6} [a-z0-9 ]+$/);
+    expect(subject).toMatch(/^[a-z][a-z0-9 ]+$/);
     expect(message).not.toContain('auto(task):');
     expect(message).not.toMatch(/[\u4e00-\u9fff]/);
     expect(bodyLines[0]).toContain('context: automated loop completed');
@@ -116,7 +112,7 @@ describe('git-state commitTrackedChanges', () => {
       commitTrackedChanges(repoDir, () =>
         buildCommitMessage(repoDir, 'Fix loop staging', {
           codexRunner: async () =>
-            '000001 fix loop staging\n\ncontext: staged changes touched tracked and new files.\nchange: stage the tracked edit and the new file together.\nintent: keep automated staging commits traceable.'
+            'fix loop staging\n\ncontext: staged changes touched tracked and new files.\nchange: stage the tracked edit and the new file together.\nintent: keep automated staging commits traceable.'
         })
       )
     ).resolves.toBe(true);
@@ -126,7 +122,7 @@ describe('git-state commitTrackedChanges', () => {
     expect(stagedNames.stdout).toContain('tracked.txt');
     expect(stagedNames.stdout).toContain('new.txt');
     expect(stagedNames.stdout).not.toContain('.lab/ignored.md');
-    expect(subject.stdout.trim()).toMatch(/^\d{6} /);
+    expect(subject.stdout.trim()).toBe('fix loop staging');
   });
 
   it('filters blocklisted temp artifacts out of untracked auto commits', { meta: { calibratedMs: 10000 } }, async () => {
@@ -142,7 +138,7 @@ describe('git-state commitTrackedChanges', () => {
     await writeFile(path.join(repoDir, '.tmp-vitest', 'node-compile-cache', 'cache.bin'), 'cache\n');
 
     const message = await buildCommitMessage(repoDir, 'Add loop staging guardrails', {
-      codexRunner: createCodexRunner('000001', 'add loop staging guardrails')
+      codexRunner: createCodexRunner('add loop staging guardrails')
     });
     await expect(commitTrackedChanges(repoDir, message)).resolves.toBe(true);
 
@@ -162,7 +158,7 @@ describe('git-state commitTrackedChanges', () => {
     await writeFile(path.join(repoDir, '.lab', 'ignored.md'), 'ignore\n');
 
     const message = await buildCommitMessage(repoDir, 'Fix loop staging', {
-      codexRunner: createCodexRunner('000001', 'fix loop staging')
+      codexRunner: createCodexRunner('fix loop staging')
     });
     await expect(commitTrackedChanges(repoDir, message)).resolves.toBe(false);
 
@@ -183,7 +179,7 @@ describe('git-state commitTrackedChanges', () => {
     await writeFile(path.join(repoDir, '.tmp-vitest', 'node-compile-cache', 'cache.bin'), 'cache\n');
 
     const message = await buildCommitMessage(repoDir, 'Add loop staging guardrails', {
-      codexRunner: createCodexRunner('000001', 'add loop staging guardrails')
+      codexRunner: createCodexRunner('add loop staging guardrails')
     });
     await expect(commitTrackedChanges(repoDir, message)).resolves.toBe(false);
 

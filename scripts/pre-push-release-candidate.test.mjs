@@ -22,8 +22,6 @@ const FILES = [
   PREVIEWS,
   'releases/update-manifest.json',
   'scripts/check-release-candidate.mjs',
-  'scripts/git/check-commit-sequence.mjs',
-  'scripts/git/commit-sequence-history.mjs',
   'scripts/git/remote-commit.mjs',
   'scripts/lib/path-domain-registry.mjs',
   'scripts/lib/path-domains.mjs',
@@ -56,11 +54,11 @@ function prepareRepo(repo, remote) {
   }
   writePreviews(repo, 'Dev preview', 'internal');
   git(repo, 'add', '--', ...FILES);
-  git(repo, 'commit', '-m', '000001 seed development checkout');
+  git(repo, 'commit', '-m', 'seed development checkout');
   git(repo, 'switch', '-c', 'release');
   writePreviews(repo, 'Candidate preview', 'public');
   git(repo, 'add', '--', PREVIEWS);
-  git(repo, 'commit', '-m', '000002 freeze release candidate');
+  git(repo, 'commit', '-m', 'freeze release candidate');
   git(repo, 'switch', 'dev');
   git(repo, 'init', '--bare', remote);
 }
@@ -87,7 +85,7 @@ it('checks committed configuration and previews through the real pre-push hook',
     git(repo, 'restore', '--', PREVIEWS);
     git(repo, 'switch', 'release');
     git(repo, 'add', '--', LOCK);
-    git(repo, 'commit', '-m', '000003 invalidate committed lockfile');
+    git(repo, 'commit', '-m', 'invalidate committed lockfile');
     writeFileSync(join(repo, LOCK), goodLock);
     const rejectedLock = push();
     expect(rejectedLock.status).not.toBe(0);
@@ -95,7 +93,7 @@ it('checks committed configuration and previews through the real pre-push hook',
 
     writePreviews(repo, 'Invalid candidate preview', 'invalid');
     git(repo, 'add', '--', LOCK, PREVIEWS);
-    git(repo, 'commit', '-m', '000004 invalidate committed preview');
+    git(repo, 'commit', '-m', 'invalidate committed preview');
     writePreviews(repo, 'Working tree preview', 'public');
     const rejectedPreview = push();
     expect(rejectedPreview.status).not.toBe(0);
