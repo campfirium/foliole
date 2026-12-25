@@ -184,6 +184,8 @@ const STORAGE_COMMANDS_WITH_INTERNAL_COORDINATION = new Set<string>([
   // Both wait in the extra-copy queue, whose earlier entry needs the connection to finish.
   NATIVE_COMMANDS.backupSqliteDatabase,
   NATIVE_COMMANDS.retryExtraBackupCopy,
+  // Counting unrecognized Topics reads the old exported files between its database steps.
+  NATIVE_COMMANDS.previewReadwiseSourceCutover,
   NATIVE_COMMANDS.runReadwiseSourceCutover,
   // Network fetches take the connection only to read and store.
   NATIVE_COMMANDS.addFeedSubscription,

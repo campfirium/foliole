@@ -1,5 +1,4 @@
 // Shared by the scan of a whole folder and the scan of reported paths.
-import { loadImportManagerSettings } from '../import/importManagerSettings.js';
 import { loadLibraryPathSettingsSync } from '../ipc/libraryPaths.js';
 
 import { runWithDatabaseConnectionOwner } from './connection.js';
@@ -26,8 +25,7 @@ export type ExternalSearchRefreshOptions = {
 type ExternalSearchFolder = ReturnType<typeof loadExternalSearchFolders>[number];
 
 export function resolveAutoExcludedPaths() {
-  const readwiseRootPath = loadImportManagerSettings().readwiseRootPath.trim();
-  return [readwiseRootPath, loadLibraryPathSettingsSync().mirror].filter((value) => value.trim().length > 0);
+  return [loadLibraryPathSettingsSync().mirror].filter((value) => value.trim().length > 0);
 }
 
 function assertExternalSearchFolderConfigured(folder: ExternalSearchFolder) {

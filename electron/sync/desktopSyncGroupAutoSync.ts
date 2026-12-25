@@ -119,7 +119,10 @@ function refreshUpstream() {
 function resumeReadwiseHandoff() {
   void continuePendingReadwiseHandoff().then(result => {
     if (result?.is_active) notifyDesktopSyncGroupOverviewChanged();
-  }).catch(error => console.info('[readwise] handoff remains pending', error));
+  }).catch(error => {
+    console.info('[readwise] handoff stopped', error);
+    notifyDesktopSyncGroupOverviewChanged();
+  });
 }
 
 export function runDesktopManualSyncWithDiscovery() {

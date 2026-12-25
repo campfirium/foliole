@@ -39,8 +39,16 @@ export type NativeReadwiseCommandMap = {
     args: { connection_intent?: 'migration' | 'normal' } | undefined;
     result: NativeReadwiseApiConnectionResult;
   };
-  [NATIVE_COMMANDS.previewReadwiseSourceCutover]: {
+  [NATIVE_COMMANDS.loadReadwiseFolderImportNotice]: {
     args: undefined;
+    result: { visible: boolean };
+  };
+  [NATIVE_COMMANDS.dismissReadwiseFolderImportNotice]: {
+    args: undefined;
+    result: null;
+  };
+  [NATIVE_COMMANDS.previewReadwiseSourceCutover]: {
+    args: { count_unrecognized?: boolean } | undefined;
     result: NativeReadwiseSourceCutoverPreview;
   };
   [NATIVE_COMMANDS.runReadwiseSourceCutover]: {

@@ -39,7 +39,10 @@ export const ZH_HANS_DESKTOP_SOURCE_CONNECTION_TRANSLATIONS: Partial<Record<Tran
   'desktop.readwise.host.pathUnavailable': '路径不可用',
   'desktop.readwise.host.switch': '切换到此设备',
   'desktop.readwise.host.switching': '切换中…',
-  'desktop.readwise.host.switchingDescription': '切换完成前，原设备继续导入。',
+  'desktop.readwise.host.switchingDescription': '切换完成前，此设备不会开始导入。',
+  'desktop.readwise.host.enableWaiting': '正在等待另一台电脑停止导入。请在那台电脑上打开 Foliole。',
+  'desktop.readwise.host.enableReady': '现在由此设备负责导入，可以启用了。',
+  'desktop.readwise.host.enableSettling': '同步组的设置还没有同步到此设备。请等同步完成后再启用。',
   'desktop.readwise.host.notSelected': '尚未指定设备',
   'desktop.readwise.host.useThisDevice': '由此设备负责',
   'desktop.readwise.host.waitForDevices': 'Readwise 已暂停。选择负责设备时，两台桌面设备都需要在线。',
@@ -52,5 +55,9 @@ export const ZH_HANS_DESKTOP_SOURCE_CONNECTION_TRANSLATIONS: Partial<Record<Tran
   'desktop.readwise.join.title': 'Readwise 导入设备',
   'desktop.readwise.join.choose': '选择由哪台设备导入 Readwise。',
   'desktop.readwise.join.waiting': 'Readwise 正在等待设备完成连接。',
-  'desktop.readwise.join.later': '稍后'
+  'desktop.readwise.join.later': '稍后',
+  'desktop.readwise.folderRetired.title': 'Readwise 不再通过 Obsidian 文件夹导入',
+  'desktop.readwise.folderRetired.description': '已导入的主题都还在，但不会再有新内容进来。要继续导入，请在设置中连接 Readwise 并启用 API 模式。',
+  'desktop.readwise.folderRetired.dismiss': '知道了',
+  'desktop.readwise.folderRetired.openSettings': '打开 Readwise 设置'
 };

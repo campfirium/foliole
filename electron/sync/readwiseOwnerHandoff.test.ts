@@ -10,6 +10,7 @@ const state = vi.hoisted(() => ({
 }));
 const writes = vi.hoisted(() => ({ guard: vi.fn(), owner: vi.fn(), resume: vi.fn() }));
 const intent = vi.hoisted(() => ({ current: null as null | Record<string, unknown> }));
+const compatible = vi.hoisted(() => vi.fn());
 const stopOrder = vi.hoisted(() => [] as string[]);
 const PEER = { endpoint_url: 'http://old-device', group_id: 'group',
   local_device_id: 'new-device', peer_device_id: 'old-device', peer_device_name: 'Old', peer_platform: 'macOS' };
@@ -63,7 +64,7 @@ vi.mock('./desktopSyncGroupMemberStateSession.js', () => ({
   loadDesktopSyncGroupMemberEndpoints: () => [PEER]
 }));
 vi.mock('./desktopSyncGroupPeerCompatibility.js', () => ({
-  assertDesktopSyncGroupPeerCompatible: async () => undefined
+  assertDesktopSyncGroupPeerCompatible: compatible
 }));
 vi.mock('./readwiseOwnerStop.js', () => ({
   READWISE_OWNER_STOP_PATH: '/companion/readwise-owner-stop',
@@ -83,6 +84,7 @@ vi.mock('./readwiseHandoffIntent.js', () => ({
 }));
 
 import { lanPeerHttp } from './lanPeerHttp.js';
+import { loadReadwiseHandoffWait } from './readwiseHandoffWait.js';
 import { activateReadwiseWithHandoff, continuePendingReadwiseHandoff } from './readwiseOwnerHandoff.js';
 
 beforeEach(() => {
@@ -98,6 +100,7 @@ beforeEach(() => {
   intent.current = null;
   stopOrder.length = 0;
   Object.values(writes).forEach((mock) => mock.mockReset());
+  compatible.mockReset().mockResolvedValue(undefined);
   vi.spyOn(lanPeerHttp, 'fetch').mockClear().mockImplementation(vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
     stopOrder.push('remote');
     if (!state.remoteReachable) throw new Error('offline');
@@ -187,6 +190,7 @@ it('waits for the group settings to catch up and then finishes the switch by its
   expect(state.ownerId).toBe('old-device');
   expect(writes.owner).not.toHaveBeenCalled();
   expect(intent.current).toMatchObject({ targetId: 'new-device' });
+  expect(loadReadwiseHandoffWait('group')).toBe('settings');
   state.stopStatus = 'stopped';
   await expect(continuePendingReadwiseHandoff()).resolves.toMatchObject({ is_active: true });
 });
@@ -197,4 +201,23 @@ it('does not ask any device to stop before a merged group has delivered its sett
   await expect(activateReadwiseWithHandoff()).rejects.toThrow('readwise_group_setup_settling');
   expect(stopOrder).toEqual([]);
   expect(intent.current).toBeNull();
+});
+
+it.each([
+  ['a refused connection', new TypeError('fetch failed')],
+  ['a timed out request', new DOMException('The operation timed out', 'TimeoutError')]
+])('keeps waiting when the old desktop just went offline: %s', async (_case, failure) => {
+  compatible.mockRejectedValueOnce(failure);
+  await expect(activateReadwiseWithHandoff()).resolves.toMatchObject({ is_active: false });
+  expect(intent.current).toMatchObject({ targetId: 'new-device', ownerId: 'old-device' });
+  expect(loadReadwiseHandoffWait('group')).toBe('device');
+  expect(writes.owner).not.toHaveBeenCalled();
+  await expect(continuePendingReadwiseHandoff()).resolves.toMatchObject({ is_active: true });
+});
+
+it('gives up instead of waiting when the old desktop runs an incompatible version', async () => {
+  compatible.mockRejectedValueOnce(new Error('sync_protocol_incompatible'));
+  await expect(activateReadwiseWithHandoff()).rejects.toThrow('sync_protocol_incompatible');
+  expect(intent.current).toBeNull();
+  expect(writes.owner).not.toHaveBeenCalled();
 });

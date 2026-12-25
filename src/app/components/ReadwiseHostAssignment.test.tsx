@@ -129,7 +129,7 @@ it('keeps showing the previous import device while the switch is pending', async
   );
   expect(await screen.findByText('Office PC')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Switching…' })).toBeDisabled();
-  expect(screen.getByText('The current device keeps importing until the switch completes.'))
+  expect(screen.getByText('This device won’t start importing until the switch completes.'))
     .toBeInTheDocument();
 });
 

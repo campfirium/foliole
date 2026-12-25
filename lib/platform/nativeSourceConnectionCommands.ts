@@ -12,6 +12,8 @@ export const NATIVE_SOURCE_CONNECTION_COMMANDS = {
   selectReadwiseImportDevice: 'select_readwise_import_device',
   loadReadwiseApiConnection: 'load_readwise_api_connection',
   loadReadwiseApiScheduleStatus: 'load_readwise_api_schedule_status',
+  loadReadwiseFolderImportNotice: 'load_readwise_folder_import_notice',
+  dismissReadwiseFolderImportNotice: 'dismiss_readwise_folder_import_notice',
   previewReadwiseSourceCutover: 'preview_readwise_source_cutover',
   runReadwiseSourceCutover: 'run_readwise_source_cutover',
   loadWatchedFolderBindings: 'load_watched_folder_bindings',

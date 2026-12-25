@@ -19,7 +19,6 @@ vi.mock('../ipc/paths.js', () => ({
 
 import { computeSyncContentHash } from '../../lib/core/database/syncState.js';
 import type { buildCanonicalExternalFolderPayload } from '../../lib/core/sync/canonicalExternalResourcePayload.js';
-import { saveImportManagerSettings } from '../import/importManagerSettings.js';
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import {
@@ -185,20 +184,7 @@ it('disconnects and reconnects the same external source without removing its sav
   )).toEqual({ document_id: 'doc-kept' });
 });
 
-it('rejects external folders that overlap managed or Readwise folders', () => {
-  const readwiseRoot = path.join(tempRoot, 'Readwise');
-  saveImportManagerSettings({ readwiseRootPath: readwiseRoot });
-
-  expect(() =>
-    saveExternalSearchFolders([{
-      attachment_mode: 'document_relative_first_then_fixed_root',
-      attachment_root_path: null,
-      excluded_dirs: [],
-      folder_path: path.join(readwiseRoot, 'Articles'),
-      id: 'folder-readwise'
-    }])
-  ).toThrow('Readwise Reader folder cannot overlap External source 1.');
-
+it('rejects external folders that overlap managed folders', () => {
   expect(() =>
     saveExternalSearchFolders([{
       attachment_mode: 'document_relative_first_then_fixed_root',

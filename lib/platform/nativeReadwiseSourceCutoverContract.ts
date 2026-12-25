@@ -22,6 +22,8 @@ export interface NativeReadwiseSourceCutoverPreview {
   phase: 'indexing' | 'merging' | null;
   total_count: number | null;
   topic_count: number;
+  /** Earlier Topics whose Readwise identity this computer cannot read. Counted only on request. */
+  unrecognized_topic_count?: number;
 }
 
 export interface NativeReadwiseSourceCutoverResult {

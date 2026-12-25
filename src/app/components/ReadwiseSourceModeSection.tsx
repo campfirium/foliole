@@ -195,6 +195,7 @@ function ReadwiseApiSettingsSections(props: {
         <ReadwiseApiMigrationAction
           connected={state.apiConnected}
           onCancel={state.cancelPreparation}
+          ownership={state.migration.ownership}
           onMigrate={() => void state.migration.requestStart(state.commitApiPolicy)}
         />
       ) : null}

@@ -1,16 +1,7 @@
-import { randomUUID } from 'node:crypto';
-
 import type { ImportManagerSourceDraft, ReadwiseSourceKind } from '../../lib/core/import/importManagerSettings.js';
-import {
-  applyReadwiseSourceTypeSettings,
-  readwiseSourceTypeSettings
-} from '../../lib/core/import/readwiseSourceSettings.js';
+import { applyReadwiseSourceTypeSettings } from '../../lib/core/import/readwiseSourceSettings.js';
 
-import {
-  loadCurrentHostDesktopSources,
-  loadDesktopSourceByConfig,
-  upsertDesktopSource
-} from './desktopSources.js';
+import { loadCurrentHostDesktopSources } from './desktopSources.js';
 
 function readKind(value: unknown): ReadwiseSourceKind | null {
   return value === 'articles' || value === 'books' || value === 'podcasts' || value === 'tweets'
@@ -39,6 +30,7 @@ function currentSourcesByKind() {
   return byKind;
 }
 
+/** The only reader of the retired folder import's sources. They are no longer written. */
 export function hydrateCurrentHostReadwiseSources(sources: ImportManagerSourceDraft[]) {
   const persisted = currentSourcesByKind();
   return sources.map((source) => {
@@ -50,31 +42,5 @@ export function hydrateCurrentHostReadwiseSources(sources: ImportManagerSourceDr
       id: record.config_ref,
       primaryPath: record.root_path
     };
-  });
-}
-
-function configRefForSource(source: ImportManagerSourceDraft, existing: ReturnType<typeof currentSourcesByKind>) {
-  if (source.kind && existing.has(source.kind)) return existing.get(source.kind)!.config_ref;
-  const configured = loadDesktopSourceByConfig('readwise', source.id);
-  if (!configured) return source.id;
-  if (loadCurrentHostDesktopSources('readwise').some((item) => item.source_ref === configured.source_ref)) {
-    return configured.config_ref;
-  }
-  return `readwise-${randomUUID()}`;
-}
-
-export function saveCurrentHostReadwiseSources(sources: ImportManagerSourceDraft[], updatedAt: string) {
-  const existing = currentSourcesByKind();
-  return sources.map((source) => {
-    if (!source.kind || !source.primaryPath.trim()) return source;
-    const configRef = configRefForSource(source, existing);
-    const persisted = upsertDesktopSource({
-      configRef,
-      rootPath: source.primaryPath,
-      sourceType: 'readwise',
-      typeSettings: readwiseSourceTypeSettings(source),
-      updatedAt
-    });
-    return { ...source, id: persisted.config_ref };
   });
 }

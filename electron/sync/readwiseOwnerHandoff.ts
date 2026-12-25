@@ -2,27 +2,21 @@ import { randomUUID } from 'node:crypto';
 
 import { isDesktopSyncGroupPlatform } from '../../lib/platform/syncGroupPlatform.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
-import { loadReadwiseHostAssignment } from '../database/readwiseHostAssignment.js';
+import { claimReadwiseOutsideGroup, loadReadwiseHostAssignment } from '../database/readwiseHostAssignment.js';
 import { loadReadwiseOwnerGuard, saveReadwiseOwnerGuard } from '../database/readwiseOwnerGuard.js';
 import { loadReadwiseCompletionId, loadReadwiseSourceModeState } from '../database/readwiseSourceMode.js';
 import { saveJsonSetting } from '../database/settingsStore.js';
 import { isAwaitingMergedGroupSettings } from '../database/syncGroupMergeState.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
 
-import { createDesktopWorkgroupPost, readDesktopWorkgroupResponse } from './desktopSyncGroupHttp.js';
-import { exchangeDesktopSyncGroupMemberState } from './desktopSyncGroupMemberState.js';
 import { loadDesktopSyncGroupMemberEndpoints } from './desktopSyncGroupMemberStateSession.js';
-import { assertDesktopSyncGroupPeerCompatible } from './desktopSyncGroupPeerCompatibility.js';
-import type { DesktopSyncGroupPeer } from './desktopSyncGroupRoutes.js';
-import { lanPeerHttp } from './lanPeerHttp.js';
 import { loadReadwiseHandoffIntent, saveReadwiseHandoffIntent,
   type ReadwiseHandoffIntent } from './readwiseHandoffIntent.js';
 import { bindReadwiseHandoffLibrary, type ReadwiseHandoffLibrary } from './readwiseHandoffLibrary.js';
-import { handleReadwiseOwnerStop, READWISE_OWNER_STOP_PATH,
-  resumeReadwiseExecutionAfterActivation, type ReadwiseStopRequest } from './readwiseOwnerStop.js';
-import { loadDesktopWorkgroupKey } from './workgroupKeyStore.js';
+import { recordReadwiseHandoffWait } from './readwiseHandoffWait.js';
+import { resumeReadwiseExecutionAfterActivation, type ReadwiseStopRequest } from './readwiseOwnerStop.js';
+import { waitForReadwiseStop } from './readwiseStopConfirmation.js';
 
-const STOP_WAIT_MS = 30_000;
 let activeHandoff: { intent: ReadwiseHandoffIntent;
   promise: Promise<ReturnType<typeof loadReadwiseHostAssignment>> } | null = null;
 
@@ -76,55 +70,6 @@ function snapshot() {
   return { assignment, completionId: loadReadwiseCompletionId(), dbPath, group };
 }
 
-async function requestRemoteStop(peer: DesktopSyncGroupPeer, request: ReadwiseStopRequest, library: ReadwiseHandoffLibrary) {
-  const encrypted = await library.run(() => {
-    const key = loadDesktopWorkgroupKey(request.groupId);
-    if (!key) throw new Error('readwise_group_key_missing');
-    return createDesktopWorkgroupPost({ body: JSON.stringify(request), groupId: request.groupId,
-      localDeviceId: request.targetId, pathWithQuery: READWISE_OWNER_STOP_PATH,
-      secret: key.group_key });
-  });
-  let response: Response;
-  try {
-    response = await lanPeerHttp.fetch(`${peer.endpoint_url}${READWISE_OWNER_STOP_PATH}`, {
-      body: encrypted.body, headers: encrypted.headers, method: 'POST',
-      signal: AbortSignal.timeout(5_000)
-    });
-  } catch { throw new Error('readwise_member_unreachable'); }
-  const body = await readDesktopWorkgroupResponse({ assertCurrent: library.assertCurrent, contentType: 'application/json; charset=utf-8',
-    groupId: request.groupId, method: 'POST', pathWithQuery: READWISE_OWNER_STOP_PATH, response });
-  return JSON.parse(body.toString('utf8')) as Record<string, unknown>;
-}
-
-function validStopAck(value: Record<string, unknown>, request: ReadwiseStopRequest, deviceId: string) {
-  return value.status === 'stopped' && value.groupId === request.groupId &&
-    value.completionId === request.completionId && value.epoch === request.epoch &&
-    value.ownerId === request.ownerId && value.requestId === request.requestId &&
-    value.targetId === request.targetId && value.oldDeviceId === deviceId;
-}
-
-async function waitForStop(deviceId: string, peer: DesktopSyncGroupPeer | null,
-  request: ReadwiseStopRequest, library: ReadwiseHandoffLibrary) {
-  if (peer) {
-    await assertDesktopSyncGroupPeerCompatible(peer);
-    const membership = await exchangeDesktopSyncGroupMemberState(peer, library.assertCurrent);
-    if (membership.localExited || membership.peerBlocked) throw new Error('readwise_member_unavailable');
-  }
-  const deadline = Date.now() + STOP_WAIT_MS;
-  while (Date.now() < deadline) {
-    const response = peer
-      ? await requestRemoteStop(peer, request, library)
-      : await library.run(() => handleReadwiseOwnerStop(JSON.stringify(request), request.targetId));
-    if (validStopAck(response, request, deviceId)) return;
-    if (response.status === 'settings-behind') throw new Error('readwise_settings_behind');
-    if (response.status !== 'pending' || response.requestId !== request.requestId) {
-      throw new Error('readwise_stop_ack_invalid');
-    }
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-  throw new Error('readwise_stop_pending_retry');
-}
-
 function currentIntent(): ReadwiseHandoffIntent | null {
   const group = loadDesktopSyncGroup();
   return group ? loadReadwiseHandoffIntent(group.group_id) : null;
@@ -133,6 +78,10 @@ function currentIntent(): ReadwiseHandoffIntent | null {
 function pendingResult(error: unknown) {
   return error instanceof Error && ['readwise_member_unreachable',
     'readwise_settings_behind', 'readwise_stop_pending_retry'].includes(error.message);
+}
+
+function isSettingsBehind(error: unknown) {
+  return error instanceof Error && error.message === 'readwise_settings_behind';
 }
 
 function sameIntent(left: ReadwiseHandoffIntent, right: ReadwiseHandoffIntent) {
@@ -145,6 +94,7 @@ function sameIntent(left: ReadwiseHandoffIntent, right: ReadwiseHandoffIntent) {
 async function runHandoff(intent: ReadwiseHandoffIntent, library: ReadwiseHandoffLibrary) {
   const clearIntent = () => runWithDatabaseConnectionOwner(() => {
     if (library.isCurrent()) saveReadwiseHandoffIntent(null, intent.groupId);
+    recordReadwiseHandoffWait(intent, null);
   });
   try {
     const result = await performHandoff(intent, library);
@@ -155,6 +105,7 @@ async function runHandoff(intent: ReadwiseHandoffIntent, library: ReadwiseHandof
       await clearIntent();
       throw error;
     }
+    recordReadwiseHandoffWait(intent, isSettingsBehind(error) ? 'settings' : 'device');
     return library.run(loadReadwiseHostAssignment);
   }
 }
@@ -178,7 +129,8 @@ export async function activateReadwiseWithHandoff(options: {
     options.assertCurrent?.();
     return { initial: snapshot(), library: bindReadwiseHandoffLibrary() };
   });
-  if (!initial.group || (initial.assignment.is_active && !options.forceCurrent)) return initial.assignment;
+  if (!initial.group) return library.run(claimReadwiseOutsideGroup);
+  if (initial.assignment.is_active && !options.forceCurrent) return initial.assignment;
   await library.run(() => assertGroupSettingsArrived(initial.group.group_id));
   const intent: ReadwiseHandoffIntent = { dbPath: initial.dbPath,
     groupId: initial.group.group_id,
@@ -229,7 +181,7 @@ async function performHandoff(intent: ReadwiseHandoffIntent, library: ReadwiseHa
   for (const deviceId of targets) {
     const peer = deviceId === localId ? null : endpoints.get(deviceId);
     if (deviceId !== localId && !peer) throw new Error('readwise_member_unreachable');
-    await waitForStop(deviceId, peer ?? null, request, library);
+    await waitForReadwiseStop(deviceId, peer ?? null, request, library);
   }
   return library.run(() => {
     const current = snapshot();

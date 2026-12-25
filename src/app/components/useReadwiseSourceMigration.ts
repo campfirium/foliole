@@ -13,6 +13,9 @@ import {
 } from '../../shared/platform/runtimeShellEvents';
 import { requestAppConfirmation } from '../../shared/ui';
 
+import { requestReadwiseApiMigration } from './readwiseApiMigrationRequest';
+import { useReadwiseEnableOwnership } from './useReadwiseEnableOwnership';
+
 export interface ReadwiseMigrationState {
   completedCount: number;
   errorReason: string | null;
@@ -35,6 +38,7 @@ export function useReadwiseSourceMigration(input: {
     failed: false, failures: [], phase: null, totalCount: null
   });
   const [required, setRequired] = useState(false);
+  const ownership = useReadwiseEnableOwnership();
   const startingRef = useRef(false);
   const resumeAttemptedRef = useRef(false);
   useMigrationProgressEvents(setProgress);
@@ -74,8 +78,8 @@ export function useReadwiseSourceMigration(input: {
   );
   const selectApi = () => selectReadwiseApi(input);
   const requestStart = (beforeStart: () => Promise<void> | void) =>
-    requestReadwiseApiMigration(input.t, beforeStart, start);
-  return { ...progress, pending, required, requestStart, selectApi, start };
+    requestReadwiseApiMigration({ beforeStart, ownership, start, t: input.t });
+  return { ...progress, ownership: ownership.status, pending, required, requestStart, selectApi, start };
 }
 
 function useMigrationProgressEvents(
@@ -147,19 +151,6 @@ async function selectReadwiseApi(
   input.onSelectApi();
 }
 
-async function requestReadwiseApiMigration(
-  t: Translate,
-  beforeStart: () => Promise<void> | void,
-  start: (initialTotalCount?: number) => Promise<void>
-) {
-  const preview = await previewReadwiseSourceCutoverInRuntime();
-  const completed = preview.status === 'already_completed';
-  if (preview.status !== 'ready' && !completed) return;
-  if (!completed && preview.topic_count > 0 && !await confirmMigration(preview.topic_count, t)) return;
-  await beforeStart();
-  await start(preview.topic_count);
-}
-
 function useResumeReadwiseMigration(
   committedMode: ReadwiseSourceMode,
   onSelectApi: () => void,
@@ -197,18 +188,6 @@ function useResumeReadwiseMigration(
       });
     });
   }, [attempted, committedMode, onSelectApi, setProgress, setRequired]);
-}
-
-async function confirmMigration(topicCount: number, t: Translate) {
-  return requestAppConfirmation({
-    cancelLabel: t('shared.confirm.cancel'),
-    confirmLabel: t('desktop.readwise.cutover.confirm'),
-    description: [
-      t('desktop.readwise.cutover.count', { count: topicCount }),
-      t('desktop.readwise.cutover.effect')
-    ],
-    title: t('desktop.readwise.cutover.title')
-  });
 }
 
 async function confirmApiSetup(t: Translate) {

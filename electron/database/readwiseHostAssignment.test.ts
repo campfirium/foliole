@@ -36,6 +36,7 @@ import { initializeDatabase } from './migrate.js';
 import {
   activateReadwiseOnThisHost,
   canCurrentHostRunReadwise,
+  claimReadwiseOutsideGroup,
   loadReadwiseHostAssignment
 } from './readwiseHostAssignment.js';
 import { saveReadwiseOwnerGuard } from './readwiseOwnerGuard.js';
@@ -184,4 +185,12 @@ it('blocks ordinary API execution while migration is in progress', () => {
   apiState.ready = true;
 
   expect(canCurrentHostRunReadwise()).toBe(false);
+});
+
+it('lets a computer that left its group import again although another member was the import computer', () => {
+  saveJsonSetting('readwise_active_host', { device_identity_key: 'former-member', epoch: 3, host_name: 'Former Member' });
+  expect(loadReadwiseHostAssignment().is_active).toBe(false);
+
+  expect(claimReadwiseOutsideGroup()).toMatchObject({ active_owner_epoch: 3, is_active: true });
+  expect(loadReadwiseHostAssignment().active_host_name).toBe(loadReadwiseHostAssignment().current_host_name);
 });

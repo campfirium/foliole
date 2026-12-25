@@ -65,6 +65,8 @@ export const ZH_HANS_DESKTOP_READWISE_CONNECTION_TRANSLATIONS = {
   'desktop.readwise.cutover.title': '启用 API 模式',
   'desktop.readwise.cutover.count': '本机有 {count} 个主题是以前通过 Obsidian 文件夹导入的。',
   'desktop.readwise.cutover.effect': '这些主题都会保留。能与 Readwise 对应上的，以后继续从 Readwise 更新；对应不上的，留作本地内容。请先备份重要数据。',
+  'desktop.readwise.cutover.unrecognized': '本机无法确认至少 {count} 个旧主题对应 Readwise 中的哪些内容。启用后，它们可能会重复导入，以前删除的主题也可能重新出现。',
+  'desktop.readwise.cutover.unrecognizedOtherComputer': '如果当时用的是另一台电脑，建议到那台电脑上启用。',
   'desktop.readwise.cutover.confirm': '启用并同步',
   'desktop.readwise.cutover.actionTitle': '启用 API 模式',
   'desktop.readwise.cutover.description': '核对本机现有的 Readwise 主题后，启用 API 模式。',

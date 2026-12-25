@@ -21,8 +21,7 @@ async function seedIsolatedLibrary(app: ElectronApplication, sourceRoot: string,
     const connection = require(pathApi.join(process.cwd(), 'dist/electron/database/connection.js'));
     const host = require(pathApi.join(process.cwd(), 'dist/electron/database/readwiseHostAssignment.js'));
     const settings = require(pathApi.join(process.cwd(), 'dist/electron/database/settingsStore.js'));
-    const imports = require(pathApi.join(process.cwd(), 'dist/electron/import/importManagerSettings.js'));
-    const defaults = require(pathApi.join(process.cwd(), 'dist/lib/core/import/importManagerSettings.js'));
+    const sources = require(pathApi.join(process.cwd(), 'dist/electron/database/desktopSources.js'));
     fs.mkdirSync(fixture.root, { recursive: true });
     await connection.runWithDatabaseConnectionOwner(() => {
       const driver = connection.openDatabaseConnection().driver;
@@ -41,13 +40,10 @@ async function seedIsolatedLibrary(app: ElectronApplication, sourceRoot: string,
           VALUES (?,?,?,?,?,?,'active','now',NULL,'now','now')`,
         [fixture.groupId, id, `${id}-anchor`, `/library/${id}`, name, platform]);
       }
-      const current = imports.loadImportManagerSettings();
-      const sources = defaults.applyReadwiseRootPath(current.readwiseSources, fixture.root);
-      fs.mkdirSync(sources[0].primaryPath, { recursive: true });
-      fs.mkdirSync(sources[0].highlightPath, { recursive: true });
-      imports.saveImportManagerSettings({ ...current, readwiseRootPath: fixture.root,
-        readwiseSources: sources.map((source: { kind?: string; keepState: string }, index: number) =>
-          index === 0 ? { ...source, keepState: 'draft' } : source) });
+      sources.upsertDesktopSource({
+        configRef: 'draft-import-source-1', rootPath: fixture.root, sourceType: 'readwise', updatedAt: 'now',
+        typeSettings: { highlightPath: fixture.root, keepState: 'enabled', kind: 'articles' }
+      });
       settings.saveJsonSetting('readwise_active_host', fixture.owner);
     });
   }, { groupId: GROUP_ID, localId: LOCAL_ID, remoteId: REMOTE_ID, root: sourceRoot, owner });

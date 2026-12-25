@@ -9,11 +9,17 @@ import { loadReadwiseRemoteSource } from '../database/readwiseRemoteIdentity.js'
 import { loadReadwiseSourceCutover, loadReadwiseSourceMigrationProgress } from '../database/readwiseSourceCutover.js';
 
 import { readCutoverDownloadProgress } from './readwiseCutoverDownload.js';
+import { countUnrecognizedReadwiseTopics } from './readwiseUnrecognizedTopics.js';
 
 interface SourceCountRow { [column: string]: unknown; count: number }
 
-export async function previewReadwiseSourceCutover(): Promise<NativeReadwiseSourceCutoverPreview> {
-  return runWithDatabaseConnectionOwner(previewOwnedCutover);
+export async function previewReadwiseSourceCutover(
+  options: { countUnrecognized?: boolean } = {}
+): Promise<NativeReadwiseSourceCutoverPreview> {
+  const preview = await runWithDatabaseConnectionOwner(previewOwnedCutover);
+  if (!options.countUnrecognized || preview.status !== 'ready') return preview;
+  // This reads the old exported files, so it runs only when the user asks to enable API mode.
+  return { ...preview, unrecognized_topic_count: await countUnrecognizedReadwiseTopics() };
 }
 
 function previewOwnedCutover(): NativeReadwiseSourceCutoverPreview {

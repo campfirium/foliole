@@ -32,6 +32,7 @@ import { saveExternalSearchFolders } from './externalSearchFolders.js';
 import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
 import { deleteNodesPermanently, softDeleteNodes } from './nodeMutations.js';
+import { seedReadwiseFolderSource } from './readwiseFolderSourceTestSupport.js';
 import { buildReadwiseExternalFolderId } from './readwiseManagedExternalDocuments.js';
 
 let tempRoot = '';
@@ -131,12 +132,11 @@ it('hides a Readwise document kept from a folder import while its imported Topic
   await fs.writeFile(filePath, content, 'utf8');
   const indexedAt = '2026-05-11T00:00:00.000Z';
   saveImportManagerSettings({
-    readwiseReaderConfig: { highlightsHeading: '## Highlights', importScope: 'highlights_only', validatedAt: indexedAt },
-    readwiseRootPath: path.join(tempRoot, 'readwise'),
-    readwiseSources: [{
-      highlightMode: 'split', highlightPath: path.join(tempRoot, 'readwise', 'Articles'), id: 'draft-import-source-1',
-      keepPreview: null, keepState: 'enabled', kind: 'articles', primaryPath: fullDocumentDir
-    }]
+    readwiseReaderConfig: { highlightsHeading: '## Highlights', importScope: 'highlights_only', validatedAt: indexedAt }
+  });
+  seedReadwiseFolderSource({
+    highlightPath: path.join(tempRoot, 'readwise', 'Articles'), id: 'draft-import-source-1', kind: 'articles',
+    primaryPath: fullDocumentDir
   });
   upsertExternalDocuments({
     attachment_mode: 'document_relative_first_then_fixed_root', attachment_root_path: null, created_at: indexedAt,

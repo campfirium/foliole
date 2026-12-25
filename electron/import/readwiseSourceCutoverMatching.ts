@@ -151,6 +151,12 @@ function groupBy<T>(values: T[], keyFor: (value: T) => string) {
   return groups;
 }
 
+/** Whether any identity used for matching above can be read from this computer's records. */
+export function hasReadwiseLegacyIdentity(artifact: ReadwiseSourceArtifact) {
+  return artifact.documentIds.size > 0 || artifact.highlightIds.size > 0
+    || Boolean(extractReadwiseNumericDocumentId(artifact.raw)) || Boolean(normalizeUrl(artifact.originalUrl));
+}
+
 export function groupReadwiseSourceArtifacts(values: ReadwiseSourceArtifact[]) {
   const groups = new Map<string, ReadwiseSourceArtifact>();
   for (const value of values) {

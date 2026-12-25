@@ -18,7 +18,10 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 
 import { closeDatabaseConnection } from '../database/connection.js';
+import { loadCurrentHostDesktopSources } from '../database/desktopSources.js';
 import { initializeDatabase } from '../database/migrate.js';
+import { seedReadwiseFolderSource } from '../database/readwiseFolderSourceTestSupport.js';
+import { loadJsonSetting, saveJsonSetting } from '../database/settingsStore.js';
 
 import { saveImportManagerSettings } from './importManagerSettings.js';
 
@@ -35,45 +38,19 @@ afterEach(async () => {
   await fs.rm(tempRoot, { recursive: true, force: true });
 });
 
-it('rejects watched folders that overlap the Readwise Reader folder', () => {
-  const readwiseRoot = path.join(tempRoot, 'Readwise');
-
-  expect(() =>
-    saveImportManagerSettings({
-      readwiseRootPath: readwiseRoot,
-      sources: [
-        {
-          actionMode: 'keep',
-          archivePath: '',
-          id: 'draft-import-source-101',
-          primaryPath: path.join(readwiseRoot, 'Full Document Contents'),
-          highlightPath: '',
-          highlightMode: 'merged',
-          keepPreview: null,
-          keepState: 'enabled'
-        }
-      ]
-    })
-  ).toThrow('Readwise Reader folder cannot overlap Watched folder 1.');
-});
-
-it('applies readwise root derived paths when saving only the root path', () => {
-  const saved = saveImportManagerSettings({
-    readwiseRootPath: '/tmp/readwise-root'
+it('keeps the retired Readwise folder source exactly as it was when settings are saved', () => {
+  seedReadwiseFolderSource({
+    highlightPath: '/old/Articles', id: 'articles-local', kind: 'articles', primaryPath: '/old/Full Document Contents/Articles'
   });
+  saveJsonSetting('readwise_import_settings', { readwiseRootPath: '/old', version: 6 });
+  const before = loadCurrentHostDesktopSources('readwise');
 
-  expect(saved.readwiseSources).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({
-        kind: 'articles',
-        primaryPath: '/tmp/readwise-root/Full Document Contents/Articles',
-        highlightPath: '/tmp/readwise-root/Articles'
-      }),
-      expect.objectContaining({
-        kind: 'books',
-        primaryPath: '/tmp/readwise-root/Full Document Contents/Books',
-        highlightPath: '/tmp/readwise-root/Books'
-      })
-    ])
-  );
+  const saved = saveImportManagerSettings({ readwiseRootPath: '/new', readwiseSources: [], titleStrategy: 'heading' });
+
+  expect(loadCurrentHostDesktopSources('readwise')).toEqual(before);
+  expect(saved).toMatchObject({ readwiseRootPath: '/old', titleStrategy: 'heading' });
+  expect(saved.readwiseSources[0]).toMatchObject({
+    id: 'articles-local', keepState: 'enabled', primaryPath: '/old/Full Document Contents/Articles'
+  });
+  expect(loadJsonSetting('readwise_import_settings')).toMatchObject({ readwiseRootPath: '/old' });
 });

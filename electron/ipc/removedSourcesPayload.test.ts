@@ -20,6 +20,7 @@ import { closeDatabaseConnection, openDatabaseConnection } from '../database/con
 import { upsertKeepImportItemCache } from '../database/keepImportItemCache.js';
 import { upsertKeepImportItem } from '../database/keepImportItems.js';
 import { initializeDatabase } from '../database/migrate.js';
+import { seedReadwiseFolderSource } from '../database/readwiseFolderSourceTestSupport.js';
 import { saveImportManagerSettings } from '../import/importManagerSettings.js';
 import { restoreRemovedSource } from '../import/removedSourceRestore.js';
 
@@ -40,10 +41,9 @@ beforeEach(async () => {
   await fs.mkdir(highlightDir, { recursive: true });
   await fs.writeFile(path.join(primaryPath, 'Plain.md'), `# Plain Title\n\n## Metadata\n- Author: Reader\n\n## Full Document\nFull text of this document is a PDF. ${BODY_MARK}`);
   saveImportManagerSettings({
-    readwiseReaderConfig: { enabled: true, highlightsHeading: '## Highlights', importScope: 'highlights_only', validatedAt: AT },
-    readwiseRootPath: path.join(root, 'readwise'),
-    readwiseSources: [{ highlightMode: 'split', highlightPath: highlightDir, id: RULE, keepState: 'enabled', kind: 'articles', primaryPath }]
+    readwiseReaderConfig: { enabled: true, highlightsHeading: '## Highlights', importScope: 'highlights_only', validatedAt: AT }
   });
+  seedReadwiseFolderSource({ highlightPath: highlightDir, id: RULE, kind: 'articles', primaryPath });
   upsertKeepImportItem({
     firstSeenAt: AT, hasSourceUpdate: true, lastImportedAt: AT, lastNodeId: null, lastSeenAt: AT,
     lastStatus: 'blocked_deleted', localNodeState: 'locally_deleted', ruleId: RULE,

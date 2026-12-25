@@ -87,7 +87,7 @@ async function selectImportDirectoryPath(window?: BrowserWindow | null, args?: N
 
 function assertSafeDirectoryImportRoot(rootPath: string, sourceAdapter: ReturnType<typeof resolveDirectoryImportSourceAdapter>) {
   const protectedCandidates = sourceAdapter === 'foliole_managed_inbox_folder'
-    ? loadManagedPathCandidates({ includeReadwise: false }).filter((candidate) => candidate.label !== 'Inbox')
+    ? loadManagedPathCandidates().filter((candidate) => candidate.label !== 'Inbox')
     : loadManagedPathCandidates();
   assertNoUnsafePathOverlap([
     ...protectedCandidates,

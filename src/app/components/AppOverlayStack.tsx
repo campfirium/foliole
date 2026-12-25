@@ -6,6 +6,7 @@ import type { useAppController } from '../hooks/useAppController';
 import { EpubImportReleaseModeDialog } from './EpubImportReleaseModeDialog';
 import { FormalImportAccessDialog } from './FormalImportAccessDialog';
 import { FormalImportSkippedImagesDialog } from './FormalImportSkippedImagesDialog';
+import { ReadwiseFolderImportNotice } from './ReadwiseFolderImportNotice';
 import { ReadwiseImportDeviceDialog } from './ReadwiseImportDeviceDialog';
 import { SyncGroupJoinRequestsDialog } from './SyncGroupJoinRequestsDialog';
 import { WatchedFolderConflictDialog } from './WatchedFolderConflictDialog';
@@ -113,7 +114,11 @@ export function AppOverlayStack({
 }) {
   return (
     <>
-      {isStartupComplete ? <StartupSyncDialogs /> : null}
+      {isStartupComplete ? (
+        <StartupSyncDialogs
+          onOpenReadwiseSettings={() => controller.layoutProps.settings.onOpenSettings('readwise-reader')}
+        />
+      ) : null}
       <EpubImportReleaseModeDialog />
       <FormalImportAccessDialog />
       <FormalImportSkippedImagesDialog />
@@ -146,12 +151,13 @@ export function AppOverlayStack({
  * Each of these asks for the sync group state on mount, which holds the library while it is read. Mounted
  * only once the library is on screen, so that read never delays it.
  */
-function StartupSyncDialogs() {
+function StartupSyncDialogs(props: { onOpenReadwiseSettings: () => void }) {
   return (
     <>
       <SyncGroupJoinRequestsDialog />
       <WatchedFolderConflictDialog />
       <ReadwiseImportDeviceDialog />
+      <ReadwiseFolderImportNotice onOpenReadwiseSettings={props.onOpenReadwiseSettings} />
     </>
   );
 }

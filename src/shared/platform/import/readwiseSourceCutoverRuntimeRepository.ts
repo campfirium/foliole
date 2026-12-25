@@ -6,10 +6,13 @@ import type {
 import { refreshRuntimeExternalSearchFolders } from '../externalSearchRuntimeRepository';
 import { getRuntimeInvoke } from '../runtimeInvoke';
 
-export async function previewReadwiseSourceCutoverInRuntime(): Promise<NativeReadwiseSourceCutoverPreview> {
+export async function previewReadwiseSourceCutoverInRuntime(
+  options: { countUnrecognized?: boolean } = {}
+): Promise<NativeReadwiseSourceCutoverPreview> {
   const invoke = getRuntimeInvoke();
   return invoke
-    ? invoke(NATIVE_COMMANDS.previewReadwiseSourceCutover)
+    ? invoke(NATIVE_COMMANDS.previewReadwiseSourceCutover,
+      options.countUnrecognized ? { count_unrecognized: true } : undefined)
     : { completed_count: 0, error_reason: null, phase: null, status: 'not_active_host', topic_count: 0, total_count: null };
 }
 

@@ -1,5 +1,4 @@
 import {
-  applyReadwiseRootPath,
   normalizeImportManagerSettings,
   type ImportManagerSettings
 } from '../../lib/core/import/importManagerSettings.js';
@@ -17,10 +16,7 @@ import {
   loadReadwiseSourceModeState,
   writeReadwiseSourceModeSelection
 } from '../database/readwiseSourceMode.js';
-import {
-  hydrateCurrentHostReadwiseSources,
-  saveCurrentHostReadwiseSources
-} from '../database/readwiseSources.js';
+import { hydrateCurrentHostReadwiseSources } from '../database/readwiseSources.js';
 import { loadJsonSetting, writeJsonSetting } from '../database/settingsStore.js';
 import { upsertChangedWatchedFolderSource } from '../database/watchedFolderBindings.js';
 import { loadLibraryPathSettingsSync } from '../ipc/libraryPaths.js';
@@ -46,7 +42,6 @@ function assertSafeImportManagerPaths(settings: ImportManagerSettings) {
     { label: 'Data', path: libraryPaths.data_dir },
     { label: 'Inbox', path: libraryPaths.inbox },
     { label: 'Mirror', path: libraryPaths.mirror },
-    { label: 'Readwise Reader folder', path: settings.readwiseRootPath },
     ...toImportSourcePathCandidates(settings)
   ]);
 }
@@ -92,24 +87,18 @@ export function loadImportManagerSettings(): ImportManagerSettings {
 export function saveImportManagerSettings(settings: unknown): ImportManagerSettings {
   const payload = toRecord(settings);
   const current = loadImportManagerSettings();
-  const readwiseRootPath = typeof payload.readwiseRootPath === 'string' ? payload.readwiseRootPath : current.readwiseRootPath;
   let normalized = normalizeImportManagerSettings({
     ...current,
     ...payload,
-    readwiseRootPath,
-    readwiseSources: Array.isArray(payload.readwiseSources)
-      ? payload.readwiseSources
-      : applyReadwiseRootPath(current.readwiseSources, readwiseRootPath),
+    // Records of the retired folder import. Migration and old External documents read them; nothing edits them.
+    readwiseRootPath: current.readwiseRootPath,
+    readwiseSources: current.readwiseSources,
     updatedAt: new Date().toISOString()
   });
   const sourceMode = loadReadwiseSourceModeState();
   normalized = { ...normalized, readwiseSourceModeConflict: sourceMode.conflictReasons };
   assertSafeImportManagerPaths(normalized);
   openDatabaseConnection().driver.transaction((driver) => {
-    normalized = {
-      ...normalized,
-      readwiseSources: saveCurrentHostReadwiseSources(normalized.readwiseSources, normalized.updatedAt)
-    };
     normalized.sources.forEach((source) => {
       if (watchedSourceChanged(current.sources.find((item) => item.id === source.id), source)) {
         upsertChangedWatchedFolderSource(source, normalized.updatedAt);
@@ -130,7 +119,6 @@ export function saveImportManagerSettings(settings: unknown): ImportManagerSetti
     writeJsonSetting(driver, READWISE_HOST_SETTINGS_KEY, withoutReadwiseHostConnection(normalizeReadwiseHostSettings({
       ...currentHostSettings,
       readwiseReaderConfig: normalized.readwiseReaderConfig,
-      readwiseRootPath: normalized.readwiseRootPath,
       updatedAt: normalized.updatedAt
     })), normalized.updatedAt);
   });

@@ -7,6 +7,7 @@ import { isDesktopSyncGroupPlatform } from '../../lib/platform/syncGroupPlatform
 import { isStoredReadwiseApiConnectionReady } from '../import/readwiseApiConnectionState.js';
 import { isReadwiseExecutionStopping } from '../import/readwiseExecutionBarrier.js';
 import { loadReadwiseHandoffIntent } from '../sync/readwiseHandoffIntent.js';
+import { loadReadwiseHandoffWait } from '../sync/readwiseHandoffWait.js';
 
 import { openDatabaseConnection } from './connection.js';
 import { loadDesktopDeviceId } from './deviceIdentity.js';
@@ -138,6 +139,8 @@ export function loadReadwiseHostAssignment(): NativeReadwiseHostAssignment {
       : group.members.length !== 1 || group.members[0]?.device_identity_key !== group.localId
         ? 'group-quiescence-required' : null;
   const intent = group.groupId ? loadReadwiseHandoffIntent(group.groupId) : null;
+  const handoffPending = !isActive && intent?.targetId === group.localId &&
+    intent.ownerId === activeId && intent.epoch === owner.epoch;
   return {
     active_host_name: activeHost,
     active_device_identity_key: activeId,
@@ -146,8 +149,8 @@ export function loadReadwiseHostAssignment(): NativeReadwiseHostAssignment {
     current_device_identity_key: group.localId,
     hosts: readWorkgroupDesktopHosts(currentHost, activeHost),
     is_active: isActive,
-    handoff_pending: !isActive && intent?.targetId === group.localId &&
-      intent.ownerId === activeId && intent.epoch === owner.epoch,
+    handoff_pending: handoffPending,
+    ...(handoffPending ? { handoff_waiting_for: loadReadwiseHandoffWait(group.groupId) } : {}),
     legacy_unassigned: unassigned,
     activation_blocked_reason: blockedReason
   };
@@ -166,6 +169,19 @@ export function activateReadwiseOnThisHost() {
   saveJsonSetting(READWISE_ACTIVE_HOST_KEY, {
     device_identity_key: assignment.current_device_identity_key,
     epoch: 1,
+    host_name: assignment.current_host_name
+  });
+  return loadReadwiseHostAssignment();
+}
+
+/** A computer that left its group may still name another member as the import computer. Nobody is left to ask. */
+export function claimReadwiseOutsideGroup() {
+  const assignment = loadReadwiseHostAssignment();
+  if (assignment.is_active) return assignment;
+  if (assignment.current_device_identity_key) throw new Error('readwise_group_changed');
+  saveJsonSetting(READWISE_ACTIVE_HOST_KEY, {
+    device_identity_key: loadDesktopDeviceId(),
+    epoch: Math.max(assignment.active_owner_epoch, 0),
     host_name: assignment.current_host_name
   });
   return loadReadwiseHostAssignment();

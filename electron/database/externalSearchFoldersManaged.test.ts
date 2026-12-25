@@ -17,8 +17,6 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 
-import { saveImportManagerSettings } from '../import/importManagerSettings.js';
-
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
 import { initializeDatabase } from './migrate.js';
@@ -43,7 +41,6 @@ function input(id: string, folderPath: string) {
 
 it('never stores or syncs the Opened and Readwise groups submitted with real folders', () => {
   const readwiseRoot = path.join(tempRoot, 'readwise');
-  saveImportManagerSettings({ readwiseRootPath: readwiseRoot });
 
   const saved = saveExternalSearchFolders([
     input('docs', path.join(tempRoot, 'docs')),

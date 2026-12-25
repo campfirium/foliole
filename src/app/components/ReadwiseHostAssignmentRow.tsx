@@ -17,10 +17,14 @@ import {
   SettingsSection
 } from '../../shared/ui';
 
+import { isReadwiseGroupSettling } from './useReadwiseEnableOwnership';
+
+type ReadwiseHostActivationError = 'failed' | 'settling';
+
 export function useReadwiseHostAssignment() {
   const [assignment, setAssignment] = useState<NativeReadwiseHostAssignment | null>(null);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<ReadwiseHostActivationError | null>(null);
   const refresh = useCallback(async () => {
     setAssignment(await loadReadwiseHostAssignmentFromRuntime());
   }, []);
@@ -41,9 +45,12 @@ export function useReadwiseHostAssignment() {
     refresh,
     activate: async () => {
       setPending(true);
-      setError(false);
+      setError(null);
       try { setAssignment(await activateReadwiseOnThisHostInRuntime()); }
-      catch { setError(true); await refresh(); }
+      catch (failure) {
+        setError(isReadwiseGroupSettling(failure) ? 'settling' : 'failed');
+        await refresh();
+      }
       finally { setPending(false); }
     }
   };
@@ -51,7 +58,7 @@ export function useReadwiseHostAssignment() {
 
 export function ReadwiseHostAssignmentRow(props: {
   assignment: NativeReadwiseHostAssignment | null;
-  error?: boolean;
+  error?: ReadwiseHostActivationError | null;
   onActivate: () => void;
   pending?: boolean;
 }) {
@@ -59,8 +66,10 @@ export function ReadwiseHostAssignmentRow(props: {
   if (!props.assignment || props.assignment.is_active) return null;
 
   const reason = props.assignment.activation_blocked_reason;
-  const description = props.assignment.handoff_pending
-    ? t('desktop.readwise.host.switchingDescription')
+  const settling = props.assignment.handoff_pending
+    ? props.assignment.handoff_waiting_for === 'settings' : props.error === 'settling';
+  const description = settling ? t('desktop.readwise.host.enableSettling')
+    : props.assignment.handoff_pending ? t('desktop.readwise.host.switchingDescription')
     : props.error ? t('desktop.readwise.host.retry')
       : reason === 'guard-history' ? t('desktop.readwise.host.guardHistory')
         : reason === 'guard-unavailable' ? t('desktop.readwise.host.restoreGuard')

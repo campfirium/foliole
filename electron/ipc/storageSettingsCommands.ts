@@ -141,7 +141,7 @@ function handleSourceSettingsCommand(command: string, args: Record<string, unkno
 }
 
 async function handleReadwiseHostCommand(command: string, args: Record<string, unknown>, window: BrowserWindow | null) {
-  const cutoverResult = await handleReadwiseCutoverCommand(command, window);
+  const cutoverResult = await handleReadwiseCutoverCommand(command, args, window);
   if (cutoverResult !== undefined) return cutoverResult;
   if (command === NATIVE_COMMANDS.loadReadwiseHostAssignment) return loadReadwiseHostAssignment();
   if (command === NATIVE_COMMANDS.resolveReadwiseJoinDecision) return resolveReadwiseJoinDecision();

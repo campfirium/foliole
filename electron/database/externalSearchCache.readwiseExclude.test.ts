@@ -20,8 +20,11 @@ vi.mock('../ipc/paths.js', () => ({
 import { saveImportManagerSettings } from '../import/importManagerSettings.js';
 
 import { closeDatabaseConnection } from './connection.js';
+import { resolveAutoExcludedPaths } from './externalFolderRefreshSupport.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
 import { initializeDatabase } from './migrate.js';
+import { seedReadwiseFolderSource } from './readwiseFolderSourceTestSupport.js';
+import { saveJsonSetting } from './settingsStore.js';
 
 let tempRoot = '';
 
@@ -48,26 +51,30 @@ function saveExternalFolder(folderPath: string) {
   ]);
 }
 
-function saveReadwiseRoot(readwiseRoot: string) {
-  saveImportManagerSettings({ readwiseRootPath: readwiseRoot });
+function leaveOldReadwiseFolder(readwiseRoot: string) {
+  saveJsonSetting('readwise_import_settings', { readwiseRootPath: readwiseRoot, version: 6 });
+  seedReadwiseFolderSource({
+    highlightPath: path.join(readwiseRoot, 'Articles'), id: 'articles-local', kind: 'articles',
+    primaryPath: path.join(readwiseRoot, 'Full Document Contents', 'Articles')
+  });
 }
 
-it('rejects an external folder that points at the current Readwise root parent', () => {
+it('lets a folder above the retired Readwise export folder become an External source', () => {
   const vaultRoot = path.join(tempRoot, 'vault');
-  const readwiseRoot = path.join(vaultRoot, 'Readwise');
-  saveReadwiseRoot(readwiseRoot);
+  leaveOldReadwiseFolder(path.join(vaultRoot, 'Readwise'));
 
-  expect(() => saveExternalFolder(vaultRoot)).toThrow(
-    'Readwise Reader folder cannot overlap External source 1.'
-  );
+  expect(() => saveExternalFolder(vaultRoot)).not.toThrow();
+  expect(resolveAutoExcludedPaths()).not.toContain(path.join(vaultRoot, 'Readwise'));
 });
 
-it('rejects an external folder that points inside the current Readwise root', () => {
+it('lets the retired Readwise export folder itself be watched', () => {
   const readwiseRoot = path.join(tempRoot, 'Readwise');
-  const articlesRoot = path.join(readwiseRoot, 'Full Document Contents', 'Articles');
-  saveReadwiseRoot(readwiseRoot);
+  leaveOldReadwiseFolder(readwiseRoot);
+  const articles = path.join(readwiseRoot, 'Full Document Contents', 'Articles');
 
-  expect(() => saveExternalFolder(articlesRoot)).toThrow(
-    'Readwise Reader folder cannot overlap External source 1.'
-  );
+  const saved = saveImportManagerSettings({ sources: [{
+    actionMode: 'keep', archivePath: '', highlightMode: 'merged', highlightPath: '', id: 'draft-import-source-101',
+    keepPreview: null, keepState: 'enabled', primaryPath: articles
+  }] });
+  expect(saved.sources[0]?.primaryPath).toBe(articles);
 });

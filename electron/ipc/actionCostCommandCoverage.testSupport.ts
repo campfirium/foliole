@@ -62,7 +62,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     loadWatchedFolderBindings previewWatchedFolderReconnect confirmWatchedFolderReconnect disconnectWatchedFolder
     removeWatchedFolder loadImportManagerSettings saveImportManagerSettings activateReadwiseOnThisHost
     connectReadwiseApiFromClipboard disconnectReadwiseApi loadReadwiseHostAssignment loadReadwiseApiConnection
-    loadReadwiseApiScheduleStatus
+    loadReadwiseApiScheduleStatus loadReadwiseFolderImportNotice dismissReadwiseFolderImportNotice
     previewReadwiseSourceCutover runReadwiseSourceCutover runReadwiseReaderImport runReadwiseApiReconcile
     cancelReadwiseApiReconcile loadReadwiseOriginalEpubActionState useReadwiseOriginalEpub exportReadwiseOriginalEpub
     loadReadwiseSourceResyncActionState resyncReadwiseSource loadReadwisePdfOriginalActionState getReadwisePdfOriginal

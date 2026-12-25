@@ -42,20 +42,13 @@ it('keeps another Host Readwise config and Source reference independent', () => 
     VALUES ('readwise:remote-articles', 'readwise', 'readwise-articles', 'Remote Host',
       'darwin', '/remote/readwise/articles', 'posix', '{"kind":"articles"}', 'old', 'old')`);
 
-  const saved = saveImportManagerSettings({
+  saveImportManagerSettings({
     readwiseAutoImportPolicy: {
       articleWithHighlights: 'external', articleWithoutHighlights: 'off',
       bookWithHighlights: 'inbox', bookWithoutHighlights: 'external', version: 1
-    },
-    readwiseRootPath: '/local/readwise',
-    readwiseSources: [{
-      highlightMode: 'merged', highlightPath: '', id: 'readwise-articles',
-      keepPreview: null, keepState: 'enabled', kind: 'articles',
-      primaryPath: '/local/readwise/articles'
-    }]
+    }
   });
 
-  expect(saved.readwiseSources[0]?.id).toMatch(/^readwise-/);
   expect(driver.queryOne(`SELECT host_name, root_path FROM desktop_sources
     WHERE source_ref = 'readwise:remote-articles'`)).toEqual({
     host_name: 'Remote Host', root_path: '/remote/readwise/articles'

@@ -65,6 +65,8 @@ export const EN_DESKTOP_READWISE_CONNECTION_TRANSLATIONS = {
   'desktop.readwise.cutover.title': 'Enable API mode',
   'desktop.readwise.cutover.count': '{count} Topics on this device were imported earlier through an Obsidian folder.',
   'desktop.readwise.cutover.effect': 'All of them will be kept. Topics that match your Readwise content will keep updating from Readwise; the rest will stay as local content. Back up important data first.',
+  'desktop.readwise.cutover.unrecognized': 'This device can’t tell which Readwise content at least {count} earlier Topics match. After you enable API mode, they may be imported again, and Topics you deleted may come back.',
+  'desktop.readwise.cutover.unrecognizedOtherComputer': 'If you imported them on another computer, enable API mode on that computer instead.',
   'desktop.readwise.cutover.confirm': 'Enable and sync',
   'desktop.readwise.cutover.actionTitle': 'Enable API mode',
   'desktop.readwise.cutover.description': 'Check the existing Readwise Topics on this device, then enable API mode.',

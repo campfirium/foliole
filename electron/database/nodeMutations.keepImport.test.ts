@@ -17,13 +17,12 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 
-import { saveImportManagerSettings } from '../import/importManagerSettings.js';
-
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { listRemovedKeepImportItems } from './keepImportItems.js';
 import { initializeDatabase } from './migrate.js';
 import { deleteNodesPermanently } from './nodeMutations.js';
 import { seedNode } from './nodeMutations.test.helpers.js';
+import { seedReadwiseFolderSource } from './readwiseFolderSourceTestSupport.js';
 
 let tempRoot = '';
 
@@ -131,18 +130,9 @@ it('uses the existing soft delete time as the removed time when a trashed topic 
 
 it('keeps manually deleted Readwise keep imports in Removed', () => {
   seedNode('node-root', null, 0);
-  saveImportManagerSettings({
-    readwiseSources: [
-      {
-        highlightMode: 'split',
-        highlightPath: '/readwise/Articles',
-        id: 'readwise-articles',
-        keepPreview: null,
-        keepState: 'enabled',
-        kind: 'articles',
-        primaryPath: '/readwise/Full Document Contents/Articles'
-      }
-    ]
+  seedReadwiseFolderSource({
+    highlightPath: '/readwise/Articles', id: 'readwise-articles', kind: 'articles',
+    primaryPath: '/readwise/Full Document Contents/Articles'
   });
   openDatabaseConnection().sqlite.prepare(
     `INSERT INTO keep_import_items (

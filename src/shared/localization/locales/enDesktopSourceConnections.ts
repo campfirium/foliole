@@ -37,7 +37,10 @@ export const EN_DESKTOP_SOURCE_CONNECTION_TRANSLATIONS = {
   'desktop.readwise.host.pathUnavailable': 'Path unavailable',
   'desktop.readwise.host.switch': 'Switch to this device',
   'desktop.readwise.host.switching': 'Switching…',
-  'desktop.readwise.host.switchingDescription': 'The current device keeps importing until the switch completes.',
+  'desktop.readwise.host.switchingDescription': 'This device won’t start importing until the switch completes.',
+  'desktop.readwise.host.enableWaiting': 'Waiting for the other computer to stop importing. Open Foliole on that computer.',
+  'desktop.readwise.host.enableReady': 'This device now handles importing. You can enable API mode.',
+  'desktop.readwise.host.enableSettling': 'The sync group’s settings haven’t reached this device yet. Enable API mode after sync finishes.',
   'desktop.readwise.host.notSelected': 'No device selected',
   'desktop.readwise.host.useThisDevice': 'Use this device',
   'desktop.readwise.host.waitForDevices': 'Readwise is paused. Both desktops must be available to choose a device.',
@@ -50,5 +53,9 @@ export const EN_DESKTOP_SOURCE_CONNECTION_TRANSLATIONS = {
   'desktop.readwise.join.title': 'Readwise import device',
   'desktop.readwise.join.choose': 'Choose which device imports from Readwise.',
   'desktop.readwise.join.waiting': 'Readwise is waiting for the devices to finish connecting.',
-  'desktop.readwise.join.later': 'Not now'
+  'desktop.readwise.join.later': 'Not now',
+  'desktop.readwise.folderRetired.title': 'Readwise no longer imports through an Obsidian folder',
+  'desktop.readwise.folderRetired.description': 'Topics you already imported are still here, but nothing new will come in. To keep importing, connect Readwise in Settings and enable API mode.',
+  'desktop.readwise.folderRetired.dismiss': 'Got it',
+  'desktop.readwise.folderRetired.openSettings': 'Open Readwise settings'
 } as const;

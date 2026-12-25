@@ -63,7 +63,7 @@ function isSourceChanged(source: DirectoryImportSourceDescriptor, previousEntry?
 
 function assertSafeWatchRoot(rootPath: string, sourceAdapter: NativeDirectoryImportSourceAdapter) {
   const protectedCandidates = sourceAdapter === 'foliole_managed_inbox_folder'
-    ? loadManagedPathCandidates({ includeReadwise: false }).filter((candidate) => candidate.label !== 'Inbox')
+    ? loadManagedPathCandidates().filter((candidate) => candidate.label !== 'Inbox')
     : loadManagedPathCandidates();
   assertNoUnsafePathOverlap([
     ...protectedCandidates,

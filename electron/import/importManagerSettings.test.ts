@@ -47,28 +47,7 @@ const IMPORT_MANAGER_SETTINGS_INPUT = {
     tagKeyword: 'Tags:',
     validatedAt: '2026-03-25T00:02:00.000Z'
   },
-  readwiseRootPath: '/tmp/readwise-root',
   readwiseSourceMode: 'off',
-  readwiseSources: [
-    {
-      id: 'draft-import-source-1',
-      kind: 'articles',
-      primaryPath: '/tmp/readwise-root/Full Document Contents/Articles',
-      highlightPath: '/tmp/readwise-root/Articles',
-      highlightMode: 'split',
-      keepPreview: {
-        blockedCount: 0,
-        discoveredCount: 2,
-        failedCount: 0,
-        newCount: 1,
-        previewedAt: '2026-03-25T00:03:00.000Z',
-        samples: [{ detail: 'New file will be imported when enabled.', sourcePath: 'one.md', status: 'new' }],
-        unchangedCount: 1,
-        updatedCount: 0
-      },
-      keepState: 'previewed'
-    }
-  ],
   titleStrategy: 'heading',
   sources: [
     {
@@ -107,27 +86,8 @@ function expectNormalizedSavedSettings() {
       tagKeyword: 'Tags:',
       validatedAt: '2026-03-25T00:02:00.000Z'
     },
-    readwiseRootPath: '/tmp/readwise-root',
     readwiseSourceMode: 'off',
     titleStrategy: 'heading',
-    readwiseSources: [
-      {
-        id: 'draft-import-source-1',
-        kind: 'articles',
-        primaryPath: '/tmp/readwise-root/Full Document Contents/Articles',
-        highlightPath: '/tmp/readwise-root/Articles',
-        keepState: 'previewed'
-      },
-      {
-        kind: 'books'
-      },
-      {
-        kind: 'tweets'
-      },
-      {
-        kind: 'podcasts'
-      }
-    ],
     sources: [
       {
         actionMode: 'keep',
@@ -162,27 +122,8 @@ function expectReloadedSettingsAfterRestart() {
       tagKeyword: 'Tags:',
       validatedAt: '2026-03-25T00:02:00.000Z'
     },
-    readwiseRootPath: '/tmp/readwise-root',
     readwiseSourceMode: 'off',
     titleStrategy: 'heading',
-    readwiseSources: [
-      {
-        id: 'draft-import-source-1',
-        keepPreview: expect.objectContaining({
-          discoveredCount: 2
-        }),
-        kind: 'articles'
-      },
-      {
-        kind: 'books'
-      },
-      {
-        kind: 'tweets'
-      },
-      {
-        kind: 'podcasts'
-      }
-    ],
     sources: [
       {
         actionMode: 'keep',
