@@ -22,105 +22,144 @@
 Доступное приложение для инкрементального чтения.
 
 Foliole находится в стадии бета-тестирования и доступен для macOS, Windows, Linux (экспериментальная версия), iOS и Android.<br>
-Вы также можете познакомиться с Foliole в [онлайн-демо](https://foliole.app/en/demo/).
+Вы также можете познакомиться с Foliole в [веб-демо](https://foliole.app/ru/demo/).
 
 <p align="center">
-  <img src="../../../assets/screenshots/foliole-desktop.png" alt="Foliole desktop app showing a document library, reading pane, and scheduling panel." width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/hero-dark.png">
+    <img src="../../../assets/readme/hero-light.png" alt="Приложение Foliole для компьютера с библиотекой документов, областью чтения и панелью планирования." width="900">
+  </picture>
 </p>
 
-## Онлайн-демо
+## Веб-демо
 
-[Открыть онлайн-демо](https://foliole.app/en/demo/)
+[Открыть веб-демо](https://foliole.app/ru/demo/)
 
 Интерактивное локальное демо в браузере, чтобы попробовать Foliole без установки.
 
-## Демо
+## Демо-видео
 
-[Посмотреть демо на YouTube](https://youtu.be/Cp-EaCVS-Ds)
+[Посмотреть демо-видео на YouTube](https://youtu.be/Cp-EaCVS-Ds)
 
-## Принципы дизайна
+## Наш подход к инкрементальному чтению
 
-### Открытый исходный код
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s11-dark.webp"><img align="right" width="420" src="../../../assets/readme/s11-light.webp" alt="Сделайте его частью своего дня"></picture>Сделайте его частью своего дня
 
-Исходный код открыт под лицензией GNU AGPL-3.0-only. Любой может изучить реализацию и собрать Foliole из исходников.
+Встройте его в повседневное чтение
 
-<p align="center">
-  <img src="../../../assets/screenshots/Open%20Source.png" alt="Foliole desktop interface preview." width="900">
-</p>
+Создавайте выдержки и пропуски прямо там, где читаете
 
-### Открытые данные
+Читайте и повторяйте с единообразным управлением
 
-Foliole использует базу данных SQLite и предоставляет Markdown-зеркало, чтобы материалы было проще читать, переносить и повторно использовать.
+Переходите напрямую между источниками и выдержками
 
-<p align="center">
-  <img src="../../../assets/screenshots/Open%20Data.png" alt="Foliole document library and reading workspace." width="900">
-</p>
+<br clear="right">
 
-### Local first
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s12-dark.svg"><img align="right" width="420" src="../../../assets/readme/s12-light.svg" alt="Сделайте его проще в использовании"></picture>Сделайте его проще в использовании
 
-Без системы аккаунтов. Без централизованной облачной синхронизации. Все данные остаются на ваших личных устройствах; устройства синхронизируются по локальной сети.
+Балансируйте очередь с помощью взвешенных приоритетов
 
-<p align="center">
-  <img src="../../../assets/screenshots/Local%20First.png" alt="Foliole local reading workspace." width="900">
-</p>
+Задавайте настройки обучения по умолчанию и меняйте их при необходимости
 
-## Основные возможности
+Включайте последовательное чтение без ручной сортировки
 
-### Нативное инкрементальное чтение
+<br clear="right">
 
-Foliole построен вокруг идей инкрементального чтения Петра Возняка и предлагает нативный рабочий процесс для извлечения фрагментов, создания cloze deletions и постепенной доработки материалов без выхода из потока чтения.
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s13-dark.svg"><img align="right" width="420" src="../../../assets/readme/s13-light.svg" alt="Адаптируйте его к реальным потребностям"></picture>Адаптируйте его к реальным потребностям
 
-<p align="center">
-  <img src="../../../assets/screenshots/Native%20Incremental%20Reading.png" alt="Foliole reading pane with extracted notes." width="900">
-</p>
+Фокусируйтесь на конкретных темах, когда это нужно
 
-### Встроенное планирование FSRS
+Запускайте отдельные повторения к целевой дате
 
-Foliole интегрирует FSRS (Free Spaced Repetition Scheduler), открытый и эффективный алгоритм планирования повторений.
+Настраивайте напоминания о том, когда и что изучать
 
-<p align="center">
-  <img src="../../../assets/screenshots/Integrated%20FSRS%20Scheduling.png" alt="Foliole scheduling panel in the desktop app." width="900">
-</p>
+Откладывайте материалы на полку с сохранением их статуса
 
-### Собирайте материалы для чтения вместе
+<br clear="right">
 
-Foliole работает с материалами из разных источников: локальными файлами, веб-документами, заметками из Obsidian, материалами, экспортированными из Readwise Reader, и текстом, выделенным в других приложениях.
+## Современное рабочее пространство
 
-<p align="center">
-  <img src="../../../assets/screenshots/Bring%20Reading%20Materials%20Together.png" alt="Foliole document list and reading sources." width="900">
-</p>
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s21-dark.svg"><img align="right" width="420" src="../../../assets/readme/s21-light.svg" alt="Соберите всё для чтения в одном месте"></picture>Соберите всё для чтения в одном месте
 
-### Индексируйте внешние документы
+Импортируйте локальные файлы или подключайте папки без их перемещения
 
-Foliole индексирует другие локальные папки на вашем компьютере, не копируя и не перемещая исходные файлы. Так создается внешняя библиотека документов, которую можно искать, просматривать и использовать на поддерживаемых клиентах.
+Сохраняйте статьи и научные работы прямо из сети
 
-<p align="center">
-  <img src="../../../assets/screenshots/Index%20External%20Documents.png" alt="Foliole document navigation and indexed folders." width="900">
-</p>
+Следите за сайтами с RSS и без него
 
-### Поддержка сложного контента
+Собирайте материалы из других приложений во «Входящие»
 
-Foliole поддерживает Markdown, PDF, EPUB, формулы LaTeX, блоки кода и другие задачи отображения контента.
+Переносите материалы из SuperMemo или синхронизируйтесь с Readwise Reader
 
-<p align="center">
-  <img src="../../../assets/screenshots/Complex%20Content%20Support.png" alt="Foliole complex content reading view." width="900">
-</p>
+<br clear="right">
 
-### Работа из командной строки и с агентами
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s22-dark.svg"><img align="right" width="420" src="../../../assets/readme/s22-light.svg" alt="Работайте со сложными материалами для чтения"></picture>Работайте со сложными материалами для чтения
 
-Позволяет Terminal и локальным агентам читать, изменять и упорядочивать материалы в Foliole, а Foliole Aide переносит Codex прямо в приложение и использует лимит, включённый в ваш план ChatGPT.
+Читайте PDF, EPUB, HTML и Markdown с формулами, таблицами и кодом
 
-<p align="center">
-  <img src="../../../assets/screenshots/Command-Line%20and%20Agent%20Workflows.png" alt="Foliole Aide working with materials in the desktop app." width="900">
-</p>
+Превращайте области PDF, изображения, таблицы и формулы в выдержки и пропуски
 
-### Публикуйте развивающиеся темы
+Обрезайте изображения или фокусируйтесь на их областях, не изменяя оригинал
 
-Превращает развивающиеся темы в материалы, которые можно продолжать обновлять на собственном сайте, в WordPress или Discourse.
+Очищайте сбитое форматирование, разбивайте длинные документы и сравнивайте черновики
 
-<p align="center">
-  <img src="../../../assets/screenshots/Publish%20Evolving%20Topics.png" alt="Foliole publishing settings for an evolving website." width="900">
-</p>
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s23-dark.svg"><img align="right" width="420" src="../../../assets/readme/s23-light.svg" alt="Сохраняйте рабочий процесс быстрым и гибким"></picture>Сохраняйте рабочий процесс быстрым и гибким
+
+Перемещайтесь и запускайте действия с помощью палитры команд, горячих клавиш и жестов мыши
+
+Настраивайте рабочее пространство — от адаптивных макетов до CSS и текстов интерфейса
+
+Используйте собственный ИИ прямо в приложении
+
+Организуйте материалы с помощью настраиваемых видов папок, полей и массовых действий
+
+Ищите по полному тексту в библиотеке, внешних папках и подписках
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s24-dark.svg"><img align="right" width="420" src="../../../assets/readme/s24-light.svg" alt="Расширяйте рабочий процесс за пределы Foliole"></picture>Расширяйте рабочий процесс за пределы Foliole
+
+Используйте материалы в других приложениях через Markdown-зеркало
+
+Откройте библиотеку для командной строки и локальных агентов
+
+Публикуйте развивающиеся материалы, которые можно продолжать обновлять
+
+<br clear="right">
+
+## Создано на долгий срок
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s31-dark.svg"><img align="right" width="420" src="../../../assets/readme/s31-light.svg" alt="Сохраняйте контроль над своими данными"></picture>Сохраняйте контроль над своими данными
+
+Храните всё на собственных устройствах — без аккаунта и центрального облака
+
+Синхронизируйте компьютер и телефон по локальной сети
+
+Опциональная функция [Cloud Fetching](../../cloud-fetching/README.md) отправляет подходящие URL подписок в ваш собственный аккаунт Cloudflare и временно хранит там новые публикации.
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s32-dark.svg"><img align="right" width="420" src="../../../assets/readme/s32-light.svg" alt="Открытый код на долгие годы"></picture>Открытый код на долгие годы
+
+Изучайте исходный код, чтобы видеть, как работает приложение
+
+Собирайте и поддерживайте приложение из исходного кода долгие годы
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s33-dark.svg"><img align="right" width="420" src="../../../assets/readme/s33-light.svg" alt="Поддерживайте библиотеку в порядке по мере её роста"></picture>Поддерживайте библиотеку в порядке по мере её роста
+
+Надёжно восстанавливайте данные из автоматических резервных копий
+
+Управляйте вложениями по всей библиотеке
+
+<br clear="right">
+
+## Сборка из исходного кода
+
+Инструкции для macOS, Windows, Linux, Android и iOS приведены в [руководстве по сборке](../../BUILDING.md). Для повседневного использования выбирайте [опубликованный релиз](https://github.com/campfirium/foliole/releases); `dev` содержит невыпущенные изменения, которые могут повлиять на обычную работу.
 
 ## Благодарности
 
@@ -128,22 +167,12 @@ Foliole поддерживает Markdown, PDF, EPUB, формулы LaTeX, бл
 
 Спасибо следующим open-source проектам и компонентам:
 
-- better-sqlite3
-- Capacitor
-- CodeMirror 6
-- Drizzle ORM
-- Electron
-- React
-- SQLite
-- TypeScript
-- Vite
+[better-sqlite3](https://github.com/WiseLibs/better-sqlite3) · [Capacitor](https://capacitorjs.com) · [CodeMirror 6](https://codemirror.net) · [Drizzle ORM](https://orm.drizzle.team) · [Electron](https://www.electronjs.org) · [React](https://react.dev) · [SQLite](https://www.sqlite.org) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev)
+
+## Участие
+
+Сообщения об ошибках и идеи приветствуются. Foliole не принимает внешние pull requests; подробнее см. [Участие](../../../CONTRIBUTING.md).
 
 ## Лицензия
 
-Foliole — программное обеспечение с открытым исходным кодом под лицензией **GNU Affero General Public License v3.0 only (`AGPL-3.0-only`)**. Полный текст приведён в [`LICENSE`](../../../LICENSE).
-
-- **Открытый исходный код и GitHub Releases**: Распространяются под `AGPL-3.0-only`. Самостоятельные сборки можно свободно собирать и использовать на условиях `AGPL-3.0-only`.
-- **Официальные сборки в магазинах приложений**: Официальные версии, публикуемые Campfirium Ltd. в Apple App Store, Mac App Store и Google Play, лицензируются правообладателем отдельно на условиях, совместимых с соответствующим магазином (а не под AGPL-3.0), и обладают той же функциональностью, что и открытый код. Подробнее см. [`STORE-LICENSE.md`](../../../STORE-LICENSE.md).
-- **Предыдущий код и релизы**: Весь код и все версии, опубликованные до коммита смены лицензии (`d393c5ea9d71`), остаются под лицензией Apache License 2.0.
-- **Товарные знаки**: Название Foliole, логотип и официальные значки приложения принадлежат Campfirium Ltd. и не передаются по лицензии AGPL-3.0.
-- **Внешний вклад**: Foliole не принимает внешние pull request (включая код, документацию и переводы). Сообщения об ошибках, идеи и вопросы приветствуются в GitHub Issues и Discussions; см. [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).
+Foliole — программа с открытым исходным кодом под лицензией [GNU Affero General Public License v3.0 only](../../../LICENSE). Для официальных версий в магазинах приложений действуют [отдельные условия](../../../STORE-LICENSE.md).

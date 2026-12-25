@@ -18,19 +18,22 @@
 
 # Foliole
 
-पढ़ना सचमुच पूरा करें।<br>
-चरणबद्ध पठन के लिए एक सहज ऐप।
+पढ़ने को सचमुच पूरा करें।<br>
+क्रमिक पठन का एक आसान ऐप।
 
 Foliole अभी बीटा में है और macOS, Windows, Linux (प्रायोगिक), iOS और Android पर उपलब्ध है।<br>
-आप [ऑनलाइन डेमो](https://foliole.app/hi/demo/) में भी Foliole आज़मा सकते हैं।
+आप [वेब डेमो](https://foliole.app/hi/demo/) में भी Foliole आज़मा सकते हैं।
 
 <p align="center">
-  <img src="../../../assets/screenshots/foliole-desktop.png" alt="Foliole डेस्कटॉप ऐप में दस्तावेज़ों की लाइब्रेरी, पढ़ने का पैनल और शेड्यूलिंग पैनल।" width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/hero-dark.png">
+    <img src="../../../assets/readme/hero-light.png" alt="Foliole डेस्कटॉप ऐप में दस्तावेज़ों की लाइब्रेरी, पठन पैनल और दोहराव की समय-सारणी।" width="900">
+  </picture>
 </p>
 
-## ऑनलाइन डेमो
+## वेब डेमो
 
-[ऑनलाइन डेमो खोलें](https://foliole.app/hi/demo/)
+[वेब डेमो खोलें](https://foliole.app/hi/demo/)
 
 यह इंटरैक्टिव डेमो आपके ब्राउज़र में स्थानीय रूप से चलता है। Foliole आज़माने के लिए कुछ भी इंस्टॉल करने की ज़रूरत नहीं है।
 
@@ -38,89 +41,121 @@ Foliole अभी बीटा में है और macOS, Windows, Linux (�
 
 [YouTube पर डेमो वीडियो देखें](https://youtu.be/Cp-EaCVS-Ds)
 
-## डिज़ाइन के सिद्धांत
+## क्रमिक पठन का हमारा तरीका
 
-### ओपन सोर्स
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s11-dark.webp"><img align="right" width="420" src="../../../assets/readme/s11-light.webp" alt="इसे अपनी दिनचर्या का हिस्सा बनाएँ"></picture>इसे अपनी दिनचर्या का हिस्सा बनाएँ
 
-सोर्स कोड GNU AGPL-3.0-only के अंतर्गत ओपन सोर्स है। कोई भी इम्प्लीमेंटेशन की जांच कर सकता है और सोर्स कोड से Foliole बना सकता है।
+इसे अपने रोज़मर्रा के पढ़ने में शामिल करें
 
-<p align="center">
-  <img src="../../../assets/screenshots/Open%20Source.png" alt="Foliole के डेस्कटॉप इंटरफ़ेस की झलक।" width="900">
-</p>
+जहाँ पढ़ रहे हैं, वहीं अंश और खाली जगह वाले प्रश्न बनाएँ
 
-### डेटा खुला है
+एक जैसे नियंत्रणों से पढ़ें और दोहराएँ
 
-Foliole SQLite डेटाबेस का इस्तेमाल करता है और डेटा की एक प्रति Markdown में भी उपलब्ध कराता है। इससे सामग्री पढ़ना, दूसरी जगह ले जाना और दोबारा इस्तेमाल करना आसान होता है।
+मूल पाठ और अंशों के बीच सीधे आएँ-जाएँ
 
-<p align="center">
-  <img src="../../../assets/screenshots/Open%20Data.png" alt="Foliole में दस्तावेज़ों की लाइब्रेरी और पढ़ने की जगह।" width="900">
-</p>
+<br clear="right">
 
-### स्थानीय डेटा को प्राथमिकता
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s12-dark.svg"><img align="right" width="420" src="../../../assets/readme/s12-light.svg" alt="इसे इस्तेमाल करना आसान बनाएँ"></picture>इसे इस्तेमाल करना आसान बनाएँ
 
-खाते बनाने की कोई व्यवस्था नहीं है और सिंक के लिए कोई केंद्रीय क्लाउड सेवा नहीं है। सारा डेटा आपके अपने डिवाइस पर रहता है। डिवाइस स्थानीय नेटवर्क के ज़रिए सिंक होते हैं।
+प्राथमिकता के भार से अपनी पठन कतार संतुलित करें
 
-<p align="center">
-  <img src="../../../assets/screenshots/Local%20First.png" alt="Foliole में स्थानीय सामग्री पढ़ने की जगह।" width="900">
-</p>
+पढ़ाई की डिफ़ॉल्ट सेटिंग तय करें और ज़रूरत पड़ने पर बदलें
 
-## मुख्य सुविधाएँ
+हाथ से व्यवस्थित किए बिना क्रम से पढ़ना चालू करें
 
-### चरणबद्ध पठन की अंतर्निहित सुविधा
+<br clear="right">
 
-Foliole को Piotr Woźniak के चरणबद्ध पठन के विचारों के आधार पर बनाया गया है। पढ़ते हुए ही आप अंश निकाल सकते हैं, पाठ के कुछ हिस्से छिपाकर रिक्त स्थान वाले सवाल बना सकते हैं और सामग्री को निखार सकते हैं।
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s13-dark.svg"><img align="right" width="420" src="../../../assets/readme/s13-light.svg" alt="इसे वास्तविक ज़रूरतों के अनुसार ढालें"></picture>इसे वास्तविक ज़रूरतों के अनुसार ढालें
 
-<p align="center">
-  <img src="../../../assets/screenshots/Native%20Incremental%20Reading.png" alt="Foliole के पढ़ने वाले पैनल में सामग्री से निकाले गए नोट्स।" width="900">
-</p>
+ज़रूरत पड़ने पर खास विषयों पर ध्यान केंद्रित करें
 
-### अंतर्निहित FSRS शेड्यूलिंग
+लक्ष्य तारीख के लिए अलग से विशेष दोहराव चलाएँ
 
-Foliole में FSRS (Free Spaced Repetition Scheduler) शामिल है। यह दोहराई का समय तय करने वाला एक खुला और कुशल एल्गोरिदम है।
+कब और क्या पढ़ना है, इसके लिए रिमाइंडर सेट करें
 
-<p align="center">
-  <img src="../../../assets/screenshots/Integrated%20FSRS%20Scheduling.png" alt="Foliole डेस्कटॉप ऐप में शेड्यूलिंग पैनल।" width="900">
-</p>
+पठन सामग्री की स्थिति बनाए रखते हुए उसे बाद के लिए रखें
 
-### पढ़ने की सामग्री एक जगह लाएँ
+<br clear="right">
 
-आप अलग-अलग स्रोतों की सामग्री एक जगह रख सकते हैं: स्थानीय फ़ाइलें, वेब दस्तावेज़, Obsidian में रखे नोट्स, Readwise Reader से निर्यात की गई सामग्री और दूसरे ऐप से चुना गया टेक्स्ट।
+## एक आधुनिक कार्यक्षेत्र
 
-<p align="center">
-  <img src="../../../assets/screenshots/Bring%20Reading%20Materials%20Together.png" alt="Foliole में दस्तावेज़ों की सूची और पढ़ने की सामग्री के स्रोत।" width="900">
-</p>
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s21-dark.svg"><img align="right" width="420" src="../../../assets/readme/s21-light.svg" alt="अपनी सारी पठन सामग्री एक जगह लाएँ"></picture>अपनी सारी पठन सामग्री एक जगह लाएँ
 
-### बाहरी दस्तावेज़ों की इंडेक्सिंग
+स्थानीय फ़ाइलें आयात करें या फ़ोल्डरों की जगह बदले बिना उन्हें जोड़ें
 
-Foliole मूल फ़ाइलों को कॉपी या स्थानांतरित किए बिना आपके कंप्यूटर के दूसरे स्थानीय फ़ोल्डरों को इंडेक्स करता है। इससे बाहरी दस्तावेज़ों की एक लाइब्रेरी बनती है, जिसे आप समर्थित ऐप में खोज, देख और इस्तेमाल कर सकते हैं।
+वेब से लेख और शोध-पत्र सीधे सहेजें
 
-<p align="center">
-  <img src="../../../assets/screenshots/Index%20External%20Documents.png" alt="Foliole में दस्तावेज़ नेविगेशन और इंडेक्स किए गए फ़ोल्डर।" width="900">
-</p>
+RSS हो या न हो, वेबसाइटों को फ़ॉलो करें
 
-### जटिल सामग्री का समर्थन
+दूसरे ऐप से सामग्री अपने इनबॉक्स में लाएँ
 
-Foliole Markdown, PDF और EPUB के साथ-साथ LaTeX के गणितीय सूत्र, कोड ब्लॉक और अन्य तरह की सामग्री भी दिखा सकता है।
+SuperMemo से माइग्रेट करें या Readwise Reader से सिंक करें
 
-<p align="center">
-  <img src="../../../assets/screenshots/Complex%20Content%20Support.png" alt="Foliole में जटिल सामग्री पढ़ने का दृश्य।" width="900">
-</p>
+<br clear="right">
 
-### कमांड लाइन और एजेंट के साथ काम
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s22-dark.svg"><img align="right" width="420" src="../../../assets/readme/s22-light.svg" alt="जटिल पठन सामग्री के साथ काम करें"></picture>जटिल पठन सामग्री के साथ काम करें
 
-टर्मिनल और स्थानीय एजेंट Foliole में सामग्री पढ़, लिख और व्यवस्थित कर सकते हैं। Foliole Aide की मदद से आप अपने ChatGPT प्लान में शामिल Codex उपयोग सीमा के भीतर सीधे ऐप में Codex इस्तेमाल कर सकते हैं।
+सूत्रों, तालिकाओं और कोड के साथ PDF, EPUB, HTML और Markdown पढ़ें
 
-<p align="center">
-  <img src="../../../assets/screenshots/Command-Line%20and%20Agent%20Workflows.png" alt="Foliole Aide डेस्कटॉप ऐप में सामग्री के साथ काम करते हुए।" width="900">
-</p>
+PDF के हिस्सों, चित्रों, तालिकाओं और सूत्रों से अंश और खाली जगह वाले प्रश्न बनाएँ
 
-### विकसित होते विषय प्रकाशित करें
+मूल चित्र को बदले बिना उसे क्रॉप करें या किसी हिस्से पर फ़ोकस करें
 
-Foliole में विकसित होते विषयों (Topics) को अपनी वेबसाइट, WordPress या Discourse पर प्रकाशित करें और वहाँ उन्हें आगे भी अपडेट करते रहें।
+बिखरी फ़ॉर्मेटिंग साफ़ करें, लंबे दस्तावेज़ विभाजित करें और ड्राफ़्ट की तुलना करें
 
-<p align="center">
-  <img src="../../../assets/screenshots/Publish%20Evolving%20Topics.png" alt="Foliole में अपडेट होती वेबसाइट की प्रकाशन सेटिंग।" width="900">
-</p>
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s23-dark.svg"><img align="right" width="420" src="../../../assets/readme/s23-light.svg" alt="अपने कार्यप्रवाह को तेज़ और लचीला बनाए रखें"></picture>अपने कार्यप्रवाह को तेज़ और लचीला बनाए रखें
+
+कमांड पैलेट, शॉर्टकट और माउस जेस्चर से नेविगेट करें और कार्य चलाएँ
+
+अनुकूल लेआउट से लेकर CSS और इंटरफ़ेस टेक्स्ट तक, कार्यक्षेत्र को मनमुताबिक ढालें
+
+सीधे ऐप के भीतर अपना खुद का AI इस्तेमाल करें
+
+कस्टम फ़ोल्डर व्यू, फ़ील्ड और सामूहिक क्रियाओं से सामग्री व्यवस्थित करें
+
+अपनी लाइब्रेरी, बाहरी फ़ोल्डरों और सब्सक्रिप्शन में पूरा पाठ खोजें
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s24-dark.svg"><img align="right" width="420" src="../../../assets/readme/s24-light.svg" alt="अपने कार्यप्रवाह को Foliole से आगे बढ़ाएँ"></picture>अपने कार्यप्रवाह को Foliole से आगे बढ़ाएँ
+
+Markdown प्रति की मदद से दूसरे ऐप में सामग्री फिर से इस्तेमाल करें
+
+अपनी लाइब्रेरी को कमांड लाइन और स्थानीय एजेंट के लिए खोलें
+
+विकसित होती सामग्री प्रकाशित करें जिसे आप आगे भी अपडेट करते रह सकें
+
+<br clear="right">
+
+## लंबे समय के लिए निर्मित
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s31-dark.svg"><img align="right" width="420" src="../../../assets/readme/s31-light.svg" alt="अपने डेटा पर नियंत्रण बनाए रखें"></picture>अपने डेटा पर नियंत्रण बनाए रखें
+
+बिना किसी खाते या केंद्रीय क्लाउड के, सब कुछ अपने डिवाइस पर सहेजें
+
+स्थानीय नेटवर्क पर डेस्कटॉप और मोबाइल के बीच सिंक करें
+
+वैकल्पिक [Cloud Fetching](../../cloud-fetching/README.md) पात्र सब्सक्रिप्शन URL आपके अपने Cloudflare खाते में भेजता है और नई पोस्ट वहाँ अस्थायी रूप से सहेजता है।
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s32-dark.svg"><img align="right" width="420" src="../../../assets/readme/s32-light.svg" alt="ओपन सोर्स, लंबे समय तक टिकने के लिए बना"></picture>ओपन सोर्स, लंबे समय तक टिकने के लिए बना
+
+ऐप कैसे काम करता है, यह देखने के लिए सोर्स कोड की जाँच करें
+
+सोर्स कोड से ऐप को समय के साथ बिल्ड करें और उसका रखरखाव करें
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s33-dark.svg"><img align="right" width="420" src="../../../assets/readme/s33-light.svg" alt="लाइब्रेरी बढ़ने के साथ उसे सँभाले रखें"></picture>लाइब्रेरी बढ़ने के साथ उसे सँभाले रखें
+
+स्वचालित बैकअप से भरोसेमंद तरीके से डेटा वापस पाएँ
+
+अपनी पूरी लाइब्रेरी के अटैचमेंट प्रबंधित करें
+
+<br clear="right">
 
 ## सोर्स कोड से ऐप बनाएँ
 
@@ -128,27 +163,16 @@ macOS, Windows, Linux, Android और iOS के लिए [बिल्ड ग�
 
 ## आभार
 
-Piotr Woźniak और Jarrett Ye का विशेष धन्यवाद। SuperMemo, चरणबद्ध पठन और FSRS के बिना Foliole संभव नहीं होता।
+Piotr Woźniak और Jarrett Ye का विशेष धन्यवाद। SuperMemo, क्रमिक पठन और FSRS के बिना Foliole संभव नहीं होता।
 
 इन ओपन सोर्स प्रोजेक्ट, घटकों और समुदायों का भी बहुत-बहुत धन्यवाद:
 
-- [better-sqlite3](https://github.com/WiseLibs/better-sqlite3)
-- [Capacitor](https://capacitorjs.com)
-- [CodeMirror 6](https://codemirror.net)
-- [Drizzle ORM](https://orm.drizzle.team)
-- [Electron](https://www.electronjs.org)
-- [Linux.do](https://linux.do)
-- [React](https://react.dev)
-- [SQLite](https://www.sqlite.org)
-- [TypeScript](https://www.typescriptlang.org)
-- [Vite](https://vite.dev)
+[better-sqlite3](https://github.com/WiseLibs/better-sqlite3) · [Capacitor](https://capacitorjs.com) · [CodeMirror 6](https://codemirror.net) · [Drizzle ORM](https://orm.drizzle.team) · [Electron](https://www.electronjs.org) · [Linux.do](https://linux.do) · [React](https://react.dev) · [SQLite](https://www.sqlite.org) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev)
+
+## योगदान
+
+बग रिपोर्ट और नई सुविधाओं के सुझावों का स्वागत है। Foliole बाहरी Pull Request स्वीकार नहीं करता; [योगदान](../../../CONTRIBUTING.md) देखें।
 
 ## लाइसेंस
 
-Foliole **GNU Affero General Public License v3.0 only (`AGPL-3.0-only`)** के अंतर्गत ओपन-सोर्स सॉफ़्टवेयर है। पूर्ण शर्तों के लिए [`LICENSE`](../../../LICENSE) देखें।
-
-- **सार्वजनिक सोर्स कोड और GitHub Releases**: `AGPL-3.0-only` के अंतर्गत लाइसेंस प्राप्त हैं। स्वयं बनाए गए बिल्ड `AGPL-3.0-only` के तहत स्वतंत्र रूप से उपयोग किए जा सकते हैं।
-- **आधिकारिक ऐप स्टोर वितरण**: Campfirium Ltd. द्वारा Apple App Store, Mac App Store और Google Play पर प्रकाशित आधिकारिक बिल्ड AGPL-3.0 के बजाय प्रत्येक स्टोर की शर्तों के अनुरूप अलग लाइसेंस के तहत जारी किए जाते हैं और इनमें ओपन-सोर्स कोडबेस जैसी ही सुविधाएँ होती हैं। [`STORE-LICENSE.md`](../../../STORE-LICENSE.md) देखें।
-- **पिछला कोड और संस्करण**: लाइसेंस परिवर्तन कमिट (`d393c5ea9d71`) से पहले प्रकाशित सभी कोड और संस्करण Apache License 2.0 के अंतर्गत ही लाइसेंस प्राप्त रहेंगे।
-- **ट्रेडमार्क**: Foliole नाम, लोगो और आधिकारिक ऐप आइकन Campfirium Ltd. के ट्रेडमार्क हैं और AGPL-3.0 के तहत लाइसेंस प्राप्त नहीं हैं।
-- **योगदान**: Foliole बाहरी Pull Requests (कोड, दस्तावेज़ और अनुवाद सहित) स्वीकार नहीं करता। बग रिपोर्ट, सुझाव और प्रश्नों के लिए GitHub Issues और Discussions का स्वागत है; [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) देखें।
+Foliole [GNU Affero General Public License v3.0 only](../../../LICENSE) के अंतर्गत ओपन सोर्स है। आधिकारिक ऐप स्टोर संस्करणों पर [अलग शर्तें](../../../STORE-LICENSE.md) लागू होती हैं।

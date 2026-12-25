@@ -22,105 +22,144 @@
 접근하기 쉬운 점진적 읽기 앱입니다.
 
 Foliole은 베타 버전으로, macOS, Windows, Linux(실험 버전), iOS 및 Android에서 사용할 수 있습니다.<br>
-[온라인 데모](https://foliole.app/en/demo/)로도 Foliole을 살펴볼 수 있습니다.
+[웹 데모](https://foliole.app/ko/demo/)로도 Foliole을 살펴볼 수 있습니다.
 
 <p align="center">
-  <img src="../../../assets/screenshots/foliole-desktop.png" alt="Foliole desktop app showing a document library, reading pane, and scheduling panel." width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/hero-dark.png">
+    <img src="../../../assets/readme/hero-light.png" alt="문서 라이브러리, 읽기 창, 복습 일정 패널이 표시된 Foliole 데스크톱 앱." width="900">
+  </picture>
 </p>
 
-## 온라인 데모
+## 웹 데모
 
-[온라인 데모 열기](https://foliole.app/en/demo/)
+[웹 데모 열기](https://foliole.app/ko/demo/)
 
 설치 없이 Foliole을 사용해 볼 수 있는, 브라우저에서 로컬로 실행되는 인터랙티브 데모입니다.
 
-## 데모
+## 데모 영상
 
-[YouTube에서 데모 보기](https://youtu.be/Cp-EaCVS-Ds)
+[YouTube에서 데모 영상 보기](https://youtu.be/Cp-EaCVS-Ds)
 
-## 설계 원칙
+## 우리의 점진적 읽기 방식
 
-### 오픈 소스
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s11-dark.webp"><img align="right" width="420" src="../../../assets/readme/s11-light.webp" alt="일상의 일부로 만들기"></picture>일상의 일부로 만들기
 
-소스 코드는 GNU AGPL-3.0-only로 공개되어 있습니다. 누구나 구현을 검토하고 소스에서 Foliole을 직접 빌드할 수 있습니다.
+일상적인 읽기에 녹여내기
 
-<p align="center">
-  <img src="../../../assets/screenshots/Open%20Source.png" alt="Foliole desktop interface preview." width="900">
-</p>
+읽는 자리에서 바로 발췌와 빈칸 문제 만들기
 
-### 열린 데이터
+일관된 조작으로 읽고 복습하기
 
-SQLite 데이터베이스를 사용하고 Markdown 미러를 제공하여 자료를 더 쉽게 읽고, 이전하고, 재사용할 수 있게 합니다.
+원본 자료와 발췌 사이를 바로 오가기
 
-<p align="center">
-  <img src="../../../assets/screenshots/Open%20Data.png" alt="Foliole document library and reading workspace." width="900">
-</p>
+<br clear="right">
 
-### 로컬 우선
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s12-dark.svg"><img align="right" width="420" src="../../../assets/readme/s12-light.svg" alt="더 쓰기 쉽게 만들기"></picture>더 쓰기 쉽게 만들기
 
-계정 시스템이 없습니다. 중앙 클라우드 동기화도 없습니다. 모든 데이터는 개인 기기에 남아 있으며, 기기들은 로컬 네트워크를 통해 동기화됩니다.
+가중치 기반 우선순위로 읽기 대기열 균형 맞추기
 
-<p align="center">
-  <img src="../../../assets/screenshots/Local%20First.png" alt="Foliole local reading workspace." width="900">
-</p>
+기본 학습 설정을 정하고 필요할 때 개별적으로 바꾸기
 
-## 핵심 기능
+직접 정렬하지 않고 순서대로 읽기 켜기
 
-### 네이티브 점진적 읽기
+<br clear="right">
 
-Foliole은 Piotr Woźniak의 점진적 읽기 아이디어를 바탕으로 합니다. 읽기 흐름을 벗어나지 않고 구절을 발췌하고, 빈칸 삭제를 만들고, 자료를 계속 다듬을 수 있는 네이티브 워크플로를 제공합니다.
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s13-dark.svg"><img align="right" width="420" src="../../../assets/readme/s13-light.svg" alt="실제 학습 요구에 맞추기"></picture>실제 학습 요구에 맞추기
 
-<p align="center">
-  <img src="../../../assets/screenshots/Native%20Incremental%20Reading.png" alt="Foliole reading pane with extracted notes." width="900">
-</p>
+필요할 때 특정 분야에 집중하기
 
-### 통합 FSRS 스케줄링
+목표 날짜에 맞춰 별도의 집중 복습 진행하기
 
-Foliole은 개방적이고 효율적인 복습 스케줄링 알고리즘인 FSRS(Free Spaced Repetition Scheduler)를 통합합니다.
+언제 무엇을 공부할지 알림 설정하기
 
-<p align="center">
-  <img src="../../../assets/screenshots/Integrated%20FSRS%20Scheduling.png" alt="Foliole scheduling panel in the desktop app." width="900">
-</p>
+상태를 그대로 유지한 채 읽기 자료 보류하기
 
-### 읽기 자료 통합
+<br clear="right">
 
-로컬 파일, 웹 문서, Obsidian에서 관리하는 노트, Readwise Reader에서 내보낸 자료, 다른 앱에서 선택한 텍스트 등 다양한 출처의 읽기 자료를 한곳에서 다룰 수 있습니다.
+## 현대적인 작업 공간
 
-<p align="center">
-  <img src="../../../assets/screenshots/Bring%20Reading%20Materials%20Together.png" alt="Foliole document list and reading sources." width="900">
-</p>
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s21-dark.svg"><img align="right" width="420" src="../../../assets/readme/s21-light.svg" alt="모든 읽기 자료를 한곳에 모으기"></picture>모든 읽기 자료를 한곳에 모으기
 
-### 외부 문서 인덱싱
+로컬 파일을 가져오거나 이동 없이 폴더 연결하기
 
-원본 파일을 복사하거나 이동하지 않고 컴퓨터의 다른 로컬 폴더를 인덱싱하여, 지원되는 클라이언트에서 검색하고 열람하고 활용할 수 있는 외부 문서 라이브러리를 만듭니다.
+웹에서 글과 논문을 바로 저장하기
 
-<p align="center">
-  <img src="../../../assets/screenshots/Index%20External%20Documents.png" alt="Foliole document navigation and indexed folders." width="900">
-</p>
+RSS 지원 여부와 상관없이 웹사이트 구독하기
 
-### 복잡한 콘텐츠 지원
+다른 앱의 콘텐츠를 받은편지함으로 수집하기
 
-Markdown, PDF, EPUB, LaTeX 수식, 코드 블록 등 다양한 콘텐츠 렌더링 요구를 지원합니다.
+SuperMemo에서 이전하거나 Readwise Reader에서 동기화하기
 
-<p align="center">
-  <img src="../../../assets/screenshots/Complex%20Content%20Support.png" alt="Foliole complex content reading view." width="900">
-</p>
+<br clear="right">
 
-### 명령줄 및 Agent 워크플로
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s22-dark.svg"><img align="right" width="420" src="../../../assets/readme/s22-light.svg" alt="복잡한 읽기 자료 다루기"></picture>복잡한 읽기 자료 다루기
 
-Terminal과 로컬 Agent가 Foliole의 자료를 읽고, 쓰고, 정리할 수 있습니다. Foliole Aide에서는 ChatGPT 요금제에 포함된 Codex 사용량으로 앱 안에서 Codex를 직접 사용할 수 있습니다.
+수식, 표, 코드가 담긴 PDF, EPUB, HTML, Markdown 읽기
 
-<p align="center">
-  <img src="../../../assets/screenshots/Command-Line%20and%20Agent%20Workflows.png" alt="Foliole Aide working with materials in the desktop app." width="900">
-</p>
+PDF 영역, 이미지, 표, 수식으로 발췌와 빈칸 문제 만들기
 
-### 계속 발전하는 주제 게시
+원본을 변경하지 않고 이미지를 자르거나 특정 부분에 초점 맞추기
 
-계속 발전하는 주제를 내 사이트, WordPress 또는 Discourse에서 계속 업데이트할 수 있는 콘텐츠로 게시합니다.
+흐트러진 서식을 정리하고 긴 문서를 나누며 초안을 비교하기
 
-<p align="center">
-  <img src="../../../assets/screenshots/Publish%20Evolving%20Topics.png" alt="Foliole publishing settings for an evolving website." width="900">
-</p>
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s23-dark.svg"><img align="right" width="420" src="../../../assets/readme/s23-light.svg" alt="빠르고 유연한 작업 흐름 유지하기"></picture>빠르고 유연한 작업 흐름 유지하기
+
+명령 팔레트, 단축키, 마우스 제스처로 이동하고 동작 실행하기
+
+적응형 레이아웃부터 CSS와 UI 텍스트까지 작업 공간 맞춤 설정하기
+
+내가 쓰는 AI를 앱 안에서 바로 사용하기
+
+사용자 지정 폴더 보기, 필드, 일괄 작업으로 자료 정리하기
+
+라이브러리, 외부 폴더, 구독 피드 전체를 전문 검색하기
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s24-dark.svg"><img align="right" width="420" src="../../../assets/readme/s24-light.svg" alt="Foliole 밖으로 작업 흐름 확장하기"></picture>Foliole 밖으로 작업 흐름 확장하기
+
+Markdown 미러로 다른 앱에서도 자료 재사용하기
+
+명령줄과 로컬 에이전트에 라이브러리 개방하기
+
+계속 업데이트하며 발전시킬 수 있는 콘텐츠 게시하기
+
+<br clear="right">
+
+## 오래 쓰도록 만든 설계
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s31-dark.svg"><img align="right" width="420" src="../../../assets/readme/s31-light.svg" alt="내 데이터의 주도권 지키기"></picture>내 데이터의 주도권 지키기
+
+계정이나 중앙 클라우드 없이 모든 자료를 내 기기에 저장하기
+
+로컬 네트워크를 통해 데스크톱과 모바일 간 동기화하기
+
+선택 기능인 [Cloud Fetching](../../cloud-fetching/README.md)은 지원되는 구독 URL을 사용자 본인의 Cloudflare 계정으로 보내고 새 게시물을 그곳에 임시로 저장합니다.
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s32-dark.svg"><img align="right" width="420" src="../../../assets/readme/s32-light.svg" alt="오픈소스, 오래 쓸 수 있는 소프트웨어"></picture>오픈소스, 오래 쓸 수 있는 소프트웨어
+
+소스 코드를 직접 살펴보며 앱의 작동 방식 확인하기
+
+소스 코드에서 앱을 직접 빌드하고 지속적으로 유지보수하기
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s33-dark.svg"><img align="right" width="420" src="../../../assets/readme/s33-light.svg" alt="커지는 라이브러리 관리하기"></picture>커지는 라이브러리 관리하기
+
+자동 백업에서 안정적으로 복구하기
+
+라이브러리 전체의 첨부 파일 관리하기
+
+<br clear="right">
+
+## 소스에서 빌드하기
+
+macOS, Windows, Linux, Android, iOS용 [빌드 가이드](../../BUILDING.md)를 참고하세요. 일상적으로 사용하려면 [공개된 릴리스 태그](https://github.com/campfirium/foliole/releases)에서 시작하세요. `dev`에는 정상적인 사용에 영향을 줄 수 있는 아직 릴리스되지 않은 변경 사항이 있습니다.
 
 ## 감사의 말
 
@@ -128,22 +167,12 @@ Piotr Woźniak과 Jarrett Ye에게 특별히 감사드립니다. SuperMemo, 점�
 
 다음 오픈 소스 프로젝트와 구성 요소에도 깊이 감사드립니다.
 
-- better-sqlite3
-- Capacitor
-- CodeMirror 6
-- Drizzle ORM
-- Electron
-- React
-- SQLite
-- TypeScript
-- Vite
+[better-sqlite3](https://github.com/WiseLibs/better-sqlite3) · [Capacitor](https://capacitorjs.com) · [CodeMirror 6](https://codemirror.net) · [Drizzle ORM](https://orm.drizzle.team) · [Electron](https://www.electronjs.org) · [React](https://react.dev) · [SQLite](https://www.sqlite.org) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev)
+
+## 기여
+
+버그 제보와 기능 제안을 환영합니다. Foliole은 외부 Pull Request를 받지 않습니다. 자세한 내용은 [기여 안내](../../../CONTRIBUTING.md)를 참고하세요.
 
 ## 라이선스
 
-Foliole은 **GNU Affero General Public License v3.0 only(`AGPL-3.0-only`)**로 배포되는 오픈 소스 소프트웨어입니다. 전체 약관은 [`LICENSE`](../../../LICENSE)를 참고하세요.
-
-- **공개 소스 코드 및 GitHub Releases**: `AGPL-3.0-only` 라이선스가 적용됩니다. 직접 빌드한 버전도 `AGPL-3.0-only` 조건에 따라 자유롭게 빌드하고 사용할 수 있습니다.
-- **공식 앱 스토어 배포판**: Campfirium Ltd.가 Apple App Store, Mac App Store, Google Play에 배포하는 공식 빌드는 AGPL-3.0이 아니라 저작권자가 각 스토어 약관에 맞게 별도로 라이선스하며, 오픈 소스 코드베이스와 동일한 기능을 제공합니다. [`STORE-LICENSE.md`](../../../STORE-LICENSE.md)를 참고하세요.
-- **이전 코드 및 릴리스**: 이번 라이선스 변경 커밋(`d393c5ea9d71`) 이전에 공개된 모든 코드와 버전은 계속해서 Apache License 2.0이 적용됩니다.
-- **상표권**: Foliole 이름, 로고 및 공식 앱 아이콘은 Campfirium Ltd.의 상표이며 AGPL-3.0으로 허가되지 않습니다.
-- **외부 기여**: Foliole은 코드, 문서, 번역을 포함한 외부 Pull Request를 받지 않습니다. 버그 제보, 기능 아이디어, 질문은 GitHub Issues와 Discussions를 이용해 주세요. [`CONTRIBUTING.md`](../../../CONTRIBUTING.md)를 참고하세요.
+Foliole은 [GNU Affero General Public License v3.0 only](../../../LICENSE)로 배포되는 오픈 소스 소프트웨어입니다. 공식 앱 스토어 버전에는 [별도 약관](../../../STORE-LICENSE.md)이 적용됩니다.

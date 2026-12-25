@@ -22,15 +22,18 @@ Make reading actually complete.<br>
 An approachable incremental reading app.
 
 Foliole is in beta, available for macOS, Windows, Linux (experimental), iOS, and Android.<br>
-You can also explore Foliole with the [online demo](https://foliole.app/en/demo/).
+You can also explore Foliole with the [web demo](https://foliole.app/en/demo/).
 
 <p align="center">
-  <img src="assets/screenshots/foliole-desktop.png" alt="Foliole desktop app showing a document library, reading pane, and scheduling panel." width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.png">
+    <img src="assets/readme/hero-light.png" alt="Foliole desktop app showing a document library, reading pane, and scheduling panel." width="900">
+  </picture>
 </p>
 
-## Online Demo
+## Web Demo
 
-[Open the online demo](https://foliole.app/en/demo/)
+[Open the web demo](https://foliole.app/en/demo/)
 
 An interactive local browser demo for trying Foliole without installation.
 
@@ -38,89 +41,121 @@ An interactive local browser demo for trying Foliole without installation.
 
 [Watch the demo clip on YouTube](https://youtu.be/Cp-EaCVS-Ds)
 
-## Design Principles
+## Our Approach to Incremental Reading
 
-### Open Source
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s11-dark.webp"><img align="right" width="420" src="assets/readme/s11-light.webp" alt="Make It Part of Your Day"></picture>Make It Part of Your Day
 
-The source code is open source under GNU AGPL-3.0-only. Anyone can inspect the implementation and build Foliole from source.
+Fit it into your everyday reading
 
-<p align="center">
-  <img src="assets/screenshots/Open%20Source.png" alt="Foliole desktop interface preview." width="900">
-</p>
+Create extracts and clozes right where you read
 
-### Open Data
+Read and review with consistent controls
 
-Uses a SQLite database and provides a Markdown mirror, making materials easier to read, migrate, and reuse.
+Jump straight between sources and extracts
 
-<p align="center">
-  <img src="assets/screenshots/Open%20Data.png" alt="Foliole document library and reading workspace." width="900">
-</p>
+<br clear="right">
 
-### Local First
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s12-dark.svg"><img align="right" width="420" src="assets/readme/s12-light.svg" alt="Make It Easier to Use"></picture>Make It Easier to Use
 
-Foliole works without a Foliole account. Your library lives on your devices and syncs over the local network. Optional [Cloud Fetching](docs/cloud-fetching/README.md) sends eligible subscription URLs to your own Cloudflare account and temporarily stores new posts there.
+Balance your queue with weighted priorities
 
-<p align="center">
-  <img src="assets/screenshots/Local%20First.png" alt="Foliole local reading workspace." width="900">
-</p>
+Set study defaults and override as needed
 
-## Core Features
+Turn on sequential reading without manual sorting
 
-### Native Incremental Reading
+<br clear="right">
 
-Built around Piotr Woźniak’s incremental reading ideas, with a native workflow for extracting passages, creating cloze deletions, and refining materials without leaving the reading flow.
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s13-dark.svg"><img align="right" width="420" src="assets/readme/s13-light.svg" alt="Adapt It to Real-World Needs"></picture>Adapt It to Real-World Needs
 
-<p align="center">
-  <img src="assets/screenshots/Native%20Incremental%20Reading.png" alt="Foliole reading pane with extracted notes." width="900">
-</p>
+Focus on specific subjects when needed
 
-### Integrated FSRS Scheduling
+Run dedicated reviews for a target date
 
-Integrates FSRS (Free Spaced Repetition Scheduler), an open and efficient review scheduling algorithm.
+Set reminders for when and what to study
 
-<p align="center">
-  <img src="assets/screenshots/Integrated%20FSRS%20Scheduling.png" alt="Foliole scheduling panel in the desktop app." width="900">
-</p>
+Shelve reading materials while preserving their status
 
-### Bring Reading Materials Together
+<br clear="right">
 
-Handles reading materials from different sources, whether local files, web documents, notes managed in Obsidian, materials exported from Readwise Reader, or selected text captured from other apps.
+## A Modern Workspace
 
-<p align="center">
-  <img src="assets/screenshots/Bring%20Reading%20Materials%20Together.png" alt="Foliole document list and reading sources." width="900">
-</p>
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s21-dark.svg"><img align="right" width="420" src="assets/readme/s21-light.svg" alt="Bring All Your Reading Together"></picture>Bring All Your Reading Together
 
-### Index External Documents
+Import local files or connect folders without moving them
 
-Indexes other local folders on your computer without copying or moving the original files, creating an external document library that can be searched, viewed, and used across supported clients.
+Save articles and papers directly from the web
 
-<p align="center">
-  <img src="assets/screenshots/Index%20External%20Documents.png" alt="Foliole document navigation and indexed folders." width="900">
-</p>
+Follow websites with or without RSS
 
-### Complex Content Support
+Capture content from other apps into your inbox
 
-Supports Markdown, PDF, EPUB, LaTeX math, code blocks, and other content rendering needs.
+Migrate from SuperMemo or sync from Readwise Reader
 
-<p align="center">
-  <img src="assets/screenshots/Complex%20Content%20Support.png" alt="Foliole complex content reading view." width="900">
-</p>
+<br clear="right">
 
-### Command-Line and Agent Workflows
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s22-dark.svg"><img align="right" width="420" src="assets/readme/s22-light.svg" alt="Work with Complex Reading Materials"></picture>Work with Complex Reading Materials
 
-Lets Terminal and local agents read, write, and organize materials in Foliole, while Foliole Aide brings Codex directly into the app using the allowance included in your ChatGPT plan.
+Read PDFs, EPUBs, HTML, and Markdown with formulas, tables, and code
 
-<p align="center">
-  <img src="assets/screenshots/Command-Line%20and%20Agent%20Workflows.png" alt="Foliole Aide working with materials in the desktop app." width="900">
-</p>
+Turn PDF regions, images, tables, and formulas into extracts and clozes
 
-### Publish Evolving Topics
+Crop or focus on images without altering the original
 
-Turns evolving Topics into content you can continue to update on your own site, WordPress, or Discourse.
+Clean messy formatting, split long documents, and compare drafts
 
-<p align="center">
-  <img src="assets/screenshots/Publish%20Evolving%20Topics.png" alt="Foliole publishing settings for an evolving website." width="900">
-</p>
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s23-dark.svg"><img align="right" width="420" src="assets/readme/s23-light.svg" alt="Keep Your Workflow Fast and Flexible"></picture>Keep Your Workflow Fast and Flexible
+
+Navigate and trigger actions with a command palette, shortcuts, and mouse gestures
+
+Customize the workspace from adaptive layouts down to CSS and UI text
+
+Use your own AI directly in the app
+
+Organize materials with custom folder views, fields, and bulk actions
+
+Search full text across your library, external folders, and feeds
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s24-dark.svg"><img align="right" width="420" src="assets/readme/s24-light.svg" alt="Extend Your Workflow Beyond Foliole"></picture>Extend Your Workflow Beyond Foliole
+
+Reuse materials in other apps with a Markdown mirror
+
+Open your library to the command line and local agents
+
+Publish evolving content you can continue to update
+
+<br clear="right">
+
+## Built for the Long Term
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s31-dark.svg"><img align="right" width="420" src="assets/readme/s31-light.svg" alt="Stay in Control of Your Data"></picture>Stay in Control of Your Data
+
+Store everything on your own devices, with no account or central cloud
+
+Sync across desktop and mobile over your local network
+
+Optional [Cloud Fetching](docs/cloud-fetching/README.md) sends eligible subscription URLs to your own Cloudflare account and temporarily stores new posts there.
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s32-dark.svg"><img align="right" width="420" src="assets/readme/s32-light.svg" alt="Open Source, Made to Last"></picture>Open Source, Made to Last
+
+Inspect the source code to see how the app works
+
+Build and maintain the app from source over time
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s33-dark.svg"><img align="right" width="420" src="assets/readme/s33-light.svg" alt="Maintain Your Library as It Grows"></picture>Maintain Your Library as It Grows
+
+Recover reliably from automatic backups
+
+Manage attachments across your library
+
+<br clear="right">
 
 ## Building from Source
 
@@ -132,23 +167,12 @@ Special thanks to Piotr Woźniak and Jarrett Ye. Without SuperMemo, incremental 
 
 Many thanks to the following open-source projects, components, and communities:
 
-- [better-sqlite3](https://github.com/WiseLibs/better-sqlite3)
-- [Capacitor](https://capacitorjs.com)
-- [CodeMirror 6](https://codemirror.net)
-- [Drizzle ORM](https://orm.drizzle.team)
-- [Electron](https://www.electronjs.org)
-- [Linux.do](https://linux.do)
-- [React](https://react.dev)
-- [SQLite](https://www.sqlite.org)
-- [TypeScript](https://www.typescriptlang.org)
-- [Vite](https://vite.dev)
+[better-sqlite3](https://github.com/WiseLibs/better-sqlite3) · [Capacitor](https://capacitorjs.com) · [CodeMirror 6](https://codemirror.net) · [Drizzle ORM](https://orm.drizzle.team) · [Electron](https://www.electronjs.org) · [Linux.do](https://linux.do) · [React](https://react.dev) · [SQLite](https://www.sqlite.org) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev)
+
+## Contributing
+
+Bug reports and feature ideas are welcome. Foliole does not accept external pull requests; see [Contributing](CONTRIBUTING.md).
 
 ## License
 
-Foliole is open-source software licensed under the **GNU Affero General Public License v3.0 only (`AGPL-3.0-only`)**. See [`LICENSE`](LICENSE) for the full terms.
-
-- **Public source code and GitHub Releases**: Licensed under `AGPL-3.0-only`. Self-built versions are free to build and use under `AGPL-3.0-only`.
-- **Official app store distributions**: Official builds published by Campfirium Ltd. on the Apple App Store, Mac App Store, and Google Play are separately licensed by the copyright holder under terms compatible with each store rather than AGPL-3.0, with the same functionality as the open-source codebase. See [`STORE-LICENSE.md`](STORE-LICENSE.md).
-- **Historical code and releases**: All code and releases published prior to the license change commit (`d393c5ea9d71`) remain licensed under the Apache License 2.0.
-- **Trademarks**: The Foliole name, logo, and official app icons are trademarks of Campfirium Ltd. and are not licensed under AGPL-3.0.
-- **Contributions**: Foliole does not accept external pull requests (including code, documentation, and translations). Bug reports, feature ideas, and questions are welcome in GitHub Issues and Discussions; see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Foliole is open source under the [GNU Affero General Public License v3.0 only](LICENSE). Official app store builds are covered by [separate terms](STORE-LICENSE.md).

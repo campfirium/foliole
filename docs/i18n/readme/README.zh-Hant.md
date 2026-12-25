@@ -22,105 +22,144 @@
 一款現代的漸進閱讀軟體。
 
 Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、iOS 和 Android。<br>
-也可以先透過[在線體驗版](https://foliole.app/en/demo/)體驗 Foliole。
+也可以先透過[網頁 Demo](https://foliole.app/zh-hant/demo/) 體驗 Foliole。
 
 <p align="center">
-  <img src="../../../assets/screenshots/foliole-desktop.png" alt="Foliole desktop app showing a document library, reading pane, and scheduling panel." width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/hero-dark.png">
+    <img src="../../../assets/readme/hero-light.png" alt="Foliole 桌面應用程式，顯示文件庫、閱讀區和複習調度面板。" width="900">
+  </picture>
 </p>
 
-## 在線體驗版
+## 網頁 Demo
 
-[打開在線體驗版](https://foliole.app/en/demo/)
+[開啟網頁 Demo](https://foliole.app/zh-hant/demo/)
 
-一個在瀏覽器本地執行的互動式 Demo，無需安裝即可體驗 Foliole。
+一個在瀏覽器本機執行的互動式 Demo，無需安裝即可體驗 Foliole。
 
-## 演示影片
+## 示範影片
 
-[在 YouTube 上觀看演示影片](https://youtu.be/Cp-EaCVS-Ds)
+[在 YouTube 上觀看示範影片](https://youtu.be/Cp-EaCVS-Ds)
 
-## 設計原則
+## 我們的漸進閱讀實現
 
-### 程式碼開源
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s11-dark.webp"><img align="right" width="420" src="../../../assets/readme/s11-light.webp" alt="讓它融入日常"></picture>讓它融入日常
 
-原始碼依 GNU AGPL-3.0-only 開源，任何人都可以審查實作並自行建置 Foliole。
+將它納入日常閱讀
 
-<p align="center">
-  <img src="../../../assets/screenshots/Open%20Source.png" alt="Foliole desktop interface preview." width="900">
-</p>
+閱讀當下隨手摘錄與挖空
 
-### 資料開放
+用一致的操作方式閱讀與複習
 
-使用 SQLite 資料庫並提供 Markdown 鏡像，方便資料的讀取、遷移和調用。
+在原文與摘錄之間直接跳轉
 
-<p align="center">
-  <img src="../../../assets/screenshots/Open%20Data.png" alt="Foliole document library and reading workspace." width="900">
-</p>
+<br clear="right">
 
-### 本地優先
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s12-dark.svg"><img align="right" width="420" src="../../../assets/readme/s12-light.svg" alt="讓它更易於使用"></picture>讓它更易於使用
 
-沒有帳號和中心雲端同步系統。所有資料都保存在個人裝置上；多裝置之間透過區域網路同步。
+用加權優先度平衡閱讀佇列
 
-<p align="center">
-  <img src="../../../assets/screenshots/Local%20First.png" alt="Foliole local reading workspace." width="900">
-</p>
+設定預設學習選項，需要時個別覆寫
 
-## 核心功能
+無需手動排序即可開啟順序閱讀
 
-### 原生支援漸進閱讀
+<br clear="right">
 
-踐行 Piotr Woźniak 的漸進閱讀理念，支援在深度閱讀中無縫摘錄、流暢挖空、持續重構。
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s13-dark.svg"><img align="right" width="420" src="../../../assets/readme/s13-light.svg" alt="因應實際的學習需求"></picture>因應實際的學習需求
 
-<p align="center">
-  <img src="../../../assets/screenshots/Native%20Incremental%20Reading.png" alt="Foliole reading pane with extracted notes." width="900">
-</p>
+需要時聚焦特定領域
 
-### 整合 FSRS 調度
+針對目標日期進行專項複習
 
-整合 FSRS（Free Spaced Repetition Scheduler），採用開源高效的複習調度演算法。
+設定學習時間與內容提醒
 
-<p align="center">
-  <img src="../../../assets/screenshots/Integrated%20FSRS%20Scheduling.png" alt="Foliole scheduling panel in the desktop app." width="900">
-</p>
+擱置閱讀材料並保留原有狀態
 
-### 匯聚閱讀材料
+<br clear="right">
 
-可集中處理各種來源的閱讀材料，無論是本地檔案、網頁文件、Obsidian 管理的筆記、Readwise Reader 匯出的材料，還是從其他應用程式中收集的選取文字。
+## 現代工作空間
 
-<p align="center">
-  <img src="../../../assets/screenshots/Bring%20Reading%20Materials%20Together.png" alt="Foliole document list and reading sources." width="900">
-</p>
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s21-dark.svg"><img align="right" width="420" src="../../../assets/readme/s21-light.svg" alt="將所有閱讀材料匯集一處"></picture>將所有閱讀材料匯集一處
 
-### 索引外部文件
+匯入本機檔案，或直接連接資料夾而不移動原檔
 
-無需複製或移動原檔案，即可索引電腦上的其他本地資料夾，建立可在各平台客戶端查閱和調用的外部文件庫。
+直接從網頁儲存文章與論文
 
-<p align="center">
-  <img src="../../../assets/screenshots/Index%20External%20Documents.png" alt="Foliole document navigation and indexed folders." width="900">
-</p>
+訂閱網站，無論是否提供 RSS
 
-### 支援複雜材料
+從其他應用程式擷取內容至收件匣
 
-支援 Markdown、PDF、EPUB 等檔案格式，以及數學公式（LaTeX）、程式碼區塊等內容渲染。
+從 SuperMemo 遷移，或從 Readwise Reader 同步
 
-<p align="center">
-  <img src="../../../assets/screenshots/Complex%20Content%20Support.png" alt="Foliole complex content reading view." width="900">
-</p>
+<br clear="right">
 
-### 命令列與 Agent 工作流程
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s22-dark.svg"><img align="right" width="420" src="../../../assets/readme/s22-light.svg" alt="處理複雜的閱讀材料"></picture>處理複雜的閱讀材料
 
-終端機和本機 Agent 可以讀取、寫入和整理 Foliole 中的資料；Foliole Aide 則讓你直接在應用程式中使用 Codex，並使用 ChatGPT 方案內含的 Codex 額度。
+閱讀包含公式、表格與程式碼的 PDF、EPUB、HTML 與 Markdown
 
-<p align="center">
-  <img src="../../../assets/screenshots/Command-Line%20and%20Agent%20Workflows.png" alt="Foliole Aide working with materials in the desktop app." width="900">
-</p>
+將 PDF 區域、圖片、表格與公式轉為摘錄與挖空
 
-### 發布持續演進的主題
+不改動原圖即可裁切或聚焦圖片
 
-將持續演進的主題發布為可以不斷更新的內容，可用於自己的網站、WordPress 或 Discourse。
+清理雜亂格式、拆分長文、比對文稿
 
-<p align="center">
-  <img src="../../../assets/screenshots/Publish%20Evolving%20Topics.png" alt="Foliole publishing settings for an evolving website." width="900">
-</p>
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s23-dark.svg"><img align="right" width="420" src="../../../assets/readme/s23-light.svg" alt="讓工作流程高效且靈活"></picture>讓工作流程高效且靈活
+
+透過命令面板、快速鍵與滑鼠手勢導覽並觸發操作
+
+自訂工作區，從自適應版面配置到 CSS 與介面文字
+
+在應用程式內直接使用自己的 AI
+
+透過自訂資料夾檢視、欄位與批次操作整理資料
+
+跨資料庫、外部資料夾與訂閱來源進行全文檢索
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s24-dark.svg"><img align="right" width="420" src="../../../assets/readme/s24-light.svg" alt="讓工作流程延伸到 Foliole 之外"></picture>讓工作流程延伸到 Foliole 之外
+
+透過 Markdown 鏡像在其他應用程式中重複使用資料
+
+將資料庫開放給命令列與本機 Agent
+
+發布持續演進、可不斷更新的內容
+
+<br clear="right">
+
+## 為長期使用而設計
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s31-dark.svg"><img align="right" width="420" src="../../../assets/readme/s31-light.svg" alt="讓資料始終由你掌控"></picture>讓資料始終由你掌控
+
+將所有資料保存在自己的裝置上，無需帳號或中心雲端
+
+透過區域網路在桌面與行動裝置之間同步
+
+選用的 [Cloud Fetching](../../cloud-fetching/README.md) 會將符合條件的訂閱網址傳送到你自己的 Cloudflare 帳號，並在那裡暫時保存新文章。
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s32-dark.svg"><img align="right" width="420" src="../../../assets/readme/s32-light.svg" alt="開放原始碼，長久可用"></picture>開放原始碼，長久可用
+
+檢視原始碼以了解應用程式的運作方式
+
+長期從原始碼建置並維護應用程式
+
+<br clear="right">
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s33-dark.svg"><img align="right" width="420" src="../../../assets/readme/s33-light.svg" alt="維護持續成長的資料庫"></picture>維護持續成長的資料庫
+
+從自動備份中可靠還原
+
+管理整個資料庫中的附件
+
+<br clear="right">
+
+## 從原始碼建置
+
+macOS、Windows、Linux、Android 和 iOS 的建置方法請見[建置指南](../../BUILDING.md)。日常使用請從[已發布的版本標籤](https://github.com/campfirium/foliole/releases)開始；`dev` 包含尚未發布的變更，可能影響正常使用。
 
 ## 致謝
 
@@ -128,22 +167,12 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 也非常感謝以下優秀的開源專案和元件：
 
-- better-sqlite3
-- Capacitor
-- CodeMirror 6
-- Drizzle ORM
-- Electron
-- React
-- SQLite
-- TypeScript
-- Vite
+[better-sqlite3](https://github.com/WiseLibs/better-sqlite3) · [Capacitor](https://capacitorjs.com) · [CodeMirror 6](https://codemirror.net) · [Drizzle ORM](https://orm.drizzle.team) · [Electron](https://www.electronjs.org) · [React](https://react.dev) · [SQLite](https://www.sqlite.org) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev)
+
+## 參與貢獻
+
+歡迎回報問題和提出功能建議。Foliole 不接受外部 Pull Request，詳見[貢獻說明](../../../CONTRIBUTING.md)。
 
 ## 授權條款
 
-Foliole 是一款開源軟體，公開原始碼依 **GNU Affero General Public License v3.0 only（`AGPL-3.0-only`）** 授權，詳見 [`LICENSE`](../../../LICENSE)。
-
-- **公開原始碼與 GitHub Releases**：依 `AGPL-3.0-only` 授權，自行建置版本可依 `AGPL-3.0-only` 自由建置與使用。
-- **官方商店發行版**：由 Campfirium Ltd. 於 Apple App Store、Mac App Store 與 Google Play 發行的官方版本，由著作權持有者依相容各商店條款的獨立協議另行授權，不適用 AGPL-3.0，功能與開源程式碼庫一致，詳見 [`STORE-LICENSE.md`](../../../STORE-LICENSE.md)。
-- **歷史程式碼與版本**：本次授權變更提交（`d393c5ea9d71`）之前公開的全部程式碼與版本仍依 Apache License 2.0 授權。
-- **商標與品牌**：Foliole 名稱、Logo 與官方應用程式圖示歸 Campfirium Ltd. 所有，不在 AGPL-3.0 授權範圍內。
-- **外部貢獻**：Foliole 不接受外部 Pull Request（包括程式碼、文件與翻譯）。歡迎透過 GitHub Issues 與 Discussions 回報問題或分享想法，詳見 [`CONTRIBUTING.md`](../../../CONTRIBUTING.md)。
+Foliole 是開源軟體，採用 [GNU Affero General Public License v3.0 only](../../../LICENSE) 授權條款。官方應用程式商店版本適用[單獨的條款](../../../STORE-LICENSE.md)。
