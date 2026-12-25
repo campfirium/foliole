@@ -19,7 +19,7 @@ import { resolvePdfExternalHref } from './pdfExternalLinkTarget';
 import type { PdfHighlightLocator } from './pdfHighlightLocators';
 import type { PdfPageDimensions } from './pdfPageDimensions';
 import { PdfSelectionContextMenu, usePdfSelectionContextMenu } from './PdfSelectionContextMenu';
-import { useRegisterPdfSurface } from './pdfSurfaceRegistration';
+import { useRegisterPdfEdgeRequest, useRegisterPdfSurface } from './pdfSurfaceRegistration';
 import { usePdfSearchControls } from './pdfSurfaceSearchControls';
 import { PdfVisualExcerptRuntimeProvider } from './PdfVisualExcerptRuntime';
 import { usePdfReadingResume } from './usePdfReadingResume';
@@ -90,6 +90,8 @@ export function PdfDocumentSurface(props: PdfDocumentSurfaceProps) {
     selectionState.requestAnnotation,
     isVisible
   );
+
+  useRegisterPdfEdgeRequest(reader.actions.requestEdge, isVisible);
 
   const searchIndexingHint = searchState.searchQuery.trim()
     ? resolvePdfSearchIndexHint(pdfIndexStatus, t)

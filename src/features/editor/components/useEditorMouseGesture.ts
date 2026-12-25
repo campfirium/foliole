@@ -9,7 +9,7 @@ import {
 } from '../model/editorMouseGestures';
 import type { EditorMouseGestureSettings } from '../model/editorMouseGestureSettings';
 
-import { arbitrateEditorGestureContextMenu } from './editorMouseGestureContextMenu';
+import { arbitrateEditorGestureContextMenu, suppressContextMenuAfterGesture } from './editorMouseGestureContextMenu';
 import {
   appendTrackedGestureDirection,
   syncGestureTrail,
@@ -33,21 +33,14 @@ interface GestureLifecycleArgs {
   setDirections: React.Dispatch<React.SetStateAction<GestureTrackingState['directions']>>;
   setHintPosition: React.Dispatch<React.SetStateAction<{ x: number; y: number } | null>>;
   setTrail: React.Dispatch<React.SetStateAction<GestureTrailState | null>>;
-  suppressNextContextMenuRef: React.MutableRefObject<boolean>;
   trackingRef: React.MutableRefObject<GestureInteractionState | null>;
 }
 
 function clearInteraction(args: GestureLifecycleArgs) {
   args.trackingRef.current = null;
-  args.suppressNextContextMenuRef.current = false;
   args.setTrail(null);
   args.setDirections([]);
   args.setHintPosition(null);
-}
-
-function discardInteraction(args: GestureLifecycleArgs) {
-  args.trackingRef.current = null;
-  args.suppressNextContextMenuRef.current = false;
 }
 
 function createMouseMoveHandler(args: GestureLifecycleArgs) {
@@ -100,7 +93,7 @@ function createMouseUpHandler(args: GestureLifecycleArgs) {
       tracking.pendingContextMenu?.open(tracking.pendingContextMenu.event);
       return;
     }
-    args.suppressNextContextMenuRef.current = true;
+    suppressContextMenuAfterGesture();
     event.preventDefault();
     event.stopPropagation();
     const gesture = resolveEditorMouseGesture(tracking.directions, args.bindings);
@@ -132,7 +125,7 @@ function useWindowGestureLifecycle(args: GestureLifecycleArgs) {
       window.removeEventListener('mouseup', handleMouseUp, true);
       window.removeEventListener('blur', handleClear);
       window.removeEventListener('keydown', handleKeyDown);
-      discardInteraction(argsRef.current);
+      argsRef.current.trackingRef.current = null;
     };
   }, []);
 
@@ -148,7 +141,6 @@ export function useEditorMouseGesture(
 ) {
   const { items, runCommand } = usePublicCommands();
   const trackingRef = useRef<GestureInteractionState | null>(null);
-  const suppressNextContextMenuRef = useRef(false);
   const [directions, setDirections] = useState<GestureTrackingState['directions']>([]);
   const [hintPosition, setHintPosition] = useState<{ x: number; y: number } | null>(null);
   const [trail, setTrail] = useState<GestureTrailState | null>(null);
@@ -161,7 +153,6 @@ export function useEditorMouseGesture(
     setDirections,
     setHintPosition,
     setTrail,
-    suppressNextContextMenuRef,
     trackingRef
   });
 
@@ -174,7 +165,6 @@ export function useEditorMouseGesture(
       lastPoint: { x: event.clientX, y: event.clientY },
       pendingContextMenu: null
     };
-    suppressNextContextMenuRef.current = false;
     setDirections([]);
     setHintPosition({ x: event.clientX - rect.left, y: event.clientY - rect.top });
     syncGestureTrail(hostRef.current, event.clientX, event.clientY, settings, setTrail);
@@ -188,7 +178,6 @@ export function useEditorMouseGesture(
       event,
       onContextMenu,
       settings.enabled,
-      suppressNextContextMenuRef,
       trackingRef
     );
   };

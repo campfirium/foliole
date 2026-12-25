@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { NodeAnchorLink } from '../../features/nodes/model/nodeTypes';
 import { registerPdfSystem, unregisterPdfSystem } from '../../features/pdf/model/pdfSystemRegistry';
@@ -11,6 +11,33 @@ const PDF_VISUAL_SELECTION_EVENT = 'foliole:pdf-visual-selection';
 
 export function requestActivePdfSelectionAnnotation(kind: PdfSelectionAnnotationKind) {
   return activePdfSelectionAnnotationRequest?.(kind) ?? false;
+}
+
+type PdfEdge = 'end' | 'start';
+let activePdfEdgeRequest: ((edge: PdfEdge) => void) | null = null;
+
+export function isPdfSurfaceActive() {
+  return activePdfEdgeRequest !== null;
+}
+
+export function requestActivePdfEdge(edge: PdfEdge) {
+  activePdfEdgeRequest?.(edge);
+  return isPdfSurfaceActive();
+}
+
+export function useRegisterPdfEdgeRequest(requestEdge: (edge: PdfEdge) => void, isVisible: boolean) {
+  const latest = useRef(requestEdge);
+  useEffect(() => {
+    latest.current = requestEdge;
+  });
+  useEffect(() => {
+    if (!isVisible) return undefined;
+    const request = (edge: PdfEdge) => latest.current(edge);
+    activePdfEdgeRequest = request;
+    return () => {
+      if (activePdfEdgeRequest === request) activePdfEdgeRequest = null;
+    };
+  }, [isVisible]);
 }
 
 export function setPdfVisualSelectionKind(kind: PdfVisualSelectionKind | null) {

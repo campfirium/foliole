@@ -1,9 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { render as renderView, screen } from '@testing-library/react';
 import * as React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { MouseGestureSettingsProvider } from '../../features/settings/context/MouseGestureSettingsProvider';
+
 import { WorkspaceLayoutGrid } from './WorkspaceLayoutGrid';
 import { groupWorkspaceLayoutProps } from './workspaceLayoutGroupedProps';
+
+const render = (ui: React.ReactElement) => renderView(ui, { wrapper: MouseGestureSettingsProvider });
 
 const lifecycle = vi.hoisted(() => ({
   documentMounts: 0,

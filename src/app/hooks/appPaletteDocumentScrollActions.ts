@@ -1,5 +1,6 @@
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 import { getActiveFeedReaderAdapter, isFeedViewOpen } from '../components/feed/feedViewStore';
+import { isPdfSurfaceActive, requestActivePdfEdge } from '../components/pdfSurfaceRegistration';
 
 function getScrollableMetrics(adapter: EditorAdapter | null) {
   if (!adapter) return null;
@@ -11,13 +12,18 @@ function resolveVisibleScrollEditor(editorRef: { current: EditorAdapter | null }
   return isFeedViewOpen() ? getActiveFeedReaderAdapter() : editorRef.current;
 }
 
+function isPdfInView() {
+  return !isFeedViewOpen() && isPdfSurfaceActive();
+}
+
 export function canScrollCurrentDocument(adapter: EditorAdapter | null) {
-  return Boolean(getScrollableMetrics(adapter));
+  return isPdfInView() || Boolean(getScrollableMetrics(adapter));
 }
 
 export function createPaletteDocumentScrollActions(editorRef: { current: EditorAdapter | null }) {
   return {
     scrollDocumentBottom: () => {
+      if (isPdfInView()) return requestActivePdfEdge('end');
       const editor = resolveVisibleScrollEditor(editorRef);
       const metrics = getScrollableMetrics(editor);
       if (!metrics || !editor) return false;
@@ -25,6 +31,7 @@ export function createPaletteDocumentScrollActions(editorRef: { current: EditorA
       return true;
     },
     scrollDocumentTop: () => {
+      if (isPdfInView()) return requestActivePdfEdge('start');
       const editor = resolveVisibleScrollEditor(editorRef);
       if (!getScrollableMetrics(editor) || !editor) return false;
       editor.setScrollTop(0);

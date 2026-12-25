@@ -152,6 +152,11 @@ export function usePdfReadingResume(args: PdfResumeArgs) {
         markMovement();
         actions.requestAnchorJump(locator);
       },
+      requestEdge: (edge: 'end' | 'start') => {
+        markMovement();
+        if (edge === 'start') actions.requestReadingPosition(1, 0);
+        else actions.requestReadingPosition(state.maxPage, 1);
+      },
       requestPageChange: (page: number) => {
         if (page !== state.page || state.positionY !== 0) markMovement();
         actions.requestPageChange(page);

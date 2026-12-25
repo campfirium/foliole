@@ -34,6 +34,7 @@ export function MarkdownEditorSurface(args: MarkdownEditorSurfaceProps) {
   return (
     <div
       className={args.scrollContainer === 'outer' ? 'relative h-full w-full overflow-visible' : 'relative h-full w-full overflow-hidden'}
+      data-mouse-gesture-surface="true"
       onBeforeInputCapture={args.onBeforeInputCapture}
       onBlurCapture={args.onBlurCapture}
       onCompositionStartCapture={args.onCompositionStartCapture}

@@ -1,9 +1,11 @@
+import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 import { closeFeedView, openFeedView, setActiveFeedReaderAdapter } from '../components/feed/feedViewStore';
+import { useRegisterPdfEdgeRequest } from '../components/pdfSurfaceRegistration';
 
-import { createPaletteDocumentScrollActions } from './appPaletteDocumentScrollActions';
+import { canScrollCurrentDocument, createPaletteDocumentScrollActions } from './appPaletteDocumentScrollActions';
 
 afterEach(() => {
   closeFeedView();
@@ -57,5 +59,26 @@ describe('createPaletteDocumentScrollActions', () => {
     expect(feedReader.setScrollTop).toHaveBeenNthCalledWith(1, 0);
     expect(feedReader.setScrollTop).toHaveBeenNthCalledWith(2, 1200);
     expect(mainEditor.setScrollTop).not.toHaveBeenCalled();
+  });
+
+  it('moves the visible PDF to its edges and leaves it alone once hidden or behind Feed', () => {
+    const requestEdge = vi.fn();
+    const actions = createPaletteDocumentScrollActions({ current: null });
+    const view = renderHook(({ visible }) => useRegisterPdfEdgeRequest(requestEdge, visible), {
+      initialProps: { visible: true }
+    });
+
+    expect(canScrollCurrentDocument(null)).toBe(true);
+    expect(actions.scrollDocumentBottom()).toBe(true);
+    expect(actions.scrollDocumentTop()).toBe(true);
+    expect(requestEdge.mock.calls).toEqual([['end'], ['start']]);
+
+    openFeedView();
+    expect(actions.scrollDocumentTop()).toBe(false);
+    closeFeedView();
+    view.rerender({ visible: false });
+    expect(canScrollCurrentDocument(null)).toBe(false);
+    expect(actions.scrollDocumentTop()).toBe(false);
+    expect(requestEdge).toHaveBeenCalledTimes(2);
   });
 });

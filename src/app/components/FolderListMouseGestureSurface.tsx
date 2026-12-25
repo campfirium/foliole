@@ -43,6 +43,7 @@ export function FolderListMouseGestureSurface({
     <div
       className={`relative ${SURFACE_CLASS} ${hasWideMargins ? WIDE_MARGINS : PLAIN_MARGINS} ${disableUserSelect ? 'select-none' : ''}`}
       data-folder-list-gesture-surface="true"
+      data-mouse-gesture-surface="true"
       onClick={onClick}
       onContextMenu={(event) => gesture.handleContextMenu(event, onContextMenu)}
       onMouseDown={onMouseDown}

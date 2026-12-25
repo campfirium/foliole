@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { recordComponentRender } from '../../shared/platform/performanceDiagnosticsProbe';
 
+import { MouseGestureWindowSurface } from './MouseGestureWindowSurface';
 import {
   selectWorkspaceBottomReviewToolbarProps,
   WorkspaceBottomReviewToolbar
@@ -72,12 +73,12 @@ function WorkspaceLayoutGridShell({
   gridTemplateColumns: string;
 }) {
   return (
-    <div
+    <MouseGestureWindowSurface
       className="relative grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden"
       style={{ gridTemplateColumns }}
     >
       {children}
-    </div>
+    </MouseGestureWindowSurface>
   );
 }
 

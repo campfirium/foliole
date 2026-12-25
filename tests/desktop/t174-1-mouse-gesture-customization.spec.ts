@@ -121,10 +121,17 @@ async function drawGesture(
   await page.mouse.up({ button: 'right' });
 }
 
-async function expectCustomSearchGesture(page: DesktopSession['firstWindow']) {
+async function expectCustomSearchGesture(page: DesktopSession['firstWindow'], firstSearch: boolean) {
   await drawGesture(page, [[-70, 0], [70, 0], [0, -70]], '←→↑');
   const search = page.getByRole('dialog', { name: /Search/i });
   await expect(search).toBeVisible();
+  // A first search offers another index above the search dialog; Escape closes that offer first.
+  const offer = page.getByRole('dialog', { name: 'Use Chinese, Japanese, or Korean search?' });
+  if (firstSearch) {
+    await expect(offer).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
+  await expect(offer).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(search).toBeHidden();
 }
@@ -173,7 +180,7 @@ test('customizes mouse gestures and preserves execution across relaunch', async 
     await expect.poll(() => desktopWindow.locator('.markdown-editor-host .cm-scroller').evaluate((node) => node.scrollTop)).toBe(0);
     await drawGestureWithReleaseOnlyFinalSegment(desktopWindow);
     await expect.poll(() => desktopWindow.locator('.markdown-editor-host .cm-scroller').evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
-    await expectCustomSearchGesture(desktopWindow);
+    await expectCustomSearchGesture(desktopWindow, true);
 
     await desktopWindow.evaluate(async ({ inboxId, secondId }) => {
       const api = globalThis.window?.__folioleWorkspaceDebug;
@@ -196,7 +203,7 @@ test('customizes mouse gestures and preserves execution across relaunch', async 
       Boolean(globalThis.window?.__folioleWorkspaceDebug?.isHydrated?.())
     );
     await expectPersistentCustomGesture(secondSession.firstWindow);
-    await expectCustomSearchGesture(secondSession.firstWindow);
+    await expectCustomSearchGesture(secondSession.firstWindow, false);
   } finally {
     await secondSession?.close();
   }
