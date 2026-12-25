@@ -57,8 +57,11 @@ async function expectBoundedPicker(page: Page, section: Locator) {
   await expect(menu.getByText('Undo', { exact: true })).toHaveCount(0);
   const commandList = menu.locator('[data-mouse-gesture-command-list="true"]');
   await commandList.hover();
-  await page.mouse.wheel(0, 500);
+  await page.mouse.wheel(0, 120);
   await expect.poll(() => commandList.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+  // One notch moves the list once: let any smooth scrolling settle before reading the distance.
+  await page.waitForTimeout(500);
+  expect(await commandList.evaluate((node) => node.scrollTop)).toBe(120);
   return menu;
 }
 

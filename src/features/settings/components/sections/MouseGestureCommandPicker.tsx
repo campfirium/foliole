@@ -34,9 +34,11 @@ function CommandPickerContent(props: {
   const t = useTranslation();
   const listRef = useRef<HTMLDivElement>(null);
   const scrollCommands = (event: WheelEvent) => {
-    event.preventDefault();
     event.stopPropagation();
-    if (listRef.current) listRef.current.scrollTop += event.deltaY;
+    const list = listRef.current;
+    // The list scrolls itself; only a wheel over the search field needs forwarding.
+    if (!list || list.contains(event.target as Node)) return;
+    list.scrollTop += event.deltaY;
   };
   return (
     <AppDropdownMenuContent

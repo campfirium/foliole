@@ -28,18 +28,30 @@ function PickerHarness() {
   );
 }
 
+function openPicker() {
+  render(<PickerHarness />);
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Choose command for Up' }), {
+    key: 'Enter'
+  });
+  const search = screen.getByLabelText('Filter commands');
+  const list = document.querySelector('[data-mouse-gesture-command-list="true"]');
+  if (!(list instanceof HTMLDivElement)) throw new Error('command list is unavailable');
+  return { list, search };
+}
+
 describe('MouseGestureCommandPicker', () => {
   it('scrolls the command list when the wheel is over the focused search field', () => {
-    render(<PickerHarness />);
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Choose command for Up' }), {
-      key: 'Enter'
-    });
-    const search = screen.getByLabelText('Filter commands');
-    const list = document.querySelector('[data-mouse-gesture-command-list="true"]');
-    if (!(list instanceof HTMLDivElement)) throw new Error('command list is unavailable');
+    const { list, search } = openPicker();
 
     expect(list.scrollTop).toBe(0);
     fireEvent.wheel(search, { deltaY: 120 });
     expect(list.scrollTop).toBe(120);
+  });
+
+  it('leaves the wheel over the command list to native scrolling', () => {
+    const { list } = openPicker();
+
+    fireEvent.wheel(screen.getByText('Command 3'), { deltaY: 120 });
+    expect(list.scrollTop).toBe(0);
   });
 });
