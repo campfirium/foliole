@@ -28,6 +28,7 @@ function CommandPickerContent(props: {
   commands: CommandPaletteItem[];
   onChange: (commandId: string | null) => void;
   onQueryChange: (query: string) => void;
+  onRemove?: (() => void) | undefined;
   query: string;
   searchRef: RefObject<HTMLInputElement | null>;
 }) {
@@ -57,9 +58,11 @@ function CommandPickerContent(props: {
         data-mouse-gesture-command-list="true"
         ref={listRef}
       >
-        <AppDropdownMenuItem onSelect={() => props.onChange(null)}>
-          {t('settings.mouseGestures.bindings.unbound')}
-        </AppDropdownMenuItem>
+        {props.onRemove ? (
+          <AppDropdownMenuItem onSelect={props.onRemove}>{t('settings.mouseGestures.bindings.remove')}</AppDropdownMenuItem>
+        ) : (
+          <AppDropdownMenuItem onSelect={() => props.onChange(null)}>{t('settings.mouseGestures.bindings.unbound')}</AppDropdownMenuItem>
+        )}
         {props.commands.map((item) => (
           <AppDropdownMenuItem className="justify-between gap-3" key={item.id} onSelect={() => props.onChange(item.id)}>
             <span className="truncate">{item.title}</span>
@@ -78,6 +81,8 @@ export function MouseGestureCommandPicker(props: {
   open: boolean;
   onChange: (commandId: string | null) => void;
   onOpenChange: (open: boolean) => void;
+  /** Recorded gestures only: an unbound one has no use, so the menu removes it instead. */
+  onRemove?: (() => void) | undefined;
 }) {
   const t = useTranslation();
   const [query, setQuery] = useState('');
@@ -124,7 +129,7 @@ export function MouseGestureCommandPicker(props: {
           <ChevronDown aria-hidden="true" className="ml-2 shrink-0 text-muted-foreground" size={15} />
         </button>
       </AppDropdownMenuTrigger>
-      <CommandPickerContent chooseLabel={chooseLabel} commands={filtered} onChange={changeBinding} onQueryChange={setQuery} query={query} searchRef={searchRef} />
+      <CommandPickerContent chooseLabel={chooseLabel} commands={filtered} onChange={changeBinding} onQueryChange={setQuery} onRemove={props.onRemove} query={query} searchRef={searchRef} />
     </AppDropdownMenu>
   );
 }

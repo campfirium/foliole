@@ -1,4 +1,4 @@
-import { Search, Trash2 } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { usePublicCommands } from '../../../../shared/commands/publicCommandContext';
@@ -8,8 +8,7 @@ import type { TranslationKey } from '../../../../shared/localization/translation
 import {
   SettingsEmptyState,
   SettingsSection,
-  settingsFieldClassName,
-  settingsUtilityIconButtonClassName
+  settingsFieldClassName
 } from '../../../../shared/ui';
 import type {
   EditorMouseGestureBinding,
@@ -65,29 +64,19 @@ function GestureBindingRow(props: {
         open={props.open}
         onChange={props.onChange}
         onOpenChange={props.onOpenChange}
+        onRemove={props.binding.isCustom ? props.onRemove : undefined}
       />
-      {props.binding.isCustom ? (
-        <button
-          aria-label={t('settings.webLookup.remove', { label })}
-          className={settingsUtilityIconButtonClassName(false, 'absolute right-1.5 top-1/2 size-8 -translate-y-1/2')}
-          onClick={props.onRemove}
-          type="button"
-        >
-          <Trash2 aria-hidden="true" size={15} />
-        </button>
-      ) : null}
     </div>
   );
 }
 
 function bindingCellClassName(index: number) {
   return cn(
-    // The right padding holds the remove button, so every command field has the same width.
-    'relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-3 pl-5 pr-11',
+    'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-3',
     index > 0 && 'border-t border-settings-divider/55',
     index < 2 && 'lg:border-t-0',
     index >= 2 && 'lg:border-t lg:border-settings-divider/55',
-    index % 2 === 0 && 'lg:border-r lg:border-settings-divider/55'
+    index % 2 === 0 ? 'lg:border-r lg:border-settings-divider/55 lg:pr-5' : 'lg:pl-5'
   );
 }
 
@@ -165,7 +154,7 @@ function BindingRows(props: {
 }) {
   const t = useTranslation();
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2" data-mouse-gesture-binding-grid="true">
+    <div className="mx-settings-panel-x grid grid-cols-1 lg:grid-cols-2" data-mouse-gesture-binding-grid="true">
       {props.rows.map((binding, index) => (
         <GestureBindingRow binding={binding} commands={props.commands} index={index} key={binding.gesture} open={props.openGestureId === binding.gesture} onChange={(commandId) => props.gestureSettings.setBinding(binding.gesture, commandId)} onOpenChange={(open) => props.setOpenGestureId(open ? binding.gesture : null)} onRemove={() => props.gestureSettings.removeCustomGesture(binding.gesture)} />
       ))}

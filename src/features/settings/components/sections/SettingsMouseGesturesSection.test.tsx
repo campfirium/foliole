@@ -216,15 +216,19 @@ describe('custom mouse gesture recording', () => {
     expect(screen.getByRole('button', { name: 'Choose command for Left' })).toHaveTextContent('Command Palette');
   });
 
-  it('removes a recorded gesture for good and leaves the built-in gestures without a remove button', () => {
+  it('removes a recorded gesture for good and leaves the built-in gestures without a remove action', () => {
     const { unmount } = renderSection();
     const surface = openRecording('Search');
     drawRecording(surface, [[140, 100], [140, 140], [100, 140]]);
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     fireEvent.change(screen.getByLabelText('Search commands'), { target: { value: '' } });
-    expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(1);
+    openCommandPicker('Choose command for Up');
+    expect(screen.queryByRole('menuitem', { name: 'Remove gesture' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Unbound' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Right → Down → Left' }));
+    openCommandPicker('Choose command for Right → Down → Left');
+    expect(screen.queryByRole('menuitem', { name: 'Unbound' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Remove gesture' }));
     expect(screen.getAllByRole('img').map((item) => item.getAttribute('aria-label'))).toEqual(
       GROUPED_GESTURE_LABELS
     );

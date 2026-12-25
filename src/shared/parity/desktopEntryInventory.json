@@ -217,6 +217,7 @@
   {"id": "menu:desktop.watchedFolder.changeSource", "mobile": "desktopOnly", "reason": "拍板不做监听文件夹", "capmapRef": "watch-folder"},
   {"id": "menu:desktop.watchedFolder.removeSource", "mobile": "desktopOnly", "reason": "拍板不做监听文件夹", "capmapRef": "watch-folder"},
   {"id": "menu:desktop.workspace.virtualFolderYaml.write", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：虚拟文件夹归属写入主题 YAML"},
+  {"id": "menu:settings.mouseGestures.bindings.remove", "mobile": "desktopOnly", "reason": "鼠标手势仅桌面", "capmapRef": "mouse-gestures"},
   {"id": "menu:settings.mouseGestures.bindings.unbound", "mobile": "desktopOnly", "reason": "鼠标手势仅桌面", "capmapRef": "mouse-gestures"},
   {"id": "menu:settings.reminders.createForDive", "mobile": "entry", "mobileEntry": "专题页 ⋯／目录菜单 → 创建提醒", "capmapRef": "reminders"},
   {"id": "menu:src/app/components/DocumentPanelHeaderActions.tsx#AppDropdownMenuItem", "mobile": "entry", "mobileEntry": "阅读页 ⋯"},

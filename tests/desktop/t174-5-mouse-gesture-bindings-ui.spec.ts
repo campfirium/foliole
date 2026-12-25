@@ -46,6 +46,20 @@ async function expectAlignedWithBuiltIn(dialog: Locator, recorded: Locator) {
   expect(builtIn.glyphOverflow).toBe(0);
 }
 
+/** Row lines span the section heading's width, and the right column's fields end where the search box ends. */
+async function expectAlignedWithHeader(dialog: Locator) {
+  const edges = async (locator: Locator) => {
+    const box = await locator.boundingBox();
+    if (!box) throw new Error('gesture settings have no geometry');
+    return { left: Math.round(box.x), right: Math.round(box.x + box.width) };
+  };
+  const rows = dialog.locator('[data-mouse-gesture-binding]');
+  const search = await edges(dialog.getByRole('textbox', { name: '搜索命令' }));
+  expect((await edges(rows.nth(0))).left).toBe((await edges(dialog.getByRole('heading', { name: '手势动作' }))).left);
+  expect((await edges(rows.nth(1))).right).toBe(search.right);
+  expect((await edges(rows.nth(1).getByRole('button'))).right).toBe(search.right);
+}
+
 async function attachScreenshot(locator: Locator, testInfo: TestInfo, name: string) {
   const screenshotPath = path.join(ARTIFACT_DIR, `${name}.png`);
   await locator.screenshot({ path: screenshotPath });
@@ -155,10 +169,14 @@ test('removes a recorded gesture and keeps it removed after a reload', async ({ 
 
   const recorded = dialog.locator('[data-mouse-gesture-binding="right-down-left-up-right-down-left-up"]');
   await recorded.scrollIntoViewIfNeeded();
-  await expect(recorded.getByRole('button')).toHaveCount(2);
+  await expect(recorded.getByRole('button')).toHaveCount(1);
   await expectAlignedWithBuiltIn(dialog, recorded);
-  await attachScreenshot(dialog, testInfo, 't174-5-recorded-gesture-remove');
-  await recorded.getByRole('button', { name: /^移除/ }).click();
+  await expectAlignedWithHeader(dialog);
+  await attachScreenshot(dialog, testInfo, 't174-5-recorded-gesture');
+  await recorded.getByRole('button').click();
+  await expect(desktopWindow.getByRole('menuitem', { name: '未绑定' })).toHaveCount(0);
+  await attachScreenshot(desktopWindow.locator('body'), testInfo, 't174-5-recorded-gesture-remove');
+  await desktopWindow.getByRole('menuitem', { name: '移除手势' }).click();
   await expect(dialog.locator('[data-mouse-gesture-binding]')).toHaveCount(16);
 
   dialog = await openChineseMouseGestureSettings(desktopWindow);
