@@ -215,4 +215,24 @@ describe('custom mouse gesture recording', () => {
     expect(screen.queryByText('Right-drag here to record a gesture.')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Choose command for Left' })).toHaveTextContent('Command Palette');
   });
+
+  it('removes a recorded gesture for good and leaves the built-in gestures without a remove button', () => {
+    const { unmount } = renderSection();
+    const surface = openRecording('Search');
+    drawRecording(surface, [[140, 100], [140, 140], [100, 140]]);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.change(screen.getByLabelText('Search commands'), { target: { value: '' } });
+    expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Right → Down → Left' }));
+    expect(screen.getAllByRole('img').map((item) => item.getAttribute('aria-label'))).toEqual(
+      GROUPED_GESTURE_LABELS
+    );
+
+    unmount();
+    renderSection();
+    expect(screen.getAllByRole('img').map((item) => item.getAttribute('aria-label'))).toEqual(
+      GROUPED_GESTURE_LABELS
+    );
+  });
 });

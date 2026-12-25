@@ -15,6 +15,7 @@ export {
   addCustomEditorMouseGesture,
   DEFAULT_EDITOR_MOUSE_GESTURE_BINDINGS,
   hasCustomEditorMouseGestureBindings,
+  removeCustomEditorMouseGesture,
   resetEditorMouseGestureBindings,
   setEditorMouseGestureBinding
 } from './editorMouseGestureBindings';

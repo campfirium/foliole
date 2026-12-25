@@ -11,6 +11,7 @@ export interface MouseGestureSettingsContextValue {
   bindings: EditorMouseGestureBinding[];
   settings: EditorMouseGestureSettings;
   addCustomGesture: (directions: EditorMouseGestureDirection[], commandId: string) => boolean;
+  removeCustomGesture: (gestureId: EditorMouseGestureId) => void;
   resetBindings: () => void;
   setBinding: (gestureId: EditorMouseGestureId, commandId: string | null) => void;
   setEnabled: (value: boolean) => void;

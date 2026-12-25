@@ -127,3 +127,23 @@ test('records two segments and confirms replacement of an assigned gesture', asy
   await desktopWindow.getByRole('button', { name: '替换', exact: true }).click();
   await expect(dialog.locator('[data-mouse-gesture-binding="left"] button')).toContainText('命令面板');
 });
+
+test('removes a recorded gesture and keeps it removed after a reload', async ({ desktopWindow }, testInfo) => {
+  let dialog = await openChineseMouseGestureSettings(desktopWindow);
+  const search = dialog.getByRole('textbox', { name: '搜索命令' });
+  await search.fill('打开设置');
+  await dialog.getByRole('button', { name: '为打开设置录制手势' }).click();
+  await recordGesture(desktopWindow, ['right', 'down', 'left', 'up', 'right', 'down', 'left', 'up']);
+  await desktopWindow.getByRole('button', { name: '保存', exact: true }).click();
+  await search.fill('');
+
+  const recorded = dialog.locator('[data-mouse-gesture-binding="right-down-left-up-right-down-left-up"]');
+  await recorded.scrollIntoViewIfNeeded();
+  await expect(recorded.getByRole('button')).toHaveCount(2);
+  await attachScreenshot(dialog, testInfo, 't174-5-recorded-gesture-remove');
+  await recorded.getByRole('button', { name: /^移除/ }).click();
+  await expect(dialog.locator('[data-mouse-gesture-binding]')).toHaveCount(16);
+
+  dialog = await openChineseMouseGestureSettings(desktopWindow);
+  await expect(dialog.locator('[data-mouse-gesture-binding]')).toHaveCount(16);
+});

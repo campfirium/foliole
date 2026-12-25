@@ -139,6 +139,14 @@ export function addCustomEditorMouseGesture(
   return true;
 }
 
+export function removeCustomEditorMouseGesture(gesture: EditorMouseGestureId) {
+  writeEditorMouseGestureBindings(
+    readEditorMouseGestureBindings().filter(
+      (binding) => !binding.isCustom || binding.gesture !== gesture
+    )
+  );
+}
+
 export function resetEditorMouseGestureBindings() {
   writeEditorMouseGestureBindings(DEFAULT_EDITOR_MOUSE_GESTURE_BINDINGS);
 }

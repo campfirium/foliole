@@ -7,6 +7,7 @@ import type {
 import {
   addCustomEditorMouseGesture,
   getEditorMouseGestureSettings,
+  removeCustomEditorMouseGesture,
   resetEditorMouseGestureBindings,
   setEditorMouseGestureBinding,
   setEditorMouseGestureBoolean,
@@ -22,6 +23,28 @@ import {
   useMouseGestureSettings
 } from './mouseGestureSettingsContext';
 
+function createBindingActions(syncSettings: () => void) {
+  return {
+    addCustomGesture: (directions: EditorMouseGestureDirection[], commandId: string) => {
+      const added = addCustomEditorMouseGesture(directions, commandId);
+      if (added) syncSettings();
+      return added;
+    },
+    removeCustomGesture: (gestureId: EditorMouseGestureId) => {
+      removeCustomEditorMouseGesture(gestureId);
+      syncSettings();
+    },
+    resetBindings: () => {
+      resetEditorMouseGestureBindings();
+      syncSettings();
+    },
+    setBinding: (gestureId: EditorMouseGestureId, commandId: string | null) => {
+      setEditorMouseGestureBinding(gestureId, commandId);
+      syncSettings();
+    }
+  };
+}
+
 function useMouseGestureSettingsState() {
   const [settings, setSettings] = useState(() => getEditorMouseGestureSettings());
 
@@ -33,19 +56,7 @@ function useMouseGestureSettingsState() {
     () => ({
       bindings: settings.bindings,
       settings,
-      addCustomGesture: (directions: EditorMouseGestureDirection[], commandId: string) => {
-        const added = addCustomEditorMouseGesture(directions, commandId);
-        if (added) syncSettings();
-        return added;
-      },
-      resetBindings: () => {
-        resetEditorMouseGestureBindings();
-        syncSettings();
-      },
-      setBinding: (gestureId: EditorMouseGestureId, commandId: string | null) => {
-        setEditorMouseGestureBinding(gestureId, commandId);
-        syncSettings();
-      },
+      ...createBindingActions(syncSettings),
       setEnabled: (value: boolean) => {
         setEditorMouseGestureBoolean('enabled', value);
         syncSettings();
