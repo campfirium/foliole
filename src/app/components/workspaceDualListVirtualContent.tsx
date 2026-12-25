@@ -15,6 +15,7 @@ import type { Translate } from '../../shared/localization/LocalizationProvider';
 import { resolveSystemEntryDisplayName } from '../../shared/localization/systemEntryNames';
 
 import { PublishedVirtualResultListPanel } from './PublishedVirtualResultListPanel';
+import { RemovedSourcesPanel } from './RemovedSourcesPanel';
 import { useFoliolePublishedTopics } from './useFoliolePublishedTopics';
 import { VirtualResultListPanel } from './VirtualResultListPanel';
 import type { WorkspaceDualListContentProps } from './WorkspaceDualListContent';
@@ -23,7 +24,6 @@ import { useVirtualContentItems } from './workspaceVirtualContentModel';
 function resolveVirtualHeader(args: {
   activeVirtualNode: Node | undefined;
   activeVirtualNodeId: string;
-  isRemovedView: boolean;
   isShelvedView: boolean;
   locale: AppLocale;
   t: Translate;
@@ -39,13 +39,6 @@ function resolveVirtualHeader(args: {
       title: args.activeVirtualNode.title
     };
   }
-  if (args.isRemovedView) {
-    return {
-      kind: 'description' as const,
-      text: args.t('desktop.virtualSearch.removed.description'),
-      title: resolveSystemEntryDisplayName(args.locale, 'removed')
-    };
-  }
   return {
     kind: 'description' as const,
     text: args.isShelvedView
@@ -55,16 +48,12 @@ function resolveVirtualHeader(args: {
   };
 }
 
-function resolveVirtualEmptyState(isRemovedView: boolean, isShelvedView: boolean, t: Translate) {
+function resolveVirtualEmptyState(isShelvedView: boolean, t: Translate) {
   return {
-    description: isRemovedView
-      ? t('desktop.virtualSearch.removed.empty.description')
-      : isShelvedView
+    description: isShelvedView
       ? t('desktop.virtualSearch.shelved.empty.description')
       : t('desktop.virtualSearch.saved.empty.description'),
-    title: isRemovedView
-      ? t('desktop.virtualSearch.removed.empty.title')
-      : isShelvedView
+    title: isShelvedView
       ? t('desktop.virtualSearch.shelved.empty.title')
       : t('desktop.virtualSearch.empty.title')
   };
@@ -97,6 +86,9 @@ export function renderVirtualContentColumn(
   }
   if (activeVirtualNodeId === VIRTUAL_PUBLISHED_NODE_ID) {
     return renderPublishedContentColumn(props);
+  }
+  if (activeVirtualNodeId === VIRTUAL_REMOVED_NODE_ID) {
+    return <RemovedSourcesPanel onSelectNode={props.onSelectNode} />;
   }
   return (
     <VirtualSearchContentColumn
@@ -160,7 +152,6 @@ function VirtualSearchContentColumn({
       (condition) => condition.field === 'collection' && condition.operator === 'equals'
     )
   );
-  const isRemovedView = activeVirtualNodeId === VIRTUAL_REMOVED_NODE_ID;
   const isShelvedView = activeVirtualNodeId === VIRTUAL_SHELVED_NODE_ID;
   const items = useVirtualContentItems(
     activeVirtualNodeId,
@@ -175,14 +166,13 @@ function VirtualSearchContentColumn({
   return (
     <VirtualResultListPanel
       virtualFolderId={activeVirtualNodeId}
-      continueAfterDelete={!props.isStudyMode && !isRemovedView}
+      continueAfterDelete={!props.isStudyMode}
       activeNodeId={props.activeNodeId}
       childrenByParent={childrenByParent}
-      emptyState={resolveVirtualEmptyState(isRemovedView, isShelvedView, t)}
+      emptyState={resolveVirtualEmptyState(isShelvedView, t)}
       header={resolveVirtualHeader({
         activeVirtualNode,
         activeVirtualNodeId,
-        isRemovedView,
         isShelvedView,
         locale,
         t

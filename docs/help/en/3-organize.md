@@ -51,7 +51,7 @@ Collect material in one list without moving it, picked by hand or gathered autom
 - **Where**: on a computer, [[ui:desktop.command.createVirtualFolder]], then [[ui:desktop.nodeList.menu.addToVirtualFolder]] on the material. On the phone, create one in the directory, then choose [[ui:companion.index.addSourcePrompt]] on it.
 - Automatic: on a computer, open the root of Virtual, search, and choose [[ui:desktop.virtualSearch.save]]. On the phone, choose [[ui:companion.search.saveAsIndex]] on the search page.
 - An automatic Virtual matches one keyword against titles, text, and document properties, and keeps itself up to date. It leaves out excerpts, clozes, folders, and text inside PDFs.
-- Three are built in: [[sys:published]], [[sys:shelved]], and [[sys:removed]]. They list topics published to a website, shelved, and deleted.
+- Three are built in: [[sys:published]], [[sys:shelved]], and [[sys:removed]]. The first two list topics published to a website and shelved. On a computer, [[sys:removed]] lists topics imported from a watched folder that you deleted permanently and whose file is still there; choose [[ui:desktop.removed.preview.reimport]] to bring one back. Deleted topics not yet removed permanently are in [[sys:trash]]. On the phone, [[sys:removed]] lists deleted topics.
 
 **Questions**
 

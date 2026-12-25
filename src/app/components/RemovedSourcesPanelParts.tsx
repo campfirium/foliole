@@ -1,5 +1,5 @@
 import { ChevronsDownUp, ChevronsUpDown, RefreshCw } from 'lucide-react';
-import { useMemo, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type RefObject } from 'react';
+import { useEffect, useMemo, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type RefObject } from 'react';
 
 import { getNavigationTitleFontSize } from '../../features/nodes/components/navigationTypographySettings';
 import { getNodeListRowSpacing, resolveNodeTreeRowVirtualSize } from '../../features/nodes/components/nodeListRowSpacingSettings';
@@ -102,6 +102,14 @@ export function RemovedSourceRows(props: {
       }),
     [props]
   );
+  const selectedIndex = props.rows.findIndex((row) => props.entryByNodeId[row.node.id]?.id === props.selectedId);
+  const selectedRowId = props.rows[selectedIndex]?.node.id;
+  // Short lists render every row, so the virtualizer cannot bring a searched entry into view.
+  useEffect(() => {
+    if (!selectedRowId) return;
+    const rows = props.scrollContainerRef.current?.querySelectorAll<HTMLElement>('[data-node-id]') ?? [];
+    Array.from(rows).find((row) => row.dataset.nodeId === selectedRowId)?.scrollIntoView?.({ block: 'nearest' });
+  }, [selectedRowId]);
   if (props.rows.length === 0) {
     return (
       <div className="flex min-h-full items-center justify-center py-6">
@@ -116,7 +124,7 @@ export function RemovedSourceRows(props: {
     <div aria-label={t('desktop.removed.tree')} className="flex flex-col gap-2" onFocus={(event) => setFocusRowId(readRowId(event))} role="tree">
       <VirtualListSurface
         accountForOffset
-        autoScroll={false}
+        scrollToIndex={selectedIndex}
         estimateSize={(index) => rowSize + (index === props.rows.length - 1 ? 0 : REMOVED_ROW_GAP_PX)}
         getItemKey={getRemovedRowKey}
         items={props.rows}

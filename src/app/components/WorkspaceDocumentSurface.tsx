@@ -14,6 +14,7 @@ import { DocumentPanelSection } from './DocumentPanelSection';
 import { ExternalLibraryDocumentSurface } from './ExternalLibraryDocumentSurface';
 import type { ExternalDocumentPreviewLoadState } from './externalSearchPreviewState';
 import { FeedWorkspaceDocumentSurface, isFeedSelection } from './feed/FeedWorkspaceSurfaces';
+import { RemovedSourcePreviewSurface } from './RemovedSourcePreviewSurface';
 import { VirtualBuiltInDocumentSurface } from './VirtualDocumentSurface';
 import { buildDocumentSectionProps } from './workspaceDocumentSectionProps';
 import type { WorkspaceDocumentSurfaceProps } from './workspaceDocumentSurfaceProps';
@@ -37,10 +38,7 @@ function resolveDocumentNodeId(props: WorkspaceDocumentSurfaceProps) {
   ) {
     return props.documentNodeId ?? activeVirtualNodeId;
   }
-  if (
-    activeVirtualNodeId !== VIRTUAL_SHELVED_NODE_ID &&
-    activeVirtualNodeId !== VIRTUAL_REMOVED_NODE_ID
-  ) {
+  if (activeVirtualNodeId !== VIRTUAL_SHELVED_NODE_ID) {
     return props.documentNodeId;
   }
   const itemIds = resolveVirtualContentItemIds(
@@ -103,14 +101,24 @@ export function WorkspaceDocumentSurface(props: WorkspaceDocumentSurfaceProps) {
     return renderExternalDocumentSurface(props, editorAppearanceKey, readingContentWidth);
   }
 
-  if (
-    props.isVirtualViewOpen &&
-    (props.activeVirtualNodeId === VIRTUAL_SHELVED_NODE_ID || props.activeVirtualNodeId === VIRTUAL_REMOVED_NODE_ID)
-  ) {
+  if (props.isVirtualViewOpen && props.activeVirtualNodeId === VIRTUAL_REMOVED_NODE_ID) {
+    return (
+      <RemovedSourcePreviewSurface
+        canGoBack={props.canGoBack}
+        canGoForward={props.canGoForward}
+        documentMaxWidth={readingContentWidth}
+        editorAppearanceKey={editorAppearanceKey}
+        onGoBack={props.onGoBack}
+        onGoForward={props.onGoForward}
+        onSelectNode={props.onSelectNode}
+      />
+    );
+  }
+
+  if (props.isVirtualViewOpen && props.activeVirtualNodeId === VIRTUAL_SHELVED_NODE_ID) {
     return (
       <PanelScaleSurface label="List panel" panelId="list-panel">
         <VirtualBuiltInDocumentSurface
-          activeVirtualNodeId={props.activeVirtualNodeId ?? null}
           nodeOrder={props.nodeOrder}
           nodesById={props.nodesById}
           onSelectNode={props.onSelectNode}

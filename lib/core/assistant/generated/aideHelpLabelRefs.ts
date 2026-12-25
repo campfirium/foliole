@@ -159,6 +159,7 @@ export const AIDE_HELP_COPY_KEYS = [
   "desktop.readwise.api.connection.connect",
   "desktop.readwise.cleanup.keep",
   "desktop.readwise.sync.action",
+  "desktop.removed.preview.reimport",
   "desktop.reviewActions.grade.again",
   "desktop.reviewActions.grade.easy",
   "desktop.reviewActions.grade.good",

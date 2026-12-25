@@ -13,7 +13,8 @@ import {
 import { AppEmptyState } from '../../shared/ui';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 
-import { setSelectedRemovedSource } from './removedSourceSelectionStore';
+import { openRestoredTopic } from './openRestoredTopic';
+import { setSelectedRemovedSource, useSelectedRemovedSource } from './removedSourceSelectionStore';
 import { RemovedSourceContextMenu, RemovedSourceRows, RemovedSourcesToolbar } from './RemovedSourcesPanelParts';
 import { buildRemovedSourcesTree, getVisibleRemovedSourceRows } from './removedSourcesTree';
 import {
@@ -46,27 +47,25 @@ function useRemovedSources(t: Translate) {
     }
   }, [snapshot.isStale, snapshot.loadedAt, t]);
 
-  return { entries: snapshot.entries, errorMessage, hasLoaded: Boolean(snapshot.loadedAt), loadEntries };
+  const hasLoaded = Boolean(snapshot.loadedAt);
+  return { entries: snapshot.entries, errorMessage, hasLoaded, isCurrent: hasLoaded && !snapshot.isStale, loadEntries };
 }
 
-function useSelectedRemovedEntry(entries: RuntimeRemovedSourceEntry[]) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selectedEntry = entries.find((entry) => entry.id === selectedId) ?? entries[0] ?? null;
+/**
+ * The shared store holds the selection, so an entry picked in global search stays selected.
+ * An outdated list never replaces it, because it may not contain that entry yet.
+ */
+function useSelectedRemovedEntry(entries: RuntimeRemovedSourceEntry[], isCurrent: boolean) {
+  const requested = useSelectedRemovedSource();
+  const selectedEntry = entries.find((entry) => entry.id === requested?.id) ?? entries[0] ?? null;
 
   useEffect(() => {
-    if (selectedEntry && selectedId !== selectedEntry.id) {
-      setSelectedId(selectedEntry.id);
+    if (isCurrent && requested !== selectedEntry) {
+      setSelectedRemovedSource(selectedEntry);
     }
-  }, [selectedEntry, selectedId]);
+  }, [isCurrent, requested, selectedEntry]);
 
-  useEffect(() => {
-    setSelectedRemovedSource(selectedEntry);
-  }, [selectedEntry]);
-
-  return {
-    selectedEntry,
-    setSelectedId
-  };
+  return selectedEntry;
 }
 
 function useRemovedSort() {
@@ -96,6 +95,20 @@ function toggleCollapsedNode(nodeId: string, setCollapsedNodeIds: Dispatch<SetSt
   });
 }
 
+function expandAncestors(
+  collapsed: Set<string>,
+  nodesById: ReturnType<typeof buildRemovedSourcesTree>['nodesById'],
+  nodeId: string
+) {
+  const next = new Set(collapsed);
+  let parentNodeId = nodesById[nodeId]?.parentNodeId;
+  while (parentNodeId) {
+    next.delete(parentNodeId);
+    parentNodeId = nodesById[parentNodeId]?.parentNodeId;
+  }
+  return next.size === collapsed.size ? collapsed : next;
+}
+
 function getMenuPosition(event: ReactMouseEvent<HTMLElement>) {
   return {
     left: Math.max(8, Math.min(event.clientX, window.innerWidth - 220)),
@@ -104,7 +117,6 @@ function getMenuPosition(event: ReactMouseEvent<HTMLElement>) {
 }
 
 function useRemovedSourceContextMenu(args: {
-  loadEntries: () => Promise<void>;
   onSelectNode?: (nodeId: string) => void;
   t: Translate;
 }) {
@@ -118,8 +130,7 @@ function useRemovedSourceContextMenu(args: {
         return;
       }
       setSelectedRemovedSource(null);
-      void args.loadEntries();
-      if (result.node_id) args.onSelectNode?.(result.node_id);
+      if (result.node_id && args.onSelectNode) openRestoredTopic(result.node_id, args.onSelectNode);
     });
   }
 
@@ -167,13 +178,16 @@ function renderRemovedSourcesBody(args: {
 
 export function RemovedSourcesPanel(props: { onSelectNode?: (nodeId: string) => void }) {
   const t = useTranslation();
-  const { entries, errorMessage, hasLoaded, loadEntries } = useRemovedSources(t);
+  const { entries, errorMessage, hasLoaded, isCurrent, loadEntries } = useRemovedSources(t);
   const removedSort = useRemovedSort();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [collapsedNodeIds, setCollapsedNodeIds] = useState<Set<string>>(() => new Set());
-  const contextMenu = useRemovedSourceContextMenu({ loadEntries, t, ...definedProps({ onSelectNode: props.onSelectNode }) });
-  const selection = useSelectedRemovedEntry(entries);
+  const contextMenu = useRemovedSourceContextMenu({ t, ...definedProps({ onSelectNode: props.onSelectNode }) });
+  const selectedId = useSelectedRemovedEntry(entries, isCurrent)?.id ?? null;
   const tree = useMemo(() => buildRemovedSourcesTree(entries, removedSort.sort), [entries, removedSort.sort]);
+  useEffect(() => {
+    setCollapsedNodeIds((current) => expandAncestors(current, tree.nodesById, `removed-source:${selectedId}`));
+  }, [selectedId]);
   const visibleRows = useMemo(() => getVisibleRemovedSourceRows(tree.rows, collapsedNodeIds), [collapsedNodeIds, tree.rows]);
   const hasCollapsedNodes = tree.collapsibleNodeIds.some((nodeId) => collapsedNodeIds.has(nodeId));
 
@@ -197,10 +211,10 @@ export function RemovedSourcesPanel(props: { onSelectNode?: (nodeId: string) => 
           event.preventDefault();
           contextMenu.setContextMenu({ entry, ...getMenuPosition(event) });
         },
-        onSelect: (entry) => selection.setSelectedId(entry.id),
+        onSelect: setSelectedRemovedSource,
         onToggleCollapse: (nodeId) => toggleCollapsedNode(nodeId, setCollapsedNodeIds),
         scrollContainerRef,
-        selectedId: selection.selectedEntry?.id ?? null,
+        selectedId,
         t,
         tree,
         visibleRows

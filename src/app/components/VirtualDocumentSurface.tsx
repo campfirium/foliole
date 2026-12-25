@@ -1,10 +1,9 @@
 import type { JSX } from 'react';
 import { useMemo, useState } from 'react';
 
-import { collectRemovedTopicIds, collectShelvedTopicIds } from '../../features/nodes/model/builtinVirtualTopicIds';
+import { collectShelvedTopicIds } from '../../features/nodes/model/builtinVirtualTopicIds';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import {
-  VIRTUAL_REMOVED_NODE_ID,
   VIRTUAL_ROOT_NODE_ID,
   VIRTUAL_SHELVED_NODE_ID,
   isVirtualNode,
@@ -140,44 +139,40 @@ function VirtualSavedSearchDocumentSurface(props: Pick<VirtualDocumentSurfacePro
 }
 
 
-export function VirtualBuiltInDocumentSurface(props: Pick<VirtualDocumentSurfaceProps, 'nodeOrder' | 'nodesById' | 'onSelectNode' | 'onSelectNodePath' | 'trashedNodeIds'> & {
-  activeVirtualNodeId: string;
-}) {
+export function VirtualBuiltInDocumentSurface(props: Pick<VirtualDocumentSurfaceProps, 'nodeOrder' | 'nodesById' | 'onSelectNode' | 'onSelectNodePath' | 'trashedNodeIds'>) {
   const { locale, t } = useLocalization();
-  const isShelved = props.activeVirtualNodeId === VIRTUAL_SHELVED_NODE_ID;
   const { nodeOrder, nodesById, trashedNodeIds } = props;
   const nodes = useMemo(() => {
     const snapshot = { nodeOrder, nodesById, trashedNodeIds };
-    const nodeIds = isShelved ? collectShelvedTopicIds(snapshot) : collectRemovedTopicIds(snapshot);
+    const nodeIds = collectShelvedTopicIds(snapshot);
     return nodeIds.map((nodeId) => nodesById[nodeId]).filter((node): node is Node => Boolean(node));
-  }, [isShelved, nodeOrder, nodesById, trashedNodeIds]);
+  }, [nodeOrder, nodesById, trashedNodeIds]);
 
   return (
     <FolderListView
       emptyState={{
-        description: isShelved ? t('desktop.virtualSearch.shelved.empty.description') : t('desktop.virtualSearch.removed.empty.description'),
-        title: isShelved ? t('desktop.virtualSearch.shelved.empty.title') : t('desktop.virtualSearch.removed.empty.title')
+        description: t('desktop.virtualSearch.shelved.empty.description'),
+        title: t('desktop.virtualSearch.shelved.empty.title')
       }}
       filterSearchResults={false}
-      folderTitle={resolveSystemEntryDisplayName(locale, isShelved ? 'shelved' : 'removed')}
+      folderTitle={resolveSystemEntryDisplayName(locale, 'shelved')}
       nodes={nodes}
       nodesById={props.nodesById}
       onSelectNode={props.onSelectNode}
       onSelectNodePath={props.onSelectNodePath}
-      regionLabel={isShelved ? t('desktop.virtualSearch.shelved.region') : t('desktop.virtualSearch.removed.region')}
-      searchDescription={isShelved ? t('desktop.virtualSearch.shelved.description') : t('desktop.virtualSearch.removed.description')}
-      sortMemoryId={props.activeVirtualNodeId}
+      regionLabel={t('desktop.virtualSearch.shelved.region')}
+      searchDescription={t('desktop.virtualSearch.shelved.description')}
+      sortMemoryId={VIRTUAL_SHELVED_NODE_ID}
     />
   );
 }
 
 export function VirtualDocumentSurface(props: VirtualDocumentSurfaceProps) {
-  if (props.activeNode.id === VIRTUAL_SHELVED_NODE_ID || props.activeNode.id === VIRTUAL_REMOVED_NODE_ID) {
+  if (props.activeNode.id === VIRTUAL_SHELVED_NODE_ID) {
     return (
       <>
         {props.pdfCache}
         <VirtualBuiltInDocumentSurface
-          activeVirtualNodeId={props.activeNode.id}
           nodeOrder={props.nodeOrder}
           nodesById={props.nodesById}
           onSelectNode={props.onSelectNode}

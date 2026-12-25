@@ -1,8 +1,10 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { VIRTUAL_REMOVED_NODE_ID } from '../../features/nodes/model/specialNodes';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 import type { RuntimeRemovedSourceEntry } from '../../shared/platform/removedSourcesRuntimeRepository';
+import { useWorkspaceStore } from '../../store/workspaceStore';
 
 const mocks = vi.hoisted(() => ({
   cachedRemovedSources: {
@@ -27,7 +29,9 @@ vi.mock('../../shared/platform/removedSourcesRuntimeRepository', () => ({
   restoreRuntimeRemovedSource: mocks.restoreRuntimeRemovedSource
 }));
 
+import { setSelectedRemovedSource } from './removedSourceSelectionStore';
 import { RemovedSourcesPanel } from './RemovedSourcesPanel';
+import { createWorkspaceContentNode } from './WorkspaceDualListContent.testUtils';
 
 function createRemovedSource(overrides: Partial<{
   content: string | null;
@@ -69,6 +73,7 @@ beforeEach(() => {
   mocks.loadRuntimeRemovedSources.mockReset();
   mocks.refreshRuntimeRemovedSources.mockReset();
   mocks.restoreRuntimeRemovedSource.mockReset();
+  setSelectedRemovedSource(null);
 });
 
 function mockRemovedSourcesLoad(result: ReturnType<typeof createRemovedSourcesResult>) {
@@ -158,5 +163,28 @@ it('imports a Removed source from the row context menu', async () => {
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Re-import to Foliole' }));
 
   await waitFor(() => expect(mocks.restoreRuntimeRemovedSource).toHaveBeenCalledWith(entry));
+  expect(onSelectNode).not.toHaveBeenCalled();
+  act(() => useWorkspaceStore.setState({
+    browseRootNodeId: VIRTUAL_REMOVED_NODE_ID,
+    nodesById: {
+      folder: createWorkspaceContentNode({ id: 'folder', kind: 'folder', parentNodeId: null, title: 'Folder' }),
+      'topic-new': createWorkspaceContentNode({ id: 'topic-new', kind: 'topic', parentNodeId: 'folder', title: 'New' })
+    }
+  }));
+  expect(useWorkspaceStore.getState().browseRootNodeId).toBe('folder');
   expect(onSelectNode).toHaveBeenCalledWith('topic-new');
+});
+
+it('keeps the entry picked in global search selected and opens its folder', async () => {
+  const beta = createRemovedSource({ id: 'rule-1:/Readwise/Beta.md', sourcePath: '/Readwise/Beta.md', title: 'Beta Removed' });
+  mockRemovedSourcesLoad(createRemovedSourcesResult([createRemovedSource(), beta]));
+  setSelectedRemovedSource(beta);
+
+  renderWithLocalization(<RemovedSourcesPanel />);
+
+  const row = await screen.findByRole('treeitem', { name: 'Beta Removed' });
+  await waitFor(() => expect(row).toHaveAttribute('aria-selected', 'true'));
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse all topics' }));
+  act(() => setSelectedRemovedSource(createRemovedSource()));
+  expect(await screen.findByRole('treeitem', { name: 'Alpha Removed' })).toHaveAttribute('aria-selected', 'true');
 });

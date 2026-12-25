@@ -23,9 +23,11 @@ vi.mock('./DocumentPanelSection', () => ({
 }));
 
 vi.mock('./VirtualDocumentSurface', () => ({
-  VirtualBuiltInDocumentSurface: ({ activeVirtualNodeId }: { activeVirtualNodeId: string }) => (
-    <div>{`built-in list ${activeVirtualNodeId}`}</div>
-  )
+  VirtualBuiltInDocumentSurface: () => <div>built-in list</div>
+}));
+
+vi.mock('./RemovedSourcePreviewSurface', () => ({
+  RemovedSourcePreviewSurface: () => <div>removed source preview</div>
 }));
 
 vi.mock('./workspaceDocumentSectionProps', () => ({
@@ -70,17 +72,17 @@ function createProps(overrides = {}) {
   } as unknown as Parameters<typeof WorkspaceDocumentSurface>[0];
 }
 
-it('routes Removed to its built-in content list', () => {
+it('routes Removed to the removed source preview', () => {
   render(<WorkspaceDocumentSurface {...createProps()} />);
 
-  expect(screen.getByText(`built-in list ${VIRTUAL_REMOVED_NODE_ID}`)).toBeInTheDocument();
+  expect(screen.getByText('removed source preview')).toBeInTheDocument();
   expect(screen.queryByText('document stale-topic')).toBeNull();
 });
 
 it('routes Shelved to its built-in content list', () => {
   render(<WorkspaceDocumentSurface {...createProps({ activeVirtualNodeId: VIRTUAL_SHELVED_NODE_ID })} />);
 
-  expect(screen.getByText(`built-in list ${VIRTUAL_SHELVED_NODE_ID}`)).toBeInTheDocument();
+  expect(screen.getByText('built-in list')).toBeInTheDocument();
 });
 
 it('keeps the Virtual root document surface when the Virtual root is active', () => {

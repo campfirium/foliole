@@ -116,8 +116,12 @@ export async function restoreRuntimeRemovedSource(entry: Pick<RuntimeRemovedSour
   if (!runtimeInvoke) {
     return null;
   }
-  return runtimeInvoke(NATIVE_COMMANDS.restoreRemovedSource, {
+  const result = await runtimeInvoke(NATIVE_COMMANDS.restoreRemovedSource, {
     rule_id: entry.ruleId,
     source_path: entry.sourcePath
-  }) as Promise<NativeRestoreRemovedSourceResult | null>;
+  }) as NativeRestoreRemovedSourceResult | null;
+  if (result?.status === 'restored') {
+    invalidateRuntimeRemovedSources();
+  }
+  return result;
 }

@@ -10,6 +10,7 @@ import { DocumentPanelHeader } from './DocumentPanelHeader';
 import { DocumentRestoreAction } from './DocumentRestoreAction';
 import { LazyLinkPanelStack } from './LazyLinkPanelStack';
 import { MarkdownEditorWithContextMenu } from './MarkdownEditorWithContextMenu';
+import { openRestoredTopic } from './openRestoredTopic';
 import { setSelectedRemovedSource, useSelectedRemovedSource } from './removedSourceSelectionStore';
 import { useExternalLinkPanels } from './useExternalLinkPanels';
 
@@ -134,7 +135,7 @@ function useRemovedSourceImportAction(entry: SelectedRemovedSource | null, onSel
         return;
       }
       setSelectedRemovedSource(null);
-      if (result.node_id) onSelectNode(result.node_id);
+      if (result.node_id) openRestoredTopic(result.node_id, onSelectNode);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : t('desktop.removed.importFailed'));
     } finally {

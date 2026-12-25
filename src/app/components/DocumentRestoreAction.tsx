@@ -2,7 +2,7 @@ import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { AppSpinner, AppTooltip, AppTooltipContent, AppTooltipTrigger } from '../../shared/ui';
 
 const RESTORE_ACTION_CLASS_NAME =
-  'pointer-events-auto inline-flex h-10 min-w-20 translate-x-[calc(100%+theme(spacing.3))] items-center justify-center gap-2 rounded-md border border-transparent bg-[var(--role-accent)] px-4 text-sm font-medium text-accent-foreground shadow-control transition-colors hover:bg-[rgb(var(--role-accent-rgb)/0.88)] disabled:pointer-events-none disabled:opacity-45 max-[1280px]:translate-x-0';
+  'inline-flex h-10 min-w-20 items-center justify-center gap-2 rounded-md border border-transparent bg-[var(--role-accent)] px-4 text-sm font-medium text-accent-foreground shadow-control transition-colors hover:bg-[rgb(var(--role-accent-rgb)/0.88)] disabled:pointer-events-none disabled:opacity-45';
 
 export function DocumentRestoreAction({
   ariaLabel,
@@ -23,7 +23,7 @@ export function DocumentRestoreAction({
   const resolvedLabel = label ?? t('desktop.documentRestore.action');
   const resolvedAriaLabel = ariaLabel ?? resolvedLabel;
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-5 z-local-overlay overflow-visible">
+    <div className="flex-none pt-2">
       <div className="mx-auto flex w-full max-w-[var(--document-max-width)] justify-end px-[var(--document-content-inline-padding)]">
         <AppTooltip>
           <AppTooltipTrigger asChild>

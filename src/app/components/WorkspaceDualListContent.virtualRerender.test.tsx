@@ -1,11 +1,10 @@
 import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { collectRemovedTopicIds, collectShelvedTopicIds } from '../../features/nodes/model/builtinVirtualTopicIds';
+import { collectShelvedTopicIds } from '../../features/nodes/model/builtinVirtualTopicIds';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import {
   INBOX_NODE_ID,
-  VIRTUAL_REMOVED_NODE_ID,
   VIRTUAL_ROOT_NODE_ID,
   VIRTUAL_SHELVED_NODE_ID
 } from '../../features/nodes/model/specialNodes';
@@ -27,7 +26,6 @@ vi.mock('../../features/nodes/model/builtinVirtualTopicIds', async (importOrigin
   const actual = await importOriginal<typeof import('../../features/nodes/model/builtinVirtualTopicIds')>();
   return {
     ...actual,
-    collectRemovedTopicIds: vi.fn(actual.collectRemovedTopicIds),
     collectShelvedTopicIds: vi.fn(actual.collectShelvedTopicIds)
   };
 });
@@ -87,7 +85,6 @@ describe('virtual content column re-renders', () => {
   beforeEach(() => {
     panelNodes.length = 0;
     vi.mocked(collectShelvedTopicIds).mockClear();
-    vi.mocked(collectRemovedTopicIds).mockClear();
   });
 
   it('collects results once for unchanged library inputs and recollects when they change', () => {
@@ -97,10 +94,6 @@ describe('virtual content column re-renders', () => {
     expect(collectShelvedTopicIds).toHaveBeenCalledTimes(1);
     expect(new Set(panelNodes).size).toBe(1);
     expect(panelNodes.at(-1)?.map((node) => node.id)).toEqual(['shelved-topic']);
-
-    view.rerender(<Host activeVirtualNodeId={VIRTUAL_REMOVED_NODE_ID} />);
-    expect(collectRemovedTopicIds).toHaveBeenCalledTimes(1);
-    expect(panelNodes.at(-1)?.map((node) => node.id)).toEqual(['trashed-topic']);
 
     const renamed = { ...library, 'shelved-topic': { ...shelvedTopic, title: 'Renamed' } };
     view.rerender(<Host nodesById={renamed} />);

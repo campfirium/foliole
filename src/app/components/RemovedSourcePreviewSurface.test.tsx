@@ -1,8 +1,9 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
+import { useWorkspaceStore } from '../../store/workspaceStore';
 
 const mocks = vi.hoisted(() => ({
   markdownEditorMounted: vi.fn(),
@@ -30,6 +31,7 @@ vi.mock('../../features/editor/components/MarkdownEditor', () => ({
 
 import { RemovedSourcePreviewSurface } from './RemovedSourcePreviewSurface';
 import { setSelectedRemovedSource } from './removedSourceSelectionStore';
+import { createWorkspaceContentNode } from './WorkspaceDualListContent.testUtils';
 
 function createRemovedSource() {
   return {
@@ -79,6 +81,7 @@ it('renders Removed selection as an external-document style preview with Re-impo
   fireEvent.click(screen.getByRole('button', { name: 'Re-import' }));
 
   await waitFor(() => expect(mocks.restoreRuntimeRemovedSource).toHaveBeenCalledWith(entry));
+  act(() => useWorkspaceStore.setState({ nodesById: { 'topic-new': createWorkspaceContentNode({ id: 'topic-new', kind: 'topic', parentNodeId: null, title: 'New' }) } }));
   expect(onSelectNode).toHaveBeenCalledWith('topic-new');
 });
 

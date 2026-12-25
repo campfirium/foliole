@@ -98,7 +98,7 @@ it('shows only result topics in the Shelved topic list column', () => {
   expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.viewHideDismissedTopics)).toBe('true');
 });
 
-it('shows Removed in the shared topic list column without the removed source toolbar', () => {
+it('shows removed sources, not trashed topics, in the Removed list column', () => {
   renderWorkspaceContent({
     activeNodeId: VIRTUAL_REMOVED_NODE_ID,
     activeVirtualNodeId: VIRTUAL_REMOVED_NODE_ID,
@@ -106,20 +106,13 @@ it('shows Removed in the shared topic list column without the removed source too
     nodesById: {
       [INBOX_NODE_ID]: createWorkspaceContentNode({ id: INBOX_NODE_ID, kind: 'folder', specialKind: 'inbox', title: 'Inbox' }),
       [VIRTUAL_ROOT_NODE_ID]: createWorkspaceContentNode({ id: VIRTUAL_ROOT_NODE_ID, kind: 'folder', specialKind: 'virtual-root', title: 'Virtual' }),
-      'removed-topic': createWorkspaceContentNode({ id: 'removed-topic', kind: 'topic', parentNodeId: INBOX_NODE_ID, title: 'Removed Topic' }),
-      'active-topic': createWorkspaceContentNode({ id: 'active-topic', kind: 'topic', parentNodeId: INBOX_NODE_ID, title: 'Active Topic' })
+      'trashed-topic': createWorkspaceContentNode({ id: 'trashed-topic', kind: 'topic', parentNodeId: INBOX_NODE_ID, title: 'Trashed Topic' })
     },
-    nodeOrder: [INBOX_NODE_ID, VIRTUAL_ROOT_NODE_ID, 'removed-topic', 'active-topic'],
-    trashedNodeIds: ['removed-topic']
+    nodeOrder: [INBOX_NODE_ID, VIRTUAL_ROOT_NODE_ID, 'trashed-topic'],
+    trashedNodeIds: ['trashed-topic']
   });
 
-  expect(screen.getByRole('complementary', { name: 'Current folder contents' })).toBeInTheDocument();
-  expect(screen.queryByText('List deleted topics with linked sources.')).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Refresh Removed' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Sort list by Date removed' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Open title search' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Sort list by Date modified' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Hide dismissed and shelved topics' })).toBeInTheDocument();
-  expect(screen.getByRole('treeitem', { name: 'Removed Topic' })).toBeInTheDocument();
-  expect(screen.queryByText('Active Topic')).toBeNull();
+  expect(screen.getByText('List deleted topics with linked sources.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Sort list by Date removed' })).toBeInTheDocument();
+  expect(screen.queryByText('Trashed Topic')).toBeNull();
 });
