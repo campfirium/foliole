@@ -56,7 +56,7 @@ function GestureBindingRow(props: {
     .map((direction) => t(DIRECTION_KEYS[direction]))
     .join(' → ');
   return (
-    <div className={cn(bindingCellClassName(props.index), props.binding.isCustom && 'grid-cols-[auto_minmax(0,1fr)_auto]')} data-mouse-gesture-binding={props.binding.gesture}>
+    <div className={bindingCellClassName(props.index)} data-mouse-gesture-binding={props.binding.gesture}>
       <MouseGestureGlyph directions={props.binding.directions} label={label} />
       <MouseGestureCommandPicker
         commandId={props.binding.commandId}
@@ -69,7 +69,7 @@ function GestureBindingRow(props: {
       {props.binding.isCustom ? (
         <button
           aria-label={t('settings.webLookup.remove', { label })}
-          className={settingsUtilityIconButtonClassName(false)}
+          className={settingsUtilityIconButtonClassName(false, 'absolute right-1.5 top-1/2 size-8 -translate-y-1/2')}
           onClick={props.onRemove}
           type="button"
         >
@@ -82,7 +82,8 @@ function GestureBindingRow(props: {
 
 function bindingCellClassName(index: number) {
   return cn(
-    'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-5 py-3',
+    // The right padding holds the remove button, so every command field has the same width.
+    'relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-3 pl-5 pr-11',
     index > 0 && 'border-t border-settings-divider/55',
     index < 2 && 'lg:border-t-0',
     index >= 2 && 'lg:border-t lg:border-settings-divider/55',

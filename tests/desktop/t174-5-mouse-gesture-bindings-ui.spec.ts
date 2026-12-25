@@ -30,6 +30,22 @@ async function expectTwoBindingColumns(section: Locator) {
   expect(third.y).toBeGreaterThan(first.y + first.height * 0.8);
 }
 
+/** A long recorded gesture keeps the row height and the command field of the built-in row above it. */
+async function expectAlignedWithBuiltIn(dialog: Locator, recorded: Locator) {
+  const measure = (row: Locator) => row.evaluate((node) => {
+    const field = node.querySelector('button')?.getBoundingClientRect();
+    const glyph = node.querySelector('[role="img"]');
+    return {
+      field: [field?.left, field?.width].map((value) => Math.round(value ?? -1)),
+      glyphOverflow: glyph ? glyph.scrollWidth - glyph.clientWidth + glyph.scrollHeight - glyph.clientHeight : -1,
+      glyphWidth: glyph?.getBoundingClientRect().width
+    };
+  });
+  const builtIn = await measure(dialog.locator('[data-mouse-gesture-binding]').first());
+  expect(await measure(recorded)).toEqual(builtIn);
+  expect(builtIn.glyphOverflow).toBe(0);
+}
+
 async function attachScreenshot(locator: Locator, testInfo: TestInfo, name: string) {
   const screenshotPath = path.join(ARTIFACT_DIR, `${name}.png`);
   await locator.screenshot({ path: screenshotPath });
@@ -140,6 +156,7 @@ test('removes a recorded gesture and keeps it removed after a reload', async ({ 
   const recorded = dialog.locator('[data-mouse-gesture-binding="right-down-left-up-right-down-left-up"]');
   await recorded.scrollIntoViewIfNeeded();
   await expect(recorded.getByRole('button')).toHaveCount(2);
+  await expectAlignedWithBuiltIn(dialog, recorded);
   await attachScreenshot(dialog, testInfo, 't174-5-recorded-gesture-remove');
   await recorded.getByRole('button', { name: /^移除/ }).click();
   await expect(dialog.locator('[data-mouse-gesture-binding]')).toHaveCount(16);

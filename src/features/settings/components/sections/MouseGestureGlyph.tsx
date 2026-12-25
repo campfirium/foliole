@@ -12,11 +12,14 @@ export function MouseGestureGlyph(props: {
   directions?: EditorMouseGestureDirection[];
   label: string;
 }) {
+  // Long gestures fold into rows of four, so every glyph keeps the same size.
+  const folded = (props.directions?.length ?? 0) > 3;
   return (
     <span
       aria-label={props.label}
       className={cn(
-        'inline-flex h-9 min-w-20 items-center justify-center gap-1 rounded-md border bg-settings-control px-2 text-foreground',
+        'h-9 w-20 rounded-md border bg-settings-control px-2 text-foreground',
+        folded ? 'inline-grid grid-cols-4 place-content-center justify-items-center gap-y-0.5' : 'inline-flex items-center justify-center gap-1',
         props.add ? 'border-dashed border-settings-control-border-hover' : 'border-transparent',
         props.className
       )}
@@ -27,7 +30,7 @@ export function MouseGestureGlyph(props: {
       ) : (
         props.directions?.map((direction, index) => {
           const Icon = ICONS[direction];
-          return <Icon aria-hidden="true" key={`${direction}-${index}`} size={16} />;
+          return <Icon aria-hidden="true" key={`${direction}-${index}`} size={folded ? 14 : 16} />;
         })
       )}
     </span>
