@@ -58,6 +58,14 @@ export function planSuperMemoImportParents(rows: readonly Row[]): Parents {
   return parents;
 }
 
+/** Materials that leave their confirmed position to sit under their source article, keyed to that article's ID. */
+export function superMemoArticleMoves(rows: readonly Row[]): ReadonlyMap<number, number> {
+  const parents = planSuperMemoImportParents(rows);
+  return new Map(rows.flatMap(row => row.structure && row.sourceArticleId != null &&
+    row.structure.parentId !== row.sourceArticleId && parents.get(row.id) === row.sourceArticleId
+    ? [[row.id, row.sourceArticleId] as const] : []));
+}
+
 export function orderSuperMemoImportWrites<T extends { row: Row }>(entries: readonly T[], parents: Parents): T[] {
   const children = new Map<number | null, T[]>();
   for (const entry of entries) {

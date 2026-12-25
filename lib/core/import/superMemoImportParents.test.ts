@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 
 import type { NativeSuperMemoPreviewRow } from '../../platform/nativeSuperMemoImportContract.js';
 
-import { planSuperMemoImportParents } from './superMemoImportParents.js';
+import { planSuperMemoImportParents, superMemoArticleMoves } from './superMemoImportParents.js';
 
 type Row = NativeSuperMemoPreviewRow;
 
@@ -43,4 +43,14 @@ it('leaves the dropped collection root, skipped articles and would-be cycles in 
   expect(parents.get(4)).toBe(2);
   expect(parents.get(7)).toBeNull();
   expect(parents.get(8)).toBe(7);
+});
+
+it('reports only the materials that leave their confirmed position for a source article', () => {
+  expect([...superMemoArticleMoves([
+    row(1, 'folder', null, null),
+    row(2, 'topic', 1, 1),
+    row(3, 'topic', 1, 1),
+    row(4, 'item', 2, 2, 3),
+    row(5, 'item', 3, 3, 3)
+  ])]).toEqual([[4, 3]]);
 });

@@ -45,6 +45,11 @@ test('previews the source tree, then imports a moved excerpt under its source ar
   const topicBranch = topicButton.locator('xpath=ancestor::li[1]');
   await topicBranch.getByRole('button', { name: /^(Expand #4|展开 #4)$/ }).click();
   await expect(topicBranch.getByRole('button', { name: /^Moved excerpt.*#3$/ })).toBeVisible();
+  await dialog.getByRole('button', { name: /^(Under source Topic|归到来源文章) 2$/ }).click();
+  await expect(dialog.getByRole('button', { name: /^Directory topic.*#4$/ })).toHaveCount(0);
+  await dialog.getByRole('button', { name: /^Moved excerpt.*#3$/ }).click();
+  await expect(dialog.getByRole('region', { name: /^(Preview|预览)$/ })
+    .getByText(/(Will be imported under its source Topic, Source article\.|导入后会归到来源文章 Source article 下。)/)).toBeVisible();
   await dialog.getByRole('button', { name: parameters }).click();
   await dialog.getByRole('button', { name: gradesStep }).click();
   await dialog.getByRole('button', { name: /^(Import|导入)$/ }).click();
