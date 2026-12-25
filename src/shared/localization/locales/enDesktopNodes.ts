@@ -197,7 +197,7 @@ export const EN_DESKTOP_NODES_TRANSLATIONS = {
   'desktop.removed.collapseAll': 'Collapse all topics',
   'desktop.removed.refresh': 'Refresh Removed',
   'desktop.removed.empty.title': 'No removed topics',
-  'desktop.removed.empty.description': 'Removed keep or Readwise topics will appear here while their source still exists.',
+  'desktop.removed.empty.description': 'Topics imported from a watched folder appear here after you delete them permanently, while their files still exist.',
   'desktop.removed.tree': 'Removed topics',
   'desktop.removed.updated': 'Updated',
   'desktop.removed.reimport': 'Re-import to Foliole',
