@@ -40,10 +40,20 @@ it('returns merge without extra confirmation', async () => {
   await expect(choice()).resolves.toBe('merge');
 });
 
-it('returns use-group without extra confirmation', async () => {
+it('replaces a computer library only after confirming that it is backed up first', async () => {
   const choice = startChoice();
   fireEvent.click(await screen.findByRole('button', { name: /overwrite this device/ }));
+  expect(await screen.findByText(/It is backed up first/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /overwrite this device/ }));
   await expect(choice()).resolves.toBe('use-group');
+});
+
+it('keeps a computer library when the replacement is not confirmed', async () => {
+  const choice = startChoice();
+  fireEvent.click(await screen.findByRole('button', { name: /overwrite this device/ }));
+  await screen.findByText(/It is backed up first/);
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  await expect(choice()).resolves.toBeNull();
 });
 
 async function openOtherOptions() {

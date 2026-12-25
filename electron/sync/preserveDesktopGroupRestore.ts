@@ -13,8 +13,8 @@ export async function preserveDesktopIdentityRestore(groupId: string, restoreId:
   });
 }
 
-/** A merging join changes the whole group and cannot be undone, so the library is saved first. */
-export async function preserveDesktopLibraryBeforeMerge() {
+/** A join that merges or replaces this library cannot be undone, so the library is saved first. */
+export async function preserveDesktopLibraryBeforeJoin() {
   await runWithDatabaseConnectionOwner(() => preserveCurrentLibrary(openDatabaseConnection()));
 }
 

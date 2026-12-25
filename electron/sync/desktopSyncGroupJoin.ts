@@ -35,7 +35,7 @@ import { loadDesktopSyncGroupRoutes } from './desktopSyncGroupRoutes.js';
 import {
   saveDesktopSyncGroupRoute, type DesktopSyncGroupPeer
 } from './desktopSyncGroupRoutes.js';
-import { preserveDesktopLibraryBeforeMerge } from './preserveDesktopGroupRestore.js';
+import { preserveDesktopLibraryBeforeJoin } from './preserveDesktopGroupRestore.js';
 
 let joinCompletionInFlight: Promise<ReturnType<typeof loadDesktopSyncGroup>> | null = null;
 
@@ -125,10 +125,12 @@ async function completeDesktopSyncGroupJoinOnce(options: CompleteDesktopSyncGrou
   verifySyncGroupJoinProvider(groupInfo, pending.candidate.provider_device_id);
   let keepOwnReadwiseSetup = false;
   const restoreBaseline = await decryptDesktopRestoreBaseline(pending.key.privateKey, acceptance);
-  if (pending.mode === 'merge') {
-    // Before anything touches the library: a failed backup leaves the join pending.
-    if (!pending.libraryPreserved) await preserveDesktopLibraryBeforeMerge();
+  // Both modes change this library for good. Before anything touches it: a failed backup leaves the join pending.
+  if (pending.mode !== 'overwrite') {
+    if (!pending.libraryPreserved) await preserveDesktopLibraryBeforeJoin();
     pending.libraryPreserved = true;
+  }
+  if (pending.mode === 'merge') {
     const readwise = await applyDesktopReadwiseRekey(pending.key.privateKey, acceptance);
     keepOwnReadwiseSetup = readwise.groupUnconfigured;
   }

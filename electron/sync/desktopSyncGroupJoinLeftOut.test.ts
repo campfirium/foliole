@@ -24,7 +24,7 @@ vi.mock('./desktopSyncGroupJoinState.js', () => ({ loadDesktopSyncGroupJoinState
 vi.mock('./desktopSyncGroupMemberState.js', () => ({ exchangeDesktopSyncGroupMemberState: vi.fn() }));
 vi.mock('./desktopSyncGroupOverviewNotifier.js', () => ({ notifyDesktopSyncGroupOverviewChanged: vi.fn() }));
 vi.mock('./desktopSyncGroupRoutes.js', () => ({ loadDesktopSyncGroupRoutes: () => [], saveDesktopSyncGroupRoute: vi.fn() }));
-vi.mock('./preserveDesktopGroupRestore.js', () => ({ preserveDesktopLibraryBeforeMerge: vi.fn() }));
+vi.mock('./preserveDesktopGroupRestore.js', () => ({ preserveDesktopLibraryBeforeJoin: vi.fn() }));
 
 import { completeDesktopSyncGroupJoin } from './desktopSyncGroupJoin.js';
 

@@ -20,16 +20,16 @@ export async function chooseSyncGroupJoinMode(
     } : { choices })
   });
   const mode = choice === null ? null : parseSyncGroupJoinMode(choice);
-  if (mode === 'use-group' && !backsUpLibrary) return await confirmPhoneReplacement(t) ? mode : null;
+  if (mode === 'use-group') return await confirmReplacement(t, backsUpLibrary) ? mode : null;
   if (mode !== 'overwrite') return mode;
   return await confirmGroupOverwrite(t, groupName) ? mode : null;
 }
 
-/** A phone keeps no copy of what it replaces, so the choice is asked once more. */
-function confirmPhoneReplacement(t: Translate) {
+/** Replacing this library is asked once more; a phone keeps no copy of what it replaces. */
+function confirmReplacement(t: Translate, backsUpLibrary: boolean) {
   return requestAppConfirmation({
     title: t('syncGroup.join.mode.useGroup'),
-    description: t('syncGroup.join.useGroup.phoneConfirm'),
+    description: t(backsUpLibrary ? 'syncGroup.join.useGroup.desktopConfirm' : 'syncGroup.join.useGroup.phoneConfirm'),
     confirmLabel: t('syncGroup.join.mode.useGroup')
   });
 }

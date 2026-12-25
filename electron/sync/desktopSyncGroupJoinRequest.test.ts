@@ -72,7 +72,7 @@ vi.mock('./companionLanPayloads.js', () => ({
 }));
 vi.mock('./desktopSyncCoordinator.js', () => ({ runDesktopSyncCoordinator: mocks.coordinator }));
 vi.mock('./desktopSyncGroupHttp.js', () => ({ requestJson: mocks.requestJson }));
-vi.mock('./preserveDesktopGroupRestore.js', () => ({ preserveDesktopLibraryBeforeMerge: mocks.preserve }));
+vi.mock('./preserveDesktopGroupRestore.js', () => ({ preserveDesktopLibraryBeforeJoin: mocks.preserve }));
 vi.mock('./desktopSyncGroupJoinReadwise.js', () => ({
   applyDesktopReadwiseRekey: vi.fn(async () => ({ groupUnconfigured: false }))
 }));
@@ -192,9 +192,9 @@ it('clears an expired request without contacting or migrating its endpoint', asy
   expect(mocks.requestJson).not.toHaveBeenCalled();
 });
 
-it('keeps a merging join pending when the library cannot be backed up first', async () => {
+it.each(['merge', 'use-group'])('keeps a %s join pending when the library cannot be backed up first', async (mode) => {
   mocks.state.pending = {
-    candidate: CANDIDATE, locale: 'en' as const, mode: 'merge', key: { privateKey: 'private', publicKey: 'public' },
+    candidate: CANDIDATE, locale: 'en' as const, mode, key: { privateKey: 'private', publicKey: 'public' },
     request: { endpoint_url: CANDIDATE.endpoint_url, expires_at: '2099-08-27T00:02:00.000Z',
       group_id: 'group-1', request_id: 'request-1', status: 'pending' }
   };
@@ -206,9 +206,9 @@ it('keeps a merging join pending when the library cannot be backed up first', as
   expect(mocks.savePending).not.toHaveBeenCalled();
 });
 
-it('backs a merging join up once even when the commit has to be retried', async () => {
+it.each(['merge', 'use-group'])('backs a %s join up once even when the commit has to be retried', async (mode) => {
   mocks.state.pending = {
-    candidate: CANDIDATE, locale: 'en' as const, mode: 'merge', key: { privateKey: 'private', publicKey: 'public' },
+    candidate: CANDIDATE, locale: 'en' as const, mode, key: { privateKey: 'private', publicKey: 'public' },
     request: { endpoint_url: CANDIDATE.endpoint_url, expires_at: '2099-08-27T00:02:00.000Z',
       group_id: 'group-1', request_id: 'request-1', status: 'pending' }
   };
@@ -221,7 +221,7 @@ it('backs a merging join up once even when the commit has to be retried', async 
   mocks.join.mockImplementation(() => JOINED_GROUP);
 });
 
-it('does not back up for a join that is not merging', async () => {
+it('does not back up a join that keeps this library', async () => {
   mocks.state.pending = {
     candidate: CANDIDATE, locale: 'en' as const, mode: 'overwrite', key: { privateKey: 'private', publicKey: 'public' },
     request: { endpoint_url: CANDIDATE.endpoint_url, expires_at: '2099-08-27T00:02:00.000Z',

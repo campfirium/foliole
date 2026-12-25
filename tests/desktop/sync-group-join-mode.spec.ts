@@ -2,6 +2,8 @@ import { promises as fs } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 
+import type { TestInfo } from '@playwright/test';
+
 import { launchDesktopSession } from '../../scripts/desktop/playwright-desktop-harness.mjs';
 
 import { expect, test, type DesktopSession } from './harness/fixtures';
@@ -39,6 +41,26 @@ async function persisted(session: DesktopSession, nodeId: string) {
   }, nodeId);
 }
 
+async function backedUp(session: DesktopSession, nodeId: string) {
+  return session.electronApp.evaluate(({ app }, id) => {
+    const fsApi = process.getBuiltinModule('node:fs')!;
+    const pathApi = process.getBuiltinModule('node:path')!;
+    const zlib = process.getBuiltinModule('node:zlib')!;
+    const load = process.getBuiltinModule('node:module')!.createRequire(pathApi.join(app.getAppPath(), 'main.js'));
+    const Database = load('better-sqlite3') as typeof import('better-sqlite3');
+    const directory = pathApi.join(process.env.FOLIOLE_LIBRARY_HOME!, 'Backups');
+    if (!fsApi.existsSync(directory)) return false;
+    return fsApi.readdirSync(directory).filter((name) => /rollback.*\.db(\.gz)?$/.test(name)).some((name) => {
+      const bytes = fsApi.readFileSync(pathApi.join(directory, name));
+      const copy = pathApi.join(app.getPath('temp'), `join-backup-check-${process.pid}.db`);
+      fsApi.writeFileSync(copy, name.endsWith('.gz') ? zlib.gunzipSync(bytes) : bytes);
+      const db = new Database(copy);
+      try { return Boolean(db.prepare('SELECT 1 FROM nodes WHERE id = ? AND deleted_at IS NULL').get(id)); }
+      finally { db.close(); fsApi.rmSync(copy, { force: true }); }
+    });
+  }, nodeId);
+}
+
 async function candidate(joining: DesktopSession, provider: DesktopSession) {
   const group = await invoke<Overview>(provider, 'create_sync_group');
   await expect.poll(async () => (await invoke<Overview>(provider, 'load_sync_group_overview')).server_status.port).not.toBeNull();
@@ -69,6 +91,16 @@ async function bindReturnRoute(provider: DesktopSession, joining: DesktopSession
   }, `http://127.0.0.1:${port}`);
 }
 
+async function confirmReplacement(session: DesktopSession, info: TestInfo) {
+  const label = /^(Use the sync group’s data to overwrite this device|用同步组资料覆盖本机)$/;
+  const confirm = session.firstWindow.getByRole('dialog', { name: label });
+  await expect(confirm).toContainText(/backed up first|替换前自动备份/);
+  const body = await session.firstWindow.screenshot({
+    path: path.resolve('.tmp/artifacts/sync-group-join-mode', 'use-group-confirm.png') });
+  await info.attach('replace-confirm', { body, contentType: 'image/png' });
+  await confirm.getByRole('button', { name: label }).click();
+}
+
 for (const mode of ['merge', 'overwrite', 'use-group']) {
   test(`chooses ${mode} before joining and applying group data`, async ({ desktopSession }, info) => {
     const provider = await launchDesktopSession({ env: { ...process.env,
@@ -97,6 +129,7 @@ for (const mode of ['merge', 'overwrite', 'use-group']) {
         'use-group': /Use the sync group’s data to overwrite|用同步组资料覆盖本机/,
         overwrite: /Use this device’s data to overwrite|用本机资料覆盖整个组/
       }[mode]! }).click();
+      if (mode === 'use-group') await confirmReplacement(desktopSession, info);
       if (mode === 'overwrite') {
         const page = desktopSession.firstWindow;
         await page.getByRole('button', { name: /^(Confirm|确认)$/ }).click();
@@ -116,7 +149,7 @@ for (const mode of ['merge', 'overwrite', 'use-group']) {
         expect(await persisted(provider, remoteId)).toBe(true);
       } else if (mode === 'use-group') {
         await expect.poll(() => persisted(desktopSession, remoteId), { timeout: 20000 }).toBe(true);
-        expect(await persisted(desktopSession, localId)).toBe(false);
+        expect([await persisted(desktopSession, localId), await backedUp(desktopSession, localId)]).toEqual([false, true]);
         expect(await persisted(provider, remoteId)).toBe(true);
         expect(await persisted(provider, localId)).toBe(false);
       } else {
