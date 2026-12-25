@@ -100,7 +100,6 @@
   "desktop.readwise.section.needsSetup": "Richiede installazione",
   "desktop.readwise.section.openSettings": "Apre le impostazioni del lettore Readwise",
   "desktop.readwise.section.aria": "Readwise Impostazioni del lettore",
-  "desktop.readwise.section.title": "Readwise Lettore per impostazioni Obsidian",
   "desktop.readwise.section.description": "Apri il pannello di configurazione Readwise per scegliere la cartella principale, testare il parser e salvare questa fonte.",
   "desktop.readwise.section.body": "Mantieni semplice l'area esterna per ora. La configurazione specifica di Readwise rimane all'interno del proprio pannello e le cartelle di categoria rimangono fuori dal flusso principale finché non le progettiamo correttamente.",
   "desktop.keepImport.preview.aria": "Mantieni l'anteprima dell'importazione",

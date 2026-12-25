@@ -100,7 +100,6 @@
   "desktop.readwise.section.needsSetup": "需要設定",
   "desktop.readwise.section.openSettings": "開啟 Readwise 閱讀器設置",
   "desktop.readwise.section.aria": "Readwise 讀卡機設置",
-  "desktop.readwise.section.title": "Readwise Obsidian 設定的讀取器",
   "desktop.readwise.section.description": "開啟 Readwise 設定面板以選擇根資料夾，測試解析器並儲存此來源。",
   "desktop.readwise.section.body": "现在保持外部区域简单。 Readwise 特定的設定保留在自己的面板內，並且類別資料夾保留在主流程之外，直到我們正確設計它們為止。",
   "desktop.keepImport.preview.aria": "保留導入預覽",

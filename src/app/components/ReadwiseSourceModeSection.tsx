@@ -153,7 +153,7 @@ function ReadwiseSourceSelector(props: {
         ariaLabel={t('desktop.readwise.source.mode.aria')}
         controlAlignment="description"
         controlFooter={footer}
-        description={<>{t('desktop.readwise.source.mode.description')}<span className="mt-4 block">{t('desktop.readwise.source.description')}</span></>}
+        description={t('desktop.readwise.source.mode.description')}
         disabled={conflictReasons.length > 0 || props.state.migrationActive}
         label={t('desktop.readwise.source.mode.title')}
         onChange={(value) => void chooseMode(value as ReadwiseSourceMode)}

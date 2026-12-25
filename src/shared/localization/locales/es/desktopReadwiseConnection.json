@@ -29,7 +29,6 @@
   "desktop.readwise.sync.noChanges": "No hay fuentes de Readwise nuevas ni modificadas.",
   "desktop.readwise.sync.completed": "Sincronización con Readwise completada.",
   "desktop.readwise.source.title": "Fuente",
-  "desktop.readwise.source.description": "El modo API aún es experimental. Si la validación va bien, planeamos eliminar la importación mediante el relé de Obsidian en una versión posterior. Si el modo API no puede cumplir por completo los requisitos de importación, Foliole ofrecerá una forma de volver a la importación mediante el relé de Obsidian.",
   "desktop.readwise.source.mode.title": "Modo de origen",
   "desktop.readwise.source.mode.description": "Importa desde una carpeta de exportación de Reader for Obsidian o conéctate directamente a Readwise.",
   "desktop.readwise.source.mode.aria": "Modo de origen de Readwise",
@@ -65,7 +64,6 @@
   "desktop.readwise.cutover.title": "Activar el modo API",
   "desktop.readwise.cutover.count": "Se importaron {count} temas mediante las carpetas actuales del relé de Obsidian en este dispositivo.",
   "desktop.readwise.cutover.effect": "Foliole conservará tus temas existentes y los conectará a la API cuando la identidad coincida exactamente. Haz primero una copia de seguridad de los datos importantes. Esta versión no puede volver atrás después de activar el modo API.",
-  "desktop.readwise.cutover.experimental": "El modo API aún es experimental.",
   "desktop.readwise.cutover.confirm": "Activar y sincronizar",
   "desktop.readwise.cutover.actionTitle": "Activar el modo API",
   "desktop.readwise.cutover.description": "Revisa los temas de Readwise existentes en este dispositivo y luego activa el modo API.",
@@ -100,7 +98,5 @@
   "desktop.readwise.cutover.result.completed": "Se sincronizaron {count} temas; {unmatched} temas sin coincidencia se conservan como contenido local.",
   "desktop.readwise.cutover.result.already_completed": "Esta biblioteca ya usa el modo API.",
   "desktop.readwise.cutover.result.connection_required": "Conecta Readwise primero.",
-  "desktop.readwise.cutover.result.failed": "Sincronización en pausa. Los temas completados se conservan y la importación mediante el relé de Obsidian sigue desactivada.",
-  "desktop.readwise.cutover.result.not_active_host": "Primero haz que este dispositivo se encargue de las importaciones de Readwise.",
-  "desktop.readwise.cutover.result.source_unavailable": "Las carpetas del relé de Obsidian de este dispositivo no están disponibles. No se cambió nada."
+  "desktop.readwise.cutover.result.not_active_host": "Primero haz que este dispositivo se encargue de las importaciones de Readwise."
 }

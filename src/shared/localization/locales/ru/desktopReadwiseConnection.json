@@ -29,7 +29,6 @@
   "desktop.readwise.sync.noChanges": "Нет новых или изменённых источников Readwise.",
   "desktop.readwise.sync.completed": "Синхронизация Readwise завершена.",
   "desktop.readwise.source.title": "Источник",
-  "desktop.readwise.source.description": "Режим API пока экспериментальный. Если проверка пройдёт успешно, мы планируем убрать импорт через посредника Obsidian в одном из следующих выпусков. Если режим API не сможет полностью удовлетворить требования к импорту, Foliole предоставит способ вернуться к импорту через посредника Obsidian.",
   "desktop.readwise.source.mode.title": "Режим источника",
   "desktop.readwise.source.mode.description": "Импортируйте из папки экспорта Reader for Obsidian или подключитесь к Readwise напрямую.",
   "desktop.readwise.source.mode.aria": "Режим источника Readwise",
@@ -65,7 +64,6 @@
   "desktop.readwise.cutover.title": "Включить режим API",
   "desktop.readwise.cutover.count": "Через текущие папки посредника Obsidian на этом устройстве импортировано тем: {count}.",
   "desktop.readwise.cutover.effect": "Foliole сохранит существующие темы и свяжет их с API там, где идентичность совпадает точно. Сначала сделайте резервную копию важных данных. В этой версии после включения режима API вернуться назад нельзя.",
-  "desktop.readwise.cutover.experimental": "Режим API пока экспериментальный.",
   "desktop.readwise.cutover.confirm": "Включить и синхронизировать",
   "desktop.readwise.cutover.actionTitle": "Включить режим API",
   "desktop.readwise.cutover.description": "Проверьте существующие темы Readwise на этом устройстве, затем включите режим API.",
@@ -100,7 +98,5 @@
   "desktop.readwise.cutover.result.completed": "Синхронизировано тем: {count}; несопоставленные темы ({unmatched}) остаются локальным содержимым.",
   "desktop.readwise.cutover.result.already_completed": "Эта библиотека уже использует режим API.",
   "desktop.readwise.cutover.result.connection_required": "Сначала подключите Readwise.",
-  "desktop.readwise.cutover.result.failed": "Синхронизация приостановлена. Завершённые темы сохранены, а импорт через посредника Obsidian остаётся отключённым.",
-  "desktop.readwise.cutover.result.not_active_host": "Сначала назначьте это устройство ответственным за импорт из Readwise.",
-  "desktop.readwise.cutover.result.source_unavailable": "Папки посредника Obsidian на этом устройстве недоступны. Ничего не переключено."
+  "desktop.readwise.cutover.result.not_active_host": "Сначала назначьте это устройство ответственным за импорт из Readwise."
 }

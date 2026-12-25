@@ -29,7 +29,6 @@
   "desktop.readwise.sync.noChanges": "Readwise के कोई नए या बदले हुए स्रोत नहीं हैं।",
   "desktop.readwise.sync.completed": "Readwise सिंक पूरा हुआ।",
   "desktop.readwise.source.title": "स्रोत",
-  "desktop.readwise.source.description": "API मोड अभी प्रयोग में है। जाँच सफल रही तो हम अगले किसी रिलीज़ में Obsidian के ज़रिए इंपोर्ट करने की सुविधा हटाने की योजना बना रहे हैं। अगर API मोड इंपोर्ट की सभी ज़रूरतें पूरी नहीं कर सका, तो Foliole में Obsidian के ज़रिए इंपोर्ट पर लौटने का विकल्प मिलेगा।",
   "desktop.readwise.source.mode.title": "स्रोत का मोड",
   "desktop.readwise.source.mode.description": "Reader for Obsidian के एक्सपोर्ट फ़ोल्डर से इंपोर्ट करें या सीधे Readwise से कनेक्ट करें।",
   "desktop.readwise.source.mode.aria": "Readwise स्रोत का मोड",
@@ -65,7 +64,6 @@
   "desktop.readwise.cutover.title": "API मोड चालू करें",
   "desktop.readwise.cutover.count": "इस डिवाइस पर मौजूदा Obsidian फ़ोल्डरों के ज़रिए {count} विषय इंपोर्ट हुए थे।",
   "desktop.readwise.cutover.effect": "Foliole आपके मौजूदा विषय रखेगा और जिनके स्रोत की पहचान पूरी तरह मेल खाती है, उन्हें API से जोड़ेगा। पहले ज़रूरी डेटा का बैकअप लें। इस संस्करण में API मोड चालू करने के बाद पुराने मोड पर नहीं लौट सकते।",
-  "desktop.readwise.cutover.experimental": "API मोड अभी प्रयोग में है।",
   "desktop.readwise.cutover.confirm": "चालू करें और सिंक करें",
   "desktop.readwise.cutover.actionTitle": "API मोड चालू करें",
   "desktop.readwise.cutover.description": "इस डिवाइस पर मौजूदा Readwise विषयों की जाँच करें, फिर API मोड चालू करें।",
@@ -100,7 +98,5 @@
   "desktop.readwise.cutover.result.completed": "{count} विषय सिंक हुए। मेल न खाने वाले {unmatched} विषय इस डिवाइस पर बने रहेंगे।",
   "desktop.readwise.cutover.result.already_completed": "यह लाइब्रेरी पहले से API मोड में है।",
   "desktop.readwise.cutover.result.connection_required": "पहले Readwise कनेक्ट करें।",
-  "desktop.readwise.cutover.result.failed": "सिंक रुक गया। जिन विषयों का काम पूरा हो गया था वे बने रहेंगे और Obsidian के ज़रिए इंपोर्ट बंद रहेगा।",
-  "desktop.readwise.cutover.result.not_active_host": "पहले इस डिवाइस को Readwise से इंपोर्ट का काम सौंपें।",
-  "desktop.readwise.cutover.result.source_unavailable": "इस डिवाइस पर Obsidian के ज़रिए इंपोर्ट वाले फ़ोल्डर उपलब्ध नहीं हैं। मोड नहीं बदला गया।"
+  "desktop.readwise.cutover.result.not_active_host": "पहले इस डिवाइस को Readwise से इंपोर्ट का काम सौंपें।"
 }

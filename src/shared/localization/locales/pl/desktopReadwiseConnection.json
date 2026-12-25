@@ -29,7 +29,6 @@
   "desktop.readwise.sync.noChanges": "Brak nowych lub zmienionych źródeł Readwise.",
   "desktop.readwise.sync.completed": "Synchronizacja Readwise zakończona.",
   "desktop.readwise.source.title": "Źródło",
-  "desktop.readwise.source.description": "Tryb API jest nadal eksperymentalny. Jeśli weryfikacja przebiegnie pomyślnie, planujemy usunąć import przez pośrednika Obsidian w późniejszym wydaniu. Jeśli tryb API nie będzie w pełni spełniał wymagań importu, Foliole zapewni możliwość powrotu do importu przez pośrednika Obsidian.",
   "desktop.readwise.source.mode.title": "Tryb źródła",
   "desktop.readwise.source.mode.description": "Importuj z folderu eksportu Reader for Obsidian lub połącz się bezpośrednio z Readwise.",
   "desktop.readwise.source.mode.aria": "Tryb źródła Readwise",
@@ -65,7 +64,6 @@
   "desktop.readwise.cutover.title": "Włącz tryb API",
   "desktop.readwise.cutover.count": "Liczba tematów zaimportowanych przez bieżące foldery pośrednika Obsidian na tym urządzeniu: {count}.",
   "desktop.readwise.cutover.effect": "Foliole zachowa istniejące tematy i połączy je z API tam, gdzie tożsamość dokładnie się zgadza. Najpierw utwórz kopię zapasową ważnych danych. W tej wersji po włączeniu trybu API nie można wrócić.",
-  "desktop.readwise.cutover.experimental": "Tryb API jest nadal eksperymentalny.",
   "desktop.readwise.cutover.confirm": "Włącz i synchronizuj",
   "desktop.readwise.cutover.actionTitle": "Włącz tryb API",
   "desktop.readwise.cutover.description": "Sprawdź istniejące tematy Readwise na tym urządzeniu, a następnie włącz tryb API.",
@@ -100,7 +98,5 @@
   "desktop.readwise.cutover.result.completed": "Zsynchronizowane tematy: {count}; niedopasowane tematy pozostawione jako treść lokalna: {unmatched}.",
   "desktop.readwise.cutover.result.already_completed": "Ta biblioteka już używa trybu API.",
   "desktop.readwise.cutover.result.connection_required": "Najpierw połącz Readwise.",
-  "desktop.readwise.cutover.result.failed": "Synchronizacja wstrzymana. Ukończone tematy zostają zachowane, a import przez pośrednika Obsidian pozostaje wyłączony.",
-  "desktop.readwise.cutover.result.not_active_host": "Najpierw ustaw to urządzenie jako odpowiedzialne za importy z Readwise.",
-  "desktop.readwise.cutover.result.source_unavailable": "Foldery pośrednika Obsidian na tym urządzeniu są niedostępne. Niczego nie przełączono."
+  "desktop.readwise.cutover.result.not_active_host": "Najpierw ustaw to urządzenie jako odpowiedzialne za importy z Readwise."
 }

@@ -100,7 +100,6 @@
   "desktop.readwise.section.needsSetup": "Configuration requise",
   "desktop.readwise.section.openSettings": "Ouvrir les paramètres du lecteur Readwise",
   "desktop.readwise.section.aria": "Readwise Paramètres du lecteur",
-  "desktop.readwise.section.title": "Readwise Lecteur des paramètres Obsidian",
   "desktop.readwise.section.description": "Ouvrez le panneau de configuration Readwise pour choisir le dossier racine, tester l'analyseur et enregistrer cette source.",
   "desktop.readwise.section.body": "Gardez la zone extérieure simple pour le moment. La configuration spécifique à Readwise reste dans son propre panneau et les dossiers de catégories restent en dehors du flux principal jusqu'à ce que nous les concevions correctement.",
   "desktop.keepImport.preview.aria": "Conserver l'aperçu de l'importation",

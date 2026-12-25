@@ -100,7 +100,6 @@
   "desktop.readwise.section.needsSetup": "सेट करना बाकी है",
   "desktop.readwise.section.openSettings": "Readwise Reader की सेटिंग खोलें",
   "desktop.readwise.section.aria": "Readwise Reader की सेटिंग",
-  "desktop.readwise.section.title": "Readwise Reader for Obsidian की सेटिंग",
   "desktop.readwise.section.description": "रूट फ़ोल्डर चुनने, फ़ाइल पढ़ने वाले टूल को जाँचने और यह स्रोत सहेजने के लिए Readwise की सेटिंग खोलें।",
   "desktop.readwise.section.body": "बाहरी हिस्सा अभी सरल रखें। Readwise की खास सेटिंग उसके अपने पैनल में रखें। श्रेणी वाले फ़ोल्डर, उनका डिज़ाइन तय होने तक, मुख्य प्रक्रिया से बाहर रहें।",
   "desktop.keepImport.preview.aria": "अपने आप इंपोर्ट की झलक",

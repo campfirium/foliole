@@ -29,7 +29,6 @@
   "desktop.readwise.sync.noChanges": "Nenhuma fonte do Readwise nova ou alterada.",
   "desktop.readwise.sync.completed": "Sincronização do Readwise concluída.",
   "desktop.readwise.source.title": "Fonte",
-  "desktop.readwise.source.description": "O modo API ainda é experimental. Se a validação correr bem, planejamos remover a importação via relay do Obsidian em uma versão futura. Se o modo API não atender totalmente aos requisitos de importação, o Foliole oferecerá uma forma de voltar à importação via relay do Obsidian.",
   "desktop.readwise.source.mode.title": "Modo de origem",
   "desktop.readwise.source.mode.description": "Importe de uma pasta de exportação do Reader for Obsidian ou conecte-se diretamente ao Readwise.",
   "desktop.readwise.source.mode.aria": "Modo de origem do Readwise",
@@ -65,7 +64,6 @@
   "desktop.readwise.cutover.title": "Ativar o modo API",
   "desktop.readwise.cutover.count": "{count} tópicos foram importados pelas pastas de relay do Obsidian atuais neste dispositivo.",
   "desktop.readwise.cutover.effect": "O Foliole manterá seus tópicos existentes e os conectará à API quando a identidade corresponder exatamente. Faça primeiro um backup dos dados importantes. Esta versão não permite voltar depois de ativar o modo API.",
-  "desktop.readwise.cutover.experimental": "O modo API ainda é experimental.",
   "desktop.readwise.cutover.confirm": "Ativar e sincronizar",
   "desktop.readwise.cutover.actionTitle": "Ativar o modo API",
   "desktop.readwise.cutover.description": "Verifique os tópicos do Readwise existentes neste dispositivo e ative o modo API.",
@@ -100,7 +98,5 @@
   "desktop.readwise.cutover.result.completed": "{count} tópicos foram sincronizados; {unmatched} tópicos sem correspondência permanecem como conteúdo local.",
   "desktop.readwise.cutover.result.already_completed": "Esta biblioteca já usa o modo API.",
   "desktop.readwise.cutover.result.connection_required": "Conecte o Readwise primeiro.",
-  "desktop.readwise.cutover.result.failed": "Sincronização pausada. Os tópicos concluídos são mantidos e a importação via relay do Obsidian continua desativada.",
-  "desktop.readwise.cutover.result.not_active_host": "Primeiro torne este dispositivo responsável pelas importações do Readwise.",
-  "desktop.readwise.cutover.result.source_unavailable": "As pastas de relay do Obsidian neste dispositivo estão indisponíveis. Nada foi alterado."
+  "desktop.readwise.cutover.result.not_active_host": "Primeiro torne este dispositivo responsável pelas importações do Readwise."
 }

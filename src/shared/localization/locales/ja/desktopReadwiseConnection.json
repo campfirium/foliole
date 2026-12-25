@@ -29,7 +29,6 @@
   "desktop.readwise.sync.noChanges": "新規または変更された Readwise ソースはありません。",
   "desktop.readwise.sync.completed": "Readwise の同期が完了しました。",
   "desktop.readwise.source.title": "ソース",
-  "desktop.readwise.source.description": "API モードはまだ試験段階です。検証が順調に進めば、今後のリリースで Obsidian 中継インポートを廃止する予定です。API モードでインポート要件を完全に満たせない場合は、Foliole で Obsidian 中継インポートに戻す手段を提供します。",
   "desktop.readwise.source.mode.title": "ソースモード",
   "desktop.readwise.source.mode.description": "Reader for Obsidian のエクスポートフォルダからインポートするか、Readwise に直接接続します。",
   "desktop.readwise.source.mode.aria": "Readwise のソースモード",
@@ -65,7 +64,6 @@
   "desktop.readwise.cutover.title": "API モードを有効にする",
   "desktop.readwise.cutover.count": "このデバイスの現在の Obsidian 中継フォルダから {count} 件のトピックがインポートされています。",
   "desktop.readwise.cutover.effect": "Foliole は既存のトピックを保持し、ソースの同一性が完全に一致するものだけを API に接続します。先に重要なデータをバックアップしてください。このバージョンでは API モードを有効にした後は元に戻せません。",
-  "desktop.readwise.cutover.experimental": "API モードはまだ試験段階です。",
   "desktop.readwise.cutover.confirm": "有効にして同期",
   "desktop.readwise.cutover.actionTitle": "API モードを有効にする",
   "desktop.readwise.cutover.description": "このデバイスにある既存の Readwise トピックを確認してから、API モードを有効にしてください。",
@@ -100,7 +98,5 @@
   "desktop.readwise.cutover.result.completed": "{count} 件のトピックを同期しました。一致しなかった {unmatched} 件のトピックはローカルコンテンツとして残ります。",
   "desktop.readwise.cutover.result.already_completed": "このライブラリはすでに API モードを使用しています。",
   "desktop.readwise.cutover.result.connection_required": "先に Readwise を接続してください。",
-  "desktop.readwise.cutover.result.failed": "同期を一時停止しました。完了したトピックは保持され、Obsidian 中継インポートは無効のままです。",
-  "desktop.readwise.cutover.result.not_active_host": "先にこのデバイスを Readwise インポートの担当にしてください。",
-  "desktop.readwise.cutover.result.source_unavailable": "このデバイスの Obsidian 中継フォルダを利用できません。切り替えは行われていません。"
+  "desktop.readwise.cutover.result.not_active_host": "先にこのデバイスを Readwise インポートの担当にしてください。"
 }

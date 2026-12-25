@@ -29,7 +29,6 @@
   "desktop.readwise.sync.noChanges": "Keine neuen oder geänderten Readwise-Quellen.",
   "desktop.readwise.sync.completed": "Readwise-Synchronisierung abgeschlossen.",
   "desktop.readwise.source.title": "Quelle",
-  "desktop.readwise.source.description": "Der API-Modus ist noch experimentell. Wenn die Erprobung gut verläuft, planen wir, den Obsidian-Relay-Import in einer späteren Version zu entfernen. Falls der API-Modus die Importanforderungen nicht vollständig erfüllen kann, bietet Foliole eine Möglichkeit, zum Obsidian-Relay-Import zurückzukehren.",
   "desktop.readwise.source.mode.title": "Quellmodus",
   "desktop.readwise.source.mode.description": "Aus einem Exportordner von Reader for Obsidian importieren oder direkt mit Readwise verbinden.",
   "desktop.readwise.source.mode.aria": "Readwise-Quellmodus",
@@ -65,7 +64,6 @@
   "desktop.readwise.cutover.title": "API-Modus aktivieren",
   "desktop.readwise.cutover.count": "{count} Themen wurden über die aktuellen Obsidian-Relay-Ordner auf diesem Gerät importiert.",
   "desktop.readwise.cutover.effect": "Foliole behält Ihre vorhandenen Themen bei und verbindet sie mit der API, wo die Identität eindeutig übereinstimmt. Sichern Sie zuerst wichtige Daten. Diese Version kann nach dem Aktivieren des API-Modus nicht zurückwechseln.",
-  "desktop.readwise.cutover.experimental": "Der API-Modus ist noch experimentell.",
   "desktop.readwise.cutover.confirm": "Aktivieren und synchronisieren",
   "desktop.readwise.cutover.actionTitle": "API-Modus aktivieren",
   "desktop.readwise.cutover.description": "Prüfen Sie die vorhandenen Readwise-Themen auf diesem Gerät und aktivieren Sie dann den API-Modus.",
@@ -100,7 +98,5 @@
   "desktop.readwise.cutover.result.completed": "{count} Themen wurden synchronisiert; {unmatched} nicht zugeordnete Themen bleiben als lokale Inhalte erhalten.",
   "desktop.readwise.cutover.result.already_completed": "Diese Bibliothek verwendet bereits den API-Modus.",
   "desktop.readwise.cutover.result.connection_required": "Verbinden Sie zuerst Readwise.",
-  "desktop.readwise.cutover.result.failed": "Synchronisierung pausiert. Abgeschlossene Themen bleiben erhalten, und der Obsidian-Relay-Import bleibt deaktiviert.",
-  "desktop.readwise.cutover.result.not_active_host": "Machen Sie zuerst dieses Gerät für Readwise-Importe zuständig.",
-  "desktop.readwise.cutover.result.source_unavailable": "Die Obsidian-Relay-Ordner auf diesem Gerät sind nicht verfügbar. Es wurde nichts umgestellt."
+  "desktop.readwise.cutover.result.not_active_host": "Machen Sie zuerst dieses Gerät für Readwise-Importe zuständig."
 }

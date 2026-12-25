@@ -100,7 +100,6 @@
   "desktop.readwise.section.needsSetup": "セットアップが必要です",
   "desktop.readwise.section.openSettings": "Readwise リーダー設定を開きます",
   "desktop.readwise.section.aria": "Readwise リーダーの設定",
-  "desktop.readwise.section.title": "Readwise Obsidian 設定用リーダー",
   "desktop.readwise.section.description": "Readwise セットアップ パネルを開いてルート フォルダーを選択し、パーサーをテストして、このソースを保存します。",
   "desktop.readwise.section.body": "現時点では外側の領域を単純にしておきます。 Readwise 固有のセットアップは独自のパネル内に残り、カテゴリ フォルダーは適切に設計されるまでメイン フローから外されたままになります。",
   "desktop.keepImport.preview.aria": "インポートのプレビューを維持する",

@@ -205,8 +205,7 @@ async function confirmMigration(topicCount: number, t: Translate) {
     confirmLabel: t('desktop.readwise.cutover.confirm'),
     description: [
       t('desktop.readwise.cutover.count', { count: topicCount }),
-      t('desktop.readwise.cutover.effect'),
-      t('desktop.readwise.cutover.experimental')
+      t('desktop.readwise.cutover.effect')
     ],
     title: t('desktop.readwise.cutover.title')
   });

@@ -29,7 +29,6 @@
   "desktop.readwise.sync.noChanges": "沒有新增或變更的 Readwise 來源。",
   "desktop.readwise.sync.completed": "Readwise 同步已完成。",
   "desktop.readwise.source.title": "來源",
-  "desktop.readwise.source.description": "API 模式目前仍在實驗中。如果驗證順利，我們計畫在後續版本中移除 Obsidian 中轉匯入模式；如果 API 模式無法完全滿足匯入需求，Foliole 將提供切回 Obsidian 中轉匯入模式的方式。",
   "desktop.readwise.source.mode.title": "來源模式",
   "desktop.readwise.source.mode.description": "從 Reader for Obsidian 匯出資料夾匯入，或直接連接 Readwise。",
   "desktop.readwise.source.mode.aria": "Readwise 來源模式",
@@ -65,7 +64,6 @@
   "desktop.readwise.cutover.title": "啟用 API 模式",
   "desktop.readwise.cutover.count": "偵測到這台裝置目前透過 Obsidian 中轉匯入的 {count} 個主題。",
   "desktop.readwise.cutover.effect": "Foliole 會保留現有主題，並只在來源身分完全一致時接續 API。請先備份重要資料；目前版本啟用 API 模式後無法切回。",
-  "desktop.readwise.cutover.experimental": "API 模式目前仍在實驗中。",
   "desktop.readwise.cutover.confirm": "啟用並同步",
   "desktop.readwise.cutover.actionTitle": "啟用 API 模式",
   "desktop.readwise.cutover.description": "核對這台裝置現有的 Readwise 主題後，啟用 API 模式。",
@@ -100,7 +98,5 @@
   "desktop.readwise.cutover.result.completed": "已同步 {count} 個主題；{unmatched} 個未比對成功的主題保留為本機內容。",
   "desktop.readwise.cutover.result.already_completed": "目前資料庫已使用 API 模式。",
   "desktop.readwise.cutover.result.connection_required": "請先連接 Readwise。",
-  "desktop.readwise.cutover.result.failed": "同步已暫停；已完成的主題會保留，Obsidian 中轉匯入仍保持停用。",
-  "desktop.readwise.cutover.result.not_active_host": "請先讓這台裝置負責 Readwise 匯入。",
-  "desktop.readwise.cutover.result.source_unavailable": "這台裝置的 Obsidian 中轉資料夾無法使用，尚未切換。"
+  "desktop.readwise.cutover.result.not_active_host": "請先讓這台裝置負責 Readwise 匯入。"
 }

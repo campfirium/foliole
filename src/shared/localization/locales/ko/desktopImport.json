@@ -100,7 +100,6 @@
   "desktop.readwise.section.needsSetup": "설정 필요",
   "desktop.readwise.section.openSettings": "Readwise 리더 설정 열기",
   "desktop.readwise.section.aria": "Readwise 리더 설정",
-  "desktop.readwise.section.title": "Readwise Obsidian 설정용 리더",
   "desktop.readwise.section.description": "Readwise 설정 패널을 열어 루트 폴더를 선택하고 파서를 테스트한 후 이 소스를 저장하세요.",
   "desktop.readwise.section.body": "지금은 외부 영역을 단순하게 유지하세요. Readwise 관련 설정은 자체 패널 내에 유지되며 카테고리 폴더는 적절하게 디자인할 때까지 기본 흐름에서 제외됩니다.",
   "desktop.keepImport.preview.aria": "가져오기 미리보기 유지",

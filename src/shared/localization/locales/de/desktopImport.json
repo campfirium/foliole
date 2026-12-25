@@ -100,7 +100,6 @@
   "desktop.readwise.section.needsSetup": "Muss eingerichtet werden",
   "desktop.readwise.section.openSettings": "Öffnen Sie die Readwise Reader-Einstellungen",
   "desktop.readwise.section.aria": "Readwise Reader-Einstellungen",
-  "desktop.readwise.section.title": "Readwise Leser für Obsidian-Einstellungen",
   "desktop.readwise.section.description": "Öffnen Sie das Setup-Fenster Readwise, um den Stammordner auszuwählen, den Parser zu testen und diese Quelle zu speichern.",
   "desktop.readwise.section.body": "Halten Sie den äußeren Bereich vorerst einfach. Das Readwise-spezifische Setup bleibt in seinem eigenen Bereich und die Kategorieordner bleiben außerhalb des Hauptflusses, bis wir sie richtig entwerfen.",
   "desktop.keepImport.preview.aria": "Importvorschau beibehalten",

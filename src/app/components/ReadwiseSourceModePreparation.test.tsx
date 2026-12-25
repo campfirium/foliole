@@ -60,7 +60,7 @@ it('saves reviewed draft rules before the confirmed API migration starts', async
   rerender(view('api'));
 
   expect(await screen.findByText('Connected')).toBeInTheDocument();
-  expect(screen.getByText('Not enabled yet · Obsidian relay import is still active')).toBeInTheDocument();
+  expect(screen.getByText('Not enabled yet')).toBeInTheDocument();
   fireEvent.keyDown(screen.getByRole('combobox', {
     name: 'PDFs without highlights destination'
   }), { key: 'Enter' });
@@ -74,9 +74,8 @@ it('saves reviewed draft rules before the confirmed API migration starts', async
   await waitFor(() => expect(confirmation.request).toHaveBeenLastCalledWith(expect.objectContaining({
     confirmLabel: 'Enable and sync',
     description: expect.arrayContaining([
-      '12 Topics were imported through the current Obsidian relay folders on this device.',
-      'Foliole will preserve your existing Topics while connecting them to the API where identity is exact. Back up important data first. This version cannot switch back after enabling API mode.',
-      'API mode is still experimental.'
+      '12 Topics on this device were imported earlier through an Obsidian folder.',
+      'All of them will be kept. Topics that match your Readwise content will keep updating from Readwise; the rest will stay as local content. Back up important data first.'
     ])
   })));
   await waitFor(() => expect(cutover.run).toHaveBeenCalledTimes(1));

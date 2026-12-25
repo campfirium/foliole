@@ -100,7 +100,6 @@
   "desktop.readwise.section.needsSetup": "Требуется настройка",
   "desktop.readwise.section.openSettings": "Откройте настройки чтения Readwise.",
   "desktop.readwise.section.aria": "Readwise Настройки чтения",
-  "desktop.readwise.section.title": "Readwise Ридер для настроек Obsidian",
   "desktop.readwise.section.description": "Откройте панель настройки Readwise, чтобы выбрать корневую папку, протестировать парсер и сохранить этот источник.",
   "desktop.readwise.section.body": "Пока оставьте внешнюю область простой. Настройки, специфичные для Readwise, остаются внутри отдельной панели, а папки категорий остаются вне основного потока, пока мы не спроектируем их должным образом.",
   "desktop.keepImport.preview.aria": "Сохранить предварительный просмотр импорта",

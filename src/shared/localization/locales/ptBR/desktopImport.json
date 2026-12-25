@@ -100,7 +100,6 @@
   "desktop.readwise.section.needsSetup": "Precisa de configuração",
   "desktop.readwise.section.openSettings": "Abra as configurações do leitor Readwise",
   "desktop.readwise.section.aria": "Readwise Configurações do leitor",
-  "desktop.readwise.section.title": "Leitor Readwise para configurações de Obsidian",
   "desktop.readwise.section.description": "Abra o painel de configuração Readwise para escolher a pasta raiz, testar o analisador e salvar esta fonte.",
   "desktop.readwise.section.body": "Mantenha a área externa simples por enquanto. A configuração específica do Readwise permanece dentro de seu próprio painel e as pastas de categoria permanecem fora do fluxo principal até que as projetemos corretamente.",
   "desktop.keepImport.preview.aria": "Manter visualização da importação",

@@ -100,7 +100,6 @@ export const EN_DESKTOP_IMPORT_TRANSLATIONS = {
   'desktop.readwise.section.needsSetup': 'Needs setup',
   'desktop.readwise.section.openSettings': 'Open Readwise Reader settings',
   'desktop.readwise.section.aria': 'Readwise Reader settings',
-  'desktop.readwise.section.title': 'Readwise Reader for Obsidian settings',
   'desktop.readwise.section.description': 'Open the Readwise setup panel to choose the root folder, test the parser, and save this source.',
   'desktop.readwise.section.body': 'Keep the outer area simple for now. The Readwise-specific setup stays inside its own panel, and the category folders remain out of the main flow until we design them properly.',
   'desktop.keepImport.preview.aria': 'Keep import preview',

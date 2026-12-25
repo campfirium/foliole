@@ -29,7 +29,6 @@
   "desktop.readwise.sync.noChanges": "새롭거나 변경된 Readwise 소스가 없습니다.",
   "desktop.readwise.sync.completed": "Readwise 동기화를 완료했습니다.",
   "desktop.readwise.source.title": "소스",
-  "desktop.readwise.source.description": "API 모드는 아직 실험 단계입니다. 검증이 순조로우면 이후 릴리스에서 Obsidian 중계 가져오기를 제거할 계획입니다. API 모드가 가져오기 요구 사항을 완전히 충족하지 못하면 Foliole에서 Obsidian 중계 가져오기로 되돌아가는 방법을 제공할 것입니다.",
   "desktop.readwise.source.mode.title": "소스 모드",
   "desktop.readwise.source.mode.description": "Reader for Obsidian 내보내기 폴더에서 가져오거나 Readwise에 직접 연결합니다.",
   "desktop.readwise.source.mode.aria": "Readwise 소스 모드",
@@ -65,7 +64,6 @@
   "desktop.readwise.cutover.title": "API 모드 사용",
   "desktop.readwise.cutover.count": "이 기기의 현재 Obsidian 중계 폴더를 통해 {count}개의 주제를 가져왔습니다.",
   "desktop.readwise.cutover.effect": "Foliole은 기존 주제를 유지하면서 출처가 정확히 일치하는 경우에만 API에 연결합니다. 먼저 중요한 데이터를 백업하세요. 이 버전에서는 API 모드를 사용한 후 되돌릴 수 없습니다.",
-  "desktop.readwise.cutover.experimental": "API 모드는 아직 실험 단계입니다.",
   "desktop.readwise.cutover.confirm": "사용하고 동기화",
   "desktop.readwise.cutover.actionTitle": "API 모드 사용",
   "desktop.readwise.cutover.description": "이 기기의 기존 Readwise 주제를 확인한 후 API 모드를 사용하세요.",
@@ -100,7 +98,5 @@
   "desktop.readwise.cutover.result.completed": "{count}개의 주제를 동기화했습니다. 일치하지 않은 {unmatched}개의 주제는 로컬 콘텐츠로 남습니다.",
   "desktop.readwise.cutover.result.already_completed": "이 라이브러리는 이미 API 모드를 사용합니다.",
   "desktop.readwise.cutover.result.connection_required": "먼저 Readwise를 연결하세요.",
-  "desktop.readwise.cutover.result.failed": "동기화가 일시 중지되었습니다. 완료된 주제는 유지되며 Obsidian 중계 가져오기는 계속 비활성 상태입니다.",
-  "desktop.readwise.cutover.result.not_active_host": "먼저 이 기기가 Readwise 가져오기를 담당하도록 설정하세요.",
-  "desktop.readwise.cutover.result.source_unavailable": "이 기기의 Obsidian 중계 폴더를 사용할 수 없습니다. 아무것도 전환되지 않았습니다."
+  "desktop.readwise.cutover.result.not_active_host": "먼저 이 기기가 Readwise 가져오기를 담당하도록 설정하세요."
 }

@@ -29,7 +29,6 @@
   "desktop.readwise.sync.noChanges": "Aucune source Readwise nouvelle ou modifiée.",
   "desktop.readwise.sync.completed": "Synchronisation Readwise terminée.",
   "desktop.readwise.source.title": "Source",
-  "desktop.readwise.source.description": "Le mode API est encore expérimental. Si la validation se passe bien, nous prévoyons de supprimer l’importation par relais Obsidian dans une version ultérieure. Si le mode API ne peut pas répondre entièrement aux besoins d’importation, Foliole proposera un moyen de revenir à l’importation par relais Obsidian.",
   "desktop.readwise.source.mode.title": "Mode source",
   "desktop.readwise.source.mode.description": "Importez depuis un dossier d’exportation Reader for Obsidian ou connectez-vous directement à Readwise.",
   "desktop.readwise.source.mode.aria": "Mode source Readwise",
@@ -65,7 +64,6 @@
   "desktop.readwise.cutover.title": "Activer le mode API",
   "desktop.readwise.cutover.count": "{count} sujets ont été importés via les dossiers de relais Obsidian actuels de cet appareil.",
   "desktop.readwise.cutover.effect": "Foliole conservera vos sujets existants tout en les reliant à l’API lorsque l’identité correspond exactement. Sauvegardez d’abord les données importantes. Cette version ne permet pas de revenir en arrière après l’activation du mode API.",
-  "desktop.readwise.cutover.experimental": "Le mode API est encore expérimental.",
   "desktop.readwise.cutover.confirm": "Activer et synchroniser",
   "desktop.readwise.cutover.actionTitle": "Activer le mode API",
   "desktop.readwise.cutover.description": "Vérifiez les sujets Readwise existants sur cet appareil, puis activez le mode API.",
@@ -100,7 +98,5 @@
   "desktop.readwise.cutover.result.completed": "{count} sujets ont été synchronisés ; {unmatched} sujets sans correspondance restent en contenu local.",
   "desktop.readwise.cutover.result.already_completed": "Cette bibliothèque utilise déjà le mode API.",
   "desktop.readwise.cutover.result.connection_required": "Connectez d’abord Readwise.",
-  "desktop.readwise.cutover.result.failed": "Synchronisation suspendue. Les sujets terminés sont conservés et l’importation par relais Obsidian reste désactivée.",
-  "desktop.readwise.cutover.result.not_active_host": "Faites d’abord de cet appareil le responsable des importations Readwise.",
-  "desktop.readwise.cutover.result.source_unavailable": "Les dossiers de relais Obsidian de cet appareil sont indisponibles. Rien n’a été basculé."
+  "desktop.readwise.cutover.result.not_active_host": "Faites d’abord de cet appareil le responsable des importations Readwise."
 }
