@@ -1,6 +1,7 @@
 import { validateAssistantImageDrafts } from '../assistant/assistantImageValidation.js';
 
 import {
+  readAssistantHelpLabels,
   readAssistantMaterialIds,
   readAssistantProvider,
   readOpeningLocation,
@@ -13,6 +14,7 @@ import { readOptionalWorkspaceContext } from './assistantWorkspaceContextReader.
 export function readAssistantSendCommandInput(args: Record<string, unknown>) {
   return {
     clientTurnId: readOptionalClientTurnId(args.clientTurnId) ?? createClientTurnId(),
+    helpLabels: readAssistantHelpLabels(args.helpLabels),
     linkedMaterialIds: readAssistantMaterialIds(args.linkedMaterialIds),
     message: typeof args.message === 'string' ? args.message : '',
     modelSelection: readOptionalModelSelection(args.modelSelection),

@@ -91,6 +91,7 @@ it('creates a new thread and moves pending messages into the returned thread cac
   await waitFor(() =>
     expect(assistantRuntime.sendAssistantMessage).toHaveBeenCalledWith({
       clientTurnId: expect.any(String),
+      helpLabels: expect.any(Object),
       message: 'New prompt',
       openingLocation: { nodeId: 'node-1', type: 'node' },
       provider: 'codex-app-server',
@@ -136,6 +137,7 @@ it('continues a selected thread and opens its saved node only from its tag', asy
   await waitFor(() =>
     expect(assistantRuntime.sendAssistantMessage).toHaveBeenCalledWith({
       clientTurnId: expect.any(String),
+      helpLabels: expect.any(Object),
       message: 'Follow-up',
       openingLocation: { nodeId: 'node-2', type: 'node' },
       provider: 'codex-app-server',
@@ -183,6 +185,7 @@ it('starts a new thread after clearing the selected history thread', async () =>
   await waitFor(() =>
     expect(assistantRuntime.sendAssistantMessage).toHaveBeenCalledWith({
       clientTurnId: expect.any(String),
+      helpLabels: expect.any(Object),
       message: 'Fresh prompt',
       openingLocation: { nodeId: 'node-1', type: 'node' },
       provider: 'codex-app-server',

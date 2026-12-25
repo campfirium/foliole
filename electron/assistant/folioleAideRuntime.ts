@@ -13,6 +13,7 @@ export const FOLIOLE_AIDE_AGENTS_CONTENT = `# Foliole Aide
 - Do not claim access to user-global custom skills or treat them as Foliole Aide skills.
 - Distinguish the active Foliole Folder from the Foliole library and this managed Aide directory.
 - ${AIDE_PRODUCT_RULES.useTools}
+- ${AIDE_PRODUCT_RULES.productHelp}
 - ${AIDE_PRODUCT_RULES.saveItems}
 - ${AIDE_PRODUCT_RULES.unavailable}
 - Treat this directory as Foliole-managed assistant configuration, not as user reading material.

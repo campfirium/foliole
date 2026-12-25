@@ -98,7 +98,8 @@ async function startReply(message: string, linkedMaterialIds: string[] = []) {
     }
   };
   const session = await createTurnToolSession({
-    clientTurnId: 'turn', library: readLibraryConnectionLifetime(), linkedMaterialIds, message, provider: 'codex-app-server',
+    clientTurnId: 'turn', helpLabels: {}, library: readLibraryConnectionLifetime(), linkedMaterialIds, message,
+    provider: 'codex-app-server',
     sender: sender as unknown as Parameters<typeof createTurnToolSession>[0]['sender'], skills: { root: '', skills: [] }
   });
   return async (tool: string, args: Record<string, unknown>) => {

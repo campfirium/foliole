@@ -1,4 +1,5 @@
 import type {
+  NativeAssistantHelpLabels,
   NativeAssistantModelSelection,
   NativeAssistantProviderId,
   NativeAssistantThreadOpeningLocation
@@ -27,6 +28,18 @@ export function readAssistantMaterialIds(value: unknown): string[] {
     if (typeof id !== 'string') throw new Error('invalid_assistant_material_id');
     return normalizeRequiredString(id, 'assistant_material_id');
   }))];
+}
+
+const MAX_HELP_LABEL_CHARS = 200;
+
+/** Labels only fill names into help text, so an unusable one is left out rather than failing the message. */
+export function readAssistantHelpLabels(value: unknown): NativeAssistantHelpLabels {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).flatMap(([ref, label]: [string, unknown]) => {
+    const { current, english } = (label ?? {}) as Record<string, unknown>;
+    if (typeof current !== 'string' || !current || typeof english !== 'string') return [];
+    return [[ref, { current: current.slice(0, MAX_HELP_LABEL_CHARS), english: english.slice(0, MAX_HELP_LABEL_CHARS) }]];
+  }));
 }
 
 export function readOpeningLocation(value: unknown): NativeAssistantThreadOpeningLocation | undefined {

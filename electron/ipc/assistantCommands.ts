@@ -122,7 +122,7 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
     return assistantProtocolFailure();
   }
   const {
-    clientTurnId, message, modelSelection, openingLocation, provider,
+    clientTurnId, helpLabels, message, modelSelection, openingLocation, provider,
     providerThreadId, validatedImages, workspaceContext
   } = input;
   const library = readLibraryConnectionLifetime();
@@ -144,7 +144,7 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
     continuation, openingLocation, forward: sender ? createAssistantTurnEventSender(sender, clientTurnId) : undefined
   });
   const toolSession = await createTurnToolSession({
-    clientTurnId, message, provider, sender, library, skills, linkedMaterialIds: readAideCurrentMaterialIds(workspaceContext)
+    clientTurnId, helpLabels, message, provider, sender, library, skills, linkedMaterialIds: readAideCurrentMaterialIds(workspaceContext)
   });
   const sent = await sendAssistantTurn({
     agentControl,

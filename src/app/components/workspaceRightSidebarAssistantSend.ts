@@ -10,6 +10,7 @@ import type { Node } from '../../features/nodes/model/nodeTypes';
 import { sendAssistantMessage } from '../../shared/platform/assistantRuntime';
 
 import { isImmersiveAideOpen, takeImmersiveAideQuote, type ImmersiveAideQuote } from './immersiveAidePanel';
+import { readAssistantHelpLabels } from './workspaceAssistantHelpLabels';
 import type { WorkspaceLayoutDocumentProps } from './workspaceLayoutPropGroups';
 import {
   resolveAssistantLocation
@@ -42,6 +43,7 @@ export async function sendAssistantTurn(
   if (selection) workspaceContext.selection = selection;
   return sendAssistantMessage({
     clientTurnId,
+    helpLabels: readAssistantHelpLabels(),
     ...(images.length ? { images } : {}),
     message,
     ...(args.linkedMaterialIds?.length ? { linkedMaterialIds: args.linkedMaterialIds } : {}),

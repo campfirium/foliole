@@ -137,7 +137,7 @@ export default [
     rules: { 'localization/no-hardcoded-user-copy': 'error' }
   },
   {
-    files: ['src/demo/generated/**/*.ts'],
+    files: ['src/demo/generated/**/*.ts', 'electron/assistant/generated/**/*.ts', 'lib/core/assistant/generated/**/*.ts'],
     rules: {
       'max-lines': 'off'
     }

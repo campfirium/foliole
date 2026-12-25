@@ -7,12 +7,9 @@ import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { AIDE_LOCAL_DIVE_TOOLS } from './aideLocalDiveTools.js';
 import { AIDE_LOCAL_EXTERNAL_TOOLS } from './aideLocalExternalTools.js';
 import { AIDE_LOCAL_READ_TOOLS, type AideLocalToolHandler } from './aideLocalReadTools.js';
+import { executeAideOwnTool } from './aideOwnTools.js';
 import { checkAideReadTarget, filterAideReadResult, type AideReadScope } from './aideReadScope.js';
 import { searchAideMaterials } from './aideScopedMaterialSearch.js';
-import {
-  AIDE_MANAGE_SKILL_TOOL, AIDE_SAVE_SKILL_TOOL, AIDE_SKILL_TOOL,
-  executeAideManageSkillTool, executeAideSaveSkillTool, executeAideSkillTool
-} from './aideSkillTool.js';
 import { describeAideArgumentProblem, validateAideToolArguments } from './aideToolArguments.js';
 import { AIDE_TOOL_REGISTRY, type AideToolDefinition } from './aideToolRegistry.js';
 import {
@@ -47,15 +44,8 @@ export async function executeAideTool(
     writeApproval?: boolean;
   } = {}
 ): Promise<AideToolCallResult> {
-  if (request.tool === AIDE_SKILL_TOOL.name) return executeSkill(request.arguments, options.session);
-  if (request.tool === AIDE_SAVE_SKILL_TOOL.name) {
-    const outcome = await executeAideSaveSkillTool(request.arguments, options.session, options.signal);
-    return result(outcome.payload, outcome.ok);
-  }
-  if (request.tool === AIDE_MANAGE_SKILL_TOOL.name) {
-    const outcome = await executeAideManageSkillTool(request.arguments, options.session, options.signal);
-    return result(outcome.payload, outcome.ok);
-  }
+  const own = await executeAideOwnTool(request, options.session, options.signal);
+  if (own) return result(own.payload, own.ok);
   const definition = AIDE_TOOL_REGISTRY[request.tool];
   const descriptor = options.descriptor === undefined
     ? getAgentControlApiSessionDescriptor()
@@ -91,15 +81,6 @@ export async function executeAideTool(
   if (!charge.ok) return readLimitReached(charge.remaining);
   rememberAidePageLinks(options.session, request.tool, outcome.contentItems[0]?.text ?? 'null');
   return outcome;
-}
-
-async function executeSkill(args: unknown, session: AideToolSession | undefined) {
-  const outcome = await executeAideSkillTool(args, session?.skills);
-  if (outcome.ok && session) {
-    const name = (outcome.payload as { name: string }).name;
-    if (!session.skillsUsed?.includes(name)) session.skillsUsed = [...(session.skillsUsed ?? []), name];
-  }
-  return result(outcome.payload, outcome.ok);
 }
 
 function executeRead(

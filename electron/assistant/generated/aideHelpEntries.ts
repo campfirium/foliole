@@ -1,0 +1,890 @@
+// Generated from docs/help/en by `npm run help:generate`. Do not edit.
+import type { AideHelpEntry } from '../aideHelpSearch.js';
+
+export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.position",
+    "keywords": "resume reading, where I left off, progress, bookmark, continue",
+    "platforms": "all",
+    "text": "Foliole remembers how far you have read in each topic and opens it there next time.\n\n- Nothing to set up. Open a topic and you are back where you stopped.\n- On a computer, if another device has read further, a prompt appears. Your place changes only when you choose [[ui:desktop.document.readingResume.jump]]. The phone shows the same prompt for PDFs.",
+    "title": "Reading position"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.immersive",
+    "keywords": "full screen, focus mode, distraction free, hide sidebars",
+    "platforms": "desktop",
+    "text": "Hides the rest of the interface and leaves only the text.\n\n- **Where**: run the command [[ui:desktop.command.enterImmersiveReading]]; leave with [[ui:desktop.command.exitImmersiveReading]].\n- You can still highlight, annotate, and see the outline.\n- Turn on [[ui:settings.search.editorImmersiveDoubleClick.title]] to edit the text by double-clicking it.\n- The phone reading page already fills the screen. Tap the text to show or hide the toolbar.",
+    "title": "Immersive reading"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.mobile-paging",
+    "keywords": "tap to turn pages, page turning, finished reading, next chapter, e-reader",
+    "platforms": "mobile",
+    "text": "Turn pages by tapping, as in an e-reader, then finish a topic and go straight to the next one.\n\n- **Where**: the ⋯ menu on the reading page → [[ui:companion.reading.font]] → [[ui:companion.reading.mode]], then choose [[ui:companion.reading.mode.paged]].\n- Tap the left side for the previous page, the right side for the next, and the middle for the toolbar. The other layout turns to the next page from either side and goes back from the top; switch with [[ui:companion.reading.pageTap]] in settings.\n- At the end of a topic in Flow, if the book or imported material has another section, the buttons [[ui:companion.reading.readNextTopic]] and [[ui:companion.reading.dismissNextTopic]] appear.\n\n**Questions**\n\n- **Why do some topics not show these buttons?** They appear only in Flow, in material with several parts, when another part follows.",
+    "title": "Paged reading and end-of-topic actions on the phone"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.outline",
+    "keywords": "table of contents, headings, chapters, jump to section, structure",
+    "platforms": "all",
+    "text": "Lists the headings in the text. Select one to jump to it.\n\n- **Where**: on a computer, [[ui:desktop.rightPanel.outline]] in the right sidebar; on the phone, the outline button at the top of the reading page, or [[ui:companion.reading.outline]] in the ⋯ menu.\n- The phone outline also lists the excerpts and items made from the topic. For an excerpt, [[ui:companion.reading.outline.goToPassage]] returns to the original text; tapping an item opens it.\n- Text without headings has nothing to list. Bookmarks from the original PDF pages are not shown here.",
+    "title": "Outline"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.find",
+    "keywords": "find text, search within page, search this document, ctrl f",
+    "platforms": "all",
+    "text": "Finds text in the current topic only and steps through the matches.\n\n- **Where**: on a computer, the command [[ui:desktop.command.findInTopic]]; on the phone, [[ui:companion.reading.find]] in the ⋯ menu of the reading page.\n- PDFs on a computer have their own find box. The original PDF pages on the phone cannot be searched; switch to the text version first.",
+    "title": "Find in a topic"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.epub",
+    "keywords": "ebook, book, chapters, footnote links",
+    "platforms": "all",
+    "text": "An imported book is split into topics by chapter and read one chapter at a time.\n\n- **Where**: choose how to read the EPUB when importing it, then open the chapters under the book.\n- The table of contents and internal links work and jump to the matching chapter.\n- If a linked chapter has been deleted, Foliole says it cannot be found.",
+    "title": "EPUB reading"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.pdf",
+    "keywords": "original pages, scanned document, zoom, rotate, page number, ocr",
+    "platforms": "all",
+    "text": "Shows a PDF in its original layout, with page navigation, zoom, and rotation.\n\n- **Where**: on a computer, open a PDF topic to see its toolbar, which also has find and [[ui:desktop.pdf.zoom.fitWidth]]. On the phone, tap [[ui:companion.reading.openPdf]] in the text version and [[ui:companion.reading.info.text]] to go back.\n- The reader does not show the bookmarks stored in a PDF. Use the page number or find instead. On the phone, a library search result can open the matching page.\n- Text cannot be selected in a scan without a text layer. Foliole does not do text recognition (OCR).\n\n**Questions**\n\n- **The original PDF will not open on my phone?** Android needs a recent system WebView. Update it and try again; the text version still works.",
+    "title": "PDF reading"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.pdf-excerpt",
+    "keywords": "highlight pdf, screenshot excerpt, select a chart, scanned page, crop figure",
+    "platforms": "desktop",
+    "text": "Highlight directly on the original PDF pages, or select a region and save it as an image excerpt.\n\n- **Where**: select text and choose [[ui:desktop.pdf.selection.highlight]]; annotation and cloze are there too. For a region, use [[ui:desktop.pdf.imageExcerpt.mode]] in the toolbar.\n- [[ui:desktop.pdf.imageExcerpt.ordinary.title]] needs Alt (Option on Mac) held while dragging. [[ui:desktop.pdf.imageExcerpt.quick.title]] starts with a plain drag.\n- A region excerpt is an image, so it also works on scans. Like any excerpt it is scheduled for reading again and can be annotated.\n- On the phone, original PDF pages cannot be highlighted or excerpted; do it in the text version.",
+    "title": "PDF highlights and region excerpts"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.highlight",
+    "keywords": "mark text, underline, extract, clip passage, remove highlight",
+    "platforms": "all",
+    "text": "Highlighting marks the original text and also creates an excerpt, a separate topic you can read again later.\n\n- **Where**: select text and choose [[ui:desktop.pdf.selection.highlight]].\n- A highlight and its excerpt belong together. [[ui:desktop.highlightToolbar.close]] moves the excerpt, with everything made from it, to Trash. Deleting the excerpt removes the mark.\n- Drag either end of a highlight to change its range. The excerpt text follows unless you have edited it yourself.\n- Editing an excerpt does not change the original. When you edit the original, the mark moves with it, but existing excerpts are not rewritten.\n\n**Questions**\n\n- **Can I remove just the yellow mark and keep the excerpt?** No. Closing the highlight deletes its excerpt. If it was a mistake, undo it or restore the excerpt from Trash.",
+    "title": "Highlights and excerpts"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.annotation",
+    "keywords": "comment, write thoughts, margin remark, add a note to text",
+    "platforms": "all",
+    "text": "Write your own thoughts about a passage.\n\n- **Where**: select text, then use [[ui:desktop.command.annotateSelection]] on a computer or [[ui:companion.selection.addAnnotation]] on the phone. For an existing highlight, select it and choose to add an annotation.\n- The annotation is saved in the excerpt together with the passage, so you see both when reading it again.\n- Closing the highlight deletes its annotation too.\n- Change the symbol in front of annotation lines with [[ui:settings.search.editorHighlightPrefix.title]].",
+    "title": "Annotations"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.text-cloze",
+    "keywords": "fill in the blank, make a question, flashcard, hide a word, test myself",
+    "platforms": "all",
+    "text": "Hides key words in a passage to make a fill-in-the-blank item.\n\n- **Where**: select the text to hide and choose [[ui:companion.selection.cloze]].\n- The question is the whole text as it is at that moment, with the selected part replaced by [...]. The original stays unchanged apart from a mark.\n- Later edits to the original do not change the question. Delete the item if you no longer want it.\n- For a long text, Foliole warns: [[ui:desktop.clozeGuard.title]]. It is better to excerpt a short passage first, but [[ui:desktop.clozeGuard.cloze]] also works. Adjust the warning with the [[ui:settings.editor.clozeGuard.section]] setting.\n\n**Questions**\n\n- **I fixed a typo in the original but the question still has it?** Questions are not updated automatically. Edit the item directly.",
+    "title": "Text cloze"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.image-cloze",
+    "keywords": "image occlusion, hide part of a picture, anatomy, map, diagram",
+    "platforms": "all",
+    "text": "Covers parts of an image to make items you answer by looking at the picture.\n\n- **Where**: on a computer, drag over the areas to cover on an image in the text and confirm with the check mark. On the phone, tap the image, choose [[ui:companion.imageCloze.modeCloze]], and draw the boxes.\n- The image must already be saved on the device.\n- Later you can [[ui:desktop.editor.image.editCloze]] or [[ui:desktop.editor.image.removeImageCloze]].",
+    "title": "Image cloze"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.formula-cloze",
+    "keywords": "math, equation, hide a term, latex, chemistry",
+    "platforms": "all",
+    "text": "Covers part of a formula to test yourself.\n\n- **Where**: on a computer, drag over the part to hide in the rendered formula. On the phone, tap the formula, choose [[ui:companion.formulaCloze.title]], draw boxes on the full-screen view, and tap [[ui:companion.formulaCloze.confirm]].\n- On the phone, each box makes one item.",
+    "title": "Formula cloze"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.table",
+    "keywords": "highlight in table, cell, enlarge table, wide table",
+    "platforms": "all",
+    "text": "Text in tables can also be highlighted, annotated, and turned into clozes.\n\n- **Where**: select text inside a cell. For a wide table, use [[ui:desktop.editorPreview.openTable]].\n- A selection must stay within one cell.\n- The table preview on a computer can only add or remove highlights; annotate and cloze in the text itself. The phone preview supports pinch zoom and allows annotations and clozes too.",
+    "title": "Marking text in tables"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.image-view",
+    "keywords": "enlarge image, zoom picture, dim surroundings, trim margins",
+    "platforms": "all",
+    "text": "Enlarge an image, or have it emphasize or show only the part you care about.\n\n- **Where**: on a computer, choose [[ui:desktop.editorPreview.openImage]] on the image, drag a box, then choose focus or crop. On the phone, tap the image to open the [[ui:companion.imageCloze.mode]] and choose [[ui:companion.imageCloze.modeFocus]] or [[ui:companion.imageCloze.modeCrop]].\n- Focus dims everything outside the box. Crop shows only the box.\n- The original image is not changed. Use [[ui:desktop.editor.image.removeCrop]] or [[ui:desktop.editor.image.removeFocus]] to undo it. On a computer you can also use [[ui:desktop.editor.image.returnToOriginal]].\n- Works only with images saved on the device.",
+    "title": "Image preview, focus, and crop"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.image-excerpt",
+    "keywords": "cut out part of an image, annotate a picture, image region",
+    "platforms": "desktop",
+    "text": "Select a region of an image and save it with an annotation as a separate excerpt.\n\n- **Where**: choose [[ui:desktop.editorPreview.openImage]], drag a box, select the annotation button, and write the annotation.\n- The excerpt is created only once you write an annotation. A box alone is not saved.\n- Not available on the phone.",
+    "title": "Excerpt part of an image"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.send-to-app",
+    "keywords": "read aloud, text to speech, open in browser, share, copy whole text",
+    "platforms": "all",
+    "text": "Hand the current topic to another app, for example to have a browser read it aloud or to share it with a friend.\n\n- **Where**: on a computer, send the topic from the right-click menu of the text; choose the target app in [[ui:settings.category.webLookup.label]] → [[ui:settings.webLookup.articleTarget]] in settings. On the phone, use [[ui:companion.reading.shareArticle]] or [[ui:companion.reading.copyArticle]] in the ⋯ menu of the reading page.\n- Targets on a computer are the installed browsers, or any other app you pick.\n- What is sent is a copy. Changes made elsewhere do not come back to Foliole.",
+    "title": "Send to another app"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.link-preview",
+    "keywords": "open web link, popup window, floating window, peek at page",
+    "platforms": "desktop",
+    "text": "Opens web links from the text in a small floating window, so you do not leave what you are reading.\n\n- **Where**: click a link. Ctrl-click (Command-click on Mac) or middle-click opens it in the system browser instead.\n- In the window you can go back and forward, or choose [[ui:desktop.linkPanels.openInBrowser]].\n- [[ui:desktop.linkPanels.readerView]] shows only the main text. You can also save the page to the Inbox.",
+    "title": "Link preview"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.markdown-edit",
+    "keywords": "edit text, fix typo, source mode, remote images",
+    "platforms": "all",
+    "text": "The text can be edited at any time and supports Markdown.\n\n- **Where**: on a computer, type directly in the text; the menu has [[ui:desktop.document.switchToSource]]. On the phone, tap the edit button for [[ui:companion.reading.editContent]] and finish with [[ui:companion.reading.doneEditing]].\n- Editing does not change excerpts and items already made from the text.\n- If you delete a highlighted passage, its excerpt remains.\n- On a computer, [[ui:settings.search.editorRemoteImages.title]] is on by default. It keeps a copy of web images so they remain visible if the website disappears.",
+    "title": "Markdown editing"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.insert-image",
+    "keywords": "paste screenshot, add photo, image size, resize picture",
+    "platforms": "all",
+    "text": "Puts an image into the text.\n\n- **Where**: on a computer, copy an image and paste it. On the phone, start editing and choose [[ui:desktop.editor.insertImage]] or [[ui:desktop.editor.pasteClipboardImage]] in the ⋯ menu.\n- On a computer, drag the handle at the edge of an image to change its width.\n- Images over 32 MB cannot be inserted.",
+    "title": "Insert an image"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.frontmatter",
+    "keywords": "metadata, author, source url, publish date, yaml, properties",
+    "platforms": "all",
+    "text": "A block above the text with details such as author, source, and date.\n\n- **Where**: at the top of any topic that has this information. Expand it to see every field. On the phone, start editing before changing it.\n- On a computer, choose which fields are shown by default in the [[ui:settings.search.editorFrontmatter.title]] setting.",
+    "title": "Document properties (frontmatter)"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.clean-formatting",
+    "keywords": "messy layout, extra blank lines, indentation, find and replace, bulk replace",
+    "platforms": "desktop",
+    "text": "Tidies messy formatting in imported text in one go.\n\n- **Where**: [[ui:desktop.command.configureCleanFormatting]] in the right-click menu of the text or the menu at the top right.\n- Includes [[ui:desktop.formatCleanup.removeIndentation]] and [[ui:desktop.formatCleanup.collapseBlankLines]]; add [[ui:desktop.formatCleanup.customRules]] for find and replace.\n- Check the result with [[ui:desktop.formatCleanup.preview]], then choose [[ui:desktop.formatCleanup.clean]].",
+    "title": "Clean formatting"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.repair-table",
+    "keywords": "broken table, table not rendering, misaligned columns, pipes",
+    "platforms": "desktop",
+    "text": "Fixes a malformed Markdown table that does not display as a table.\n\n- **Where**: put the cursor in the broken table, right-click, and choose [[ui:desktop.webLookup.repairTable]].\n- It repairs one table at a time. Check afterwards that the columns line up with their content.",
+    "title": "Repair a table"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.compare-draft",
+    "keywords": "revised version, rewrite, diff, side by side, proofread result",
+    "platforms": "desktop",
+    "text": "Paste a version revised elsewhere and compare it side by side with the current text.\n\n- **Where**: [[ui:desktop.command.compareWithDraft]] in the menu at the top right, then [[ui:desktop.sourceUpdate.manualOption]].\n- Afterwards choose [[ui:desktop.sourceUpdate.setAsBody]], or keep both with [[ui:desktop.sourceUpdate.manual.saveAsTopic]].\n- The pasted draft is kept only for a while. It is not a permanent archive.",
+    "title": "Compare with a draft"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
+    "id": "reading.alternative-body",
+    "keywords": "sync conflict, other version, lost edit, merged library, two versions",
+    "platforms": "all",
+    "text": "When two devices edit the same topic, or a merged library has different text, the version that was not used is kept for you to choose from.\n\n- **Where**: on a computer, the [[ui:desktop.sourceUpdate.alternative.title]] button at the top of the topic. On the phone, [[ui:companion.reading.alternative.open]] at the top.\n- Choose [[ui:desktop.sourceUpdate.setAsBody]] to use it. If you do not need it, choose [[ui:desktop.sourceUpdate.alternative.remove]] on a computer or [[ui:companion.reading.alternative.dismiss]] on the phone.\n- Up to 3 versions are kept per topic, for 30 days each. After that they are gone, so handle important ones in time.",
+    "title": "Alternative text versions"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.flow",
+    "keywords": "study, what to do today, review queue, start reviewing, backlog, queue clear, overdue",
+    "platforms": "all",
+    "text": "Presents the topics to read and the items to review in order, so you do not have to decide what comes next.\n\n- **Where**: the left toolbar on a computer, the bottom bar on the phone.\n- Read a topic, then choose when to see it again. For an item, recall first, then show the answer and grade it.\n- Stop at any time and continue later.\n\n**Questions**\n\n- **Does Queue clear mean everything is finished?** It means this round is finished. If more is due, or you chose Soon for a topic, Flow keeps going; stop whenever you like.\n- **What if a lot has piled up?** You do not need to clear it all at once. Higher priority comes first, so do as much as your time allows.",
+    "title": "Flow"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.reading-schedule",
+    "keywords": "finished reading, read again, not now, stop showing, difference between later and read, custom interval",
+    "platforms": "all",
+    "text": "After reading a topic, decide when it comes back.\n\n- **Where**: the action bar while reading a topic in Flow.\n- **Soon**: not now. It returns after this round.\n- **Later**: you read part of it and want to continue after a somewhat shorter interval.\n- **Read**: you read part of it and want to continue after the normal interval. It does not mean \"finished\"; the topic will appear again.\n- **Dismiss**: you are done with it or no longer want to read it. It stops appearing automatically.\n\n**Questions**\n\n- **Why do Later and Read give the same interval?** The first time you handle a topic, both use the same initial interval. From the second time on, Later is shorter than Read.\n- **Can Later always wait a fixed number of days?** Yes. Enter the days in the [[ui:settings.review.later.title]] setting.",
+    "title": "Reading schedule (Soon, Later, Read, Dismiss)"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.grading",
+    "keywords": "score, rating, remember, forgot, again hard good easy, repeats immediately, undo grade",
+    "platforms": "all",
+    "text": "After seeing the answer, grade how hard it was to recall. Foliole schedules the next review from that.\n\n- **Where**: the action bar in Flow once the answer is shown.\n- [[ui:desktop.reviewActions.grade.again]]: you could not recall the answer.\n- [[ui:desktop.reviewActions.grade.hard]]: you recalled it, with effort.\n- [[ui:desktop.reviewActions.grade.good]]: you recalled it.\n- [[ui:desktop.reviewActions.grade.easy]]: the answer was obvious.\n\nGrade only how well you recalled it before seeing the answer. Do not choose by how soon you want to see it again.\n\n**Questions**\n\n- **I chose Again and the same item came straight back?** That is normal. The item is due again very soon, so it repeats when nothing else is due. If you recall it this time, grade it accordingly.\n- **I chose the wrong grade?** Use [[ui:desktop.command.undo]] and grade it again. On the phone, the undo button is at the top of the item page.",
+    "title": "Grading items"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.mode",
+    "keywords": "only review, only reading, no review today, mode resets",
+    "platforms": "all",
+    "text": "Choose what Flow gives you: [[ui:desktop.reviewSession.mode.recommended]] (recommended), [[ui:desktop.reviewSession.mode.reviewFirst]], or [[ui:desktop.reviewSession.mode.readingOnly]].\n\n- **Where**: the mode button in the Flow action bar on a computer; the ⋯ menu in Flow on the phone.\n- [[ui:desktop.reviewSession.mode.reviewFirst]] gives items only and does not continue with topics when they are done. To read, switch back to [[ui:desktop.reviewSession.mode.recommended]].\n- [[ui:desktop.reviewSession.mode.readingOnly]] gives topics only, for times when you do not want to review.\n\n**Questions**\n\n- **Why did the mode change back the next day?** On a computer the other two modes are temporary, and a new day returns to [[ui:desktop.reviewSession.mode.recommended]]. The phone keeps the mode you chose.",
+    "title": "Flow mode"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.dive-session",
+    "keywords": "study one subject, focus on one topic, study one folder, limit flow",
+    "platforms": "all",
+    "text": "Study only the material in one Dive and leave the rest alone for now.\n\n- **Where**: the menu of the Dive → [[ui:desktop.nodeList.dive.startFlow]].\n- Due material in the Dive comes first. After that you can go on to its unread material.\n- It stops at the end of each part, where you can continue, switch to another Dive, or return to the whole library.\n\n**Questions**\n\n- **Can I study just a folder or a Virtual?** Not directly. Add the folder to a Dive, or convert the Virtual to a Dive, and start from there.",
+    "title": "Flow within a Dive"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.priority",
+    "keywords": "importance, what comes first, P0, order, enforce priority",
+    "platforms": "all",
+    "text": "Decides what comes first among due material, from P0 to P9. A smaller number means higher priority.\n\n- **Where**: the menu of the material or folder → [[ui:desktop.nodeReview.title]].\n- Due P0 material always comes first. P1 to P9 are mixed: smaller numbers come up more often, but larger ones still get a turn.\n- Material without its own setting uses the priority of the topic or folder above it. Set priorities mainly on folders rather than one by one.\n- Turn on [[ui:desktop.nodeReview.priority.enforce]] for a folder to apply its priority to everything inside. Priorities set on the material itself are kept but not used meanwhile. If an inner folder also has it on, the one closest to the material wins.",
+    "title": "Priority"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.postpone",
+    "keywords": "delay, push back, read in a few weeks, snooze",
+    "platforms": "all",
+    "text": "Have a topic appear again after a number of days or weeks, for example when the next chapter depends on something you have not learned yet.\n\n- **Where**: the right-click menu of a topic on a computer, also available in Flow. On the phone, long-press a topic while browsing, or use the ⋯ menu of the reading page.\n- Choose a number of weeks or enter the days.\n- For topics only. Items are scheduled by their grades.\n\n**Questions**\n\n- **How is it different from Later?** Later means you read part of it, and Foliole decides when to continue. With Postpone you choose the time yourself. Flow on the phone has only Later.",
+    "title": "Postpone a topic"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.dismiss-relearn",
+    "keywords": "ignore, stop showing, stop appearing, finish reading, reset progress, start over, bring back dismissed",
+    "platforms": "all",
+    "text": "Dismiss stops a topic from appearing automatically. Relearn clears its progress and starts over.\n\n- **Where**: the menu of the topic. Dismiss is also in the Flow action bar.\n- Dismiss does not delete the topic. It stays where it is and can be opened at any time. Excerpts and items made from it keep appearing.\n- [[ui:desktop.nodeList.menu.dismissTopic]] in the menu also stops the sections and excerpts under it, while items continue to be reviewed. The phone also has [[ui:companion.workspace.dismissEntireTopic]], which starts from the outermost book or article.\n- Relearn works for topics and items and does not affect material made from them.\n\n**Questions**\n\n- **How do I continue reading something I dismissed?** Right after a mistake, just undo. Later, find the topic and choose [[ui:desktop.nodeList.menu.relearn]] in its menu, on a computer or the phone.",
+    "title": "Dismiss and Relearn"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.shelve",
+    "keywords": "set aside, pause reading, hide for now, read later, unshelve",
+    "platforms": "all",
+    "text": "Set material aside for now and continue later from the same progress.\n\n- **Where**: the menu of the topic: [[ui:desktop.nodeList.menu.shelveTopic]] on a computer, [[ui:companion.workspace.shelve]] on the phone.\n- The topic and the topics made from it stop appearing, and each keeps its reading state. Items continue to be reviewed.\n- Excerpts cannot be shelved on their own. On a computer, only outermost topics can be shelved, such as a whole book or article.\n- [[sys:shelved]] under Virtual lists every shelved topic. Unshelve them there.\n\n**Questions**\n\n- **Shelve or Dismiss?** Shelve what you mean to continue later. Dismiss what is finished or no longer interesting.",
+    "title": "Shelve"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.sequential",
+    "keywords": "read in order, chapter by chapter, start to finish, series, next chapter does not appear",
+    "platforms": "all",
+    "text": "Presents a book or folder one topic at a time in order, for material meant to be read from start to finish.\n\n- **Where**: the menu of a folder, or of a topic directly in a folder such as a book → [[ui:desktop.nodeList.menu.enableSequentialReading]]. You can also choose it when importing an EPUB.\n- Only the first topic appears at the start. Read to the end and choose Read, and the next one appears. Dismiss works too.\n- Topics still waiting do not appear in Flow. They return when sequential reading is turned off.\n\n**Questions**\n\n- **I chose Read, so why did the next one not appear?** Choose Read at the end of the topic. In the middle, Read only schedules this topic to be continued.\n- **I used Dismiss and the next one still did not appear?** With sequential reading on a folder, excerpts of the topic that are not finished come first. Use [[ui:desktop.nodeList.menu.dismissTopic]] to stop the topic together with its excerpts.",
+    "title": "Sequential reading"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.deep-dive",
+    "keywords": "exam, test preparation, cram, target date, extra review",
+    "platforms": "all",
+    "text": "Give a Dive a target date and get extra review before it, for example before an exam.\n\n- **Where**: the menu of the Dive → [[ui:desktop.nodeList.dive.settings]]. Turn it on and set the target date and the number of days to prepare.\n- During the preparation period, finish the Dive's regular work for the day, then choose [[ui:desktop.diveCheckpoint.enterDeep]] to review upcoming items early.\n- You can finish the extra review or stop at any time. You do not have to finish all the material before starting.\n- The target date itself still counts. It ends automatically afterwards; set a new date to continue.\n\n**Questions**\n\n- **Why do I not see the option to start?** Check that the preparation period has begun and that the mode is not [[ui:desktop.reviewSession.mode.readingOnly]]. If you are at [[ui:desktop.nodeList.dive.initialDone]], choose [[ui:desktop.diveCheckpoint.continue]] and finish the rest of today's work first.",
+    "title": "Deep Dive (experimental)"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.review-options",
+    "keywords": "retention, per folder settings, remember better, short-term steps",
+    "platforms": "all",
+    "text": "Set review requirements for one folder, topic, or item without affecting anything else.\n\n- **Where**: the menu of the material → [[ui:desktop.nodeReview.title]].\n- **Desired retention**: the share you want to recall when reviewing. A higher value means better memory and more reviews.\n- **Short-term learning steps** (experimental): extra reviews for new items. Use them only for material that needs more practice at the start.\n- Without its own settings, material uses those of the topic or folder above it, then the global ones.",
+    "title": "Separate review settings"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.navigate",
+    "keywords": "previous, back to source, see context, undo, parent topic",
+    "platforms": "all",
+    "text": "While in Flow, visit the material above or next to the current one, or return to what you just saw.\n\n- **Up**: to see the context of an excerpt, go up to the topic it came from. On the phone, tap the path on the page.\n- **Back and forward**: on a computer, move between things you have viewed. This does not undo grades or reading choices. A computer can also go down and sideways in the tree; the phone cannot.\n- **Undo**: go back one step and choose again. On the phone, use [[ui:desktop.command.undo]] in the ⋯ menu or swipe in from the left edge of the screen.",
+    "title": "Look back and move around"
+  },
+  {
+    "group": "Flow and review",
+    "id": "flow.stats",
+    "keywords": "time spent, number of reviews, heatmap, workload, day starts at 4",
+    "platforms": "all",
+    "text": "See by date how many topics and items you handled, how many are coming due, and how long you spent.\n\n- **Where**: the command [[ui:desktop.command.openReviewCalendar]] on a computer, [[ui:desktop.reviewCalendar.title]] in settings on the phone.\n- A computer totals active time by month. The phone shows the overall active time.\n- For the current Flow only, use the clock icon in the action bar on a computer or the ⋯ menu in Flow on the phone.\n\n**Questions**\n\n- **Why does work after midnight count for the day before?** A new day starts at 4 a.m. by default. You can change this in settings.",
+    "title": "Study statistics"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.folder",
+    "keywords": "directory, categories, hierarchy, subfolder, difference between folder dive virtual",
+    "platforms": "all",
+    "text": "Store material in levels. Each piece of material has one fixed place, and folders can contain folders.\n\n- **Where**: the library tree on the left on a computer, the directory on the phone.\n- Open a folder to see what is in it. For the contents of a subfolder, open the subfolder.\n- Deleting a folder moves everything in it to Trash.\n- To bring material together without moving it, use a Dive or a Virtual.\n\n**Questions**\n\n- **What is the difference between a folder, a Dive, and a Virtual?** A folder decides where material is kept, and material is in only one place. Dives and Virtuals only refer to material, so the same material can be in several of them. A Dive is for concentrated reading and study; a Virtual is for collecting and finding.",
+    "title": "Folders"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.folder-view",
+    "keywords": "table, gallery, list style, custom view, columns, fields, filter",
+    "platforms": "desktop",
+    "status": "preview",
+    "text": "Show the contents of a folder as a list, a table, or tiles with images.\n\n- **Where**: open a folder on a computer and choose [[ui:desktop.folderList.view.new]] or [[ui:desktop.folderList.view.edit]] above the contents.\n- Choose which fields to show, set a [[ui:desktop.folderList.filter]], and save it all as a view.\n- Deleting a view does not delete any material.\n- The phone has no views, only sorting.",
+    "title": "Folder views"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.dive",
+    "keywords": "collection, project, exam material, group material, study set",
+    "platforms": "all",
+    "text": "Bring together material from different places to read and study it as one subject. The material stays where it is.\n\n- **Where**: [[ui:desktop.nodeList.dive.create]] on a computer, [[ui:companion.browse.createHere]] in the directory on the phone. To add material, choose [[ui:desktop.nodeList.menu.addToDive]] from its right-click menu on a computer or its menu on the phone.\n- Add single topics or whole folders. Topics added to such a folder later are included automatically.\n- The same material can be in several Dives.\n- Deleting a Dive deletes only the Dive. The material stays in the library.\n\n**Questions**\n\n- **Can a Dive and a Virtual be converted into each other?** Yes, with [[ui:desktop.nodeList.dive.convertToIndex]] and [[ui:desktop.nodeList.dive.convertToDive]]. A Virtual based on a keyword keeps only what matched at that moment once it becomes a Dive, and no longer collects new material.",
+    "title": "Dives"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.index",
+    "keywords": "smart folder, saved search, collection, favorites, auto collect, virtual folder, index",
+    "platforms": "all",
+    "text": "Collect material in one list without moving it, picked by hand or gathered automatically by keyword.\n\n- **Where**: on a computer, [[ui:desktop.command.createVirtualFolder]], then [[ui:desktop.nodeList.menu.addToVirtualFolder]] on the material. On the phone, create one in the directory, then choose [[ui:companion.index.addSourcePrompt]] on it.\n- Automatic: on a computer, open the root of Virtual, search, and choose [[ui:desktop.virtualSearch.save]]. On the phone, choose [[ui:companion.search.saveAsIndex]] on the search page.\n- An automatic Virtual matches one keyword against titles, text, and document properties, and keeps itself up to date. It leaves out excerpts, clozes, folders, and text inside PDFs.\n- Three are built in: [[sys:published]], [[sys:shelved]], and [[sys:removed]]. They list topics published to a website, shelved, and deleted.\n\n**Questions**\n\n- **Does deleting a Virtual delete the material?** No, only the Virtual itself.",
+    "title": "Virtuals"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.create",
+    "keywords": "write my own, new note, make flashcards, question and answer, manual card",
+    "platforms": "all",
+    "text": "Write something yourself without importing, or make a question and answer directly.\n\n- **Where**: [[ui:desktop.command.createTopic]] and [[ui:desktop.command.createItem]] on a computer. On the phone, open the menu of a folder in the directory and choose [[ui:companion.browse.createHere]].\n- A topic is material you can read and excerpt from.\n- An item has a question and an answer and is used to test yourself in review.",
+    "title": "Create topics and items"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.move",
+    "keywords": "change folder, multi-select, batch, drag and drop, relocate",
+    "platforms": "all",
+    "text": "Move material somewhere else, or handle several pieces at once.\n\n- **Where**: on a computer, right-click and choose [[ui:desktop.nodeList.menu.moveTo]], or drag. On the phone, move from the menu of the material.\n- On a computer, [[ui:desktop.palette.move.executeAndGo]] moves the material and opens the destination.\n- With several selected on a computer, you can move them, add them to a Virtual or Dive, [[ui:desktop.folderList.pick.priority]], [[ui:desktop.folderList.pick.postpone]], shelve them, or move them to Trash.\n- On the phone, choose [[ui:companion.batch.select]] in the menu. The available actions depend on the page; in a folder they are move, add to a Dive, and delete.",
+    "title": "Move and organize in bulk"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.sort",
+    "keywords": "order, by date, alphabetical, manual order, newest first",
+    "platforms": "all",
+    "text": "Change the order of a list.\n\n- **Where**: the sort button above the list on a computer, [[ui:companion.browse.sort]] in the list menu on the phone.\n- Sort by date modified, last opened, date imported, or name, or arrange by hand.",
+    "title": "Sorting"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.search",
+    "keywords": "full text search, find article, cannot find, chinese search, keyword, cjk",
+    "platforms": "all",
+    "text": "Searches titles and text across the library, including PDF text, external documents, and Feed articles.\n\n- **Where**: [[ui:desktop.command.openWorkspaceSearch]] on a computer; the search field at the top of the directory or browse page on the phone.\n- Results on a computer include material in Trash, listed last. The phone does not search Trash.\n\n**Questions**\n\n- **Search on my computer misses Chinese, Japanese, or Korean text?** In [[ui:settings.category.general.label]] in settings, change [[ui:settings.search.generalSearchEnhancement.title]] to [[ui:settings.general.searchEnhancement.option.cjk]]. It uses more space for search data. The phone needs no setting.",
+    "title": "Search the library"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.alias",
+    "keywords": "alias, abbreviation, equivalent words, bilingual terms",
+    "platforms": "desktop",
+    "text": "Define words with the same meaning, so that searching for one also finds the others.\n\n- **Where**: [[ui:settings.category.general.label]] in settings on a computer → [[ui:settings.general.searchAliases.title]] → [[ui:settings.general.searchAliases.openFile]].\n- In the file, put words that should find each other on one line, separated by |.\n- Search on the phone does not use synonyms.",
+    "title": "Search synonyms"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.goto",
+    "keywords": "quick open, quick switcher, jump to title, find by name",
+    "platforms": "desktop",
+    "text": "Type a title to go straight to a folder, topic, or item.\n\n- **Where**: [[ui:desktop.command.goToNode]] on a computer.\n- Use it to open something by name. To look inside the text, use [[ui:desktop.command.openWorkspaceSearch]].",
+    "title": "Go to"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.history",
+    "keywords": "recently opened, recent, just read, pin, reading history",
+    "platforms": "all",
+    "text": "Find material you recently opened, edited, or pinned.\n\n- **Where**: [[ui:desktop.command.openMaterialHistory]] on a computer.\n- Pinned material comes first, then the last one you edited, then the rest by when it was opened. The panel can be searched.\n- The phone has no history panel. Sort by last opened while browsing instead.",
+    "title": "History panel"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.links",
+    "keywords": "wiki links, double brackets, internal links, references, graph",
+    "platforms": "all",
+    "text": "Link to other material from the text, and see what links to the current topic.\n\n- **Where**: put the target title in double square brackets in the text. [[ui:desktop.rightPanel.backlinks]] is in the right sidebar on a computer and in the menu of the reading page on the phone.\n- Select a link to open its target.\n- Backlinks count only this kind of link.\n\n**Questions**\n\n- **What if the linked title does not exist?** On a computer, selecting the link creates a topic with that title. The phone only says it cannot be found.",
+    "title": "Links between topics and backlinks"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.split",
+    "keywords": "divide long text, into chapters, separator, one into many",
+    "platforms": "desktop",
+    "text": "Splits a long topic into several at a separator you choose.\n\n- **Where**: open the topic on a computer and use [[ui:desktop.command.splitTopic]]. You can preview the result before confirming.\n- The default separator is `---`. You can change it.\n- Replace the original topic with the result, or keep it and place the new topics under it.\n- Items, excerpts, and topics in Trash cannot be split.",
+    "title": "Split a topic"
+  },
+  {
+    "group": "Organizing and finding",
+    "id": "organize.trash",
+    "keywords": "deleted by mistake, recover, undelete, delete forever, recycle bin",
+    "platforms": "all",
+    "text": "Deleted material goes here first. It can be restored or deleted permanently.\n\n- **Where**: the left sidebar on a computer, the directory on the phone.\n- On a computer, use [[ui:desktop.nodeList.menu.restore]] or [[ui:desktop.nodeList.menu.deletePermanently]] on one piece of material, or [[ui:desktop.nodeList.emptyTrash]]. On the phone, use [[ui:companion.batch.emptyTrash]] or select several.\n- Permanent deletion cannot be undone. The phone can permanently delete only material that has been synced and is not published.\n- If a deleted topic is published to your website, a computer asks you to unpublish it first. On the phone, go to a computer to unpublish it.",
+    "title": "Trash"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.language",
+    "keywords": "change language, chinese, english, translation",
+    "platforms": "all",
+    "text": "Change the language of the Foliole interface. Follow the system or choose a language such as English, 简体中文, 繁體中文, or 日本語.\n\n- **Where**: [[ui:settings.general.language.row]] in settings → [[ui:settings.category.general.label]] on a computer; settings → [[ui:companion.settings.appearance.title]] on the phone.\n- This changes only the interface. It does not translate your material.",
+    "title": "Interface language"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.custom-copy",
+    "keywords": "rename buttons, change wording, rename system folders, relabel",
+    "platforms": "desktop",
+    "text": "Change the wording of the interface to what you prefer. System folders can be renamed too.\n\n- **Where**: settings → [[ui:settings.category.general.label]] → [[ui:settings.customCopy.row]] → [[ui:settings.customCopy.manage]].\n- Search for the original wording and type the new one. Your changes can be saved with [[ui:settings.customCopy.export]].\n- Changes are kept separately for each interface language and apply only on this computer.\n- Rename system folders such as [[sys:home]], [[sys:inbox]], [[sys:trash]], and [[sys:virtual-root]] directly in the workspace. These names belong to the library; in a sync group, update every device to the new version first.",
+    "title": "Custom copy"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.action-help",
+    "keywords": "tooltip, what does this button do, hover explanation, turn off tips",
+    "platforms": "desktop",
+    "text": "When the pointer rests on a button or menu item, an explanation of what it does appears next to it.\n\n- **Where**: settings → [[ui:settings.category.general.label]] → [[ui:settings.appearance.actionHelp.row]].\n- Turn it off once you know your way around.",
+    "title": "Action help"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.background",
+    "keywords": "autostart, tray, menu bar, close window, keep running, quit",
+    "platforms": "desktop",
+    "text": "Start Foliole when you log in, and keep it running after the window is closed.\n\n- **Where**: settings → [[ui:settings.category.general.label]] → [[ui:settings.general.openAtLogin.title]] and [[ui:settings.general.quitOnClose.title]].\n- While it runs in the background, open it again from the Mac menu bar or the Windows tray.\n- With [[ui:settings.general.quitOnClose.title]] on, global capture, reminders, and background sync stop until Foliole is opened again.\n- The system may block starting at login. Follow the message in settings to allow it in the system settings.",
+    "title": "Start at login and run in the background"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.update",
+    "keywords": "new version, upgrade, check for updates, version number, app store",
+    "platforms": "desktop",
+    "text": "See the current version, and check for and install new ones.\n\n- **Where**: settings → [[ui:settings.category.about.label]].\n- The Windows version from the releases page checks automatically and downloads updates in the background. It updates only after you choose [[ui:settings.about.restartToInstall]].\n- The Mac version is updated through the App Store.\n- [[ui:settings.about.openReleases]] shows all versions.",
+    "title": "Updates"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.guided-sample",
+    "keywords": "tutorial, getting started, example library, onboarding, how to begin",
+    "platforms": "all",
+    "text": "A set of sample material. Read through it and review a few items to learn the basics.\n\n- **Where**: on a computer it appears the first time a new library is opened, and later from [[ui:desktop.command.openGuidedSample]] in the command palette. On the phone it appears the first time you enter Flow, if the library has nothing of your own and is not in a sync group.\n- The samples are ordinary material. Delete them when you no longer want them.",
+    "title": "Guided sample"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.about",
+    "keywords": "report a bug, error, contact developer, version number, diagnostics",
+    "platforms": "all",
+    "text": "See the version, send feedback to the developer, and export a log for troubleshooting.\n\n- **Where**: settings → [[ui:settings.category.about.label]] on a computer. On the phone, [[ui:settings.category.about.label]], [[ui:settings.about.feedback]], and [[ui:supportLog.title]] are on the settings home page.\n- Feedback can include up to 3 images. Leave an email address if you want a reply.\n- If a problem can be repeated, record it: [[ui:supportLog.start]], repeat the problem, [[ui:supportLog.stop]], then [[ui:supportLog.export]]. A recording lasts up to 5 minutes.\n- Logs stay on the device and are not uploaded automatically.",
+    "title": "About, feedback, and logs"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.color-mode",
+    "keywords": "dark mode, night mode, black background, highlight color, dark pdf, eye strain",
+    "platforms": "all",
+    "text": "Switch between light and dark, and adjust the colors of highlights, clozes, and more.\n\n- **Where**: settings → [[ui:settings.category.appearance.label]].\n- [[ui:settings.appearance.colorMode.row]] can be [[ui:settings.appearance.colorMode.light]], [[ui:settings.appearance.colorMode.dark]], or [[ui:settings.appearance.colorMode.system]].\n- [[ui:settings.appearance.colors.section]] has the accent color, [[ui:settings.appearance.highlightColor.title]], [[ui:settings.appearance.clozeColor.title]], and others.\n- [[ui:settings.appearance.dimImages.title]] is available everywhere. [[ui:settings.appearance.pdfDarkMode.title]] is only on a computer: [[ui:settings.appearance.pdfDarkMode.original]], [[ui:settings.appearance.pdfDarkMode.inverted]], or [[ui:settings.appearance.pdfDarkMode.warm]].",
+    "title": "Light, dark, and reading colors"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.palette",
+    "keywords": "theme, skin, accent color, background color, palette",
+    "platforms": "desktop",
+    "text": "Change the colors of the areas of the workspace.\n\n- **Where**: settings → [[ui:settings.category.appearance.label]] → [[ui:settings.appearance.surface.section.title]].\n- [[ui:settings.appearance.surface.automatic]] builds a full set from one main color, [[ui:settings.appearance.surface.random]] offers ready-made ones, and [[ui:settings.appearance.surface.freePalette.title]] lets you color each area yourself.\n- Save the palettes you like and switch back to them from [[ui:settings.appearance.surface.collection]].",
+    "title": "Workspace colors"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.sidebar-layout",
+    "keywords": "sidebar disappeared, left sidebar, right sidebar, small window, narrow window",
+    "platforms": "desktop",
+    "text": "Set how the left and right sidebars behave at different window widths.\n\n- **Where**: settings → [[ui:settings.category.appearance.label]] → [[ui:settings.appearance.sidebarLayout.title]].\n- Tiers are based on how much of the screen width the window takes. Use [[ui:settings.appearance.sidebarLayout.add]] for more.\n- In each tier, the left navigation and the right inspector can each be [[ui:settings.appearance.sidebarLayout.dock]], [[ui:settings.appearance.sidebarLayout.edge]] (shown when the pointer touches the edge), or [[ui:settings.appearance.sidebarLayout.closed]].\n\n**Questions**\n\n- **The sidebar disappeared when I made the window smaller?** The tier for that width hides it. Widen the window or change that tier here.",
+    "title": "Sidebar layout"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.node-icons",
+    "keywords": "change icon, list symbols, icon color, svg",
+    "platforms": "desktop",
+    "text": "Change the icons in front of topics and items in lists, so type and state are easy to tell apart.\n\n- **Where**: settings → [[ui:settings.category.appearance.label]] → [[ui:settings.icons.node.title]].\n- Set icon and color separately, also for states such as [[ui:settings.icons.node.pending]] and [[ui:settings.icons.node.scheduled]].\n- Search the built-in icons or paste your own SVG.",
+    "title": "Material icons"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.css",
+    "keywords": "style, theme code, snippet, customize look",
+    "platforms": "all",
+    "text": "Change the look of the app with your own CSS snippets, each with its own switch.\n\n- **Where**: settings → [[ui:settings.category.appearance.label]] → [[ui:companion.settings.appearance.css.title]].\n- **Computer**: [[ui:companion.settings.appearance.css.openFolder]], put in `.css` files, then [[ui:companion.settings.appearance.css.reload]] and turn them on.\n- **Phone**: choose [[ui:companion.settings.appearance.css.add]] in the app, enter a name and the CSS, and save. Up to 16 snippets of at most 16 KB each.\n- Only ordinary style rules are supported, and external files cannot be referenced. Snippets in the folder on a computer do not appear on the phone.",
+    "title": "Custom CSS"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.typography",
+    "keywords": "text too small, change font, line spacing, page width, font size",
+    "platforms": "all",
+    "text": "Adjust the fonts and layout used for reading.\n\n- **Computer**: settings → [[ui:settings.category.typography.label]]. Change [[ui:settings.appearance.textFont.title]], [[ui:settings.appearance.monospaceFont.title]], [[ui:settings.appearance.fontSize.title]], [[ui:settings.appearance.fontWeight.title]], [[ui:settings.appearance.lineHeight.title]], [[ui:settings.appearance.paragraphSpacing.title]], and [[ui:settings.appearance.readingWidth.title]], as well as the font size and line height of the topic list.\n- **Phone**: [[ui:companion.reading.font]] in the menu of the reading page. Change the size, line height, paragraph spacing, font, and text contrast, or use [[ui:companion.reading.font.import]] to import a TTF or OTF file.\n- How far [[ui:settings.appearance.fontWeight.title]] can be adjusted depends on the font.",
+    "title": "Fonts and typography"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.display-scale",
+    "keywords": "interface too small, enlarge, high dpi, zoom in, bigger text",
+    "platforms": "all",
+    "text": "Make everything in the app larger or smaller.\n\n- **Computer**: settings → [[ui:settings.category.appearance.label]] → [[ui:settings.appearance.displayScale.title]]. To enlarge just one pane, click it first, then run [[ui:desktop.command.increasePanelContentSize]] or [[ui:desktop.command.decreasePanelContentSize]] from the command palette.\n- **Phone**: settings → [[ui:companion.settings.appearance.title]] → [[ui:companion.settings.appearance.textScale]].\n- If only the reading text is too small, changing the font size is enough.",
+    "title": "Display size and zoom"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.floating-toolbar",
+    "keywords": "popup when selecting text, selection menu, covers text, turn off popup",
+    "platforms": "all",
+    "text": "Common actions that appear next to selected text or an existing highlight.\n\n- **Where**: settings → [[ui:settings.category.editor.label]] on a computer, settings → [[ui:companion.settings.appearance.title]] on the phone.\n- Turn it off with [[ui:settings.appearance.floatingToolbar.show]], or make it fainter with [[ui:settings.appearance.floatingToolbar.opacity]].",
+    "title": "Floating toolbar"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.scheduling",
+    "keywords": "too many reviews, interval, retention, fsrs, algorithm parameters, optimize",
+    "platforms": "all",
+    "text": "Set the pace at which reviews and reading appear.\n\n- **Where**: settings → [[ui:settings.scheduling.title]] on a computer, settings → [[ui:settings.category.review.label]] on the phone.\n- [[ui:settings.search.reviewRetention.title]]: the share you want to recall when reviewing. A higher value shortens intervals and adds reviews; 80% to 95% is recommended.\n- [[ui:settings.scheduling.intervalTitle]]: even well-known items are not scheduled further ahead than this. Lowering it does not move existing due dates; it applies from the next grade.\n- [[ui:settings.search.reviewMix.title]]: how many items come between topics in Flow when both are due.\n- [[ui:settings.review.optimization]]: adjusts the algorithm to your review history, folder by folder, after about a thousand new reviews. You do not need to do anything.\n\n**Questions**\n\n- **Can I remember just some material better?** Yes. Open [[ui:desktop.nodeReview.title]] in its menu and set its own desired retention.",
+    "title": "Scheduling"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.reminders",
+    "keywords": "notification, daily habit, break reminder, alarm, not ringing",
+    "platforms": "all",
+    "text": "Shows a system notification at a set time or after continuous use.\n\n- **Where**: settings → [[ui:settings.reminders.title]], or [[ui:settings.reminders.createForDive]] in the menu of a Dive.\n- **When**: on a computer, [[ui:settings.reminders.daily]] at a fixed time or after a number of minutes of [[ui:settings.reminders.foreground]]. The phone can also set a single date and time. Leaving the app restarts the [[ui:settings.reminders.foreground]] count.\n- **When you open the notification**: [[ui:settings.reminders.notifyOnly]], [[ui:settings.reminders.openFlow]], or [[ui:settings.reminders.openDiveFlow]].\n- A reminder works only on the device where it was created and needs permission for notifications; Android also needs \"Alarms & reminders\". Reminders cannot be deleted, only turned off. On a computer Foliole must be running, in the background is fine.\n- The two built-in examples are off by default.",
+    "title": "Reminders"
+  },
+  {
+    "group": "Workspace",
+    "id": "workspace.publish",
+    "keywords": "share online, blog, website, wordpress, discourse, cloudflare, unpublish",
+    "platforms": "desktop",
+    "text": "Publish a topic to your own website, a Discourse forum, or a WordPress blog.\n\n- **Where**: connect first in settings → [[ui:settings.category.publishing.label]]. Then open a topic and choose a publish command from the menu at the top right of the editor or the command palette. Excerpts and items cannot be published directly.\n- **Publish to the site**: hosted in your Cloudflare account. Needs an API token, account ID, and a subdomain. Topics with local images cannot be published for now.\n- **Publish to WordPress**: needs the site address, user name, and an application password (not your login password). Save it as a [[ui:desktop.wordpressPublish.status.draft]] or choose [[ui:desktop.wordpressPublish.confirm]] right away.\n- **Publish to Discourse**: enter the forum address and authorize it. Choose a category when publishing.\n- After editing, publish again to update the same post.\n\n**Questions**\n\n- **How do I take something down?** For your own site, open the topic and choose [[ui:desktop.foliolePublish.unpublish]] at the top. The topic stays in Foliole. Unpublish it before moving it to Trash, too. Posts on WordPress and Discourse must be deleted on those sites.",
+    "title": "Publishing"
+  },
+  {
+    "group": "Commands and controls",
+    "id": "operations.command-palette",
+    "keywords": "find a feature, where is, run command, search actions",
+    "platforms": "desktop",
+    "text": "Find a feature by name and run it when you do not remember where it is.\n\n- **Where**: the [[ui:desktop.command.openCommandPalette]] button in the left toolbar.\n- Type part of the name to filter.\n- The available commands depend on where you are and what is open.",
+    "title": "Command palette"
+  },
+  {
+    "group": "Commands and controls",
+    "id": "operations.hotkeys",
+    "keywords": "hotkeys, key bindings, change shortcut, conflict, toggle sidebar",
+    "platforms": "desktop",
+    "text": "Set the keys you prefer for common actions.\n\n- **Where**: settings → [[ui:settings.category.hotkeys.label]].\n- Search by name, or press keys to see what they do now.\n- An action can have a main and a second shortcut. Clear the ones you do not need.\n- Toggling the left, right, or both sidebars is also set here.\n- The page warns you when two actions share the same keys or the keys are taken.",
+    "title": "Keyboard shortcuts"
+  },
+  {
+    "group": "Commands and controls",
+    "id": "operations.rail",
+    "keywords": "side buttons, icon bar, add button, reorder icons",
+    "platforms": "desktop",
+    "text": "Choose which buttons are in the left toolbar and in what order.\n\n- **Where**: settings → [[ui:settings.category.rail.label]].\n- Turn each button on or off, drag to reorder, or move it between the top and the bottom.\n- Use [[ui:settings.rail.addAction]] to add other features and pick an icon for them.\n- You can restore the defaults at any time.",
+    "title": "Left toolbar"
+  },
+  {
+    "group": "Commands and controls",
+    "id": "operations.document-menu",
+    "keywords": "top right menu, three dots, topic menu, simplify menu",
+    "platforms": "desktop",
+    "text": "Choose which actions are in the menu at the top right of the editor.\n\n- **Where**: settings → [[ui:settings.category.documentMenu.label]].\n- Turn each action on or off and drag to reorder.\n- Click the line between two actions to add or remove a separator.\n- Use [[ui:settings.rail.addAction]] to add other features. You can also restore the defaults.",
+    "title": "Editor menu"
+  },
+  {
+    "group": "Commands and controls",
+    "id": "operations.mouse-gestures",
+    "keywords": "right-click drag, draw a shape, record gesture, swipe",
+    "platforms": "desktop",
+    "text": "Hold the right mouse button and draw a shape to run an action without moving to a button.\n\n- **Where**: settings → [[ui:settings.category.mouseGestures.label]]. The switch at the top right turns them on.\n- Then hold the right button and drag in the main window. They do not work in dialogs and menus. A right-click without dragging still opens the right-click menu.\n- [[ui:settings.mouseGestures.bindings.title]] comes with a set of gestures. Assign another command, or choose [[ui:settings.mouseGestures.bindings.unbound]] to disable one.\n- To record your own, search in [[ui:settings.mouseGestures.bindings.title]] for a command that has no gesture, select the plus sign next to it, draw the shape in the box with the right button held, and save. If the shape is taken, you can choose [[ui:settings.mouseGestures.record.replace]].\n- Change how the trail and the direction hint look in [[ui:settings.mouseGestures.display.title]].\n\n**Questions**\n\n- **I found the command, but there is no plus sign?** It already has a gesture. Use [[ui:settings.mouseGestures.bindings.remove]] on a recorded one, or set a built-in one to [[ui:settings.mouseGestures.bindings.unbound]], then record it again.",
+    "title": "Mouse gestures"
+  },
+  {
+    "group": "Commands and controls",
+    "id": "operations.context-menu",
+    "keywords": "dictionary, look up word, translate selection, search engine, add website, chatgpt",
+    "platforms": "all",
+    "text": "Send selected text straight to a dictionary, a search site, or ChatGPT.\n\n- **Where**: on a computer, right-click selected text; set it up in settings → [[ui:settings.category.webLookup.label]]. On the phone, select text and open the More menu; set it up in settings → [[ui:companion.settings.webLookup.title]].\n- To add a website, choose [[ui:settings.webLookup.add]] and enter a name and link. Search for any word on that site, copy the address of the results page, and replace the word with `{selection}`.\n- The link must be an http or https address and contain `{selection}`. `{title}` stands for the title of the current topic. On a computer, paste the whole address over the existing link.\n- Turn off the ones you do not use.\n- On a computer, you can also reorder the right-click menu and add other features with [[ui:settings.rail.addAction]].",
+    "title": "Right-click menu and web lookup"
+  },
+  {
+    "group": "Data",
+    "id": "data.storage-location",
+    "keywords": "where is my library, move library, data folder, other drive, change folder",
+    "platforms": "desktop",
+    "text": "Choose the folders for the library, attachments, and the Markdown mirror.\n\n- **Where**: [[ui:settings.category.library.label]] in settings on a computer. Each item under [[ui:settings.library.title]] has [[ui:settings.library.changeLocation]].\n- [[ui:settings.search.libraryHome.title]] holds the database and app data. [[ui:settings.search.libraryAssets.title]] and [[ui:settings.search.libraryMirror.title]] can be set separately.\n- Existing content is moved to the new location.\n- If the main folder you choose already contains a library, Foliole switches to that library after you confirm. The two are not merged, and the old one is not overwritten.\n- The mirror folder must be empty.",
+    "title": "Storage locations"
+  },
+  {
+    "group": "Data",
+    "id": "data.storage-space",
+    "keywords": "disk usage, free up space, compress pdf, delete attachments, compact database",
+    "platforms": "all",
+    "text": "See how much space attachments take and remove unused ones. A computer can also compress files and compact the database.\n\n- **Where**: [[ui:settings.attachments.title]], in settings → [[ui:settings.category.library.label]] on a computer and in settings on the phone.\n- With [[ui:settings.attachments.automatic]] on, attachments no topic uses are permanently deleted after the number of days you set. Only days on which Foliole was opened count.\n- On a computer, [[ui:settings.attachments.manager.title]] can delete [[ui:settings.attachments.manager.tab.unreferenced]] attachments or [[ui:settings.attachments.manager.compress.start]] PDFs and images that are in use. The files before compression are kept in the \"Foliole originals\" folder in Downloads. The phone has no manual cleanup or compression.\n- [[ui:settings.backups.database.action]], in [[ui:settings.category.backups.label]] in settings on a computer, reclaims database space and deletes no material.\n\n**Questions**\n\n- **Can cleanup delete attachments still in use?** Attachments the library still refers to are not deleted. References in backups do not count: if you later restore an old backup, images or PDFs in it may be missing and cannot be recovered.",
+    "title": "Attachment and database space"
+  },
+  {
+    "group": "Data",
+    "id": "data.clear-mobile",
+    "keywords": "reset, erase, start over, delete everything on phone",
+    "platforms": "mobile",
+    "text": "Permanently deletes the Foliole library and device data on this phone and disconnects it.\n\n- **Where**: [[ui:companion.settings.storage.clear]] under [[ui:companion.settings.section.data]] in settings on the phone.\n- Anything that exists only on this phone and has not been synced is lost. This cannot be undone.\n- Data already on other devices is not affected.\n- To keep a copy, first make a backup under [[ui:companion.settings.storage.databaseBackup]] or make sure syncing is finished.",
+    "title": "Clear data on the phone"
+  },
+  {
+    "group": "Data",
+    "id": "data.mirror",
+    "keywords": "export to md, obsidian, plain text copy, export whole library",
+    "platforms": "desktop",
+    "text": "Continuously writes the library as a set of Markdown files you can view in other software.\n\n- **Where**: [[ui:settings.search.libraryMirror.title]] in settings → [[ui:settings.category.library.label]] on a computer.\n- It works in one direction, from the library to the folder. Editing mirror files does not change the library, and they may be overwritten or deleted. Files and folders whose names start with a period are left alone.\n- After restoring a backup or moving folders, use [[ui:settings.search.libraryMirrorOutput.title]] or [[ui:settings.search.libraryMirrorLinks.title]] under [[ui:settings.library.mirrorMaintenance.title]].\n- Images and attachments stay in the attachments folder, so copying only the mirror folder leaves them out. The mirror does not replace a backup.",
+    "title": "Markdown mirror"
+  },
+  {
+    "group": "Data",
+    "id": "data.export",
+    "keywords": "save as, get pdf out, save image, download original file, markdown file",
+    "platforms": "all",
+    "text": "Save a single topic, PDF, or image outside Foliole.\n\n- **Where**: [[ui:desktop.pdf.export.action]] is in the right-click menu of the topic on a computer and in the ⋯ menu of the reading page on the phone. For [[ui:desktop.editor.imageMenu.export]], right-click the image on a computer or long-press it on the phone.\n- On a computer, the command [[ui:desktop.command.exportCurrentTopic]] saves a Markdown file.\n- For EPUBs imported from Readwise, a computer has [[ui:desktop.nodeList.menu.exportOriginalEpub]].\n- The exported PDF is the one Foliole has now. If it was compressed or replaced, you get the processed file.",
+    "title": "Export"
+  },
+  {
+    "group": "Data",
+    "id": "data.lan-sync",
+    "keywords": "sync phone and computer, pair devices, cannot connect, overwrite, merge, wifi, multiple devices",
+    "platforms": "all",
+    "text": "Syncs devices on the same network with each other, without a cloud server.\n\n- **Where**: [[ui:settings.category.companionSync.label]] in settings, called [[ui:settings.companionSync.webdav.lanCategory]] on Mac. Choose [[ui:settings.companionSync.group.create]] on one device and [[ui:settings.companionSync.group.find]] on the others to ask to join. Syncing starts after approval. Use [[ui:settings.companionSync.group.syncNow.title]] when needed.\n- When joining, [[ui:syncGroup.join.mode.merge]] keeps both. Material deleted earlier may come back; what Foliole recognizes goes into a \"Merge conflicts\" folder. A computer makes a backup before merging, the phone does not.\n- [[ui:syncGroup.join.mode.useGroup]] replaces what is on this device after asking you to confirm. A computer makes a backup first, the phone does not, so make one there yourself if you want to keep anything.\n- [[ui:syncGroup.join.mode.overwrite]], under [[ui:syncGroup.join.mode.more]], appears only when a computer joins another computer. It replaces the data on every other device in the group, and changes only they had are lost. You must type the name of the sync group to run it.\n- Attachments arrive when you open material that uses them. A computer can use [[ui:settings.companionSync.group.remove]] on other devices, and any device can [[ui:settings.companionSync.group.leave]].\n\n**Questions**\n\n- **Can a device that has not synced for a long time keep going?** After more than 90 days without syncing, its data must first be overwritten with the group's data. Changes on it that were never synced are lost.",
+    "title": "Sync on the local network and sync groups"
+  },
+  {
+    "group": "Data",
+    "id": "data.webdav",
+    "keywords": "cloud drive, remote sync, different network, away from home, nextcloud, encrypted",
+    "platforms": "all",
+    "text": "When the computer and phone are not on the same network, relays encrypted data through your own WebDAV service.\n\n- **Where**: [[ui:settings.companionSync.webdav.category]] in settings on Mac. For now it supports only one Mac with one Android phone. Windows and iPhone are not supported.\n- Finish one sync on the local network first, then [[ui:settings.companionSync.webdav.service]]. On the same network, choose [[ui:settings.companionSync.webdav.connectDevice]] and check that the security code (fingerprint) is the same on both screens.\n- It can be used together with local network sync, which is preferred when the devices can reach each other.\n- Everything is encrypted before upload. The server cannot see text or attachments, but it can see the number, size, and time of files.\n- [[ui:settings.companionSync.webdav.attachments]] can be turned off or limited by size. Skipped attachments can still sync on the local network. WebDAV is only a relay, not a backup.",
+    "title": "WebDAV sync"
+  },
+  {
+    "group": "Data",
+    "id": "data.backup",
+    "keywords": "recover data, restore library, snapshot, new phone, lost data",
+    "platforms": "all",
+    "text": "Save a copy of the library and use it to replace the current one when something goes wrong.\n\n- **Where**: [[ui:settings.category.backups.label]] in settings on a computer. Use [[ui:settings.backups.create.title]], view and restore automatic backups, or set [[ui:settings.backups.location.title]], [[ui:settings.backups.extra.title]], and [[ui:settings.backups.rules.title]]. Old backups beyond the rules are moved to the system Trash or Recycle Bin.\n- **Backups on a computer do not include attachments**: keep imported PDFs, images, and external originals separately.\n- Before restoring, a computer saves a safety snapshot. If neither the current library nor the backup is in a sync group, restoring starts at once without asking again.\n- If their sync groups differ, first choose which sync settings to use. If you choose the side with a sync group, also choose between overwriting the whole group now, or pausing sync and restoring only this device. Resuming sync later still overwrites the whole group with this device's data.\n- **Phone**: choose a folder under [[ui:companion.settings.storage.databaseBackup]], then use [[ui:companion.settings.storage.backupNow]] or turn on [[ui:companion.settings.storage.automaticBackup]]. Backups include the attachments on the phone. [[ui:companion.settings.storage.restore]] replaces the library on this phone and clears the backup folder setting, so choose the folder again afterwards to continue automatic backups.\n\n**Questions**\n\n- **Can I go back if I restored the wrong backup on the phone?** Yes, with [[ui:companion.settings.storage.revert]]. Only the latest one is kept; another restore deletes the one before.\n- **Can a backup from a computer be restored on the phone?** No. Use a sync group to bring material to the phone. A phone already in a sync group must leave it before restoring a backup.",
+    "title": "Backup and restore"
+  },
+  {
+    "group": "Data",
+    "id": "data.merge-library",
+    "keywords": "combine two libraries, import from backup, old computer, bring phone data to computer",
+    "platforms": "desktop",
+    "text": "Adds the contents of another library or backup to the current library instead of replacing it.\n\n- **Where**: [[ui:settings.backups.merge.title]] in settings → [[ui:settings.category.backups.label]] on a computer. Use [[ui:settings.backups.merge.choose]], then [[ui:settings.backups.merge.run]].\n- Choose a computer library, a computer backup, or a phone backup.\n- New material goes into its own \"Merged material\" folder together with its review history. Settings are not brought over.\n- Existing material is not overwritten. If the other text differs, it is kept as an alternative version. Material you deleted here is not merged back in.\n- Whether two pieces are the same depends on their identity, not on title or text. A file imported separately into both libraries will appear twice.\n- Make a backup before merging.",
+    "title": "Merge another library"
+  },
+  {
+    "group": "Data",
+    "id": "data.backup-search",
+    "keywords": "find deleted text, old version, something I wrote before, look inside backup",
+    "platforms": "desktop",
+    "text": "Look for lost or earlier content inside backups without restoring them.\n\n- **Where**: [[ui:settings.backups.search.title]] in settings → [[ui:settings.category.backups.label]] on a computer.\n- Searches titles and text. Results can only be previewed and do not change the current library.\n- Content that was in Trash at the time is marked [[ui:settings.backups.search.trashed]].\n- To get something back, copy it from the preview. There is no need to restore the whole backup.",
+    "title": "Search backup content"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.files",
+    "keywords": "ebook, upload document, zip, add book, pdf, epub, html, txt",
+    "platforms": "all",
+    "text": "Turns TXT, Markdown, HTML, EPUB, and PDF files into topics in the library, including images and formulas.\n\n- **Where**: [[ui:desktop.command.importFiles]] on a computer, also in the left toolbar. On the phone, tap [[ui:companion.capture.title]] and choose [[ui:companion.capture.upload]]. Both accept several files at once.\n- Both can import ZIP files, which suits Markdown or saved web pages packed with their images. Missing images are listed.\n- An EPUB with a table of contents can be imported whole or split by it for sequential reading. Very large files and very long chapters are split automatically.",
+    "title": "Import files"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.folder",
+    "keywords": "bulk import, whole directory, drop folder, inbox folder, automatic import",
+    "platforms": "desktop",
+    "text": "Imports a whole folder and keeps its structure. You can also set an inbox folder whose files are imported automatically.\n\n- **Where**: search for [[ui:desktop.command.importFolder]] in the command palette. Set the inbox folder in [[ui:settings.category.intake.label]] in settings.\n- With [[ui:desktop.command.importFolder]], the original files stay where they are.\n- Files in the inbox folder are moved to the system Trash or Recycle Bin once imported; files that fail stay. Images are accepted here too, except HEIC and TIFF.",
+    "title": "Import a folder"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.clipboard",
+    "keywords": "clipboard, copied text, paste url",
+    "platforms": "all",
+    "text": "Turns what you just copied into a topic.\n\n- **Where**: [[ui:desktop.command.importClipboard]] on a computer, also in the left toolbar. On the phone, tap [[ui:companion.capture.title]], choose [[ui:companion.capture.paste]], then [[ui:companion.capture.save]].\n- A computer accepts text, images, and files.\n- If you copied only a web link, the content of the page is imported.",
+    "title": "Paste as a topic"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.quick-capture",
+    "keywords": "jot down, idea, write a thought, new note, memo",
+    "platforms": "all",
+    "text": "Type a few lines and save them as a new topic.\n\n- **Where**: on a computer, choose [[ui:settings.capture.sectionTitle]] in the left toolbar and write in the box. On the phone, tap [[ui:companion.capture.title]] and write at [[ui:companion.capture.placeholder]].\n- It goes to the Inbox by default. When you capture from inside a folder on the phone, it is saved in that folder.",
+    "title": "Quick capture"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.global-clip",
+    "keywords": "clip from other apps, system shortcut, save selection, shortcut not working, accessibility",
+    "platforms": "desktop",
+    "text": "Select something in another app and press a shortcut to save it to the Foliole Inbox.\n\n- **Where**: see and change the shortcut in settings → [[ui:settings.category.intake.label]] → [[ui:settings.capture.sectionTitle]]. Available on Mac and Windows.\n- With nothing selected, the shortcut opens a text box. Write something and save it, or press Enter with the box empty to import the clipboard.\n- On Mac, first give Foliole the [[ui:settings.capture.accessibility.title]] in System Settings.\n\n**Questions**\n\n- **Nothing happens when I press the shortcut?** Foliole must be running. On Mac, also check the Accessibility permission. Make sure no other app uses the same shortcut.",
+    "title": "Global capture"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.share",
+    "keywords": "share to foliole, share sheet, save from browser, send to app",
+    "platforms": "mobile",
+    "text": "Choose share in another phone app and pick Foliole to save the content to the Inbox.\n\n- **Where**: the share sheet of the system.\n- Text and web links can be shared, files and images cannot.\n- Sharing a single web link imports the text of the page. If it cannot be fetched, only the link is saved.\n- On iPhone, shared content enters the library when you open Foliole.",
+    "title": "System share"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.web-link",
+    "keywords": "url, save web page, article, arxiv, paper, only link saved, youtube",
+    "platforms": "all",
+    "status": "preview",
+    "text": "Give Foliole a link to save the text and images of the page as a topic.\n\n- **Where**: on a computer, copy the link and use [[ui:desktop.command.importClipboard]]. On the phone, share the link to Foliole or paste it in [[ui:companion.capture.title]].\n- A link to an arXiv paper imports the full paper.\n- If the page is already in the library, the existing topic opens instead of a second import. If that topic is in Trash, it is restored first.\n- Importing YouTube subtitles has not been released yet.\n\n**Questions**\n\n- **Why was only the link saved?** That happens when the page needs a login or verification, cannot be opened, or has no recognizable main text. Copy the text in the browser and paste it instead.",
+    "title": "Import a web link"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.web-rules",
+    "keywords": "wrong content captured, missing text, ads included, css selector, fix capture",
+    "platforms": "desktop",
+    "status": "preview",
+    "text": "When a website is always captured wrongly, tell Foliole which part is the text or title and what to leave out.\n\n- **Where**: [[ui:settings.import.webRules.title]] under [[ui:settings.category.intake.label]] in settings, then [[ui:settings.import.webRules.add]]. Or use [[ui:desktop.webPageRepair.action]] on the affected topic.\n- Rules apply to a site or path and use CSS selectors. Rules for subscribing to article lists on web pages are managed here too.\n- Rules apply only to pages captured from then on. Existing topics do not change.\n- Rules sync to the phone but cannot be edited there.",
+    "title": "Web page rules"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.watched-folders",
+    "keywords": "auto import, obsidian notes, monitor folder, sync directory",
+    "platforms": "desktop",
+    "text": "Choose a folder, and new documents in it are imported as topics automatically.\n\n- **Where**: [[ui:settings.category.import.label]] in settings. Choose [[ui:desktop.importSource.add]], preview, then turn it on.\n- Only Markdown and HTML are imported, including from subfolders. For TXT, EPUB, and PDF, use the inbox folder or [[ui:desktop.command.importFiles]].\n- Choose whether to [[ui:desktop.readwise.cleanup.keep]] the original files or delete them. When deleting, originals are moved to the system Trash or Recycle Bin after a successful import.\n- A folder belongs to the computer that added it, and that computer does the importing.\n\n**Questions**\n\n- **If I change the original file, does the topic change too?** Not automatically. [[ui:desktop.command.reviewSourceUpdate]] appears on the topic, and you decide whether to accept it.\n- **What if I delete the original or stop watching?** Imported topics stay. Likewise, topics you delete in Foliole are not imported again automatically.",
+    "title": "Watched folders"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.external-folders",
+    "keywords": "view without importing, reference folder, read-only, outside documents",
+    "platforms": "all",
+    "text": "Browse and search folders outside the library without turning their contents into topics.\n\n- **Where**: on a computer, [[ui:desktop.externalLibrary.menu.connectFolder]] under [[ui:desktop.externalLibrary.rootTitle]] in the sidebar. On the phone, [[ui:companion.directory.section.external]] in the directory shows connected sources; new folders cannot be connected there.\n- Shows Markdown and TXT files only, as a read-only preview.\n- To study a document, choose [[ui:desktop.externalLibrary.preview.importToFoliole]] and a topic is created in the library.\n- On Windows, folders above a connected folder may not be renamable or movable. Quit Foliole completely first if you need to.\n\n**Questions**\n\n- **How is this different from importing?** External files stay as they are and are not scheduled for reading or review. Only imported ones are topics in the library.",
+    "title": "External folders"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.local-markdown",
+    "keywords": "md editor, default app, edit file directly, double-click file",
+    "platforms": "desktop",
+    "text": "Open Markdown files on disk to read and edit them without importing.\n\n- **Where**: [[ui:desktop.command.openFile]] in the left toolbar. Settings → [[ui:settings.category.general.label]] → [[ui:settings.markdownAssociation.title]] explains how to make Foliole the default app.\n- Changes are saved to the original file. If another app changed it at the same time, choose [[ui:desktop.externalLibrary.localFile.saveMine]] or [[ui:desktop.externalLibrary.localFile.reload]].\n- TXT files can be opened too.",
+    "title": "Open Markdown files on the computer"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.feed-reading",
+    "keywords": "rss reader, subscribed articles, news, unread, old articles removed",
+    "platforms": "all",
+    "status": "preview",
+    "text": "Read the articles you subscribe to in one place and save the ones worth studying. Read state and progress sync between devices.\n\n- **Where**: Feed in the left toolbar on a computer, in the bottom bar or directory on the phone.\n- [[ui:desktop.feed.save]] puts an article in the Inbox. Highlighting, annotating, or making a cloze in an unsaved article saves it first.\n- The phone can read, search, save, and mark articles, but not add or manage subscriptions.\n\n**Questions**\n\n- **Are unsaved articles removed?** They stay in the list. Unread and saved articles keep their full text. Read articles older than [[ui:desktop.feed.fetch.retention]] keep only the beginning and are fetched again when opened. Articles without a web page always keep their full text. Unsubscribing removes the unsaved articles of that subscription.",
+    "title": "Reading in Feed"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.feed-subscriptions",
+    "keywords": "add rss, follow website, opml, migrate subscriptions, no rss, refresh, update",
+    "platforms": "desktop",
+    "text": "Add and organize subscriptions.\n\n- **Where**: [[ui:desktop.feed.add]] and [[ui:desktop.feed.manage]] in Feed.\n- Enter a feed address or a website address. If a page has no RSS, preview its list of articles and choose [[ui:desktop.feed.webList.subscribe]].\n- Subscriptions can be imported and exported as OPML.\n- Each subscription is fetched by one computer, which checks for updates while Foliole is running. For one that belongs to another computer, choose [[ui:desktop.feed.takeOver]].\n\n**Questions**\n\n- **Do subscriptions update while the computer is off?** Only with [[ui:desktop.feed.cloudFetching.title]], which uses your own Cloudflare account. Without it, checking resumes the next time Foliole runs.",
+    "title": "Feed subscriptions"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.cloud-fetching",
+    "keywords": "computer turned off, cloudflare, fetch while offline, server",
+    "platforms": "desktop",
+    "text": "Lets your own Cloudflare service check subscriptions on a schedule, even when the computer is off.\n\n- **Where**: settings → Feed → [[ui:desktop.feed.cloudFetching.title]], on the computer that fetches the subscriptions.\n- You need your own Cloudflare account; the free plan is usually enough. Choose [[ui:desktop.feed.cloudFetching.connect]] and authorize it in the browser.\n- For subscription addresses with a private token, or sites the cloud cannot reach, choose [[ui:desktop.feed.cloudFetching.localOnly]].\n- Articles not collected from the cloud within 365 days are deleted.\n\n**Questions**\n\n- **How do I stop using it?** [[ui:desktop.feed.cloudFetching.disconnect]] only disconnects this computer; the cloud service keeps running. To remove it completely, choose [[ui:desktop.feed.cloudFetching.deleteResources]]. Articles not collected yet are permanently deleted with it.",
+    "title": "Cloud Fetching"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.readwise-reader",
+    "keywords": "read later, sync reader, token, resync, import from readwise",
+    "platforms": "desktop",
+    "text": "Connect your Readwise account and bring in what you have in Reader.\n\n- **Where**: Readwise Reader in settings. Copy your Readwise token, choose [[ui:desktop.readwise.api.connection.connect]], check the import rules, and turn it on.\n- Choose a destination by content type and by whether there are highlights: the Inbox, the external library ([[ui:desktop.externalLibrary.rootTitle]] in the sidebar), or do not import.\n- It syncs automatically while Foliole is running, or use [[ui:desktop.readwise.sync.action]]. With several computers, only one does the importing.\n- Get an original PDF later with [[ui:desktop.nodeList.readwisePdf.get]] in the right-click menu of the topic. For EPUBs, use [[ui:desktop.nodeList.menu.useOriginalEpub]].\n\n**Questions**\n\n- **Does syncing again overwrite my edits?** Regular syncing does not change the text or title of imported topics. It only adds new highlights, and deleted topics do not come back by themselves. [[ui:desktop.nodeList.menu.readwiseResync]], which you run yourself, overwrites edits to the text but keeps highlights, clozes, and annotations.",
+    "title": "Readwise Reader"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.readwise-highlights",
+    "keywords": "import highlights, kindle, reader notes, book highlights",
+    "platforms": "desktop",
+    "text": "Highlights and notes made in Reader are imported together with their documents.\n\n- **Where**: the same connection as Readwise Reader in settings. Nothing else to turn on.\n- Highlights are placed at their original position in the text where possible.\n- New highlights are added when syncing, and existing ones are not repeated.\n\n**Questions**\n\n- **Can I import highlights from Kindle and other sources?** Not at present. Only highlights that belong to Reader documents are imported.",
+    "title": "Readwise highlights"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.supermemo",
+    "keywords": "migrate collection, sm, review history, incremental reading migration, xml",
+    "platforms": "desktop",
+    "status": "preview",
+    "text": "Bring over a SuperMemo collection with its structure, priorities, and learning history.\n\n- **Where**: settings → [[ui:settings.category.intake.label]] → [[ui:settings.general.dataMigration.superMemo]], or search for [[ui:desktop.command.importSuperMemo]] in the command palette. First export everything in SuperMemo as XML, up to 128 MiB.\n- Also point to the original collection folder to include local images and more learning history.\n- Before importing, preview the structure, priority mapping, first due dates, and grade mapping step by step.\n- Audio is not imported. Empty elements and unsupported types are skipped and listed.\n\n**Questions**\n\n- **Can I import again after adding more in SuperMemo?** Yes. Choose the earlier batch to update it, with a preview before you confirm. What you moved, deleted, or edited in Foliole takes precedence, and items you have reviewed keep their schedule.",
+    "title": "Import from SuperMemo"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.updates",
+    "keywords": "original changed, compare versions, accept update, file changed",
+    "platforms": "desktop",
+    "text": "When an original file changes, you decide whether to use the change.\n\n- **Where**: [[ui:desktop.command.reviewSourceUpdate]] on a topic with an update.\n- After comparing, choose [[ui:desktop.sourceUpdate.accept]], Dismiss, or [[ui:desktop.sourceUpdate.importAsNew]]. Updates never apply by themselves.\n- Topics imported from a watched folder or Readwise and then deleted can be restored from Trash.",
+    "title": "Source updates"
+  },
+  {
+    "group": "AI and automation",
+    "id": "ai.aide",
+    "keywords": "ai assistant, chatgpt, codex, chat, summarize, ask questions, connect",
+    "platforms": "desktop",
+    "text": "Talk with AI inside the app and have it answer questions and organize content using your material.\n\n- **Where**: Aide in the right sidebar. Choose a model in settings → [[ui:settings.category.general.label]] → [[ui:settings.general.aide.settingsRow]] → [[ui:settings.aideDialog.models.nav]].\n- **With a ChatGPT plan**: the Mac version includes the Codex it needs. On Windows, install Codex first. Choose [[ui:settings.models.chatgpt.connect]] in the [[ui:settings.models.chatgpt.plan]] row and sign in in the browser. Usage counts toward the Codex allowance of your plan.\n- Without a plan, or to use another service, add a [[ui:settings.models.custom]].\n- In a conversation you can [[ui:desktop.rightPanel.assistant.materialTag.add]] and add images.\n- What you write in [[ui:settings.aide.instructions.section]] applies to every reply.\n\n**Questions**\n\n- **It says the Codex used to connect ChatGPT cannot be found?** On Windows, install Codex and choose [[ui:settings.models.chatgpt.retry]].",
+    "title": "Aide"
+  },
+  {
+    "group": "AI and automation",
+    "id": "ai.permissions",
+    "keywords": "privacy, what can ai read, confirm changes, limit tokens, undo ai change",
+    "platforms": "desktop",
+    "text": "Decide what Aide may read and change, and what is sent along with a question.\n\n- **Where**: [[ui:settings.general.aide.settingsRow]] → [[ui:settings.aideDialog.permissions.nav]] and [[ui:settings.aideDialog.context.nav]].\n- **Reading**: turn areas on or off, such as [[ui:settings.aideDialog.permissions.read.current.title]], [[ui:settings.aideDialog.permissions.read.folder.title]], and [[ui:settings.aideDialog.permissions.read.trash.title]]. You can also limit how much is read per reply.\n- **Changing**: turn actions on or off, such as [[ui:settings.aideDialog.permissions.write.createExcerpt.title]], [[ui:settings.aideDialog.permissions.write.editContent.title]], and [[ui:settings.aideDialog.permissions.write.moveAndOrder.title]]. Aide cannot do what is turned off.\n- With [[ui:settings.aideDialog.permissions.askBeforeWrite.title]] on, Aide lists the changes first and makes them only after you choose [[ui:desktop.rightPanel.assistant.writeApproval.allow]]. With it off, changes are made right away. By default everything is allowed and confirmation is on.\n- [[ui:settings.aideDialog.context.nav]] decides what is sent automatically for linked material. Turning something off only stops it from being sent automatically; Aide may still read it if the permissions allow.\n\n**Questions**\n\n- **Can I undo a mistake by Aide?** Material moved to Trash can be restored. Other changes, such as edits to text, are written straight into the library, so keep [[ui:settings.aideDialog.permissions.askBeforeWrite.title]] on and check before allowing.",
+    "title": "Aide permissions and attached content"
+  },
+  {
+    "group": "AI and automation",
+    "id": "ai.skills",
+    "keywords": "prompt, saved instructions, template, fixed format, reuse request",
+    "platforms": "desktop",
+    "text": "Save requests you make often as skills, so you do not have to explain them each time.\n\n- **Where**: just tell Aide, for example \"always summarize articles in this format from now on\".\n- Matching requests use the skill automatically, or you can ask for it by name. The reply shows which skill was used.\n- Ask Aide to list, change, turn off, turn on, or delete skills. Deleted skills go to the system Trash or Recycle Bin.\n- A new skill works from the next reply on.\n- Each skill is a `SKILL.md` file in `Widgets/Foliole Aide/Skills` in the [[ui:settings.search.libraryHome.title]] of the library. Aide only reads this file and does not run scripts in the folder.",
+    "title": "Aide skills"
+  },
+  {
+    "group": "AI and automation",
+    "id": "ai.custom-model",
+    "keywords": "own api key, deepseek, local model, ollama, third-party, openai compatible",
+    "platforms": "desktop",
+    "text": "Let Aide use other model services with an OpenAI-compatible interface.\n\n- **Where**: [[ui:settings.general.aide.settingsRow]] → [[ui:settings.aideDialog.models.nav]] → [[ui:settings.models.add]].\n- Enter the model name, [[ui:settings.models.header.endpoint]], and [[ui:settings.models.header.key]], and choose [[ui:settings.models.test]]. Once it passes, select the model to use it.\n- The model must be able to call tools; chat-only models do not work, and the test checks this. The service must support the OpenAI Chat Completions interface.\n- The address must use https. Only a service running on this computer may use http.\n- Costs depend on the service you use.\n\n**Questions**\n\n- **Why do I have to enter the key again after changing the address?** The old key is not used for a new address automatically. Enter it again and test.",
+    "title": "Custom models"
+  },
+  {
+    "group": "AI and automation",
+    "id": "ai.command-line",
+    "keywords": "cli, terminal, script, claude code, automation, external tools",
+    "platforms": "desktop",
+    "text": "Let a terminal, a script, or another AI agent read, create, and organize content in the library.\n\n- **Where**: settings → [[ui:settings.category.general.label]] → [[ui:settings.general.externalAccess.section]] → [[ui:settings.search.aboutCli.title]]. In the Mac App Store version, choose [[ui:settings.about.cli.action.install]] and pick a directory for commands. Linux packages include it. It is not available on Windows yet.\n- Then run `foliole --help` in a terminal to see what it can do. Foliole must be open; `foliole open` starts it.\n- It can search and read material, create and edit, move, move to Trash and restore, and manage Virtuals and web page rules.\n- Changes from the command line take effect immediately, without Aide's permissions or confirmation. Use it only with tools you trust.\n- To set schedules and priorities, for example when migrating learning progress, first turn on [[ui:settings.general.agentControl.learningImport]] in the same place.",
+    "title": "Command line and agents"
+  }
+];

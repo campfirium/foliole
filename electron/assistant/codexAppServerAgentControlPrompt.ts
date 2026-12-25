@@ -4,7 +4,7 @@ export function formatAgentControlContext(context: NativeAssistantWorkspaceConte
   const control = context.agentControl;
   if (!control) return [];
   if (control.state !== 'running') {
-    return ['- Foliole tools are unavailable for this turn; say when the requested information or change cannot be completed.'];
+    return ['- The library cannot be read or changed for this turn; say when the requested information or change cannot be completed.'];
   }
   const capabilities = new Set(control.capabilities);
   const actions = ACTIONS

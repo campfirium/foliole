@@ -33,6 +33,8 @@
     "native-dialog:guard": "node scripts/check-native-dialog-guard.mjs",
     "copy:guard": "node scripts/check-ui-copy-guard.mjs",
     "copy:guard:strict": "node scripts/check-ui-copy-guard.mjs --strict",
+    "help:generate": "node scripts/help/generate-help.mjs",
+    "help:check": "node scripts/help/generate-help.mjs --check",
     "terms:check": "node scripts/terminology/check-terms.mjs --all",
     "terms:discover": "node scripts/terminology/discover-terms.mjs",
     "validate:desktop:serial": "node scripts/quality/quality-command-contracts.mjs allow validate:desktop:serial && node scripts/desktop-validation-serial.mjs",

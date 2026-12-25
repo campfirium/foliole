@@ -4,6 +4,7 @@ import {
   listAideDisabledToolNames,
   type AideToolPermissionSettings
 } from '../../lib/core/assistant/aideToolPermissionSettings.js';
+import type { NativeAssistantHelpLabels } from '../../lib/platform/nativeAssistantContract.js';
 
 import type { AideReadScope } from './aideReadScope.js';
 import type { AideSkillCatalog } from './aideSkillLibrary.js';
@@ -25,6 +26,8 @@ export interface AideToolSession {
   /** Asks before a web page is opened at an address Aide may have made up; not tied to the write setting. */
   confirmOpenPage: AideWriteApprover;
   disabledTools: ReadonlySet<string>;
+  /** Interface names for the help search, in the person's language and wording. */
+  helpLabels?: NativeAssistantHelpLabels;
   /** The AI permission settings in force, shown to the model so it can say what it may read or change. */
   permissions?: AideToolPermissionSettings;
   readBudget: number;

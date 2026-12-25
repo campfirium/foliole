@@ -60,7 +60,7 @@ it('formats a stopped Agent Control context without claiming unread content acce
     scope: 'workspace'
   });
 
-  expect(input).toContain('Foliole tools are unavailable for this turn');
+  expect(input).toContain('The library cannot be read or changed for this turn');
   expect(input).not.toContain('Available Foliole actions');
 });
 

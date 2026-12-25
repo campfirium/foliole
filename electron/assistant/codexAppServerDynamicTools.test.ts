@@ -42,15 +42,17 @@ it('registers every enabled read and write tool', () => {
     'read_feed_post',
     'read_pdf_page',
     'search_materials',
-    'update_material'
+    'update_material',
+    'search_help'
   ]);
 });
 
 it('keeps one dynamic tool for every capability Aide offers', () => {
   const [namespace] = createFolioleDynamicTools(AGENT_CONTROL_CAPABILITIES);
 
-  expect(namespace?.tools).toHaveLength(Object.keys(AIDE_TOOL_REGISTRY).length);
-  expect(new Set(namespace?.tools.map((tool) => AIDE_TOOL_REGISTRY[tool.name]?.capability)))
+  const libraryTools = namespace?.tools.filter((tool) => tool.name !== 'search_help');
+  expect(libraryTools).toHaveLength(Object.keys(AIDE_TOOL_REGISTRY).length);
+  expect(new Set(libraryTools?.map((tool) => AIDE_TOOL_REGISTRY[tool.name]?.capability)))
     .toEqual(new Set(AGENT_CONTROL_CAPABILITIES));
 });
 

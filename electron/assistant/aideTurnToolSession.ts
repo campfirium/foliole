@@ -1,7 +1,7 @@
 import { shell, type WebContents } from 'electron';
 
 import { createDefaultAideToolPermissionSettings } from '../../lib/core/assistant/aideToolPermissionSettings.js';
-import type { NativeAssistantProviderId, NativeAssistantTurnEvent } from '../../lib/platform/nativeAssistantContract.js';
+import type { NativeAssistantHelpLabels, NativeAssistantProviderId, NativeAssistantTurnEvent } from '../../lib/platform/nativeAssistantContract.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import type { readLibraryConnectionLifetime } from '../database/libraryConnectionLifetime.js';
 
@@ -16,6 +16,7 @@ const IPC_ASSISTANT_TURN_EVENT_CHANNEL = 'foliole:assistant-turn-event';
 
 export async function createTurnToolSession(input: {
   clientTurnId: string;
+  helpLabels: NativeAssistantHelpLabels;
   library: ReturnType<typeof readLibraryConnectionLifetime>;
   linkedMaterialIds: readonly string[];
   /** What the person wrote for this turn. */
@@ -24,13 +25,13 @@ export async function createTurnToolSession(input: {
   sender: WebContents | undefined;
   skills: AideSkillCatalog;
 }) {
-  const { clientTurnId, library, linkedMaterialIds, provider, sender, skills } = input;
+  const { clientTurnId, helpLabels, library, linkedMaterialIds, provider, sender, skills } = input;
   const settings = await runWithDatabaseConnectionOwner(loadFolioleAideToolPermissionSettings)
     .catch(createDefaultAideToolPermissionSettings);
   if (!sender) {
     const unattended = createAideToolSession(settings, undefined, linkedMaterialIds);
     await rememberGivenAddresses(unattended, input);
-    return { ...unattended, skills, trashSkill: trashSkillFolder, writeLibraryGeneration: library.generation };
+    return { ...unattended, helpLabels, skills, trashSkill: trashSkillFolder, writeLibraryGeneration: library.generation };
   }
   const send = createAssistantTurnEventSender(sender, clientTurnId);
   const session = createAideToolSession(settings, async (requests, turnSignal) => {
@@ -58,6 +59,7 @@ export async function createTurnToolSession(input: {
     }
   }, linkedMaterialIds);
   await rememberGivenAddresses(session, input);
+  session.helpLabels = helpLabels;
   session.skills = skills;
   session.trashSkill = trashSkillFolder;
   session.writeLibraryGeneration = library.generation;
