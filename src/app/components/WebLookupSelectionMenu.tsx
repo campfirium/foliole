@@ -5,8 +5,8 @@ import { commandMenuKey, loadEditorContextMenuOrder, webLookupMenuKey } from '..
 import { loadEditorContextMenuItems } from '../../features/settings/model/editorContextMenuSettings';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { useArticleTargets } from '../../shared/platform/runtime/articleTargets';
-import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation';
 import { isWebLookupCopyPromptDismissed } from '../../shared/platform/runtime/webLookupCopyPrompt';
+import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation';
 import {
   getWebLookupEntries,
   resolveWebLookupAction,

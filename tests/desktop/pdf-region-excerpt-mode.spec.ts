@@ -44,6 +44,37 @@ test.beforeEach(async ({ desktopWindow }) => {
   await exitFlow.click();
 });
 
+async function selectTextLayerByDrag(desktopWindow: Page, expectedText: string): Promise<void> {
+    const text = desktopWindow.locator('.textLayer span:not(.endOfContent)').first();
+    await expect(text).toHaveCSS('cursor', 'text');
+    const bounds = await text.boundingBox();
+    if (!bounds) throw new Error('PDF text has no bounds');
+    // The drags below must start on the text itself, not on anything floating over the page.
+    expect(await text.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return document.elementFromPoint(box.x + 2, box.y + box.height / 2) === element;
+    })).toBe(true);
+    await desktopWindow.evaluate(() => {
+      window.addEventListener('pointerdown', (event) => { document.documentElement.dataset.t158PointerDefault = String(event.defaultPrevented); }, { once: true });
+      window.addEventListener('mousedown', (event) => { document.documentElement.dataset.t158MouseDefault = String(event.defaultPrevented); }, { once: true });
+    });
+    await desktopWindow.mouse.move(bounds.x + 2, bounds.y + bounds.height / 2);
+    await desktopWindow.mouse.down();
+    await desktopWindow.mouse.move(bounds.x + bounds.width - 2, bounds.y + bounds.height / 2, { steps: 12 });
+    await desktopWindow.mouse.up();
+    await expect.poll(() => desktopWindow.evaluate(() => document.documentElement.dataset.t158PointerDefault)).toBe('false');
+    await expect.poll(() => desktopWindow.evaluate(() => document.documentElement.dataset.t158MouseDefault)).toBe('false');
+    const selectedText = await text.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      return selection?.toString();
+    });
+    expect(selectedText).toContain(expectedText);
+}
+
 for (const scenario of [
   { name: 'mixed', text: 'Mixed PDF text layer' },
   { name: 'scanned', text: null }
@@ -62,36 +93,7 @@ for (const scenario of [
     await toggle.focus();
     await expect(desktopWindow.getByRole('tooltip')).toContainText(/Region excerpt \(Ordinary\)|区域摘录（常规）/);
     await expect(desktopWindow.getByRole('tooltip')).toContainText(/Hold ⌥|按住 ⌥/);
-    if (scenario.text) {
-      const text = desktopWindow.locator('.textLayer span:not(.endOfContent)').first();
-      await expect(text).toHaveCSS('cursor', 'text');
-      const bounds = await text.boundingBox();
-      if (!bounds) throw new Error('PDF text has no bounds');
-      // The drags below must start on the text itself, not on anything floating over the page.
-      expect(await text.evaluate((element) => {
-        const box = element.getBoundingClientRect();
-        return document.elementFromPoint(box.x + 2, box.y + box.height / 2) === element;
-      })).toBe(true);
-      await desktopWindow.evaluate(() => {
-        window.addEventListener('pointerdown', (event) => { document.documentElement.dataset.t158PointerDefault = String(event.defaultPrevented); }, { once: true });
-        window.addEventListener('mousedown', (event) => { document.documentElement.dataset.t158MouseDefault = String(event.defaultPrevented); }, { once: true });
-      });
-      await desktopWindow.mouse.move(bounds.x + 2, bounds.y + bounds.height / 2);
-      await desktopWindow.mouse.down();
-      await desktopWindow.mouse.move(bounds.x + bounds.width - 2, bounds.y + bounds.height / 2, { steps: 12 });
-      await desktopWindow.mouse.up();
-      await expect.poll(() => desktopWindow.evaluate(() => document.documentElement.dataset.t158PointerDefault)).toBe('false');
-      await expect.poll(() => desktopWindow.evaluate(() => document.documentElement.dataset.t158MouseDefault)).toBe('false');
-      const selectedText = await text.evaluate((element) => {
-        const range = document.createRange();
-        range.selectNodeContents(element);
-        const selection = window.getSelection();
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-        return selection?.toString();
-      });
-      expect(selectedText).toContain(scenario.text);
-    }
+    if (scenario.text) await selectTextLayerByDrag(desktopWindow, scenario.text);
     const page = desktopWindow.locator('.pdf-visual-excerpt-page').first();
     await expect(page).toHaveCSS('cursor', 'default');
     await dragPageRegion(desktopWindow);
