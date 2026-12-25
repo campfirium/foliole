@@ -148,6 +148,7 @@ Presents a book or folder one topic at a time in order, for material meant to be
 
 - **I chose Read, so why did the next one not appear?** Choose Read at the end of the topic. In the middle, Read only schedules this topic to be continued.
 - **I used Dismiss and the next one still did not appear?** With sequential reading on a folder, excerpts of the topic that are not finished come first. Use [[ui:desktop.nodeList.menu.dismissTopic]] to stop the topic together with its excerpts.
+- **Why does the Flow list never get shorter?** Finishing a topic makes the next one in that book or folder available right away, so the list stays the same length until a book or folder runs out. The new topics are not part of today's count. Once Flow shows that the queue is clear, you can stop and continue another day.
 
 ## [flow.deep-dive] Deep Dive (experimental)
 <!-- platforms: all -->
