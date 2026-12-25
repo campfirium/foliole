@@ -15,6 +15,7 @@ import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { writeReadwiseSourceMode } from '../database/readwiseSourceMode.js';
+import * as managedPaths from '../managedPathSafety.js';
 
 import * as settings from './importManagerSettings.js';
 import { refreshKeepImportMonitorFromSettings, startKeepImportMonitor, stopKeepImportMonitor } from './keepImportMonitorRuntime.js';
@@ -50,12 +51,12 @@ async function finishAdoption() {
 it('suspends a running monitor during the cleared receive phase and resumes after adoption', async () => {
   await startKeepImportMonitor();
   await clearForAdoption();
-  const read = vi.spyOn(settings, 'loadImportManagerSettings');
+  const scan = vi.spyOn(managedPaths, 'loadManagedPathCandidates');
   await expect(refreshKeepImportMonitorFromSettings()).resolves.toBeUndefined();
-  expect(read).not.toHaveBeenCalled();
+  expect(scan).not.toHaveBeenCalled();
   await finishAdoption();
   await refreshKeepImportMonitorFromSettings();
-  expect(read).toHaveBeenCalled();
+  expect(scan).toHaveBeenCalled();
   expect(settings.loadImportManagerSettings().readwiseSourceMode).toBe('off');
 });
 it('starts safely during reception and respects an explicit stop before reception finishes', async () => {
@@ -63,7 +64,7 @@ it('starts safely during reception and respects an explicit stop before receptio
   await expect(startKeepImportMonitor()).resolves.toBeUndefined();
   stopKeepImportMonitor();
   await finishAdoption();
-  const read = vi.spyOn(settings, 'loadImportManagerSettings');
+  const scan = vi.spyOn(managedPaths, 'loadManagedPathCandidates');
   await refreshKeepImportMonitorFromSettings();
-  expect(read).not.toHaveBeenCalled();
+  expect(scan).not.toHaveBeenCalled();
 });
