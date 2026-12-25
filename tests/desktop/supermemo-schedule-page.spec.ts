@@ -121,6 +121,8 @@ test('keeps a large backlog separate and scrolls to the final week', async ({ de
   const scheduled = [35, 54, 102, 200, 340, 450, 540, 930, 1240, 1600, 1964];
   const tail = scheduled.map((interval, i) => makeSourceOnly(1873 + i, interval));
   const sample = `<SuperMemoCollection><Count>${1 + backlog.length + tail.length}</Count>${card}${backlog.join('')}${tail.join('')}</SuperMemoCollection>`;
+  // The sample's dates are fixed, so the chart needs a fixed "today" to keep its backlog and first week stable.
+  await desktopWindow.clock.setFixedTime(new Date('2026-12-08T12:00:00'));
   await desktopWindow.evaluate(() => window.localStorage.setItem('foliole-app-language', 'zh-Hans'));
   await desktopWindow.reload();
   await expectWorkspaceShell(desktopWindow);

@@ -38,7 +38,7 @@ test('links a verified new export to the original batch and refuses a mismatched
   const updatedXml = exportXml(['First original question', 'Second original question', 'New question']);
   await loadSource(desktopApp, dialog, original, updatedXml, newButton);
   const review = await openSuperMemoUpdateReview(dialog);
-  await expect(review.getByText(/Matched 2 existing entries|已核实 2 条已有资料/)).toBeVisible();
+  await expect(review.getByText(/Matched 2 existing materials|已匹配 2 份已有材料/)).toBeVisible();
   expect(await nodes()).toEqual(before);
   await review.getByRole('button', { name: confirmUpdate }).click();
   await expect(superMemoUpdateComplete(desktopWindow).getByText(/Linked the newer export|已将新导出关联到原批次/)).toBeVisible();

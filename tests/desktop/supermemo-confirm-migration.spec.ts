@@ -93,7 +93,7 @@ test('confirms a batch update once and reads its durable result after restarting
     xml.replace('<Count>2</Count>', '<Count>3</Count>').replace('</SuperMemoCollection>', added + '</SuperMemoCollection>'),
     /^(Update XML|更新 XML)$/);
   const review = await openSuperMemoUpdateReview(reopened);
-  await expect(review.getByText(/Matched 2 existing entries|已核实 2 条已有资料/)).toBeVisible();
+  await expect(review.getByText(/Matched 2 existing materials|已匹配 2 份已有材料/)).toBeVisible();
   await review.screenshot({ path: testInfo.outputPath('update-confirmation.png') });
   expect(await readImportedNodes(desktopWindow)).toEqual([before, article]);
   await review.getByRole('button', { name: confirmUpdate }).click();

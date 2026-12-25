@@ -11,6 +11,7 @@ const xml = `<SuperMemoCollection><Count>1</Count>${card}</SuperMemoCollection>`
 const close = /^(Close|关闭)$/;
 const load = /^(Choose XML|选择 XML)$/;
 const noticeTitle = /^(Could not load SuperMemo|无法载入 SuperMemo)$/;
+const authorField = /^(Author import field name|Author 导入字段名)$/;
 
 test('remembers the last valid XML link and migration form across an app restart', async ({
   desktopApp, desktopSession, desktopWindow
@@ -22,8 +23,9 @@ test('remembers the last valid XML link and migration form across an app restart
   await expect(dialog.getByText(/(?:^Remembered$|[/\\]Remembered\.xml$)/)).toBeVisible();
   await dialog.getByRole('button', { name: parameters }).click();
   await dialog.getByRole('slider').press('End');
+  await dialog.getByRole('button', { name: gradesStep }).click();
+  await dialog.getByRole('textbox', { name: authorField }).fill('Writer');
   await dialog.getByRole('button', { name: structureStep }).click();
-  await dialog.getByRole('radio', { name: /^(End of each material’s content|所有材料的内容末尾)$/ }).click();
   await loadSource(desktopApp, dialog, testInfo.outputPath('Broken'), '<broken>', /^(Change XML|更换 XML)$/);
   await desktopWindow.getByRole('region', { name: noticeTitle }).getByRole('button', { name: close }).click();
   await expect(dialog.getByText(/(?:^Remembered$|[/\\]Remembered\.xml$)/)).toBeVisible();
@@ -52,8 +54,8 @@ test('remembers the last valid XML link and migration form across an app restart
     await expect(reopened.getByRole('button', { name: /^Card.*#2$/ })).toBeVisible();
     await reopened.getByRole('button', { name: parameters }).click();
     await expect(reopened.getByRole('slider')).toHaveValue('100');
-    await reopened.getByRole('button', { name: structureStep }).click();
-    await expect(reopened.getByRole('radio', { name: /^(End of each material’s content|所有材料的内容末尾)$/ })).toBeChecked();
+    await reopened.getByRole('button', { name: gradesStep }).click();
+    await expect(reopened.getByRole('textbox', { name: authorField })).toHaveValue('Writer');
 
     await reopened.getByRole('button', { name: /^(Load data|载入数据)$/ }).click();
     await expect(reopened.getByText(await realpath(folder) + '/Remembered.xml', { exact: true })).toBeVisible();
@@ -70,7 +72,6 @@ test('can reopen a linked XML when its paired collection moves', async ({ deskto
   const dialog = await openPreview(desktopWindow);
   await loadSource(desktopApp, dialog, testInfo.outputPath('Export'), xml, load, collection);
   await dialog.getByRole('button', { name: parameters }).click();
-  await expect(dialog.getByText(/Candidate dates and priority order come from|候选日期和优先顺序来自/)).toBeVisible();
   await dialog.getByRole('slider').press('End');
 
   await dialog.getByRole('button', { name: structureStep }).click();
@@ -122,7 +123,6 @@ test('pairs an already loaded XML from Load data without replacing its draft set
   await recovery.getByRole('button', { name: pickCollection }).click();
   await dialog.getByRole('button', { name: parameters }).click();
   await expect(dialog.getByRole('slider')).toHaveValue('100');
-  await expect(dialog.getByText(/Candidate dates and priority order come from|候选日期和优先顺序来自/)).toBeVisible();
   await loadStep.click();
   await expect(dialog.getByText(await realpath(collection), { exact: true })).toBeVisible();
   await dialog.screenshot({ path: testInfo.outputPath('load-data-paired.png') });

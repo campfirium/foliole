@@ -34,7 +34,7 @@ test('updates the directory of a card imported before structure confirmation', a
   await expect(review.getByText(/→ Source article/)).toBeVisible();
   expect((await readNodes()).card?.parentNodeId).toBe(before.card?.parentNodeId);
   await review.getByRole('button', { name: /^(Confirm Update|确认更新)$/ }).click();
-  await expect(superMemoUpdateComplete(desktopWindow).getByText(/^(Updated directory locations \(1\)|已更新 1 个条目的位置。)$/)).toBeVisible();
+  await expect(superMemoUpdateComplete(desktopWindow).getByText(/Updated directory locations \(1\)|已更新目录位置（1 处）/)).toBeVisible();
   const after = await readNodes();
   expect(after.card?.id).toBe(before.card?.id);
   expect(after.card?.parentNodeId).toBe(before.article?.id);
@@ -101,7 +101,7 @@ for (const missingParent of [false, true]) {
     if (missingParent) await expect(review.getByText(/Import missing parent|补入漏导的父项/)).toBeVisible();
     await expect(review.getByText(/Update the text anchor|同时更新文字定位/)).toBeVisible();
     await review.getByRole('button', { name: /^(Confirm Update|确认更新)$/ }).click();
-    await expect(superMemoUpdateComplete(desktopWindow).getByText(/Updated directory locations|已更新 1 个条目的位置/)).toBeVisible();
+    await expect(superMemoUpdateComplete(desktopWindow).getByText(/Updated directory locations \(1\)|已更新目录位置（1 处）/)).toBeVisible();
     expect(await readLink()).toMatchObject({ id: before.id, parent: 'Corrected parent',
       anchor: { id: before.anchor?.id, kind: 'highlight', locator: { from: newBody.indexOf(selection), originalText: selection } } });
   });
