@@ -8,10 +8,13 @@ import type { DatabaseDriver } from './driver.js';
 export const INSERT_REVIEW_EVENT_SQL = `INSERT INTO review_log
   (${REVIEW_FACT_COLUMNS.join(', ')}) VALUES (${REVIEW_FACT_COLUMNS.map(() => '?').join(', ')})`;
 
+// A void event cancels the review or reset it names; the event itself stays on record.
+export const UNVOIDED_EVENT_PREDICATE = `NOT EXISTS (SELECT 1 FROM review_log v
+    WHERE v.kind = 'void' AND v.node_id = r.node_id AND v.voids_op_id = r.op_id)`;
+
 // Reset events preserve earlier genuine reviews in calendar/training history.
 export const EFFECTIVE_REVIEW_PREDICATE = `r.kind = 'review' AND r.grade BETWEEN 1 AND 4
-  AND NOT EXISTS (SELECT 1 FROM review_log v
-    WHERE v.kind = 'void' AND v.node_id = r.node_id AND v.voids_op_id = r.op_id)`;
+  AND ${UNVOIDED_EVENT_PREDICATE}`;
 
 const HISTORY_REVIEW_SQL = `SELECT r.* FROM review_log r
   WHERE r.node_id = ? AND r.op_id = ? AND r.kind = 'review'`;

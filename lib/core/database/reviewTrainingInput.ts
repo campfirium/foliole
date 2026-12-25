@@ -6,7 +6,7 @@ import type { DbPort } from '../sync/dbPort.js';
 
 import type { DatabaseDriver } from './driver.js';
 import { isSpecialRootNode } from './nodeMutationSpecialRoots.js';
-import { EFFECTIVE_REVIEW_PREDICATE } from './reviewLogRecord.js';
+import { EFFECTIVE_REVIEW_PREDICATE, UNVOIDED_EVENT_PREDICATE } from './reviewLogRecord.js';
 import { parseReviewSchedulerSettingsRow, REVIEW_SCHEDULER_SETTINGS_SQL } from './reviewProjection.js';
 import { parseReviewModels, readReviewModels, reviewTrainingHistory, REVIEW_MODELS_SQL, REVIEW_TRAINING_NODES_SQL } from './reviewTrainingModels.js';
 
@@ -80,7 +80,7 @@ function eventsSql() {
       UNION SELECT n.id FROM nodes n JOIN subtree s ON n.parent_id = s.id WHERE +n.deleted_at IS NULL
     ) SELECT r.node_id AS nodeId, r.op_id AS opId, r.reviewed_at AS reviewedAt, r.grade, r.kind
       FROM review_log r JOIN subtree s ON s.id = r.node_id
-      WHERE r.kind = 'reset' OR (${EFFECTIVE_REVIEW_PREDICATE})
+      WHERE (r.kind = 'reset' AND ${UNVOIDED_EVENT_PREDICATE}) OR (${EFFECTIVE_REVIEW_PREDICATE})
       ORDER BY julianday(r.reviewed_at), r.op_id`;
 }
 

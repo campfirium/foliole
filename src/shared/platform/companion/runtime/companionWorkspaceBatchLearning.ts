@@ -1,10 +1,13 @@
 import { loadCompanionWorkspaceNodeFromDb } from '../../../../../lib/core/database/companionWorkspaceNodeRead';
+import { isFsrsReviewItemNode } from '../../../../../lib/core/review/reviewItemKind';
+import { hasLearningProgress } from '../../../../store/workspaceLearningProgress';
 import type { WorkspaceRelatedReading } from '../../../../store/workspaceNodeMetadataHistory';
 import { buildWorkspaceMetadataMutation } from '../../../../store/workspaceNodeMetadataMutation';
 import { maintainWorkspaceSnapshotSequentialReading } from '../../../../store/workspaceSnapshotSequentialReading';
 
 import { runCompanionHistoryMutation } from './companionFlowHistory';
 import { commitCompanionNodeHistoryWithDb, createCompanionMetadataVersions } from './companionNodeHistory';
+import { recordCompanionReviewResets } from './companionReviewResetHistory';
 import type { CompanionBatchTarget } from './companionWorkspaceBatchTrash';
 import { deriveCompanionBoundedWriteOrder } from './companionWriteNodeOrder';
 import { loadCompanionWriteNodes } from './companionWriteNodes';
@@ -42,26 +45,33 @@ export function unshelveCompanionBatch(targets: readonly CompanionBatchTarget[])
 }
 
 /**
- * Relearns the selected removed topics as one undoable action, as the desktop Relearn does for topics:
- * their reading progress is cleared and any shelf mark lifted; they stay in Trash.
+ * Relearns the selected topics and items as one undoable action, as the desktop Relearn does: reading progress
+ * and item review progress are cleared and any shelf mark lifted. Material made from them is left alone, and
+ * content in Trash stays there.
  */
 export function relearnCompanionBatch(targets: readonly CompanionBatchTarget[]) {
   let readingNodeIds: string[] = [];
+  let reviewNodeIds: string[] = [];
   return runCompanionHistoryMutation(async db => {
     const host = await iosCompanionHostName(db);
     const nodes = await Promise.all(targets.map(target => loadCompanionWorkspaceNodeFromDb(db, target.id, host)));
     if (targets.some((target, index) => nodes[index]?.currentVersionId !== target.version)) throw new Error('workspace_batch_selection_changed');
     const now = new Date().toISOString();
     const readings: WorkspaceRelatedReading[] = [];
+    const itemIds: string[] = [];
     const changed = nodes.flatMap(node => {
-      if (!node || node.kind !== 'topic' || node.id.startsWith('special-') || (!node.reading && !node.shelvedAt)) return [];
+      if (!node || !hasLearningProgress(node)) return [];
       if (node.reading) readings.push({ nodeId: node.id, beforeReading: node.reading, afterReading: null });
+      if (isFsrsReviewItemNode(node)) itemIds.push(node.id);
       return [{ ...node, shelvedAt: null, updatedAt: now }];
     });
     if (!changed.length) return [];
     const records = await createCompanionMetadataVersions(db, changed, host);
-    await commitCompanionNodeHistoryWithDb(db, records, companionRelearnHistoryTitle, 'local_mutation', null, readings, undefined, host);
+    const resets = await recordCompanionReviewResets(db, itemIds, host, now);
+    await commitCompanionNodeHistoryWithDb(db, records, companionRelearnHistoryTitle, 'local_mutation', null, readings, undefined, host, resets);
     readingNodeIds = readings.map(change => change.nodeId);
+    reviewNodeIds = itemIds;
     return changed.map(node => node.id);
-  }, nodeIds => ({ kind: 'nodes', nodeIds, metadata: true, ...(readingNodeIds.length ? { readingNodeIds } : {}) }));
+  }, nodeIds => ({ kind: 'nodes', nodeIds, metadata: true, ...(readingNodeIds.length ? { readingNodeIds } : {}),
+    ...(reviewNodeIds.length ? { reviewNodeIds } : {}) }));
 }

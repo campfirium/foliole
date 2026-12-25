@@ -5,13 +5,14 @@ import { canUseDiveSource } from '../../lib/core/database/diveSourceEligibility'
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import { canCreateChildNodeKind } from '../../lib/core/nodes/folderTopicItemCommands';
 import { hasDeletedAncestor } from '../../lib/core/review/queue/reviewQueuePlannerHelpers';
-import { AddToDiveMenuIcon, CopyLinkMenuIcon, RenameMenuIcon } from '../features/nodes/components/nodeListContextMenuPresentation';
+import { AddToDiveMenuIcon, CopyLinkMenuIcon, RelearnMenuIcon, RenameMenuIcon } from '../features/nodes/components/nodeListContextMenuPresentation';
 import { collectTopicDismissIds, findEntireTopicRootId } from '../features/nodes/model/nodeDismissTargets';
 import { canNodeBeMoved } from '../features/nodes/model/nodeMovementRules';
 import { resolveCopyableNodeLink } from '../features/nodes/nodeLinkCopy';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { canDelayTopic } from '../store/topicDelayReading';
 import { canDismissWorkspaceNode } from '../store/workspaceDismissChanges';
+import { hasLearningProgress } from '../store/workspaceLearningProgress';
 
 import { CompanionMenuRow } from './CompanionMenuSheet';
 import { useCompanionWorkspaceActions } from './CompanionWorkspaceActions';
@@ -97,11 +98,14 @@ export function CompanionWorkspaceMenuActions({ nodeId, onSelect, onSaved, hasRe
   const entireTopic = mutable ? findDismissibleEntireTopic(nodeId, nodes) : null;
   const entireTopicRow = entireTopic && row(t('companion.workspace.dismissEntireTopic'),
     () => onSelect({ mode: 'dismiss-entire-topic', nodeId: entireTopic.id, parentNodeId: null }), false, BookX);
+  // The way back from Dismiss, so it sits with the Dismiss rows.
+  const relearnRow = mutable && node.currentVersionId && hasLearningProgress(node) && row(t('desktop.nodeList.menu.relearn'),
+    () => void actions.relearnBatch([{ id: nodeId, version: node.currentVersionId! }], () => onSaved?.()), false, RelearnMenuIcon);
   const trashRow = mutable && row(t('companion.workspace.delete'), () => select('delete'), true, Trash2);
 
   return <>
     {children}
-    {promoteRemoval && <>{dismissRow}{entireTopicRow}{trashRow}{afterRemoval}</>}
+    {promoteRemoval && <>{dismissRow}{entireTopicRow}{relearnRow}{trashRow}{afterRemoval}</>}
     {mutable && row(t('desktop.command.rename'), () => select('rename'), false, RenameMenuIcon)}
     {canCopyCompanionNodeLink(actions.snapshot, nodeId) && row(t('desktop.command.copyLink'),
       () => { actions.copyLink(nodeId); onSaved?.(); }, false, CopyLinkMenuIcon)}
@@ -110,7 +114,7 @@ export function CompanionWorkspaceMenuActions({ nodeId, onSelect, onSaved, hasRe
     {mutable && !actions.flowActive && canDelayTopic(node) && row(t('desktop.reviewDelay.dialog'), () => select('postpone'), false, CalendarClock)}
     {mutable && node.kind === 'topic' && !node.anchorLink && row(t(node.shelvedAt ? 'companion.workspace.unshelve' : 'companion.workspace.shelve'),
       () => void actions.execute({ type: node.shelvedAt ? 'unshelve' : 'shelve', nodeId }, onSaved), false, BookMarked)}
-    {!promoteRemoval && <>{dismissRow}{entireTopicRow}</>}
+    {!promoteRemoval && <>{dismissRow}{entireTopicRow}{relearnRow}</>}
     {!hideCreate && childKinds.map(kind => row(t(kind === 'folder' ? 'desktop.command.createFolder' : kind === 'topic' ? 'desktop.command.createTopic' : 'desktop.command.createItem'),
       () => onSelect({ mode: 'create', nodeId: null, parentNodeId: nodeId, kind }), false, createIcons[kind]))}
     {node.deletedAt && !hasRestoreAction && row(t('companion.reading.restoreFromTrash'), () => void actions.execute({ type: 'restore', nodeId }, onSaved), false, ArchiveRestore)}

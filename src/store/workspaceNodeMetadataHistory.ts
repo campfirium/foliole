@@ -23,6 +23,8 @@ export const workspaceRelatedReadingSchema = z.object({ nodeId: z.string(), befo
 export type WorkspaceRelatedReading = z.infer<typeof workspaceRelatedReadingSchema>;
 
 export const workspaceNodeMetadataHistorySchema = z.object({
+  // Item review resets this action recorded; undo voids them and redo records them again.
+  reviewResets: z.array(z.object({ nodeId: z.string(), opId: z.string() })).optional(),
   beforeSession: workspaceHistorySessionSchema.nullable().default(null),
   afterSession: workspaceHistorySessionSchema.nullable().default(null),
   // A parent's order-source fingerprint; older entries kept complete child lists instead.

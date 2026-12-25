@@ -120,7 +120,9 @@ function nodeHistoryRefreshScope(entry: Extract<CompanionWorkspaceHistoryEntry, 
   const reordered = new Set(entry.changes.flatMap(({ before, after }) => before && before.parentNodeId !== after.parentNodeId
     ? [parentOrderId(before.parentNodeId), parentOrderId(after.parentNodeId)] : []));
   const readingNodeIds = entry.relatedReadings.map(reading => reading.nodeId);
+  const reviewNodeIds = entry.reviewResets?.map(reset => reset.nodeId) ?? [];
   return { kind: 'nodes', nodeIds: entry.changes.map(change => change.nodeId), structure: true,
+    ...(reviewNodeIds.length ? { reviewNodeIds } : {}),
     ...(entry.orders.every(order => reordered.has(order.parentId)) ? { metadata: true } : {}),
     ...(readingNodeIds.length ? { readingNodeIds } : {}) };
 }

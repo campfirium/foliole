@@ -40,7 +40,7 @@ function replayReviewEvents(events: readonly ReviewEvent[], parameters: ReviewSc
     getSettingsVersion: getReviewSchedulerVersion, createParameters: createReviewSchedulerParameters });
   let card: SchedulerCard | null = baseline ? normalizeFsrs7Card(baseline) : null;
   for (const event of ordered) {
-    if (event.kind === 'reset') card = null;
+    if (event.kind === 'reset' && !voids.has(event.op_id)) card = null;
     if (event.kind !== 'review' || voids.has(event.op_id)) continue;
     const grade = event.grade;
     if (grade !== 1 && grade !== 2 && grade !== 3 && grade !== 4) throw new Error('invalid_review_grade');

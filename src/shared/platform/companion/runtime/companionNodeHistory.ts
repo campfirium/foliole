@@ -24,6 +24,7 @@ import { reopenCompanionDive } from './companionDailyFlowHistory';
 import { appendCompanionFlowHistory, companionFlowHistoryKey } from './companionFlowHistoryStore';
 import { writeCompanionHistoryReadings } from './companionHistoryLearning';
 import { recordCompanionHistoryOrders, validateCompanionHistoryOrders } from './companionHistoryOrder';
+import { replayCompanionReviewResets, type CompanionReviewReset } from './companionReviewResetHistory';
 import { loadCompanionWriteNodes } from './companionWriteNodes';
 import { getIosCompanionDatabaseOwner } from './iosCompanionDatabaseBootstrap';
 import { iosCompanionHostName } from './iosCompanionMutationState';
@@ -31,7 +32,7 @@ import { iosCompanionHostName } from './iosCompanionMutationState';
 export async function commitCompanionNodeHistoryWithDb(db: DbPort, records: NativeSyncNodeRecord[],
   title: string, operation: 'local_mutation' | 'local_restore' = 'local_mutation', subtreeNodeIds: string[] | null = null, relatedReadings: WorkspaceRelatedReading[] = [],
   sessions: Pick<WorkspaceNodeMetadataHistoryEntry, 'beforeSession' | 'afterSession'> = { beforeSession: null, afterSession: null },
-  hostName?: string) {
+  hostName?: string, reviewResets?: CompanionReviewReset[]) {
   if (!records.length) return;
   // A Dive keeps its own cursor beside the global Flow, so its next card comes from reopening that Dive.
   const diveSource = sessions.beforeSession?.dive ? sessions.beforeSession : null;
@@ -67,7 +68,7 @@ export async function commitCompanionNodeHistoryWithDb(db: DbPort, records: Nati
     (await openCycleFlow(db, flowArgs, settings, companionDailyFlowPersistence, true)).session };
   if (diveSource) sessions = { beforeSession: diveSource, afterSession: await reopenCompanionDive(db, diveSource, now) };
   const entry: WorkspaceNodeMetadataHistoryEntry = {
-    type: 'nodes.change', ...sessions, relatedReadings, orders: await recordCompanionHistoryOrders(db, parents), id: createCompanionUuid(), title, rootNodeId: records[0]!.object_id, subtreeNodeIds,
+    type: 'nodes.change', ...sessions, ...(reviewResets?.length ? { reviewResets } : {}), relatedReadings, orders: await recordCompanionHistoryOrders(db, parents), id: createCompanionUuid(), title, rootNodeId: records[0]!.object_id, subtreeNodeIds,
     changes: after.map((node, i) => {
       if (!node) throw new Error('workspace_mutation_not_applied');
       const previous = before[i];
@@ -180,6 +181,7 @@ export async function replayCompanionNodeHistoryWithDb(db: DbPort, entry: Worksp
   const targets = resolveWorkspaceMetadataHistory(entry, mode, nodes, new Date().toISOString());
   await validateCompanionHistoryOrders(db, entry.orders);
   await writeCompanionHistoryReadings(db, entry.relatedReadings, mode);
+  await replayCompanionReviewResets(db, entry.reviewResets ?? [], mode, host);
   const records = await createCompanionMetadataVersions(db, targets, host);
   // A manual index's source list travels in its own column, which a metadata version otherwise carries unchanged.
   for (const [index, change] of entry.changes.entries()) {

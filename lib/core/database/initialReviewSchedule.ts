@@ -42,8 +42,15 @@ export async function initializeReceivedReviewSchedule(db: DbPort, nodeId: strin
   return node?.initial_review_due !== due;
 }
 
-export function ungradedInitialReviewCard(due: string | null | undefined, events: readonly { kind: string }[]) {
-  return due && !events.some(event => event.kind === 'reset') ? createInitialSchedulerCard(due) : null;
+type ScheduleEvent = Pick<ReviewEvent, 'kind' | 'op_id' | 'voids_op_id'>;
+
+function hasActiveReset(events: readonly ScheduleEvent[]) {
+  const voided = new Set(events.filter(event => event.kind === 'void').map(event => event.voids_op_id));
+  return events.some(event => event.kind === 'reset' && !voided.has(event.op_id));
+}
+
+export function ungradedInitialReviewCard(due: string | null | undefined, events: readonly ScheduleEvent[]) {
+  return due && !hasActiveReset(events) ? createInitialSchedulerCard(due) : null;
 }
 
 export const IMPORTED_REVIEW_OP_PREFIX = 'imported-review:';
@@ -52,7 +59,7 @@ export function projectInitialReviewDue(
   card: SchedulerCard | null, due: string | null | undefined, events: readonly ReviewEvent[]
 ) {
   if (!card) return ungradedInitialReviewCard(due, events);
-  if (!due || events.some(event => event.kind === 'reset')) return card;
+  if (!due || hasActiveReset(events)) return card;
   const voided = new Set(events.filter(event => event.kind === 'void').map(event => event.voids_op_id));
   const actualReview = events.some(event => event.kind === 'review' &&
     !event.op_id.startsWith(IMPORTED_REVIEW_OP_PREFIX) && !voided.has(event.op_id));
