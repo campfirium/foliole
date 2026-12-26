@@ -205,5 +205,6 @@
   "companion.settings.navigation.searchBars.title": "Suchleisten auf Seiten",
   "companion.settings.navigation.searchBars.directory": "Verzeichnis",
   "companion.settings.navigation.searchBars.browse": "Durchsuchen",
-  "companion.settings.navigation.searchBars.keepOneHint": "Lass mindestens eine Bibliothekssuchleiste aktiviert, solange Feed in der unteren Leiste angezeigt wird."
+  "companion.settings.navigation.searchBars.keepOneHint": "Lass mindestens eine Bibliothekssuchleiste aktiviert, solange Feed in der unteren Leiste angezeigt wird.",
+  "companion.settings.storage.restoreErrorDesktopBackup": "Desktop-Sicherungen lassen sich auf Mobilgeräten nicht wiederherstellen. Verwenden Sie eine Synchronisierungsgruppe, um Ihre Bibliothek auf dieses Gerät zu übertragen."
 }

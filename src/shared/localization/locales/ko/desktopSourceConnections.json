@@ -37,7 +37,7 @@
   "desktop.readwise.host.pathUnavailable": "경로를 사용할 수 없음",
   "desktop.readwise.host.switch": "이 기기로 전환",
   "desktop.readwise.host.switching": "전환 중…",
-  "desktop.readwise.host.switchingDescription": "전환이 완료될 때까지 현재 기기가 계속 가져옵니다.",
+  "desktop.readwise.host.switchingDescription": "전환이 끝날 때까지 이 기기에서는 가져오기를 시작하지 않습니다.",
   "desktop.readwise.host.notSelected": "선택된 기기 없음",
   "desktop.readwise.host.useThisDevice": "이 기기 사용",
   "desktop.readwise.host.waitForDevices": "Readwise가 일시 중지되었습니다. 기기를 선택하려면 두 데스크톱을 모두 사용할 수 있어야 합니다.",
@@ -50,5 +50,12 @@
   "desktop.readwise.join.title": "Readwise 가져오기 기기",
   "desktop.readwise.join.choose": "Readwise에서 가져올 기기를 선택하세요.",
   "desktop.readwise.join.waiting": "Readwise가 기기 연결이 완료되기를 기다리는 중입니다.",
-  "desktop.readwise.join.later": "지금은 안 함"
+  "desktop.readwise.join.later": "지금은 안 함",
+  "desktop.readwise.host.enableWaiting": "다른 컴퓨터에서 가져오기가 중단되기를 기다리는 중입니다. 해당 컴퓨터에서 Foliole을 여세요.",
+  "desktop.readwise.host.enableReady": "이제 이 기기에서 가져오기를 담당합니다. API 모드를 사용할 수 있습니다.",
+  "desktop.readwise.host.enableSettling": "동기화 그룹 설정이 아직 이 기기에 전달되지 않았습니다. 동기화가 끝나면 API 모드를 켜세요.",
+  "desktop.readwise.folderRetired.title": "이제 Obsidian 폴더를 통해 Readwise에서 가져올 수 없습니다",
+  "desktop.readwise.folderRetired.description": "이미 가져온 주제는 그대로 있지만 새 콘텐츠는 들어오지 않습니다. 계속 가져오려면 설정에서 Readwise를 연결하고 API 모드를 켜세요.",
+  "desktop.readwise.folderRetired.dismiss": "확인",
+  "desktop.readwise.folderRetired.openSettings": "Readwise 설정 열기"
 }

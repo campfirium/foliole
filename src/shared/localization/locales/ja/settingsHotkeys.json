@@ -21,5 +21,6 @@
   "settings.hotkeys.empty": "一致するホットキーがありません。",
   "settings.hotkeys.sectionAria": "ホットキー設定セクション",
   "settings.hotkeys.unavailable": "ショートカットはすでに使用されており、まだアクティブではありません。",
-  "settings.hotkeys.invalidShortcut": "ショートカットが無効です。"
+  "settings.hotkeys.invalidShortcut": "ショートカットが無効です。",
+  "settings.hotkeys.sharedWith": "「{title}」と同じショートカットです。"
 }

@@ -226,5 +226,7 @@
   "desktop.rightPanel.assistant.settings": "Aide की सेटिंग",
   "desktop.rightPanel.assistant.skillsUsed": "उपयोग किए गए स्किल: {names}",
   "desktop.links.targetDeleted": "यह विषय अब मौजूद नहीं है।",
-  "desktop.links.targetNotFound": "यह विषय नहीं मिला।"
+  "desktop.links.targetNotFound": "यह विषय नहीं मिला।",
+  "desktop.document.unsaved.message": "आपके हाल के बदलाव अभी सेव नहीं हुए हैं। अपने आप फिर से कोशिश हो रही है।",
+  "desktop.document.unsaved.retry": "अभी फिर कोशिश करें"
 }

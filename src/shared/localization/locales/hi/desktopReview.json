@@ -104,5 +104,6 @@
   "desktop.nodeReview.usingReviewSettings": "दोहराई की सेटिंग से: {value}",
   "desktop.nodeReview.usingQueueFallback": "कतार का वैकल्पिक मान: {value}",
   "desktop.nodeReview.noLocalShortTerm": "कम समय में सीखने की कोई अलग सेटिंग नहीं है",
-  "desktop.nodeReview.priority.p0": "P0 - सबसे पहले, देरी नहीं बढ़ती"
+  "desktop.nodeReview.priority.p0": "P0 - सबसे पहले, देरी नहीं बढ़ती",
+  "desktop.immersiveShortcuts.toggleAide": "Aide दिखाएँ या छिपाएँ"
 }

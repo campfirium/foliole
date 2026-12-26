@@ -205,5 +205,6 @@
   "companion.settings.navigation.searchBars.title": "Barras de búsqueda en páginas",
   "companion.settings.navigation.searchBars.directory": "Directorio",
   "companion.settings.navigation.searchBars.browse": "Explorar",
-  "companion.settings.navigation.searchBars.keepOneHint": "Mantén activada al menos una barra de búsqueda de la biblioteca mientras Feed esté en la barra inferior."
+  "companion.settings.navigation.searchBars.keepOneHint": "Mantén activada al menos una barra de búsqueda de la biblioteca mientras Feed esté en la barra inferior.",
+  "companion.settings.storage.restoreErrorDesktopBackup": "Las copias de seguridad de la aplicación de escritorio no se pueden restaurar en dispositivos móviles. Usa un grupo de sincronización para transferir tu biblioteca a este dispositivo."
 }

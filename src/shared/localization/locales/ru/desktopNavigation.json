@@ -226,5 +226,7 @@
   "desktop.rightPanel.assistant.settings": "Настройки Aide",
   "desktop.rightPanel.assistant.skillsUsed": "Использованные навыки: {names}",
   "desktop.links.targetDeleted": "Эта тема больше не существует.",
-  "desktop.links.targetNotFound": "Не удалось найти эту тему."
+  "desktop.links.targetNotFound": "Не удалось найти эту тему.",
+  "desktop.document.unsaved.message": "Последние изменения ещё не сохранены. Повторяем попытку автоматически.",
+  "desktop.document.unsaved.retry": "Повторить сейчас"
 }

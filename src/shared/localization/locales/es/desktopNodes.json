@@ -140,7 +140,7 @@
   "desktop.removed.collapseAll": "Contraer todos los temas",
   "desktop.removed.refresh": "Actualizar eliminado",
   "desktop.removed.empty.title": "No hay temas eliminados",
-  "desktop.removed.empty.description": "Los temas mantenidos eliminados o Readwise aparecerán aquí mientras su fuente aún exista.",
+  "desktop.removed.empty.description": "Los temas importados de una carpeta vigilada aparecen aquí al eliminarlos definitivamente mientras sigan existiendo sus archivos.",
   "desktop.removed.tree": "Temas eliminados",
   "desktop.removed.updated": "Actualizado",
   "desktop.removed.reimport": "Reimportar a Foliole",

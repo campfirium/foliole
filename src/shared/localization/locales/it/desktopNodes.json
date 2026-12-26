@@ -140,7 +140,7 @@
   "desktop.removed.collapseAll": "Comprimi tutti gli argomenti",
   "desktop.removed.refresh": "Aggiorna rimosso",
   "desktop.removed.empty.title": "Nessun argomento rimosso",
-  "desktop.removed.empty.description": "Gli argomenti rimossi o Readwise verranno visualizzati qui mentre la relativa fonte esiste ancora.",
+  "desktop.removed.empty.description": "Quando elimini definitivamente gli argomenti importati da una cartella controllata, questi compaiono qui finché esistono i relativi file.",
   "desktop.removed.tree": "Argomenti rimossi",
   "desktop.removed.updated": "Aggiornato",
   "desktop.removed.reimport": "Reimportare in Foliole",

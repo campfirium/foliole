@@ -37,7 +37,7 @@
   "desktop.readwise.host.pathUnavailable": "Ruta no disponible",
   "desktop.readwise.host.switch": "Cambiar a este dispositivo",
   "desktop.readwise.host.switching": "Cambiando…",
-  "desktop.readwise.host.switchingDescription": "El dispositivo actual sigue importando hasta que se complete el cambio.",
+  "desktop.readwise.host.switchingDescription": "Este dispositivo empezará a importar cuando termine el cambio.",
   "desktop.readwise.host.notSelected": "Ningún dispositivo seleccionado",
   "desktop.readwise.host.useThisDevice": "Usar este dispositivo",
   "desktop.readwise.host.waitForDevices": "Readwise está en pausa. Ambos equipos de escritorio deben estar disponibles para elegir un dispositivo.",
@@ -50,5 +50,12 @@
   "desktop.readwise.join.title": "Dispositivo de importación de Readwise",
   "desktop.readwise.join.choose": "Elige qué dispositivo importa desde Readwise.",
   "desktop.readwise.join.waiting": "Readwise está esperando a que los dispositivos terminen de conectarse.",
-  "desktop.readwise.join.later": "Ahora no"
+  "desktop.readwise.join.later": "Ahora no",
+  "desktop.readwise.host.enableWaiting": "Esperando a que el otro ordenador deje de importar. Abre Foliole en ese ordenador.",
+  "desktop.readwise.host.enableReady": "Este dispositivo ya se encarga de la importación. Puedes activar el modo API.",
+  "desktop.readwise.host.enableSettling": "Los ajustes del grupo de sincronización aún no han llegado a este dispositivo. Activa el modo API cuando termine la sincronización.",
+  "desktop.readwise.folderRetired.title": "Readwise ya no importa desde una carpeta de Obsidian",
+  "desktop.readwise.folderRetired.description": "Los temas que ya importaste siguen aquí, pero no se importará contenido nuevo. Para seguir importando, conecta Readwise en Configuración y activa el modo API.",
+  "desktop.readwise.folderRetired.dismiss": "Entendido",
+  "desktop.readwise.folderRetired.openSettings": "Abrir los ajustes de Readwise"
 }

@@ -1,0 +1,10 @@
+{
+  "settings.backups.restore.success.title": "バックアップが復元されました",
+  "settings.backups.restore.success.description": "バックアップ {fileName} が復元されました。",
+  "settings.backups.restore.success.done": "完了",
+  "settings.backups.restore.success.otherComputer": "このバックアップは別のパソコンで作成されました。添付ファイルはバックアップに含まれません。元のパソコンの添付ファイルフォルダーの中身を、このパソコンの添付ファイルフォルダーにコピーしてください。",
+  "settings.backups.restore.success.emptyAttachments": "添付ファイルフォルダーは空です。添付ファイルはバックアップに含まれないため、別途復元してください。",
+  "settings.backups.restore.success.openAttachments": "添付ファイルフォルダーを開く",
+  "settings.backups.list.collapse": "折りたたむ",
+  "settings.backups.list.showAll": "すべてのバックアップを表示"
+}

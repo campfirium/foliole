@@ -37,7 +37,7 @@
   "desktop.readwise.host.pathUnavailable": "Pfad nicht verfügbar",
   "desktop.readwise.host.switch": "Zu diesem Gerät wechseln",
   "desktop.readwise.host.switching": "Wird gewechselt…",
-  "desktop.readwise.host.switchingDescription": "Das aktuelle Gerät importiert weiter, bis der Wechsel abgeschlossen ist.",
+  "desktop.readwise.host.switchingDescription": "Dieses Gerät beginnt erst mit dem Import, wenn der Wechsel abgeschlossen ist.",
   "desktop.readwise.host.notSelected": "Kein Gerät ausgewählt",
   "desktop.readwise.host.useThisDevice": "Dieses Gerät verwenden",
   "desktop.readwise.host.waitForDevices": "Readwise ist pausiert. Beide Desktops müssen verfügbar sein, um ein Gerät auszuwählen.",
@@ -50,5 +50,12 @@
   "desktop.readwise.join.title": "Readwise-Importgerät",
   "desktop.readwise.join.choose": "Wählen Sie, welches Gerät aus Readwise importiert.",
   "desktop.readwise.join.waiting": "Readwise wartet, bis die Geräte die Verbindung hergestellt haben.",
-  "desktop.readwise.join.later": "Nicht jetzt"
+  "desktop.readwise.join.later": "Nicht jetzt",
+  "desktop.readwise.host.enableWaiting": "Es wird darauf gewartet, dass der andere Computer den Import beendet. Öffnen Sie Foliole auf dem anderen Computer.",
+  "desktop.readwise.host.enableReady": "Dieses Gerät übernimmt jetzt den Import. Sie können den API-Modus aktivieren.",
+  "desktop.readwise.host.enableSettling": "Die Einstellungen der Synchronisierungsgruppe sind noch nicht auf diesem Gerät angekommen. Aktivieren Sie den API-Modus nach Abschluss der Synchronisierung.",
+  "desktop.readwise.folderRetired.title": "Readwise importiert nicht mehr über einen Obsidian-Ordner",
+  "desktop.readwise.folderRetired.description": "Bereits importierte Themen bleiben erhalten. Neue Inhalte werden nicht mehr importiert. Um weiter zu importieren, verbinden Sie Readwise in den Einstellungen und aktivieren Sie den API-Modus.",
+  "desktop.readwise.folderRetired.dismiss": "Verstanden",
+  "desktop.readwise.folderRetired.openSettings": "Readwise-Einstellungen öffnen"
 }

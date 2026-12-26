@@ -19,5 +19,7 @@
   "settings.capture.position.description": "चुनें कि इस Mac पर क्लिप पूरी होने का संदेश कहाँ दिखे।",
   "settings.capture.position.topRight": "ऊपर दाईं ओर",
   "settings.capture.position.bottomRight": "नीचे दाईं ओर",
-  "settings.capture.permission.checking": "पहुँच जाँची जा रही है…"
+  "settings.capture.permission.checking": "पहुँच जाँची जा रही है…",
+  "settings.category.intake.label": "इंपोर्ट",
+  "settings.category.intake.description": "Foliole में सामग्री लाएँ।"
 }

@@ -140,7 +140,7 @@
   "desktop.removed.collapseAll": "すべてのトピックを折りたたむ",
   "desktop.removed.refresh": "リフレッシュが削除されました",
   "desktop.removed.empty.title": "削除されたトピックはありません",
-  "desktop.removed.empty.description": "削除されたキープまたは Readwise トピックは、ソースがまだ存在する限りここに表示されます。",
+  "desktop.removed.empty.description": "監視フォルダーからインポートしたトピックを完全に削除すると、元のファイルが残っている間はここに表示されます。",
   "desktop.removed.tree": "トピックを削除しました",
   "desktop.removed.updated": "更新されました",
   "desktop.removed.reimport": "Foliole への再インポート",

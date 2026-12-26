@@ -37,7 +37,7 @@
   "desktop.readwise.host.pathUnavailable": "路徑無法使用",
   "desktop.readwise.host.switch": "切換到這台裝置",
   "desktop.readwise.host.switching": "切換中…",
-  "desktop.readwise.host.switchingDescription": "切換完成前，原裝置會繼續匯入。",
+  "desktop.readwise.host.switchingDescription": "切換完成前，這台裝置不會開始匯入。",
   "desktop.readwise.host.notSelected": "尚未指定裝置",
   "desktop.readwise.host.useThisDevice": "由這台裝置負責",
   "desktop.readwise.host.waitForDevices": "Readwise 已暫停。選擇負責裝置時，兩台桌面裝置都需要在線。",
@@ -50,5 +50,12 @@
   "desktop.readwise.join.title": "Readwise 匯入裝置",
   "desktop.readwise.join.choose": "選擇由哪台裝置從 Readwise 匯入。",
   "desktop.readwise.join.waiting": "Readwise 正在等待裝置完成連線。",
-  "desktop.readwise.join.later": "稍後"
+  "desktop.readwise.join.later": "稍後",
+  "desktop.readwise.host.enableWaiting": "正在等待另一台電腦停止匯入。請在那台電腦上開啟 Foliole。",
+  "desktop.readwise.host.enableReady": "現在由這台裝置負責匯入。可以啟用 API 模式了。",
+  "desktop.readwise.host.enableSettling": "同步群組的設定尚未同步到這台裝置。請等同步完成後再啟用 API 模式。",
+  "desktop.readwise.folderRetired.title": "Readwise 不再透過 Obsidian 資料夾匯入",
+  "desktop.readwise.folderRetired.description": "已匯入的主題都還在，但不會再匯入新內容。如要繼續匯入，請在設定中連接 Readwise 並啟用 API 模式。",
+  "desktop.readwise.folderRetired.dismiss": "知道了",
+  "desktop.readwise.folderRetired.openSettings": "開啟 Readwise 設定"
 }

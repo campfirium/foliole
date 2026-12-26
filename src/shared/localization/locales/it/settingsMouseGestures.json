@@ -31,7 +31,7 @@
   "settings.mouseGestures.action.scrollTop": "Scorri verso l'alto",
   "settings.mouseGestures.action.scrollBottom": "Scorri fino in fondo",
   "settings.mouseGestures.enabled.title": "Gesti del mouse",
-  "settings.mouseGestures.enabled.description": "Trascina con il pulsante destro nel documento principale.",
+  "settings.mouseGestures.enabled.description": "Trascina tenendo premuto il pulsante destro del mouse in qualsiasi punto della finestra principale.",
   "settings.mouseGestures.display.title": "Aspetto dei gesti",
   "settings.mouseGestures.display.trail": "Mostra traccia del gesto",
   "settings.mouseGestures.display.hint": "Mostra indicazione della direzione",
@@ -53,5 +53,6 @@
   "settings.mouseGestures.direction.up": "Su",
   "settings.mouseGestures.direction.down": "Giù",
   "settings.mouseGestures.direction.left": "Sinistra",
-  "settings.mouseGestures.direction.right": "Destra"
+  "settings.mouseGestures.direction.right": "Destra",
+  "settings.mouseGestures.bindings.remove": "Rimuovi gesto"
 }

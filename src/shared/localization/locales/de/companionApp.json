@@ -48,5 +48,21 @@
   "companion.webLink.largePdf.keepLink": "Nur Link behalten",
   "companion.webLink.largePdf.download": "Herunterladen und importieren",
   "companion.webLink.largePdf.downloading": "PDF wird heruntergeladen…",
-  "companion.webLink.largePdf.unfinished": "Das PDF wurde nicht vollständig heruntergeladen. Der Link bleibt in Ihrer Bibliothek, sodass Sie es später erneut versuchen können."
+  "companion.webLink.largePdf.unfinished": "Das PDF wurde nicht vollständig heruntergeladen. Der Link bleibt in Ihrer Bibliothek, sodass Sie es später erneut versuchen können.",
+  "companion.webLink.no_transcript": "Für dieses Video gibt es kein Transkript zum Importieren. Link und Beschreibung wurden gespeichert.",
+  "companion.link.copied": "Foliole-Link kopiert.",
+  "companion.app.restoreUnfinished.title": "Wiederherstellung der Sicherung nicht abgeschlossen",
+  "companion.app.restoreUnfinished.message": "Prüfen Sie, ob auf diesem Smartphone genug Speicherplatz frei ist, und versuchen Sie es erneut. Um Datenverlust zu vermeiden, deinstallieren Sie Foliole nicht und löschen Sie die App-Daten nicht.",
+  "companion.app.libraryFailed.title": "Ihre Bibliothek lässt sich nicht öffnen",
+  "companion.app.libraryFailed.message": "Die Bibliothek auf diesem Smartphone wurde nicht gelöscht. Prüfen Sie, ob genug Speicherplatz frei ist, und versuchen Sie es erneut.",
+  "companion.app.libraryFailed.emptyHint": "Falls sie sich weiterhin nicht öffnen lässt, können Sie mit einer leeren Bibliothek beginnen und die Daten von Ihrem Computer synchronisieren. Die bisherige Bibliothek bleibt auf diesem Smartphone.",
+  "companion.app.libraryFailed.keepApp": "Wenn Sie Foliole deinstallieren oder die App-Daten löschen, geht die Bibliothek auf diesem Smartphone verloren. Vermeiden Sie beides.",
+  "companion.app.libraryNewer.title": "Foliole aktualisieren",
+  "companion.app.libraryNewer.message": "Die Bibliothek auf diesem Smartphone stammt aus einer neueren Version von Foliole. Aktualisieren Sie Foliole, um sie zu öffnen. Ihre Bibliothek wurde nicht geändert.",
+  "companion.app.emptyLibrary.open": "Leere Bibliothek verwenden…",
+  "companion.app.emptyLibrary.title": "Leere Bibliothek verwenden?",
+  "companion.app.emptyLibrary.kept": "Die bisherige Bibliothek bleibt auf diesem Smartphone und wird nicht gelöscht. Alles, was noch nicht mit Ihrem Computer synchronisiert wurde, befindet sich nur in dieser Bibliothek.",
+  "companion.app.emptyLibrary.rejoin": "Anschließend öffnet sich Foliole erneut. Dieses Smartphone muss Ihrer Synchronisierungsgruppe erneut beitreten, um die Bibliothek von Ihrem Computer zu übernehmen.",
+  "companion.app.emptyLibrary.putBack": "Sie können die ursprüngliche Bibliothek später in den Einstellungen wiederherstellen, nachdem Sie die Synchronisierungsgruppe verlassen haben.",
+  "companion.app.emptyLibrary.confirm": "Leere Bibliothek verwenden"
 }

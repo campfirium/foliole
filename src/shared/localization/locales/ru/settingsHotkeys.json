@@ -21,5 +21,6 @@
   "settings.hotkeys.empty": "Нет подходящих горячих клавиш.",
   "settings.hotkeys.sectionAria": "Раздел настроек горячих клавиш",
   "settings.hotkeys.unavailable": "Ярлык уже используется и еще не активен.",
-  "settings.hotkeys.invalidShortcut": "Ярлык недействителен."
+  "settings.hotkeys.invalidShortcut": "Ярлык недействителен.",
+  "settings.hotkeys.sharedWith": "То же сочетание клавиш, что и у «{title}»."
 }

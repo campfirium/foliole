@@ -226,5 +226,7 @@
   "desktop.rightPanel.assistant.settings": "Aide 設定",
   "desktop.rightPanel.assistant.skillsUsed": "使用技能：{names}",
   "desktop.links.targetDeleted": "這個主題已不存在。",
-  "desktop.links.targetNotFound": "找不到這個主題。"
+  "desktop.links.targetNotFound": "找不到這個主題。",
+  "desktop.document.unsaved.message": "最近的變更尚未儲存，正在自動重試。",
+  "desktop.document.unsaved.retry": "立即重試"
 }

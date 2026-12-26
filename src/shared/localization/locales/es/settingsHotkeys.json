@@ -21,5 +21,6 @@
   "settings.hotkeys.empty": "No hay teclas de acceso rápido coincidentes.",
   "settings.hotkeys.sectionAria": "Sección de configuración de teclas de acceso rápido",
   "settings.hotkeys.unavailable": "El acceso directo ya está en uso y aún no está activo.",
-  "settings.hotkeys.invalidShortcut": "El acceso directo no es válido."
+  "settings.hotkeys.invalidShortcut": "El acceso directo no es válido.",
+  "settings.hotkeys.sharedWith": "Mismo atajo que «{title}»."
 }

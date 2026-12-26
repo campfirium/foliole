@@ -189,5 +189,20 @@
   "desktop.reviewActions.reading.laterOneDay": "一部を読み、1 日後に続きを読みたい（カスタム）。",
   "desktop.reviewActions.reading.laterCustomBody": "指定した間隔後に再度表示されます。",
   "desktop.palette.command.actionTips": "操作のヒント",
-  "desktop.annotation.itemCreated": "アイテムを作成しました。"
+  "desktop.annotation.itemCreated": "アイテムを作成しました。",
+  "desktop.webLookup.dontShowAgain": "次回から表示しない",
+  "desktop.linkPanels.readerView": "リーダー表示",
+  "desktop.linkPanels.originalView": "元の表示",
+  "desktop.linkPanels.save": "{inbox} に保存",
+  "desktop.linkPanels.saved": "保存済み",
+  "desktop.linkPanels.inLibrary": "このページはすでにライブラリにあります。",
+  "desktop.linkPanels.saveNoText": "このページには読み取れる本文がないため、保存しませんでした。",
+  "desktop.linkPanels.saveFailed": "このページを保存できませんでした。",
+  "desktop.linkPanels.zoomOut": "縮小",
+  "desktop.linkPanels.zoomIn": "拡大",
+  "desktop.linkPanels.copyAddress": "アドレスをコピー",
+  "desktop.linkPanels.addressCopied": "アドレスをコピーしました。",
+  "desktop.linkPanels.addressCopyFailed": "アドレスをコピーできませんでした。",
+  "desktop.linkPanels.compact": "コンパクトモード",
+  "desktop.linkPanels.more": "その他"
 }

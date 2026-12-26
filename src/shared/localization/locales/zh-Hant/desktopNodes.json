@@ -148,7 +148,7 @@
   "desktop.removed.collapseAll": "折疊所有主題",
   "desktop.removed.refresh": "刷新已刪除",
   "desktop.removed.empty.title": "沒有刪除的主題",
-  "desktop.removed.empty.description": "已刪除的 keep 或 Readwise 主題將顯示在此處，但其來源仍然存在。",
+  "desktop.removed.empty.description": "從受監控的資料夾匯入的主題經永久刪除後，只要原始檔案仍在，就會顯示在這裡。",
   "desktop.removed.tree": "已刪除的主題",
   "desktop.removed.updated": "已更新",
   "desktop.removed.reimport": "重新導入到Foliole",

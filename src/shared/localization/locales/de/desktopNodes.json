@@ -140,7 +140,7 @@
   "desktop.removed.collapseAll": "Alle Themen einklappen",
   "desktop.removed.refresh": "Aktualisieren entfernt",
   "desktop.removed.empty.title": "Keine entfernten Themen",
-  "desktop.removed.empty.description": "Entfernte Keep- oder Readwise-Themen werden hier angezeigt, solange ihre Quelle noch vorhanden ist.",
+  "desktop.removed.empty.description": "Wenn Sie Themen aus einem überwachten Ordner endgültig löschen, erscheinen sie hier, solange die zugehörigen Dateien noch vorhanden sind.",
   "desktop.removed.tree": "Themen entfernt",
   "desktop.removed.updated": "Aktualisiert",
   "desktop.removed.reimport": "Neuimport nach Foliole",

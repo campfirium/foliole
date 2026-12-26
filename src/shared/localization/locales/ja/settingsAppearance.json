@@ -210,5 +210,9 @@
   "settings.appearance.surface.grid.feedTopArticle": "上部の記事エリア",
   "settings.appearance.surface.grid.feedMainSubscriptions": "メイン購読欄",
   "settings.appearance.surface.grid.feedMainPosts": "メイン記事一覧",
-  "settings.appearance.surface.grid.feedMainArticle": "メイン記事エリア"
+  "settings.appearance.surface.grid.feedMainArticle": "メイン記事エリア",
+  "settings.appearance.topicList.titleLines.title": "タイトルの行数",
+  "settings.appearance.topicList.titleLines.description": "トピック一覧で各タイトルに使える行数を設定します。",
+  "settings.appearance.topicList.titleLines.one": "1 行",
+  "settings.appearance.topicList.titleLines.upToTwo": "最大 2 行"
 }

@@ -210,5 +210,9 @@
   "settings.appearance.surface.grid.feedTopArticle": "Article supérieur",
   "settings.appearance.surface.grid.feedMainSubscriptions": "Abonnements principaux",
   "settings.appearance.surface.grid.feedMainPosts": "Liste d’articles principale",
-  "settings.appearance.surface.grid.feedMainArticle": "Article principal"
+  "settings.appearance.surface.grid.feedMainArticle": "Article principal",
+  "settings.appearance.topicList.titleLines.title": "Lignes du titre",
+  "settings.appearance.topicList.titleLines.description": "Définissez le nombre de lignes que chaque titre peut occuper dans la liste des sujets.",
+  "settings.appearance.topicList.titleLines.one": "Une ligne",
+  "settings.appearance.topicList.titleLines.upToTwo": "Deux lignes maximum"
 }

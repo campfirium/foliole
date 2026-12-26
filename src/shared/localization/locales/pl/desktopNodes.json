@@ -140,7 +140,7 @@
   "desktop.removed.collapseAll": "Zwiń wszystkie tematy",
   "desktop.removed.refresh": "Odśwież usunięto",
   "desktop.removed.empty.title": "Brak usuniętych tematów",
-  "desktop.removed.empty.description": "Usunięte tematy Keep lub Readwise będą się tutaj pojawiać, dopóki ich źródło nadal istnieje.",
+  "desktop.removed.empty.description": "Po trwałym usunięciu tematów zaimportowanych z obserwowanego folderu będą one widoczne tutaj, dopóki istnieją ich pliki.",
   "desktop.removed.tree": "Usunięte tematy",
   "desktop.removed.updated": "Zaktualizowano",
   "desktop.removed.reimport": "Ponowny import do Foliole",

@@ -30,7 +30,7 @@
   "desktop.readwise.sync.completed": "Readwise の同期が完了しました。",
   "desktop.readwise.source.title": "ソース",
   "desktop.readwise.source.mode.title": "ソースモード",
-  "desktop.readwise.source.mode.description": "Reader for Obsidian のエクスポートフォルダからインポートするか、Readwise に直接接続します。",
+  "desktop.readwise.source.mode.description": "Readwise から直接インポートします。",
   "desktop.readwise.source.mode.aria": "Readwise のソースモード",
   "desktop.readwise.source.mode.off": "オフ",
   "desktop.readwise.source.mode.api": "API モード",
@@ -38,7 +38,7 @@
   "desktop.readwise.api.setup.description": "以下の各インポートルールを確認し、Readwise を接続してください。既定のルールには PDF と EPUB が含まれます。必要に応じて調整してください。",
   "desktop.readwise.api.setup.effect": "すべて問題なければ、ページ下部の「API モードを有効にする」を選択してください。Foliole が Readwise の同期を開始します。",
   "desktop.readwise.api.setup.continue": "設定を続ける",
-  "desktop.readwise.api.setup.pending": "まだ有効ではありません · Obsidian 中継インポートを引き続き使用中",
+  "desktop.readwise.api.setup.pending": "まだ有効になっていません",
   "desktop.readwise.api.connection.title": "API 接続",
   "desktop.readwise.api.connection.description": "し、クリップボードにコピーしてください。トークンはこのデバイスに安全に保存され、同期されることはありません。",
   "desktop.readwise.api.connection.getToken": "Readwise トークンを取得",
@@ -62,8 +62,8 @@
   "desktop.readwise.api.activate.connectionRequired": "先に Readwise を接続してください。",
   "desktop.readwise.api.activate.action": "API モードを有効にする…",
   "desktop.readwise.cutover.title": "API モードを有効にする",
-  "desktop.readwise.cutover.count": "このデバイスの現在の Obsidian 中継フォルダから {count} 件のトピックがインポートされています。",
-  "desktop.readwise.cutover.effect": "Foliole は既存のトピックを保持し、ソースの同一性が完全に一致するものだけを API に接続します。先に重要なデータをバックアップしてください。このバージョンでは API モードを有効にした後は元に戻せません。",
+  "desktop.readwise.cutover.count": "この端末で以前、Obsidian フォルダー経由で {count} 件のトピックをインポートしました。",
+  "desktop.readwise.cutover.effect": "すべてのトピックが保持されます。Readwise のコンテンツと一致するトピックは引き続き Readwise から更新され、それ以外はローカルのコンテンツとして残ります。先に重要なデータをバックアップしてください。",
   "desktop.readwise.cutover.confirm": "有効にして同期",
   "desktop.readwise.cutover.actionTitle": "API モードを有効にする",
   "desktop.readwise.cutover.description": "このデバイスにある既存の Readwise トピックを確認してから、API モードを有効にしてください。",
@@ -98,5 +98,7 @@
   "desktop.readwise.cutover.result.completed": "{count} 件のトピックを同期しました。一致しなかった {unmatched} 件のトピックはローカルコンテンツとして残ります。",
   "desktop.readwise.cutover.result.already_completed": "このライブラリはすでに API モードを使用しています。",
   "desktop.readwise.cutover.result.connection_required": "先に Readwise を接続してください。",
-  "desktop.readwise.cutover.result.not_active_host": "先にこのデバイスを Readwise インポートの担当にしてください。"
+  "desktop.readwise.cutover.result.not_active_host": "先にこのデバイスを Readwise インポートの担当にしてください。",
+  "desktop.readwise.cutover.unrecognized": "この端末では、以前のトピックのうち少なくとも {count} 件について、対応する Readwise のコンテンツを特定できません。API モードを有効にすると、重複してインポートされたり、削除したトピックが再び表示されたりすることがあります。",
+  "desktop.readwise.cutover.unrecognizedOtherComputer": "別のパソコンでインポートした場合は、そのパソコンで API モードを有効にしてください。"
 }

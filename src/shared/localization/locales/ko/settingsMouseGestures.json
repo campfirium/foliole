@@ -31,7 +31,7 @@
   "settings.mouseGestures.action.scrollTop": "맨 위로 스크롤",
   "settings.mouseGestures.action.scrollBottom": "맨 아래로 스크롤",
   "settings.mouseGestures.enabled.title": "마우스 제스처",
-  "settings.mouseGestures.enabled.description": "기본 문서에서 마우스 오른쪽 버튼을 누른 채 드래그합니다.",
+  "settings.mouseGestures.enabled.description": "기본 창 어디에서나 마우스 오른쪽 버튼을 누른 채 드래그하세요.",
   "settings.mouseGestures.display.title": "제스처 모양",
   "settings.mouseGestures.display.trail": "제스처 궤적 표시",
   "settings.mouseGestures.display.hint": "방향 힌트 표시",
@@ -53,5 +53,6 @@
   "settings.mouseGestures.direction.up": "위",
   "settings.mouseGestures.direction.down": "아래",
   "settings.mouseGestures.direction.left": "왼쪽",
-  "settings.mouseGestures.direction.right": "오른쪽"
+  "settings.mouseGestures.direction.right": "오른쪽",
+  "settings.mouseGestures.bindings.remove": "제스처 삭제"
 }

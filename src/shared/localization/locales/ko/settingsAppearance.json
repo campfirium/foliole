@@ -210,5 +210,9 @@
   "settings.appearance.surface.grid.feedTopArticle": "상단 글 보기",
   "settings.appearance.surface.grid.feedMainSubscriptions": "메인 구독 목록",
   "settings.appearance.surface.grid.feedMainPosts": "메인 글 목록",
-  "settings.appearance.surface.grid.feedMainArticle": "메인 글 보기"
+  "settings.appearance.surface.grid.feedMainArticle": "메인 글 보기",
+  "settings.appearance.topicList.titleLines.title": "제목 줄 수",
+  "settings.appearance.topicList.titleLines.description": "주제 목록에서 각 제목을 몇 줄까지 표시할지 설정합니다.",
+  "settings.appearance.topicList.titleLines.one": "한 줄",
+  "settings.appearance.topicList.titleLines.upToTwo": "최대 두 줄"
 }

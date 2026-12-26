@@ -107,5 +107,7 @@
   "desktop.pdf.replace.action": "PDF を置き換える…",
   "desktop.pdf.replace.done": "PDF を置き換えました",
   "desktop.pdf.replace.invalid": "選択したファイルは PDF ではありません。",
-  "desktop.pdf.replace.failed": "この PDF を置き換えられませんでした。"
+  "desktop.pdf.replace.failed": "この PDF を置き換えられませんでした。",
+  "desktop.pdf.fileMissing.title": "PDF ファイルが見つかりません",
+  "desktop.pdf.fileMissing.description": "このパソコンの添付ファイルフォルダーにこの PDF がありません。"
 }

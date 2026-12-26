@@ -31,7 +31,7 @@
   "settings.mouseGestures.action.scrollTop": "Faire défiler vers le haut",
   "settings.mouseGestures.action.scrollBottom": "Faire défiler vers le bas",
   "settings.mouseGestures.enabled.title": "Gestes de la souris",
-  "settings.mouseGestures.enabled.description": "Effectuez un glissement avec le bouton droit dans le document principal.",
+  "settings.mouseGestures.enabled.description": "Faites glisser la souris en maintenant le bouton droit enfoncé n’importe où dans la fenêtre principale.",
   "settings.mouseGestures.display.title": "Apparence des gestes",
   "settings.mouseGestures.display.trail": "Afficher la trace du geste",
   "settings.mouseGestures.display.hint": "Afficher l’indication de direction",
@@ -53,5 +53,6 @@
   "settings.mouseGestures.direction.up": "Haut",
   "settings.mouseGestures.direction.down": "Bas",
   "settings.mouseGestures.direction.left": "Gauche",
-  "settings.mouseGestures.direction.right": "Droite"
+  "settings.mouseGestures.direction.right": "Droite",
+  "settings.mouseGestures.bindings.remove": "Supprimer le geste"
 }

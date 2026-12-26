@@ -37,7 +37,7 @@
   "desktop.readwise.host.pathUnavailable": "पाथ उपलब्ध नहीं है",
   "desktop.readwise.host.switch": "इस डिवाइस पर स्विच करें",
   "desktop.readwise.host.switching": "स्विच हो रहा है…",
-  "desktop.readwise.host.switchingDescription": "स्विच पूरा होने तक मौजूदा डिवाइस इंपोर्ट करता रहेगा।",
+  "desktop.readwise.host.switchingDescription": "बदलाव पूरा होने तक इस डिवाइस पर इंपोर्ट शुरू नहीं होगा।",
   "desktop.readwise.host.notSelected": "कोई डिवाइस नहीं चुना गया है",
   "desktop.readwise.host.useThisDevice": "यह डिवाइस इस्तेमाल करें",
   "desktop.readwise.host.waitForDevices": "Readwise रुका हुआ है। डिवाइस चुनने के लिए दोनों डेस्कटॉप उपलब्ध होने चाहिए।",
@@ -50,5 +50,12 @@
   "desktop.readwise.join.title": "Readwise से इंपोर्ट करने वाला डिवाइस",
   "desktop.readwise.join.choose": "चुनें कि Readwise से कौन-सा डिवाइस इंपोर्ट करेगा।",
   "desktop.readwise.join.waiting": "Readwise डिवाइसों के कनेक्ट होने का इंतज़ार कर रहा है।",
-  "desktop.readwise.join.later": "अभी नहीं"
+  "desktop.readwise.join.later": "अभी नहीं",
+  "desktop.readwise.host.enableWaiting": "दूसरे कंप्यूटर पर इंपोर्ट रुकने का इंतज़ार है। उस कंप्यूटर पर Foliole खोलें।",
+  "desktop.readwise.host.enableReady": "अब यह डिवाइस इंपोर्ट संभाल रहा है। आप API मोड चालू कर सकते हैं।",
+  "desktop.readwise.host.enableSettling": "सिंक समूह की सेटिंग अभी इस डिवाइस पर नहीं पहुँची हैं। सिंक पूरा होने के बाद API मोड चालू करें।",
+  "desktop.readwise.folderRetired.title": "अब Readwise से इंपोर्ट करने के लिए Obsidian फ़ोल्डर का इस्तेमाल नहीं होता",
+  "desktop.readwise.folderRetired.description": "पहले इंपोर्ट किए गए विषय यहीं हैं, लेकिन नई सामग्री नहीं आएगी। इंपोर्ट जारी रखने के लिए सेटिंग में Readwise को कनेक्ट करें और API मोड चालू करें।",
+  "desktop.readwise.folderRetired.dismiss": "समझ गया",
+  "desktop.readwise.folderRetired.openSettings": "Readwise की सेटिंग खोलें"
 }

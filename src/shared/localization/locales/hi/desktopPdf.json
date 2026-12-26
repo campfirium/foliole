@@ -107,5 +107,7 @@
   "desktop.pdf.replace.action": "PDF बदलें…",
   "desktop.pdf.replace.done": "PDF बदल दिया गया",
   "desktop.pdf.replace.invalid": "चुनी गई फ़ाइल PDF नहीं है।",
-  "desktop.pdf.replace.failed": "यह PDF बदला नहीं जा सका।"
+  "desktop.pdf.replace.failed": "यह PDF बदला नहीं जा सका।",
+  "desktop.pdf.fileMissing.title": "PDF फ़ाइल नहीं मिली",
+  "desktop.pdf.fileMissing.description": "यह PDF इस कंप्यूटर के अटैचमेंट फ़ोल्डर में नहीं है।"
 }

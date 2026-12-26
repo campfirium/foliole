@@ -37,7 +37,7 @@
   "desktop.readwise.host.pathUnavailable": "Chemin indisponible",
   "desktop.readwise.host.switch": "Basculer vers cet appareil",
   "desktop.readwise.host.switching": "Basculement…",
-  "desktop.readwise.host.switchingDescription": "L’appareil actuel continue d’importer jusqu’à la fin du basculement.",
+  "desktop.readwise.host.switchingDescription": "Cet appareil ne commencera à importer qu’une fois le transfert terminé.",
   "desktop.readwise.host.notSelected": "Aucun appareil sélectionné",
   "desktop.readwise.host.useThisDevice": "Utiliser cet appareil",
   "desktop.readwise.host.waitForDevices": "Readwise est en pause. Les deux ordinateurs doivent être disponibles pour choisir un appareil.",
@@ -50,5 +50,12 @@
   "desktop.readwise.join.title": "Appareil d’importation Readwise",
   "desktop.readwise.join.choose": "Choisissez l’appareil qui importe depuis Readwise.",
   "desktop.readwise.join.waiting": "Readwise attend que les appareils aient fini de se connecter.",
-  "desktop.readwise.join.later": "Pas maintenant"
+  "desktop.readwise.join.later": "Pas maintenant",
+  "desktop.readwise.host.enableWaiting": "En attente de l’arrêt de l’importation sur l’autre ordinateur. Ouvrez Foliole sur l’autre ordinateur.",
+  "desktop.readwise.host.enableReady": "Cet appareil assure désormais l’importation. Vous pouvez activer le mode API.",
+  "desktop.readwise.host.enableSettling": "Cet appareil n’a pas encore reçu les paramètres du groupe de synchronisation. Activez le mode API une fois la synchronisation terminée.",
+  "desktop.readwise.folderRetired.title": "Readwise ne passe plus par un dossier Obsidian pour l’importation",
+  "desktop.readwise.folderRetired.description": "Les sujets déjà importés sont toujours là, mais aucun nouveau contenu ne sera importé. Pour poursuivre l’importation, connectez Readwise dans les paramètres et activez le mode API.",
+  "desktop.readwise.folderRetired.dismiss": "Compris",
+  "desktop.readwise.folderRetired.openSettings": "Ouvrir les paramètres Readwise"
 }

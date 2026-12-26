@@ -19,5 +19,7 @@
   "settings.capture.position.description": "이 Mac에서 캡처 확인이 표시되는 위치를 선택하세요.",
   "settings.capture.position.topRight": "오른쪽 상단",
   "settings.capture.position.bottomRight": "오른쪽 하단",
-  "settings.capture.permission.checking": "접근 확인 중…"
+  "settings.capture.permission.checking": "접근 확인 중…",
+  "settings.category.intake.label": "가져오기",
+  "settings.category.intake.description": "자료를 Foliole로 가져옵니다."
 }

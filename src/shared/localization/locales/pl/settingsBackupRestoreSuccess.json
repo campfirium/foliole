@@ -1,0 +1,10 @@
+{
+  "settings.backups.restore.success.title": "Kopia zapasowa przywrócona",
+  "settings.backups.restore.success.description": "Kopia zapasowa {fileName} została przywrócona.",
+  "settings.backups.restore.success.done": "Gotowe",
+  "settings.backups.restore.success.otherComputer": "Tę kopię zapasową utworzono na innym komputerze. Kopie zapasowe nie zawierają załączników. Skopiuj zawartość folderu załączników z tamtego komputera do folderu załączników na tym komputerze.",
+  "settings.backups.restore.success.emptyAttachments": "Folder załączników jest pusty. Kopie zapasowe nie zawierają załączników, więc pliki te trzeba przywrócić oddzielnie.",
+  "settings.backups.restore.success.openAttachments": "Otwórz folder załączników",
+  "settings.backups.list.collapse": "Zwiń",
+  "settings.backups.list.showAll": "Wyświetl wszystkie kopie zapasowe"
+}

@@ -189,5 +189,20 @@
   "desktop.reviewActions.reading.laterOneDay": "Sie haben einen Teil gelesen und möchten in einem Tag weiterlesen (benutzerdefiniert).",
   "desktop.reviewActions.reading.laterCustomBody": "Erscheint nach dem angegebenen Intervall erneut.",
   "desktop.palette.command.actionTips": "Aktionshinweise",
-  "desktop.annotation.itemCreated": "Element erstellt."
+  "desktop.annotation.itemCreated": "Element erstellt.",
+  "desktop.webLookup.dontShowAgain": "Nicht mehr anzeigen",
+  "desktop.linkPanels.readerView": "Leseansicht",
+  "desktop.linkPanels.originalView": "Originalansicht",
+  "desktop.linkPanels.save": "In {inbox} speichern",
+  "desktop.linkPanels.saved": "Gespeichert",
+  "desktop.linkPanels.inLibrary": "Diese Seite ist bereits in Ihrer Bibliothek.",
+  "desktop.linkPanels.saveNoText": "Auf dieser Seite wurde kein lesbarer Text gefunden. Sie wurde daher nicht gespeichert.",
+  "desktop.linkPanels.saveFailed": "Diese Seite konnte nicht gespeichert werden.",
+  "desktop.linkPanels.zoomOut": "Verkleinern",
+  "desktop.linkPanels.zoomIn": "Vergrößern",
+  "desktop.linkPanels.copyAddress": "Adresse kopieren",
+  "desktop.linkPanels.addressCopied": "Adresse kopiert.",
+  "desktop.linkPanels.addressCopyFailed": "Adresse konnte nicht kopiert werden.",
+  "desktop.linkPanels.compact": "Kompaktmodus",
+  "desktop.linkPanels.more": "Mehr"
 }

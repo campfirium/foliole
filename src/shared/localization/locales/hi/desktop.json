@@ -189,5 +189,20 @@
   "desktop.readwise.destination.external": "बाहरी दस्तावेज़ लाइब्रेरी",
   "desktop.readwise.destination.off": "इंपोर्ट न करें",
   "desktop.palette.command.actionTips": "कार्रवाई के सुझाव",
-  "desktop.annotation.itemCreated": "अभ्यास प्रश्न बन गया।"
+  "desktop.annotation.itemCreated": "अभ्यास प्रश्न बन गया।",
+  "desktop.webLookup.dontShowAgain": "इसे फिर न दिखाएँ",
+  "desktop.linkPanels.readerView": "रीडर व्यू",
+  "desktop.linkPanels.originalView": "मूल दृश्य",
+  "desktop.linkPanels.save": "{inbox} में सेव करें",
+  "desktop.linkPanels.saved": "सेव हो गया",
+  "desktop.linkPanels.inLibrary": "यह पेज आपकी लाइब्रेरी में पहले से है।",
+  "desktop.linkPanels.saveNoText": "इस पेज पर पढ़ने योग्य टेक्स्ट नहीं मिला, इसलिए इसे सेव नहीं किया गया।",
+  "desktop.linkPanels.saveFailed": "यह पेज सेव नहीं हो सका।",
+  "desktop.linkPanels.zoomOut": "ज़ूम आउट करें",
+  "desktop.linkPanels.zoomIn": "ज़ूम इन करें",
+  "desktop.linkPanels.copyAddress": "पता कॉपी करें",
+  "desktop.linkPanels.addressCopied": "पता कॉपी हो गया।",
+  "desktop.linkPanels.addressCopyFailed": "पता कॉपी नहीं हो सका।",
+  "desktop.linkPanels.compact": "कॉम्पैक्ट मोड",
+  "desktop.linkPanels.more": "और विकल्प"
 }

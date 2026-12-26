@@ -107,5 +107,7 @@
   "desktop.pdf.replace.action": "PDF 교체…",
   "desktop.pdf.replace.done": "PDF 교체됨",
   "desktop.pdf.replace.invalid": "선택한 파일은 PDF가 아닙니다.",
-  "desktop.pdf.replace.failed": "이 PDF를 교체할 수 없습니다."
+  "desktop.pdf.replace.failed": "이 PDF를 교체할 수 없습니다.",
+  "desktop.pdf.fileMissing.title": "PDF 파일을 찾을 수 없음",
+  "desktop.pdf.fileMissing.description": "이 컴퓨터의 첨부파일 폴더에 해당 PDF가 없습니다."
 }

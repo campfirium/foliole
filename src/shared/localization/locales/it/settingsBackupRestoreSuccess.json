@@ -1,0 +1,10 @@
+{
+  "settings.backups.restore.success.title": "Backup ripristinato",
+  "settings.backups.restore.success.description": "Il backup {fileName} è stato ripristinato.",
+  "settings.backups.restore.success.done": "Fatto",
+  "settings.backups.restore.success.otherComputer": "Questo backup è stato creato su un altro computer. I backup non includono gli allegati. Copia il contenuto della cartella degli allegati da quel computer alla cartella degli allegati di questo computer.",
+  "settings.backups.restore.success.emptyAttachments": "La cartella degli allegati è vuota. I backup non includono gli allegati, quindi devi ripristinare questi file separatamente.",
+  "settings.backups.restore.success.openAttachments": "Apri cartella degli allegati",
+  "settings.backups.list.collapse": "Comprimi",
+  "settings.backups.list.showAll": "Mostra tutti i backup"
+}

@@ -31,7 +31,7 @@
   "settings.mouseGestures.action.scrollTop": "Прокрутить вверх",
   "settings.mouseGestures.action.scrollBottom": "Прокрутить вниз",
   "settings.mouseGestures.enabled.title": "Жесты мыши",
-  "settings.mouseGestures.enabled.description": "Перетаскивайте правой кнопкой мыши в основном документе.",
+  "settings.mouseGestures.enabled.description": "В любом месте главного окна перетаскивайте мышь с зажатой правой кнопкой.",
   "settings.mouseGestures.display.title": "Внешний вид жестов",
   "settings.mouseGestures.display.trail": "Показывать след жеста",
   "settings.mouseGestures.display.hint": "Показывать подсказку направления",
@@ -53,5 +53,6 @@
   "settings.mouseGestures.direction.up": "Вверх",
   "settings.mouseGestures.direction.down": "Вниз",
   "settings.mouseGestures.direction.left": "Влево",
-  "settings.mouseGestures.direction.right": "Вправо"
+  "settings.mouseGestures.direction.right": "Вправо",
+  "settings.mouseGestures.bindings.remove": "Удалить жест"
 }

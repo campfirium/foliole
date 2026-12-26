@@ -205,5 +205,6 @@
   "companion.settings.navigation.searchBars.title": "Barres de recherche de page",
   "companion.settings.navigation.searchBars.directory": "Répertoire",
   "companion.settings.navigation.searchBars.browse": "Parcourir",
-  "companion.settings.navigation.searchBars.keepOneHint": "Conservez au moins une barre de recherche de la bibliothèque tant que Feed est dans la barre inférieure."
+  "companion.settings.navigation.searchBars.keepOneHint": "Conservez au moins une barre de recherche de la bibliothèque tant que Feed est dans la barre inférieure.",
+  "companion.settings.storage.restoreErrorDesktopBackup": "Les sauvegardes de la version de bureau ne peuvent pas être restaurées sur mobile. Pour transférer votre bibliothèque sur cet appareil, utilisez un groupe de synchronisation."
 }

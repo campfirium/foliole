@@ -30,7 +30,7 @@
   "desktop.readwise.sync.completed": "Readwise-Synchronisierung abgeschlossen.",
   "desktop.readwise.source.title": "Quelle",
   "desktop.readwise.source.mode.title": "Quellmodus",
-  "desktop.readwise.source.mode.description": "Aus einem Exportordner von Reader for Obsidian importieren oder direkt mit Readwise verbinden.",
+  "desktop.readwise.source.mode.description": "Direkt aus Readwise importieren.",
   "desktop.readwise.source.mode.aria": "Readwise-Quellmodus",
   "desktop.readwise.source.mode.off": "Aus",
   "desktop.readwise.source.mode.api": "API-Modus",
@@ -38,7 +38,7 @@
   "desktop.readwise.api.setup.description": "Prüfen Sie jede Importregel unten und verbinden Sie Readwise. Die Standardregeln umfassen PDF- und EPUB-Dateien; passen Sie sie nach Bedarf an.",
   "desktop.readwise.api.setup.effect": "Wenn alles stimmt, wählen Sie unten auf der Seite „API-Modus aktivieren“. Foliole beginnt dann mit der Synchronisierung von Readwise.",
   "desktop.readwise.api.setup.continue": "Einrichtung fortsetzen",
-  "desktop.readwise.api.setup.pending": "Noch nicht aktiviert · Der Obsidian-Relay-Import ist weiterhin aktiv",
+  "desktop.readwise.api.setup.pending": "Noch nicht aktiviert",
   "desktop.readwise.api.connection.title": "API-Verbindung",
   "desktop.readwise.api.connection.description": " und kopieren Sie es dann in die Zwischenablage. Das Token wird sicher auf diesem Gerät gespeichert und nie synchronisiert.",
   "desktop.readwise.api.connection.getToken": "Readwise-Token abrufen",
@@ -62,8 +62,8 @@
   "desktop.readwise.api.activate.connectionRequired": "Verbinden Sie zuerst Readwise.",
   "desktop.readwise.api.activate.action": "API-Modus aktivieren…",
   "desktop.readwise.cutover.title": "API-Modus aktivieren",
-  "desktop.readwise.cutover.count": "{count} Themen wurden über die aktuellen Obsidian-Relay-Ordner auf diesem Gerät importiert.",
-  "desktop.readwise.cutover.effect": "Foliole behält Ihre vorhandenen Themen bei und verbindet sie mit der API, wo die Identität eindeutig übereinstimmt. Sichern Sie zuerst wichtige Daten. Diese Version kann nach dem Aktivieren des API-Modus nicht zurückwechseln.",
+  "desktop.readwise.cutover.count": "Auf diesem Gerät wurden früher {count} Themen über einen Obsidian-Ordner importiert.",
+  "desktop.readwise.cutover.effect": "Alle bleiben erhalten. Themen mit passenden Inhalten in Readwise werden weiterhin über Readwise aktualisiert. Die übrigen bleiben als lokale Inhalte erhalten. Sichern Sie zuerst wichtige Daten.",
   "desktop.readwise.cutover.confirm": "Aktivieren und synchronisieren",
   "desktop.readwise.cutover.actionTitle": "API-Modus aktivieren",
   "desktop.readwise.cutover.description": "Prüfen Sie die vorhandenen Readwise-Themen auf diesem Gerät und aktivieren Sie dann den API-Modus.",
@@ -98,5 +98,7 @@
   "desktop.readwise.cutover.result.completed": "{count} Themen wurden synchronisiert; {unmatched} nicht zugeordnete Themen bleiben als lokale Inhalte erhalten.",
   "desktop.readwise.cutover.result.already_completed": "Diese Bibliothek verwendet bereits den API-Modus.",
   "desktop.readwise.cutover.result.connection_required": "Verbinden Sie zuerst Readwise.",
-  "desktop.readwise.cutover.result.not_active_host": "Machen Sie zuerst dieses Gerät für Readwise-Importe zuständig."
+  "desktop.readwise.cutover.result.not_active_host": "Machen Sie zuerst dieses Gerät für Readwise-Importe zuständig.",
+  "desktop.readwise.cutover.unrecognized": "Bei mindestens {count} früheren Themen kann dieses Gerät nicht feststellen, welchen Readwise-Inhalten sie entsprechen. Wenn Sie den API-Modus aktivieren, werden diese Themen möglicherweise erneut importiert und gelöschte Themen können wieder erscheinen.",
+  "desktop.readwise.cutover.unrecognizedOtherComputer": "Falls Sie sie auf einem anderen Computer importiert haben, aktivieren Sie den API-Modus stattdessen dort."
 }

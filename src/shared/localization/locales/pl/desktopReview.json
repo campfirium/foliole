@@ -104,5 +104,6 @@
   "desktop.reviewDelay.enterHint": "stosować",
   "desktop.reviewDelay.mode.weeks": "Do tygodnia",
   "desktop.reviewDelay.mode.days": "Za dnia",
-  "desktop.reviewDelay.daysInput": "Dni do następnego pojawienia się"
+  "desktop.reviewDelay.daysInput": "Dni do następnego pojawienia się",
+  "desktop.immersiveShortcuts.toggleAide": "Pokaż lub ukryj Aide"
 }

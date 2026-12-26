@@ -178,5 +178,9 @@
   "desktop.feed.webList.option": "Lista {index} · {count} publicaciones",
   "desktop.feed.webList.cancel": "Cancelar",
   "desktop.feed.webList.subscribe": "Suscribirse a esta lista",
-  "desktop.feed.fullText.ruleMissed": "La regla personalizada de este sitio no encontró nada en esta página, así que se usó la forma predeterminada."
+  "desktop.feed.fullText.ruleMissed": "La regla personalizada de este sitio no encontró nada en esta página, así que se usó la forma predeterminada.",
+  "desktop.feed.allFeeds": "Todos los feeds",
+  "desktop.feed.shortcuts.nextSource": "Siguiente feed o carpeta",
+  "desktop.feed.shortcuts.previousSource": "Feed o carpeta anterior",
+  "desktop.feed.shortcuts.markBelowRead": "Marcar las publicaciones de abajo como leídas"
 }

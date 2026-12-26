@@ -226,5 +226,7 @@
   "desktop.rightPanel.assistant.settings": "Réglages d’Aide",
   "desktop.rightPanel.assistant.skillsUsed": "Compétences utilisées : {names}",
   "desktop.links.targetDeleted": "Ce sujet n’existe plus.",
-  "desktop.links.targetNotFound": "Impossible de trouver ce sujet."
+  "desktop.links.targetNotFound": "Impossible de trouver ce sujet.",
+  "desktop.document.unsaved.message": "Vos dernières modifications ne sont pas encore enregistrées. Nouvelle tentative automatique en cours.",
+  "desktop.document.unsaved.retry": "Réessayer maintenant"
 }

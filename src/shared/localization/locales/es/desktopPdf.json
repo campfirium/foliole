@@ -107,5 +107,7 @@
   "desktop.pdf.replace.action": "Reemplazar PDF…",
   "desktop.pdf.replace.done": "PDF reemplazado",
   "desktop.pdf.replace.invalid": "El archivo seleccionado no es un PDF.",
-  "desktop.pdf.replace.failed": "No se pudo reemplazar este PDF."
+  "desktop.pdf.replace.failed": "No se pudo reemplazar este PDF.",
+  "desktop.pdf.fileMissing.title": "No se ha encontrado el archivo PDF",
+  "desktop.pdf.fileMissing.description": "Este PDF no está en la carpeta de archivos adjuntos de este ordenador."
 }

@@ -37,7 +37,7 @@
   "desktop.readwise.host.pathUnavailable": "Путь недоступен",
   "desktop.readwise.host.switch": "Переключиться на это устройство",
   "desktop.readwise.host.switching": "Переключение…",
-  "desktop.readwise.host.switchingDescription": "Текущее устройство продолжает импорт до завершения переключения.",
+  "desktop.readwise.host.switchingDescription": "Это устройство начнёт импорт только после завершения переключения.",
   "desktop.readwise.host.notSelected": "Устройство не выбрано",
   "desktop.readwise.host.useThisDevice": "Использовать это устройство",
   "desktop.readwise.host.waitForDevices": "Readwise приостановлен. Чтобы выбрать устройство, оба компьютера должны быть доступны.",
@@ -50,5 +50,12 @@
   "desktop.readwise.join.title": "Устройство импорта Readwise",
   "desktop.readwise.join.choose": "Выберите, какое устройство импортирует из Readwise.",
   "desktop.readwise.join.waiting": "Readwise ждёт, пока устройства завершат подключение.",
-  "desktop.readwise.join.later": "Не сейчас"
+  "desktop.readwise.join.later": "Не сейчас",
+  "desktop.readwise.host.enableWaiting": "Ожидание остановки импорта на другом компьютере. Откройте Foliole на том компьютере.",
+  "desktop.readwise.host.enableReady": "Теперь за импорт отвечает это устройство. Можно включить режим API.",
+  "desktop.readwise.host.enableSettling": "Настройки группы синхронизации ещё не поступили на это устройство. Включите режим API после завершения синхронизации.",
+  "desktop.readwise.folderRetired.title": "Импорт из Readwise через папку Obsidian больше не поддерживается",
+  "desktop.readwise.folderRetired.description": "Ранее импортированные темы сохранены, но новые материалы поступать не будут. Чтобы продолжить импорт, подключите Readwise в настройках и включите режим API.",
+  "desktop.readwise.folderRetired.dismiss": "Понятно",
+  "desktop.readwise.folderRetired.openSettings": "Открыть настройки Readwise"
 }

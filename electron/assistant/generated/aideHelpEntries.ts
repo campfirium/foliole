@@ -842,10 +842,10 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Sources",
     "id": "sources.web-link",
-    "keywords": "url, save web page, article, arxiv, paper, only link saved, youtube",
+    "keywords": "url, save web page, article, arxiv, paper, only link saved, youtube, video subtitles, transcript",
     "platforms": "all",
     "status": "preview",
-    "text": "Give Foliole a link to save the text and images of the page as a topic.\n\n- **Where**: on a computer, copy the link and use [[ui:desktop.command.importClipboard]]. On the phone, share the link to Foliole or paste it in [[ui:companion.capture.title]].\n- A link to an arXiv paper imports the full paper.\n- If the page is already in the library, the existing topic opens instead of a second import. If that topic is in Trash, it is restored first.\n- Importing YouTube subtitles has not been released yet.\n\n**Questions**\n\n- **Why was only the link saved?** That happens when the page needs a login or verification, cannot be opened, or has no recognizable main text. Copy the text in the browser and paste it instead.",
+    "text": "Give Foliole a link to save the text and images of the page as a topic.\n\n- **Where**: on a computer, copy the link and use [[ui:desktop.command.importClipboard]]. On the phone, share the link to Foliole or paste it in [[ui:companion.capture.title]].\n- A link to an arXiv paper imports the full paper.\n- If the page is already in the library, the existing topic opens instead of a second import. If that topic is in Trash, it is restored first.\n- A link to a YouTube video saves its description and its subtitles, with a time you can select to open the video at that moment. If no subtitles can be read, only the description is saved.\n\n**Questions**\n\n- **Why was only the link saved?** That happens when the page needs a login or verification, cannot be opened, or has no recognizable main text. Copy the text in the browser and paste it instead.",
     "title": "Import a web link"
   },
   {

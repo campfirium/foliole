@@ -205,5 +205,6 @@
   "companion.settings.navigation.searchBars.title": "Paski wyszukiwania na stronach",
   "companion.settings.navigation.searchBars.directory": "Katalog",
   "companion.settings.navigation.searchBars.browse": "Przeglądaj",
-  "companion.settings.navigation.searchBars.keepOneHint": "Pozostaw włączony co najmniej jeden pasek wyszukiwania biblioteki, gdy Feed jest na dolnym pasku."
+  "companion.settings.navigation.searchBars.keepOneHint": "Pozostaw włączony co najmniej jeden pasek wyszukiwania biblioteki, gdy Feed jest na dolnym pasku.",
+  "companion.settings.storage.restoreErrorDesktopBackup": "Na urządzeniu mobilnym nie można przywrócić kopii zapasowej z wersji komputerowej. Aby przenieść bibliotekę na to urządzenie, użyj grupy synchronizacji."
 }

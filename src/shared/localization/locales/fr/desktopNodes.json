@@ -140,7 +140,7 @@
   "desktop.removed.collapseAll": "Réduire tous les sujets",
   "desktop.removed.refresh": "Actualisation supprimée",
   "desktop.removed.empty.title": "Aucun sujet supprimé\nLes sujets",
-  "desktop.removed.empty.description": "Keep supprimés ou Readwise apparaîtront ici tant que leur source existe toujours.",
+  "desktop.removed.empty.description": "Les sujets importés depuis un dossier surveillé apparaissent ici après leur suppression définitive tant que leurs fichiers existent encore.",
   "desktop.removed.tree": "Sujets supprimés",
   "desktop.removed.updated": "Mis à jour",
   "desktop.removed.reimport": "Réimporter dans Foliole",

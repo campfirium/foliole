@@ -21,5 +21,6 @@
   "settings.hotkeys.empty": "일치하는 단축키가 없습니다.",
   "settings.hotkeys.sectionAria": "단축키 설정 섹션",
   "settings.hotkeys.unavailable": "바로가기가 이미 사용 중이며 아직 활성화되지 않았습니다.",
-  "settings.hotkeys.invalidShortcut": "바로가기가 잘못되었습니다."
+  "settings.hotkeys.invalidShortcut": "바로가기가 잘못되었습니다.",
+  "settings.hotkeys.sharedWith": "‘{title}’과 같은 단축키입니다."
 }

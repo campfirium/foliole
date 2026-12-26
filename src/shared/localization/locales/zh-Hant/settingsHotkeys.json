@@ -21,5 +21,6 @@
   "settings.hotkeys.empty": "沒有匹配的熱鍵。",
   "settings.hotkeys.sectionAria": "熱鍵設定部分",
   "settings.hotkeys.unavailable": "快捷方式已在使用中且尚未激活。",
-  "settings.hotkeys.invalidShortcut": "快捷方式無效。"
+  "settings.hotkeys.invalidShortcut": "快捷方式無效。",
+  "settings.hotkeys.sharedWith": "與「{title}」使用相同的快捷鍵。"
 }

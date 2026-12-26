@@ -31,7 +31,7 @@
   "settings.mouseGestures.action.scrollTop": "捲動到頂部",
   "settings.mouseGestures.action.scrollBottom": "滾動到底部",
   "settings.mouseGestures.enabled.title": "滑鼠手勢",
-  "settings.mouseGestures.enabled.description": "在主文件中按住右鍵拖曳。",
+  "settings.mouseGestures.enabled.description": "在主視窗的任何位置按住滑鼠右鍵拖曳。",
   "settings.mouseGestures.display.title": "手勢外觀",
   "settings.mouseGestures.display.trail": "顯示手勢軌跡",
   "settings.mouseGestures.display.hint": "顯示方向提示",
@@ -53,5 +53,6 @@
   "settings.mouseGestures.direction.up": "上",
   "settings.mouseGestures.direction.down": "下",
   "settings.mouseGestures.direction.left": "左",
-  "settings.mouseGestures.direction.right": "右"
+  "settings.mouseGestures.direction.right": "右",
+  "settings.mouseGestures.bindings.remove": "移除手勢"
 }

@@ -178,5 +178,9 @@
   "desktop.feed.webList.option": "Lista {index} · {count} publicações",
   "desktop.feed.webList.cancel": "Cancelar",
   "desktop.feed.webList.subscribe": "Assinar esta lista",
-  "desktop.feed.fullText.ruleMissed": "A regra personalizada deste site não encontrou nada nesta página, portanto o método padrão foi usado."
+  "desktop.feed.fullText.ruleMissed": "A regra personalizada deste site não encontrou nada nesta página, portanto o método padrão foi usado.",
+  "desktop.feed.allFeeds": "Todos os feeds",
+  "desktop.feed.shortcuts.nextSource": "Próximo feed ou pasta",
+  "desktop.feed.shortcuts.previousSource": "Feed ou pasta anterior",
+  "desktop.feed.shortcuts.markBelowRead": "Marcar as postagens abaixo como lidas"
 }

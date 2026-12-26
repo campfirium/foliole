@@ -152,5 +152,11 @@
   "desktop.command.openMaterialHistory": "履歴",
   "desktop.command.goToFlow": "Flow へ移動",
   "desktop.command.goToFeed": "Feed へ移動",
-  "desktop.command.goToMain": "Main へ移動"
+  "desktop.command.goToMain": "Main へ移動",
+  "desktop.command.copyLink": "Foliole リンクをコピー",
+  "desktop.copyLink.copied": "Foliole リンクをコピーしました。エージェントとのチャットに貼り付けると、エージェントがこの内容を読めます。",
+  "desktop.copyLink.failed": "Foliole リンクをコピーできませんでした。",
+  "desktop.nodeLink.missing": "この Foliole リンクの参照先は、このライブラリにありません。",
+  "desktop.command.toggleBold": "太字",
+  "desktop.command.toggleItalic": "斜体"
 }

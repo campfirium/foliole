@@ -189,5 +189,20 @@
   "desktop.reviewActions.reading.laterOneDay": "Вы прочитали часть материала и хотите продолжить через 1 день (свой интервал).",
   "desktop.reviewActions.reading.laterCustomBody": "Появляется снова через указанный интервал.",
   "desktop.palette.command.actionTips": "Подсказки по действиям",
-  "desktop.annotation.itemCreated": "Элемент создан."
+  "desktop.annotation.itemCreated": "Элемент создан.",
+  "desktop.webLookup.dontShowAgain": "Больше не показывать",
+  "desktop.linkPanels.readerView": "Режим чтения",
+  "desktop.linkPanels.originalView": "Исходный вид",
+  "desktop.linkPanels.save": "Сохранить в {inbox}",
+  "desktop.linkPanels.saved": "Сохранено",
+  "desktop.linkPanels.inLibrary": "Эта страница уже есть в библиотеке.",
+  "desktop.linkPanels.saveNoText": "На странице не найден текст для чтения, поэтому она не сохранена.",
+  "desktop.linkPanels.saveFailed": "Не удалось сохранить страницу.",
+  "desktop.linkPanels.zoomOut": "Уменьшить",
+  "desktop.linkPanels.zoomIn": "Увеличить",
+  "desktop.linkPanels.copyAddress": "Копировать адрес",
+  "desktop.linkPanels.addressCopied": "Адрес скопирован.",
+  "desktop.linkPanels.addressCopyFailed": "Не удалось скопировать адрес.",
+  "desktop.linkPanels.compact": "Компактный режим",
+  "desktop.linkPanels.more": "Ещё"
 }

@@ -152,5 +152,11 @@
   "desktop.command.openMaterialHistory": "Histórico",
   "desktop.command.goToFlow": "Ir para Flow",
   "desktop.command.goToFeed": "Ir para Feed",
-  "desktop.command.goToMain": "Ir para Main"
+  "desktop.command.goToMain": "Ir para Main",
+  "desktop.command.copyLink": "Copiar link do Foliole",
+  "desktop.copyLink.copied": "Link do Foliole copiado. Cole-o na conversa com um agente para que ele possa ler este conteúdo.",
+  "desktop.copyLink.failed": "Não foi possível copiar o link do Foliole.",
+  "desktop.nodeLink.missing": "O conteúdo deste link do Foliole não está nesta biblioteca.",
+  "desktop.command.toggleBold": "Negrito",
+  "desktop.command.toggleItalic": "Itálico"
 }

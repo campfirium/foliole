@@ -195,7 +195,7 @@
   "desktop.removed.collapseAll": "सभी विषय समेटें",
   "desktop.removed.refresh": "हटाए गए विषयों की सूची फिर लोड करें",
   "desktop.removed.empty.title": "कोई विषय हटाया नहीं गया है",
-  "desktop.removed.empty.description": "अपने आप इंपोर्ट या Readwise के हटाए गए विषय यहाँ दिखेंगे, जब तक उनका स्रोत मौजूद है।",
+  "desktop.removed.empty.description": "निगरानी वाले फ़ोल्डर से इंपोर्ट किए गए विषय स्थायी रूप से मिटाने के बाद यहाँ तब तक दिखते हैं, जब तक उनकी फ़ाइलें मौजूद हैं।",
   "desktop.removed.tree": "हटाए गए विषय",
   "desktop.removed.updated": "अपडेट हुआ",
   "desktop.removed.reimport": "Foliole में फिर इंपोर्ट करें",

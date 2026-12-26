@@ -226,5 +226,7 @@
   "desktop.rightPanel.assistant.settings": "Ustawienia Aide",
   "desktop.rightPanel.assistant.skillsUsed": "Użyte umiejętności: {names}",
   "desktop.links.targetDeleted": "Ten temat już nie istnieje.",
-  "desktop.links.targetNotFound": "Nie udało się znaleźć tego tematu."
+  "desktop.links.targetNotFound": "Nie udało się znaleźć tego tematu.",
+  "desktop.document.unsaved.message": "Ostatnie zmiany nie zostały jeszcze zapisane. Trwa automatyczna ponowna próba zapisu.",
+  "desktop.document.unsaved.retry": "Ponów teraz"
 }

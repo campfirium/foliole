@@ -210,5 +210,9 @@
   "settings.appearance.surface.grid.feedTopArticle": "Oberer Beitrag",
   "settings.appearance.surface.grid.feedMainSubscriptions": "Haupt-Abonnements",
   "settings.appearance.surface.grid.feedMainPosts": "Haupt-Beitragsliste",
-  "settings.appearance.surface.grid.feedMainArticle": "Hauptbeitrag"
+  "settings.appearance.surface.grid.feedMainArticle": "Hauptbeitrag",
+  "settings.appearance.topicList.titleLines.title": "Titelzeilen",
+  "settings.appearance.topicList.titleLines.description": "Legen Sie fest, wie viele Zeilen jeder Titel in der Themenliste belegen darf.",
+  "settings.appearance.topicList.titleLines.one": "Eine Zeile",
+  "settings.appearance.topicList.titleLines.upToTwo": "Bis zu zwei Zeilen"
 }

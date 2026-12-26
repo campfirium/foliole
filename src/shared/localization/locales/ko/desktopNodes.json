@@ -140,7 +140,7 @@
   "desktop.removed.collapseAll": "모든 주제 접기",
   "desktop.removed.refresh": "새로 고침이 제거되었습니다.",
   "desktop.removed.empty.title": "삭제된 주제 없음",
-  "desktop.removed.empty.description": "삭제된 Keep 또는 Readwise 주제는 해당 소스가 여전히 존재하는 동안 여기에 표시됩니다.",
+  "desktop.removed.empty.description": "감시 폴더에서 가져온 주제를 영구 삭제하면 원본 파일이 남아 있는 동안 여기에 표시됩니다.",
   "desktop.removed.tree": "삭제된 주제",
   "desktop.removed.updated": "업데이트됨",
   "desktop.removed.reimport": "Foliole로 다시 가져오기",

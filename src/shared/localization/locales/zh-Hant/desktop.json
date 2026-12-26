@@ -189,5 +189,20 @@
   "desktop.document.readingResume.available": "另一部裝置讀到了更後面。",
   "desktop.document.readingResume.jump": "跳至該位置",
   "desktop.palette.command.actionTips": "操作提示",
-  "desktop.annotation.itemCreated": "已建立項目。"
+  "desktop.annotation.itemCreated": "已建立項目。",
+  "desktop.webLookup.dontShowAgain": "不再顯示",
+  "desktop.linkPanels.readerView": "閱讀檢視",
+  "desktop.linkPanels.originalView": "原始檢視",
+  "desktop.linkPanels.save": "儲存至{inbox}",
+  "desktop.linkPanels.saved": "已儲存",
+  "desktop.linkPanels.inLibrary": "這個網頁已在資料庫中。",
+  "desktop.linkPanels.saveNoText": "這個網頁沒有可擷取的正文，因此未儲存。",
+  "desktop.linkPanels.saveFailed": "無法儲存這個網頁。",
+  "desktop.linkPanels.zoomOut": "縮小",
+  "desktop.linkPanels.zoomIn": "放大",
+  "desktop.linkPanels.copyAddress": "複製網址",
+  "desktop.linkPanels.addressCopied": "已複製網址。",
+  "desktop.linkPanels.addressCopyFailed": "無法複製網址。",
+  "desktop.linkPanels.compact": "精簡模式",
+  "desktop.linkPanels.more": "更多"
 }

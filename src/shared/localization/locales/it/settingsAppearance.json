@@ -210,5 +210,9 @@
   "settings.appearance.surface.grid.feedTopArticle": "Post in alto",
   "settings.appearance.surface.grid.feedMainSubscriptions": "Iscrizioni principali",
   "settings.appearance.surface.grid.feedMainPosts": "Elenco post principale",
-  "settings.appearance.surface.grid.feedMainArticle": "Post principale"
+  "settings.appearance.surface.grid.feedMainArticle": "Post principale",
+  "settings.appearance.topicList.titleLines.title": "Righe del titolo",
+  "settings.appearance.topicList.titleLines.description": "Scegli quante righe può occupare ogni titolo nell’elenco degli argomenti.",
+  "settings.appearance.topicList.titleLines.one": "Una riga",
+  "settings.appearance.topicList.titleLines.upToTwo": "Fino a due righe"
 }

@@ -226,5 +226,7 @@
   "desktop.rightPanel.assistant.settings": "Aide 설정",
   "desktop.rightPanel.assistant.skillsUsed": "사용한 스킬: {names}",
   "desktop.links.targetDeleted": "이 주제는 더 이상 존재하지 않습니다.",
-  "desktop.links.targetNotFound": "이 주제를 찾을 수 없습니다."
+  "desktop.links.targetNotFound": "이 주제를 찾을 수 없습니다.",
+  "desktop.document.unsaved.message": "최근 변경 사항이 아직 저장되지 않았습니다. 자동으로 다시 시도하고 있습니다.",
+  "desktop.document.unsaved.retry": "지금 다시 시도"
 }

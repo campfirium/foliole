@@ -210,5 +210,9 @@
   "settings.appearance.surface.grid.feedTopArticle": "ऊपरी पोस्ट",
   "settings.appearance.surface.grid.feedMainSubscriptions": "मुख्य सदस्यताएँ",
   "settings.appearance.surface.grid.feedMainPosts": "मुख्य पोस्ट सूची",
-  "settings.appearance.surface.grid.feedMainArticle": "मुख्य पोस्ट"
+  "settings.appearance.surface.grid.feedMainArticle": "मुख्य पोस्ट",
+  "settings.appearance.topicList.titleLines.title": "शीर्षक की पंक्तियाँ",
+  "settings.appearance.topicList.titleLines.description": "तय करें कि विषय सूची में हर शीर्षक कितनी पंक्तियों में दिख सकता है।",
+  "settings.appearance.topicList.titleLines.one": "एक पंक्ति",
+  "settings.appearance.topicList.titleLines.upToTwo": "अधिकतम दो पंक्तियाँ"
 }

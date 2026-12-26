@@ -30,7 +30,7 @@
   "desktop.readwise.sync.completed": "Синхронизация Readwise завершена.",
   "desktop.readwise.source.title": "Источник",
   "desktop.readwise.source.mode.title": "Режим источника",
-  "desktop.readwise.source.mode.description": "Импортируйте из папки экспорта Reader for Obsidian или подключитесь к Readwise напрямую.",
+  "desktop.readwise.source.mode.description": "Импорт напрямую из Readwise.",
   "desktop.readwise.source.mode.aria": "Режим источника Readwise",
   "desktop.readwise.source.mode.off": "Выкл.",
   "desktop.readwise.source.mode.api": "Режим API",
@@ -38,7 +38,7 @@
   "desktop.readwise.api.setup.description": "Проверьте каждое правило импорта ниже и подключите Readwise. По умолчанию включены файлы PDF и EPUB; при необходимости измените их.",
   "desktop.readwise.api.setup.effect": "Если всё в порядке, выберите «Включить режим API» внизу страницы. После этого Foliole начнёт синхронизацию Readwise.",
   "desktop.readwise.api.setup.continue": "Продолжить настройку",
-  "desktop.readwise.api.setup.pending": "Ещё не включено · Импорт через посредника Obsidian по-прежнему активен",
+  "desktop.readwise.api.setup.pending": "Пока не включено",
   "desktop.readwise.api.connection.title": "Подключение API",
   "desktop.readwise.api.connection.description": ", затем скопируйте его в буфер обмена. Токен надёжно хранится на этом устройстве и никогда не синхронизируется.",
   "desktop.readwise.api.connection.getToken": "Получите токен Readwise",
@@ -62,8 +62,8 @@
   "desktop.readwise.api.activate.connectionRequired": "Сначала подключите Readwise.",
   "desktop.readwise.api.activate.action": "Включить режим API…",
   "desktop.readwise.cutover.title": "Включить режим API",
-  "desktop.readwise.cutover.count": "Через текущие папки посредника Obsidian на этом устройстве импортировано тем: {count}.",
-  "desktop.readwise.cutover.effect": "Foliole сохранит существующие темы и свяжет их с API там, где идентичность совпадает точно. Сначала сделайте резервную копию важных данных. В этой версии после включения режима API вернуться назад нельзя.",
+  "desktop.readwise.cutover.count": "Ранее на этом устройстве через папку Obsidian было импортировано тем: {count}.",
+  "desktop.readwise.cutover.effect": "Все темы сохранятся. Темы, соответствующие материалам Readwise, продолжат обновляться из Readwise. Остальные останутся локальными. Сначала создайте резервную копию важных данных.",
   "desktop.readwise.cutover.confirm": "Включить и синхронизировать",
   "desktop.readwise.cutover.actionTitle": "Включить режим API",
   "desktop.readwise.cutover.description": "Проверьте существующие темы Readwise на этом устройстве, затем включите режим API.",
@@ -98,5 +98,7 @@
   "desktop.readwise.cutover.result.completed": "Синхронизировано тем: {count}; несопоставленные темы ({unmatched}) остаются локальным содержимым.",
   "desktop.readwise.cutover.result.already_completed": "Эта библиотека уже использует режим API.",
   "desktop.readwise.cutover.result.connection_required": "Сначала подключите Readwise.",
-  "desktop.readwise.cutover.result.not_active_host": "Сначала назначьте это устройство ответственным за импорт из Readwise."
+  "desktop.readwise.cutover.result.not_active_host": "Сначала назначьте это устройство ответственным за импорт из Readwise.",
+  "desktop.readwise.cutover.unrecognized": "Как минимум для {count} ранее импортированных тем это устройство не может определить, каким материалам Readwise они соответствуют. После включения режима API возможен повторный импорт этих тем, а удалённые темы могут появиться снова.",
+  "desktop.readwise.cutover.unrecognizedOtherComputer": "Если вы импортировали их на другом компьютере, включите режим API на том компьютере."
 }

@@ -21,5 +21,6 @@
   "settings.hotkeys.empty": "Nenhuma tecla de atalho correspondente.",
   "settings.hotkeys.sectionAria": "Seção de configurações de teclas de atalho",
   "settings.hotkeys.unavailable": "O atalho já está em uso e ainda não está ativo.",
-  "settings.hotkeys.invalidShortcut": "O atalho é inválido."
+  "settings.hotkeys.invalidShortcut": "O atalho é inválido.",
+  "settings.hotkeys.sharedWith": "Mesmo atalho de “{title}”."
 }

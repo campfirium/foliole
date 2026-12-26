@@ -178,5 +178,9 @@
   "desktop.feed.webList.option": "Liste {index} · {count} articles",
   "desktop.feed.webList.cancel": "Annuler",
   "desktop.feed.webList.subscribe": "S’abonner à cette liste",
-  "desktop.feed.fullText.ruleMissed": "La règle personnalisée de ce site n’a rien trouvé sur cette page ; la méthode par défaut a été utilisée."
+  "desktop.feed.fullText.ruleMissed": "La règle personnalisée de ce site n’a rien trouvé sur cette page ; la méthode par défaut a été utilisée.",
+  "desktop.feed.allFeeds": "Tous les flux",
+  "desktop.feed.shortcuts.nextSource": "Flux ou dossier suivant",
+  "desktop.feed.shortcuts.previousSource": "Flux ou dossier précédent",
+  "desktop.feed.shortcuts.markBelowRead": "Marquer les articles suivants comme lus"
 }

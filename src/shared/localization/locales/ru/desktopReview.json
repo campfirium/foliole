@@ -104,5 +104,6 @@
   "desktop.reviewDelay.enterHint": "применять",
   "desktop.reviewDelay.mode.weeks": "По неделям",
   "desktop.reviewDelay.mode.days": "Днем",
-  "desktop.reviewDelay.daysInput": "Дней до следующего выступления"
+  "desktop.reviewDelay.daysInput": "Дней до следующего выступления",
+  "desktop.immersiveShortcuts.toggleAide": "Показать или скрыть Aide"
 }

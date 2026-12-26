@@ -178,5 +178,9 @@
   "desktop.feed.webList.option": "Elenco {index} · {count} post",
   "desktop.feed.webList.cancel": "Annulla",
   "desktop.feed.webList.subscribe": "Iscriviti a questo elenco",
-  "desktop.feed.fullText.ruleMissed": "La regola personalizzata per questo sito non ha trovato nulla in questa pagina, quindi è stato usato il metodo predefinito."
+  "desktop.feed.fullText.ruleMissed": "La regola personalizzata per questo sito non ha trovato nulla in questa pagina, quindi è stato usato il metodo predefinito.",
+  "desktop.feed.allFeeds": "Tutti i feed",
+  "desktop.feed.shortcuts.nextSource": "Feed o cartella successivi",
+  "desktop.feed.shortcuts.previousSource": "Feed o cartella precedenti",
+  "desktop.feed.shortcuts.markBelowRead": "Segna come letti i post qui sotto"
 }

@@ -152,5 +152,11 @@
   "desktop.command.openMaterialHistory": "इतिहास",
   "desktop.command.goToFlow": "Flow पर जाएँ",
   "desktop.command.goToFeed": "Feed पर जाएँ",
-  "desktop.command.goToMain": "Main पर जाएँ"
+  "desktop.command.goToMain": "Main पर जाएँ",
+  "desktop.command.copyLink": "Foliole लिंक कॉपी करें",
+  "desktop.copyLink.copied": "Foliole लिंक कॉपी हो गया। इसे एजेंट की चैट में पेस्ट करें ताकि वह यह सामग्री पढ़ सके।",
+  "desktop.copyLink.failed": "Foliole लिंक कॉपी नहीं हो सका।",
+  "desktop.nodeLink.missing": "इस Foliole लिंक की सामग्री इस लाइब्रेरी में नहीं है।",
+  "desktop.command.toggleBold": "बोल्ड",
+  "desktop.command.toggleItalic": "इटैलिक"
 }

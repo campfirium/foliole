@@ -152,5 +152,11 @@
   "desktop.command.openMaterialHistory": "История",
   "desktop.command.goToFlow": "Перейти в Flow",
   "desktop.command.goToFeed": "Перейти в Feed",
-  "desktop.command.goToMain": "Перейти в Main"
+  "desktop.command.goToMain": "Перейти в Main",
+  "desktop.command.copyLink": "Копировать ссылку Foliole",
+  "desktop.copyLink.copied": "Ссылка Foliole скопирована. Вставьте её в чат с агентом, чтобы он мог прочитать этот материал.",
+  "desktop.copyLink.failed": "Не удалось скопировать ссылку Foliole.",
+  "desktop.nodeLink.missing": "В этой библиотеке нет материала, на который указывает ссылка Foliole.",
+  "desktop.command.toggleBold": "Полужирный",
+  "desktop.command.toggleItalic": "Курсив"
 }

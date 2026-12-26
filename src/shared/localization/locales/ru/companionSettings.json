@@ -205,5 +205,6 @@
   "companion.settings.navigation.searchBars.title": "Строки поиска на страницах",
   "companion.settings.navigation.searchBars.directory": "Каталог",
   "companion.settings.navigation.searchBars.browse": "Обзор",
-  "companion.settings.navigation.searchBars.keepOneHint": "Пока Feed находится на нижней панели, оставьте включённой хотя бы одну строку поиска по библиотеке."
+  "companion.settings.navigation.searchBars.keepOneHint": "Пока Feed находится на нижней панели, оставьте включённой хотя бы одну строку поиска по библиотеке.",
+  "companion.settings.storage.restoreErrorDesktopBackup": "На мобильных устройствах нельзя восстановить резервные копии из настольной версии. Чтобы перенести библиотеку на это устройство, используйте группу синхронизации."
 }

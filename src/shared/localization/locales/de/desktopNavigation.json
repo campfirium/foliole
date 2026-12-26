@@ -226,5 +226,7 @@
   "desktop.rightPanel.assistant.settings": "Aide-Einstellungen",
   "desktop.rightPanel.assistant.skillsUsed": "Verwendete Skills: {names}",
   "desktop.links.targetDeleted": "Dieses Thema existiert nicht mehr.",
-  "desktop.links.targetNotFound": "Dieses Thema wurde nicht gefunden."
+  "desktop.links.targetNotFound": "Dieses Thema wurde nicht gefunden.",
+  "desktop.document.unsaved.message": "Ihre letzten Änderungen sind noch nicht gespeichert. Der Speichervorgang wird automatisch wiederholt.",
+  "desktop.document.unsaved.retry": "Jetzt erneut versuchen"
 }

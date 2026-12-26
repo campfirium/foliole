@@ -205,5 +205,6 @@
   "companion.settings.navigation.searchBars.title": "Barras de pesquisa nas páginas",
   "companion.settings.navigation.searchBars.directory": "Diretório",
   "companion.settings.navigation.searchBars.browse": "Navegar",
-  "companion.settings.navigation.searchBars.keepOneHint": "Mantenha ao menos uma barra de pesquisa da biblioteca ativa enquanto o Feed estiver na barra inferior."
+  "companion.settings.navigation.searchBars.keepOneHint": "Mantenha ao menos uma barra de pesquisa da biblioteca ativa enquanto o Feed estiver na barra inferior.",
+  "companion.settings.storage.restoreErrorDesktopBackup": "Não é possível restaurar backups da versão para computador em dispositivos móveis. Para transferir a biblioteca para este dispositivo, use um grupo de sincronização."
 }

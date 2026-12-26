@@ -1,0 +1,10 @@
+{
+  "settings.backups.restore.success.title": "बैकअप वापस आ गया",
+  "settings.backups.restore.success.description": "बैकअप {fileName} वापस आ गया है।",
+  "settings.backups.restore.success.done": "हो गया",
+  "settings.backups.restore.success.otherComputer": "यह बैकअप दूसरे कंप्यूटर पर बनाया गया था। बैकअप में अटैचमेंट फ़ाइलें शामिल नहीं होती हैं। उस कंप्यूटर के अटैचमेंट फ़ोल्डर की सामग्री इस कंप्यूटर के अटैचमेंट फ़ोल्डर में कॉपी करें।",
+  "settings.backups.restore.success.emptyAttachments": "अटैचमेंट फ़ोल्डर खाली है। बैकअप में अटैचमेंट फ़ाइलें शामिल नहीं होती हैं, इसलिए इन्हें अलग से बहाल करना होगा।",
+  "settings.backups.restore.success.openAttachments": "अटैचमेंट फ़ोल्डर खोलें",
+  "settings.backups.list.collapse": "समेटें",
+  "settings.backups.list.showAll": "सभी बैकअप देखें"
+}

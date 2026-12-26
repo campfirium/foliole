@@ -21,5 +21,6 @@
   "settings.hotkeys.empty": "Nessun tasto di scelta rapida corrispondente.",
   "settings.hotkeys.sectionAria": "Sezione impostazioni tasti di scelta rapida",
   "settings.hotkeys.unavailable": "Il collegamento è già in uso e non è ancora attivo.",
-  "settings.hotkeys.invalidShortcut": "Il collegamento non è valido."
+  "settings.hotkeys.invalidShortcut": "Il collegamento non è valido.",
+  "settings.hotkeys.sharedWith": "Stessa scorciatoia di «{title}»."
 }

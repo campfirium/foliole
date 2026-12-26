@@ -32,9 +32,9 @@
   "desktop.documentRestore.action": "Restaurar",
   "desktop.workspaceActivity.openImportedTopic": "Abrir tópico importado",
   "desktop.workspaceActivity.openTopic": "Abrir tópico",
-  "desktop.workspaceActivity.import.clipboard.loading": "Importando área de transferência...",
-  "desktop.workspaceActivity.import.clipboard.imported": "Área de transferência importada",
-  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Área de transferência importada para {inbox}",
+  "desktop.workspaceActivity.import.clipboard.loading": "Importando da área de transferência…",
+  "desktop.workspaceActivity.import.clipboard.imported": "Conteúdo importado da área de transferência",
+  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Conteúdo da área de transferência importado para {inbox}",
   "desktop.workspaceActivity.import.clipboard.empty": "Nenhum conteúdo compatível da área de transferência encontrado",
   "desktop.workspaceActivity.import.file.loading": "Importando arquivo...",
   "desktop.workspaceActivity.import.file.imported": "Arquivo importado",
@@ -223,5 +223,6 @@
   "desktop.workspaceActivity.import.webLink.largePdf.download": "Baixar e importar",
   "desktop.workspaceActivity.import.webLink.largePdf.downloading": "Baixando PDF…",
   "desktop.workspaceActivity.import.webLink.largePdf.unfinished": "O download do PDF não terminou. O link continua na sua biblioteca para você tentar de novo mais tarde.",
-  "desktop.workspaceActivity.import.webLink.not_web_page": "Este link não é uma página da web, portanto apenas o link foi salvo. Baixe o arquivo e importe-o em vez disso."
+  "desktop.workspaceActivity.import.webLink.not_web_page": "Este link não é uma página da web, portanto apenas o link foi salvo. Baixe o arquivo e importe-o em vez disso.",
+  "desktop.workspaceActivity.import.webLink.no_transcript": "Este vídeo não tem transcrição para importar. O link e a descrição foram salvos."
 }

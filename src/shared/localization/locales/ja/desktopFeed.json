@@ -178,5 +178,9 @@
   "desktop.feed.webList.option": "一覧 {index} · {count} 件",
   "desktop.feed.webList.cancel": "キャンセル",
   "desktop.feed.webList.subscribe": "この一覧を購読",
-  "desktop.feed.fullText.ruleMissed": "このサイトのカスタムルールに該当しなかったため、標準の方法で取得しました。"
+  "desktop.feed.fullText.ruleMissed": "このサイトのカスタムルールに該当しなかったため、標準の方法で取得しました。",
+  "desktop.feed.allFeeds": "すべてのフィード",
+  "desktop.feed.shortcuts.nextSource": "次のフィードまたはフォルダー",
+  "desktop.feed.shortcuts.previousSource": "前のフィードまたはフォルダー",
+  "desktop.feed.shortcuts.markBelowRead": "これより下の記事を既読にする"
 }

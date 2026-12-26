@@ -152,5 +152,11 @@
   "desktop.command.openMaterialHistory": "Historia",
   "desktop.command.goToFlow": "Przejdź do Flow",
   "desktop.command.goToFeed": "Przejdź do Feed",
-  "desktop.command.goToMain": "Przejdź do Main"
+  "desktop.command.goToMain": "Przejdź do Main",
+  "desktop.command.copyLink": "Kopiuj link Foliole",
+  "desktop.copyLink.copied": "Skopiowano link Foliole. Wklej go w rozmowie z agentem, aby mógł przeczytać tę treść.",
+  "desktop.copyLink.failed": "Nie udało się skopiować linku Foliole.",
+  "desktop.nodeLink.missing": "W tej bibliotece nie ma treści, do której prowadzi ten link Foliole.",
+  "desktop.command.toggleBold": "Pogrubienie",
+  "desktop.command.toggleItalic": "Kursywa"
 }

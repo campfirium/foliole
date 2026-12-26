@@ -31,7 +31,7 @@
   "settings.mouseGestures.action.scrollTop": "Desplazarse hacia arriba",
   "settings.mouseGestures.action.scrollBottom": "Desplazarse hacia abajo",
   "settings.mouseGestures.enabled.title": "Gestos del ratón",
-  "settings.mouseGestures.enabled.description": "Arrastra con el botón derecho en el documento principal.",
+  "settings.mouseGestures.enabled.description": "Arrastra con el botón derecho del ratón en cualquier parte de la ventana principal.",
   "settings.mouseGestures.display.title": "Apariencia de los gestos",
   "settings.mouseGestures.display.trail": "Mostrar trazo del gesto",
   "settings.mouseGestures.display.hint": "Mostrar indicación de dirección",
@@ -53,5 +53,6 @@
   "settings.mouseGestures.direction.up": "Arriba",
   "settings.mouseGestures.direction.down": "Abajo",
   "settings.mouseGestures.direction.left": "Izquierda",
-  "settings.mouseGestures.direction.right": "Derecha"
+  "settings.mouseGestures.direction.right": "Derecha",
+  "settings.mouseGestures.bindings.remove": "Eliminar gesto"
 }

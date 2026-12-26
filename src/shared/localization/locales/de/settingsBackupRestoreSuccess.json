@@ -1,0 +1,10 @@
+{
+  "settings.backups.restore.success.title": "Sicherung wiederhergestellt",
+  "settings.backups.restore.success.description": "Die Sicherung {fileName} wurde wiederhergestellt.",
+  "settings.backups.restore.success.done": "Fertig",
+  "settings.backups.restore.success.otherComputer": "Diese Sicherung wurde auf einem anderen Computer erstellt. Sicherungen enthalten keine Anhänge. Kopieren Sie den Inhalt des dortigen Anhangsordners in den Anhangsordner auf diesem Computer.",
+  "settings.backups.restore.success.emptyAttachments": "Der Anhangsordner ist leer. Sicherungen enthalten keine Anhänge. Stellen Sie diese Dateien separat wieder her.",
+  "settings.backups.restore.success.openAttachments": "Anhangsordner öffnen",
+  "settings.backups.list.collapse": "Einklappen",
+  "settings.backups.list.showAll": "Alle Sicherungen anzeigen"
+}

@@ -210,5 +210,9 @@
   "settings.appearance.surface.grid.feedTopArticle": "Верхняя область записи",
   "settings.appearance.surface.grid.feedMainSubscriptions": "Основная панель подписок",
   "settings.appearance.surface.grid.feedMainPosts": "Основной список записей",
-  "settings.appearance.surface.grid.feedMainArticle": "Основная область записи"
+  "settings.appearance.surface.grid.feedMainArticle": "Основная область записи",
+  "settings.appearance.topicList.titleLines.title": "Строки заголовка",
+  "settings.appearance.topicList.titleLines.description": "Укажите, сколько строк может занимать каждый заголовок в списке тем.",
+  "settings.appearance.topicList.titleLines.one": "Одна строка",
+  "settings.appearance.topicList.titleLines.upToTwo": "До двух строк"
 }

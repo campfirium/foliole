@@ -178,5 +178,9 @@
   "desktop.feed.webList.option": "सूची {index} · {count} पोस्ट",
   "desktop.feed.webList.cancel": "रद्द करें",
   "desktop.feed.webList.subscribe": "इस सूची की सदस्यता लें",
-  "desktop.feed.fullText.ruleMissed": "इस वेबसाइट का कस्टम नियम इस पेज पर कुछ नहीं ढूँढ सका, इसलिए डिफ़ॉल्ट तरीका अपनाया गया।"
+  "desktop.feed.fullText.ruleMissed": "इस वेबसाइट का कस्टम नियम इस पेज पर कुछ नहीं ढूँढ सका, इसलिए डिफ़ॉल्ट तरीका अपनाया गया।",
+  "desktop.feed.allFeeds": "सभी फ़ीड",
+  "desktop.feed.shortcuts.nextSource": "अगला फ़ीड या फ़ोल्डर",
+  "desktop.feed.shortcuts.previousSource": "पिछला फ़ीड या फ़ोल्डर",
+  "desktop.feed.shortcuts.markBelowRead": "नीचे की पोस्ट को पढ़ा हुआ चिह्नित करें"
 }

@@ -30,7 +30,7 @@
   "desktop.readwise.sync.completed": "Readwise सिंक पूरा हुआ।",
   "desktop.readwise.source.title": "स्रोत",
   "desktop.readwise.source.mode.title": "स्रोत का मोड",
-  "desktop.readwise.source.mode.description": "Reader for Obsidian के एक्सपोर्ट फ़ोल्डर से इंपोर्ट करें या सीधे Readwise से कनेक्ट करें।",
+  "desktop.readwise.source.mode.description": "सीधे Readwise से इंपोर्ट करें।",
   "desktop.readwise.source.mode.aria": "Readwise स्रोत का मोड",
   "desktop.readwise.source.mode.off": "बंद",
   "desktop.readwise.source.mode.api": "API मोड",
@@ -38,7 +38,7 @@
   "desktop.readwise.api.setup.description": "नीचे दिए गए हर इंपोर्ट नियम की जाँच करें और Readwise कनेक्ट करें। डिफ़ॉल्ट नियमों में PDF और EPUB शामिल हैं। ज़रूरत के अनुसार नियम बदलें।",
   "desktop.readwise.api.setup.effect": "सब कुछ सही होने पर पेज के नीचे “API मोड चालू करें” चुनें। Foliole फिर Readwise से सिंक करना शुरू करेगा।",
   "desktop.readwise.api.setup.continue": "सेटअप जारी रखें",
-  "desktop.readwise.api.setup.pending": "अभी चालू नहीं है · Obsidian के ज़रिए इंपोर्ट अभी जारी है",
+  "desktop.readwise.api.setup.pending": "अभी चालू नहीं है",
   "desktop.readwise.api.connection.title": "API कनेक्शन",
   "desktop.readwise.api.connection.description": ", फिर उसे क्लिपबोर्ड पर कॉपी करें। टोकन इस डिवाइस पर सुरक्षित तरीके से सहेजा जाता है और कभी सिंक नहीं होता।",
   "desktop.readwise.api.connection.getToken": "Readwise टोकन पाएँ",
@@ -62,8 +62,8 @@
   "desktop.readwise.api.activate.connectionRequired": "पहले Readwise कनेक्ट करें।",
   "desktop.readwise.api.activate.action": "API मोड चालू करें…",
   "desktop.readwise.cutover.title": "API मोड चालू करें",
-  "desktop.readwise.cutover.count": "इस डिवाइस पर मौजूदा Obsidian फ़ोल्डरों के ज़रिए {count} विषय इंपोर्ट हुए थे।",
-  "desktop.readwise.cutover.effect": "Foliole आपके मौजूदा विषय रखेगा और जिनके स्रोत की पहचान पूरी तरह मेल खाती है, उन्हें API से जोड़ेगा। पहले ज़रूरी डेटा का बैकअप लें। इस संस्करण में API मोड चालू करने के बाद पुराने मोड पर नहीं लौट सकते।",
+  "desktop.readwise.cutover.count": "इस डिवाइस पर पहले Obsidian फ़ोल्डर से {count} विषय इंपोर्ट किए गए थे।",
+  "desktop.readwise.cutover.effect": "सभी विषय सुरक्षित रहेंगे। Readwise की सामग्री से मेल खाने वाले विषयों को Readwise से अपडेट मिलते रहेंगे। बाकी स्थानीय सामग्री के रूप में रहेंगे। पहले ज़रूरी डेटा का बैकअप लें।",
   "desktop.readwise.cutover.confirm": "चालू करें और सिंक करें",
   "desktop.readwise.cutover.actionTitle": "API मोड चालू करें",
   "desktop.readwise.cutover.description": "इस डिवाइस पर मौजूदा Readwise विषयों की जाँच करें, फिर API मोड चालू करें।",
@@ -98,5 +98,7 @@
   "desktop.readwise.cutover.result.completed": "{count} विषय सिंक हुए। मेल न खाने वाले {unmatched} विषय इस डिवाइस पर बने रहेंगे।",
   "desktop.readwise.cutover.result.already_completed": "यह लाइब्रेरी पहले से API मोड में है।",
   "desktop.readwise.cutover.result.connection_required": "पहले Readwise कनेक्ट करें।",
-  "desktop.readwise.cutover.result.not_active_host": "पहले इस डिवाइस को Readwise से इंपोर्ट का काम सौंपें।"
+  "desktop.readwise.cutover.result.not_active_host": "पहले इस डिवाइस को Readwise से इंपोर्ट का काम सौंपें।",
+  "desktop.readwise.cutover.unrecognized": "यह डिवाइस यह तय नहीं कर पा रहा है कि कम से कम {count} पुराने विषय Readwise की किस सामग्री से मेल खाते हैं। API मोड चालू करने पर वे दोबारा इंपोर्ट हो सकते हैं और आपके मिटाए हुए विषय फिर से दिख सकते हैं।",
+  "desktop.readwise.cutover.unrecognizedOtherComputer": "अगर आपने उन्हें दूसरे कंप्यूटर पर इंपोर्ट किया था, तो उसी कंप्यूटर पर API मोड चालू करें।"
 }
