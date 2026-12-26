@@ -18,6 +18,7 @@ import { closeDatabaseConnection, openDatabaseConnection } from '../database/con
 import { createDive } from '../database/diveRepository.js';
 import { saveDiveTarget } from '../database/diveTargetSettings.js';
 import { initializeDatabase } from '../database/migrate.js';
+import { drainDirtyNodeSyncVersions } from '../database/nodeSyncVersionDrain.js';
 
 import { listAgentControlMaterialChildren } from './agentControlMaterials.js';
 import { closeAgentControlTestServer, startAgentControlTestServer } from './agentControlTestServer.js';
@@ -32,6 +33,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  await drainDirtyNodeSyncVersions();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { force: true, recursive: true });
 });

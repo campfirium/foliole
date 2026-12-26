@@ -57,7 +57,8 @@ export async function handleMaterialCreate(
           kind: kind as 'folder' | 'topic', parentId: parentId as string | null, title: title as string
         }, requestId);
     replayed = result.replayed;
-    return { material: result.material };
+    return { material: result.material,
+      ...(result.readingNodeIds.length ? { reading_changed_ids: result.readingNodeIds } : {}) };
   });
   return !replayed;
 }

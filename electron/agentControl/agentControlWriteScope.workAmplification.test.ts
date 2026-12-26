@@ -20,6 +20,7 @@ import type { WorkspaceRefreshScope } from '../../lib/core/database/workspaceSna
 import { closeDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { upsertNodeSnapshot } from '../database/nodeMutations.js';
+import { drainDirtyNodeSyncVersions } from '../database/nodeSyncVersionDrain.js';
 
 import { closeAgentControlTestServer, startAgentControlTestServer } from './agentControlTestServer.js';
 
@@ -32,6 +33,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  await drainDirtyNodeSyncVersions();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { force: true, recursive: true });
 });

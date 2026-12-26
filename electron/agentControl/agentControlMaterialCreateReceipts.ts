@@ -13,7 +13,7 @@ interface CreateReceipt {
 export function createMaterialWithReceipt(
   requestId: string,
   normalizedInput: unknown,
-  create: () => AgentMaterialReadPayload
+  create: () => { material: AgentMaterialReadPayload; readingNodeIds: string[] }
 ) {
   const { driver, sqlite } = openDatabaseConnection();
   const key = `agent_control:materials.create:${sha256(requestId)}`;
@@ -24,13 +24,13 @@ export function createMaterialWithReceipt(
       const receipt = JSON.parse(row.value) as CreateReceipt;
       if (receipt.fingerprint !== fingerprint) throw new AgentMaterialMutationError('request_id_conflict', 409);
       const material = readAgentControlMaterial(receipt.materialId) ?? { id: receipt.materialId };
-      return { material, replayed: true };
+      return { material, readingNodeIds: [], replayed: true };
     }
-    const material = create();
+    const { material, readingNodeIds } = create();
     const receipt: CreateReceipt = { fingerprint, materialId: material.id };
     driver.execute('INSERT INTO workspace_meta (key, value, updated_at) VALUES (?, ?, ?)',
       [key, JSON.stringify(receipt), material.updated_at]);
-    return { material, replayed: false };
+    return { material, readingNodeIds, replayed: false };
   }).immediate();
 }
 

@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { runAgentCli } from '../../scripts/agent-control/foliole-agent.mjs';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
+import { drainDirtyNodeSyncVersions } from '../database/nodeSyncVersionDrain.js';
 import { closeLibraries, root, startLibraries } from '../database/syncLibrary.testSupport.js';
 
 import { closeAgentControlTestServer, startAgentControlTestServer } from './agentControlTestServer.js';
@@ -35,6 +36,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await closeAgentControlTestServer(server.server);
+  await drainDirtyNodeSyncVersions();
   closeDatabaseConnection();
   await closeLibraries();
 });

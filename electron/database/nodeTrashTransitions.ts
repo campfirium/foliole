@@ -66,6 +66,12 @@ function maintainTrashReading(driver: ReturnType<typeof openDatabaseConnection>[
     changedRootNodeIds: nodeIds }, scope, before).changedNodeIds;
 }
 
+/** A topic created below an enabled source takes or waits for its Sequential Reading slot; returns the nodes whose reading changed. */
+export function maintainCreatedTopicReading(nodeId: string) {
+  const { driver } = openDatabaseConnection();
+  return maintainTrashReading(driver, [nodeId], captureTrashReadingScope(driver, [nodeId]), null);
+}
+
 /** Commits the visible Trash state; the deleted nodes' sync versions follow in background batches. */
 export function softDeleteNodesWithParents(input: NativeSoftDeleteNodesArgs) {
   const driver = openDatabaseConnection().driver;

@@ -59,20 +59,23 @@ export function agentControlWriteScope(pathname: string, payload: unknown): Work
   const body = record(payload);
   if (!body) return FULL;
   const material = record(body.material);
+  // Creating, deleting or restoring a topic can lock or release its Sequential Reading siblings.
+  const readingChanged = ids(body.reading_changed_ids);
   const route = pathname.slice(pathname.lastIndexOf('/v1/') + 4);
   switch (route) {
     case 'materials/create':
     case 'materials/create-text-excerpt': {
       const created = ids(material?.id);
       // A created topic or item may carry imported reading or review schedules.
-      return structure(ids(material?.id, material?.parent_id), { readingNodeIds: created, reviewNodeIds: created });
+      return structure(ids(material?.id, material?.parent_id), {
+        readingNodeIds: [...new Set([...created, ...readingChanged])], reviewNodeIds: created });
     }
     case 'materials/update':
       return structure(ids(material?.id));
     case 'materials/delete-soft':
-      return structure(ids(body.material_id, body.deleted_ids));
+      return structure(ids(body.material_id, body.deleted_ids), { readingNodeIds: readingChanged });
     case 'materials/restore':
-      return structure(ids(body.restored_ids, material?.id, material?.parent_id));
+      return structure(ids(body.restored_ids, material?.id, material?.parent_id), { readingNodeIds: readingChanged });
     case 'virtual-folders/create':
     case 'virtual-folders/update':
     case 'virtual-folders/delete-soft':

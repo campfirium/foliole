@@ -14,10 +14,11 @@ import { parseVirtualNodeFilter } from '../../lib/core/nodes/virtualNodeFilter.j
 import { isAgentControlLearningImportEnabled } from '../database/agentControlLearningImportPermission.js';
 import { openDatabaseConnection } from '../database/connection.js';
 import { loadOrCreateDesktopHostName } from '../database/hostProfile.js';
-import { softDeleteNodes } from '../database/nodeMutations.js';
+import { softDeleteNodesWithParents } from '../database/nodeTrashTransitions.js';
 import { upsertVersionedNodeContentWithAnchors } from '../database/nodeVersionedMutations.js';
 
 import { readAgentControlMaterial, type AgentMaterialReadPayload } from './agentControlMaterials.js';
+import { readLiveSubtreeIds } from './agentControlMaterialTrash.js';
 
 export const AGENT_CONTROL_MATERIAL_WRITE_CONTENT_LIMIT = TEXT_BODY_MAX_BYTES;
 export const AGENT_CONTROL_MATERIAL_WRITE_REVEAL_LIMIT = 4_000;
@@ -28,6 +29,7 @@ export interface AgentMaterialDeleteSoftResult {
   deleted: true;
   deleted_at: string;
   material_id: string;
+  reading_changed_ids?: string[];
 }
 
 interface MaterialSnapshotRow extends DatabaseRow, NodeBodyRow {
@@ -200,21 +202,11 @@ export function softDeleteAgentControlMaterial(input: {
   }
   const deletedAt = new Date().toISOString();
   const deletedIds = readLiveSubtreeIds(input.id);
-  softDeleteNodes({ deletedAt, nodeIds: deletedIds });
-  return { already_deleted: false, deleted: true, deleted_at: deletedAt, deleted_ids: deletedIds, material_id: input.id };
-}
-
-/** Deleting takes the excerpts and other content below along, as deleting in the app does. */
-function readLiveSubtreeIds(nodeId: string) {
-  return openDatabaseConnection().driver.queryAll<{ id: string }>(
-    `WITH RECURSIVE subtree(id) AS (
-       VALUES (?)
-       UNION
-       SELECT n.id FROM nodes n JOIN subtree ON n.parent_id = subtree.id
-     )
-     SELECT n.id FROM subtree JOIN nodes n ON n.id = subtree.id WHERE n.deleted_at IS NULL`,
-    [nodeId]
-  ).map((row) => row.id);
+  const { readingNodeIds } = softDeleteNodesWithParents({ deletedAt, nodeIds: deletedIds });
+  return {
+    already_deleted: false, deleted: true, deleted_at: deletedAt, deleted_ids: deletedIds, material_id: input.id,
+    ...(readingNodeIds.length ? { reading_changed_ids: readingNodeIds } : {})
+  };
 }
 
 function readMaterialSnapshotRow(nodeId: string) {

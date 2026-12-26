@@ -34,3 +34,16 @@ export function listAgentControlMaterialTrash(query: string, limit: number, offs
     next_offset: rows.length > limit ? offset + limit : null
   };
 }
+
+/** Deleting takes the excerpts and other content below along, as deleting in the app does. */
+export function readLiveSubtreeIds(nodeId: string) {
+  return openDatabaseConnection().driver.queryAll<{ id: string }>(
+    `WITH RECURSIVE subtree(id) AS (
+       VALUES (?)
+       UNION
+       SELECT n.id FROM nodes n JOIN subtree ON n.parent_id = subtree.id
+     )
+     SELECT n.id FROM subtree JOIN nodes n ON n.id = subtree.id WHERE n.deleted_at IS NULL`,
+    [nodeId]
+  ).map((row) => row.id);
+}

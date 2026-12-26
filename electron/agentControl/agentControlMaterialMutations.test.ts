@@ -20,6 +20,7 @@ import { loadNodeBodyResolution } from '../../lib/core/database/nodeBodyResoluti
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { upsertNodeSnapshot } from '../database/nodeMutations.js';
+import { drainDirtyNodeSyncVersions } from '../database/nodeSyncVersionDrain.js';
 
 import { AGENT_CONTROL_MATERIAL_WRITE_CONTENT_LIMIT } from './agentControlMaterialMutations.js';
 import { closeAgentControlTestServer, startAgentControlTestServer } from './agentControlTestServer.js';
@@ -34,6 +35,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  await drainDirtyNodeSyncVersions();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { force: true, recursive: true });
 });

@@ -100,7 +100,7 @@ Send `reading_schedule` on a Topic `materials/create` request. With the CLI, pas
 }
 ```
 
-Priority is a Foliole integer from 0 to 9. Timestamps require an offset and are stored in UTC, with the next date at or after the last handled date. Interval milliseconds and repetition count are nonnegative safe integers. Growth factor is at least 1. All six fields are required. The Topic and its active schedule are committed together and use Foliole's existing queue and sync. A malformed schedule or a schedule on a Folder or Item returns HTTP 400 when the permission is on. As with ordinary creation, repeating a successful request creates another material.
+Priority is a Foliole integer from 0 to 9. Timestamps require an offset and are stored in UTC, with the next date at or after the last handled date. Interval milliseconds and repetition count are nonnegative safe integers. Growth factor is at least 1. All six fields are required. The Topic and its schedule are committed together and use Foliole's existing queue and sync. Inside a folder with Sequential Reading, a Topic that has to wait for its turn keeps the imported dates, interval, and priority and stays locked until then. A malformed schedule or a schedule on a Folder or Item returns HTTP 400 when the permission is on. As with ordinary creation, repeating a successful request creates another material.
 
 The mobile Flow progress indicator uses the current learning session. Its display stays in the app UI because it adds no new learning action or stored data.
 
@@ -213,6 +213,8 @@ Mobile folder lists support touch selection to move eligible entries to Trash. T
 Use `POST /agent-control/v1/materials/list-trash` or `foliole materials/list-trash --query "Title"`. Omit the query to browse all trash roots. Title matching is case-insensitive and uses substrings. A match on a trashed descendant returns its subtree root once, just as in the desktop trash.
 
 Results are ordered by deletion time, newest first, with ID breaking ties. Each result has `id`, `kind`, `title`, `parent_id`, `deleted_at`, and `updated_at`. Pass the result's `id` and `updated_at` as `id` and `expected_updated_at` to `materials/restore`. Restoring a root can restore its descendants.
+
+Creating, trashing, or restoring a Topic inside a folder with Sequential Reading updates whose turn it is, as the same action in the app does. When that changes the reading state of any Topic, the response lists the affected IDs in `reading_changed_ids`.
 
 The default page size is 30. Set `limit` from 1 to 100 and pass `next_offset` as `offset` (CLI `--offset`) until it is null. Offsets apply to the current trash contents, so a deletion or restore between pages can shift results. The route requires the Agent Control bearer token and the CLI checks for `materials.listTrash` in the session descriptor.
 

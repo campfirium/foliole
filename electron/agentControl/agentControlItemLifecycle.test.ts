@@ -18,6 +18,7 @@ vi.mock('../ipc/paths.js', () => ({
 
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
+import { drainDirtyNodeSyncVersions } from '../database/nodeSyncVersionDrain.js';
 import { loadWorkspaceSnapshot } from '../database/workspaceSnapshot.js';
 
 import { closeAgentControlTestServer, startAgentControlTestServer } from './agentControlTestServer.js';
@@ -34,6 +35,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.useRealTimers();
+  await drainDirtyNodeSyncVersions();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { force: true, recursive: true });
 });

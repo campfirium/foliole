@@ -13,7 +13,8 @@ import { splitNodeFrontmatterAndBody } from '../../lib/core/markdown/leadingFron
 import { deriveNodeTitleFromContent } from '../../lib/core/nodes/deriveNodeTitle.js';
 import { moveOrderChildren } from '../../lib/core/nodes/structureMoveOrder.js';
 import { openDatabaseConnection } from '../database/connection.js';
-import { moveNodes, replaceNodeOrder, restoreNodes, upsertNodeSnapshot } from '../database/nodeMutations.js';
+import { moveNodes, replaceNodeOrder, upsertNodeSnapshot } from '../database/nodeMutations.js';
+import { maintainCreatedTopicReading, restoreNodesWithParents } from '../database/nodeTrashTransitions.js';
 import { loadReviewSchedulerSettings } from '../reviewSchedulerSettings.js';
 
 import { createAgentControlItemReview } from './agentControlItemReview.js';
@@ -43,10 +44,7 @@ export function createAgentControlMaterial(input: CreateMaterialInput, requestId
     };
     return createMaterialWithReceipt(requestId, fingerprintInput, () => insertAgentControlMaterial(input));
   }
-  if (input.kind === 'item' ? input.reviewSchedule : input.kind === 'topic' && input.reading) {
-    return { material: openDatabaseConnection().driver.transaction(() => insertAgentControlMaterial(input)), replayed: false };
-  }
-  return { material: insertAgentControlMaterial(input), replayed: false };
+  return { ...openDatabaseConnection().driver.transaction(() => insertAgentControlMaterial(input)), replayed: false };
 }
 
 function insertAgentControlMaterial(input: CreateMaterialInput) {
@@ -70,7 +68,8 @@ function insertAgentControlMaterial(input: CreateMaterialInput) {
     updatedAt: now
   });
   if (itemSchedule?.history) persistAgentControlReviewHistory(id, itemSchedule.history);
-  return readMaterialOrThrow(id);
+  const readingNodeIds = input.kind === 'topic' ? maintainCreatedTopicReading(id) : [];
+  return { material: readMaterialOrThrow(id), readingNodeIds };
 }
 
 export function moveAgentControlMaterial(input: { expectedUpdatedAt: string; id: string; parentId: string | null }) {
@@ -121,10 +120,11 @@ export function restoreAgentControlMaterial(id: string, expectedUpdatedAt: strin
   if (!node) throw new AgentMaterialMutationError('not_found', 404);
   if (node.updated_at !== expectedUpdatedAt) throw new AgentMaterialMutationError('conflict', 409);
   if (!node.deleted_at) return { already_restored: true, material: readMaterialOrThrow(id), restored_ids: [] };
-  const result = restoreNodes({ nodeIds: collectRestoreIds(nodes, node) });
+  const result = restoreNodesWithParents({ nodeIds: collectRestoreIds(nodes, node) });
   return {
     already_restored: false,
     material: readMaterialOrThrow(id),
+    ...(result.readingNodeIds ? { reading_changed_ids: result.readingNodeIds } : {}),
     restored_ids: result.restoredNodeIds,
     skipped_conflicts: result.skippedConflicts
   };
