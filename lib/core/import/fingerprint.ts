@@ -197,6 +197,7 @@ export function createPreparedDesktopTextImport(
       resolveImportedNodeTitle({
         content: preparedContent.highlightedContent,
         sourceName: input.fileName,
+        sourceNameIsFileName: !/^(clipboard|capture):\/\//.test(input.filePath),
         titleStrategy: input.titleStrategy ?? 'file_name'
       }),
     provider: IMPORT_PROVIDER_DESKTOP_TEXT_FILE,

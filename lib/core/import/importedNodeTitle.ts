@@ -65,8 +65,10 @@ export function resolveImportedNodeTitle(input: {
   content: string;
   sourceName: string;
   titleStrategy: ImportNodeTitleStrategy;
+  /** False when the source name is a preview of pasted text, whose dots are not file extensions. */
+  sourceNameIsFileName?: boolean;
 }) {
-  const fallbackTitle = stripImportFileExtension(input.sourceName).trim();
+  const fallbackTitle = (input.sourceNameIsFileName === false ? input.sourceName : stripImportFileExtension(input.sourceName)).trim();
   const headingTitle = extractUniqueLevelOneHeading(input.content);
   if (headingTitle) {
     return headingTitle;
