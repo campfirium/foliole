@@ -38,7 +38,7 @@
   "companion.review.connectForWork": "दोहराने की सामग्री इस डिवाइस पर लाने के लिए डेस्कटॉप से कनेक्ट करें।",
   "companion.review.noTopicsTitle": "अभी कोई विषय सिंक नहीं हुआ है",
   "companion.review.noTopicsDescription": "इस डिवाइस को डेस्कटॉप से कनेक्ट करें और दोनों डिवाइस एक ही नेटवर्क पर रखें।",
-  "companion.review.refreshError": "दोहराई की कतार फिर लोड नहीं हो सकी",
+  "companion.review.refreshError": "Flow रीफ़्रेश नहीं हो सका",
   "companion.search.closeDocumentSearch": "दस्तावेज़ की खोज बंद करें",
   "companion.search.nextMatch": "अगला नतीजा",
   "companion.search.previousMatch": "पिछला नतीजा",

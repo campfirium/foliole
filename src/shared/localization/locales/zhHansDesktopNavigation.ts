@@ -38,7 +38,7 @@ export const ZH_HANS_DESKTOP_NAVIGATION_TRANSLATIONS: Partial<Record<Translation
   'desktop.workspace.enterFlow': '进入 Flow',
   'desktop.workspace.leaveFlowHere': '退出 Flow',
   'desktop.workspace.leaveFlow': '退出 Flow',
-  'desktop.workspace.reviewQueueEmpty': '复习队列为空',
+  'desktop.workspace.reviewQueueEmpty': 'Flow 暂无内容',
   'desktop.reviewQueue.emptyDialog.confirm': '知道了',
   'desktop.workspace.appearanceMode.current': '外观模式：{mode}',
   'desktop.workspace.appearanceMode.systemCurrent': '跟随系统（当前为{resolved}）',

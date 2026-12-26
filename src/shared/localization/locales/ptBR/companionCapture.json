@@ -12,7 +12,7 @@
   "companion.capture.saving": "Salvando...",
   "companion.capture.error.inboxUnavailable": "Sincronize este dispositivo antes de salvar um novo tópico.",
   "companion.capture.error.saveFailed": "Não foi possível salvar este tópico. Tente novamente.",
-  "companion.capture.import.readingModeDescription": "Escolha como os capítulos entram na fila de revisão.",
+  "companion.capture.import.readingModeDescription": "Escolha como os capítulos entram no Flow.",
   "companion.capture.error.clipboardEmpty": "Nenhum texto encontrado na área de transferência.",
   "companion.capture.error.clipboardFailed": "Não foi possível ler a área de transferência. Permita o acesso e tente novamente.",
   "companion.capture.error.zipNoMarkdown": "O pacote não tem nenhum arquivo Markdown com texto.",

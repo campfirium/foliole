@@ -37,7 +37,7 @@
   "companion.review.connectForWork": "Stellen Sie eine Verbindung zum Desktop her, um Überprüfungsarbeiten auf dieses Gerät zu übertragen.",
   "companion.review.noTopicsTitle": "Noch keine Themen synchronisiert",
   "companion.review.noTopicsDescription": "Verbinden Sie dieses Gerät mit dem Desktop und lassen Sie beide Geräte im selben Netzwerk.",
-  "companion.review.refreshError": "Überprüfungswarteschlange konnte nicht aktualisiert werden",
+  "companion.review.refreshError": "Flow konnte nicht aktualisiert werden",
   "companion.search.closeDocumentSearch": "Dokumentsuche schließen",
   "companion.search.nextMatch": "Nächste Übereinstimmung",
   "companion.search.previousMatch": "Vorheriges Spiel",

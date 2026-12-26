@@ -12,7 +12,7 @@
   "companion.capture.saving": "正在儲存...",
   "companion.capture.error.inboxUnavailable": "在儲存新主題之前同步此裝置。",
   "companion.capture.error.saveFailed": "無法保存該主題。再試一次。",
-  "companion.capture.import.readingModeDescription": "選擇章節進入複習佇列的方式。",
+  "companion.capture.import.readingModeDescription": "選擇章節進入 Flow 的方式。",
   "companion.capture.error.clipboardEmpty": "剪貼簿中沒有文字。",
   "companion.capture.error.clipboardFailed": "無法讀取剪貼簿。請允許存取剪貼簿後重試。",
   "companion.capture.error.zipNoMarkdown": "壓縮檔裡沒有帶內容的 Markdown 檔案。",

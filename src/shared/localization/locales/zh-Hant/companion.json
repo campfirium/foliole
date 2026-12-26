@@ -37,7 +37,7 @@
   "companion.review.connectForWork": "連接到桌面以將審閱工作帶到此裝置上。",
   "companion.review.noTopicsTitle": "尚未同步主題",
   "companion.review.noTopicsDescription": "將此裝置與桌面連接，並將兩個裝置保持在同一網路上。",
-  "companion.review.refreshError": "審閱佇列無法刷新",
+  "companion.review.refreshError": "Flow 無法重新整理",
   "companion.search.closeDocumentSearch": "關閉文件搜尋",
   "companion.search.nextMatch": "下一場比賽",
   "companion.search.previousMatch": "上一場比賽",

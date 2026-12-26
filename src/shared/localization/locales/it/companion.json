@@ -37,7 +37,7 @@
   "companion.review.connectForWork": "Connettiti al desktop per trasferire il lavoro di revisione su questo dispositivo.",
   "companion.review.noTopicsTitle": "Nessun argomento ancora sincronizzato",
   "companion.review.noTopicsDescription": "Collega questo dispositivo al desktop e mantieni entrambi i dispositivi sulla stessa rete.",
-  "companion.review.refreshError": "Impossibile aggiornare la coda di revisione",
+  "companion.review.refreshError": "Impossibile aggiornare Flow",
   "companion.search.closeDocumentSearch": "Chiude la ricerca del documento",
   "companion.search.nextMatch": "Prossima partita",
   "companion.search.previousMatch": "Corrispondenza precedente",

@@ -35,7 +35,7 @@
   "desktop.workspace.settings": "設定",
   "desktop.workspace.enterFlow": "Flow に入る",
   "desktop.workspace.leaveFlow": "Flow を終了",
-  "desktop.workspace.reviewQueueEmpty": "レビューキューが空です",
+  "desktop.workspace.reviewQueueEmpty": "Flow に項目はありません",
   "desktop.reviewQueue.emptyDialog.confirm": "OK",
   "desktop.workspace.appearanceMode.current": "外観モード：{mode}",
   "desktop.workspace.appearanceMode.systemCurrent": "システムに従う（現在は{resolved}）",

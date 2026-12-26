@@ -37,7 +37,7 @@
   "companion.review.connectForWork": "Conecte-se ao desktop para trazer o trabalho de revisão para este dispositivo.",
   "companion.review.noTopicsTitle": "Nenhum tópico sincronizado ainda",
   "companion.review.noTopicsDescription": "Conecte este dispositivo ao desktop e mantenha os dois dispositivos na mesma rede.",
-  "companion.review.refreshError": "Não foi possível atualizar a fila de revisão",
+  "companion.review.refreshError": "Não foi possível atualizar o Flow",
   "companion.search.closeDocumentSearch": "Fechar pesquisa de documentos",
   "companion.search.nextMatch": "Próxima partida",
   "companion.search.previousMatch": "Partida anterior",

@@ -43,8 +43,8 @@ export const REVIEW_GRADE_ACTION_HELP = {
 
 export const READING_REVIEW_ACTION_HELP = {
   soon: {
-    body: 'Appears again after this queue.',
-    detail: 'Skip it for now and read it after this queue.',
+    body: 'Moves to the end of Flow and comes back later.',
+    detail: 'Skip it for now and read it after the rest.',
     id: 'actionHelp.review.soon',
     keywords: ['soon', 'queue', 'topic'],
     sourceLabel: 'Flow action bar',

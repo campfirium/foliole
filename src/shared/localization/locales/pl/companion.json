@@ -37,7 +37,7 @@
   "companion.review.connectForWork": "Połącz się z komputerem, aby przenieść pracę z recenzją na to urządzenie.",
   "companion.review.noTopicsTitle": "Nie zsynchronizowano jeszcze żadnych tematów",
   "companion.review.noTopicsDescription": "Podłącz to urządzenie do komputera stacjonarnego i utrzymuj oba urządzenia w tej samej sieci.",
-  "companion.review.refreshError": "Nie można odświeżyć kolejki recenzji",
+  "companion.review.refreshError": "Nie można odświeżyć Flow",
   "companion.search.closeDocumentSearch": "Zamknij wyszukiwanie dokumentów",
   "companion.search.nextMatch": "Następny mecz",
   "companion.search.previousMatch": "Poprzedni mecz",

@@ -37,7 +37,7 @@
   "companion.review.connectForWork": "검토 작업을 이 장치로 가져오려면 데스크톱에 연결하세요.",
   "companion.review.noTopicsTitle": "아직 동기화된 주제가 없습니다.",
   "companion.review.noTopicsDescription": "이 장치를 데스크톱과 연결하고 두 장치를 동일한 네트워크에 유지합니다.",
-  "companion.review.refreshError": "검토 대기열을 새로 고칠 수 없습니다.",
+  "companion.review.refreshError": "Flow를 새로 고칠 수 없습니다",
   "companion.search.closeDocumentSearch": "문서 검색 닫기",
   "companion.search.nextMatch": "다음 경기",
   "companion.search.previousMatch": "이전 경기",

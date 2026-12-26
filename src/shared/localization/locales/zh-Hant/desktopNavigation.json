@@ -35,7 +35,7 @@
   "desktop.workspace.settings": "設定",
   "desktop.workspace.enterFlow": "進入 Flow",
   "desktop.workspace.leaveFlow": "退出 Flow",
-  "desktop.workspace.reviewQueueEmpty": "審核佇列為空",
+  "desktop.workspace.reviewQueueEmpty": "Flow 暫無內容",
   "desktop.reviewQueue.emptyDialog.confirm": "好的",
   "desktop.workspace.appearanceMode.current": "外觀模式：{mode}",
   "desktop.workspace.appearanceMode.systemCurrent": "跟隨系統（目前為 {resolved}）",

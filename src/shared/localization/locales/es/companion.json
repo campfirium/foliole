@@ -37,7 +37,7 @@
   "companion.review.connectForWork": "Conéctese al escritorio para llevar el trabajo de revisión a este dispositivo.",
   "companion.review.noTopicsTitle": "Aún no se han sincronizado temas",
   "companion.review.noTopicsDescription": "Conecte este dispositivo con el escritorio y mantenga ambos dispositivos en la misma red.",
-  "companion.review.refreshError": "La cola de revisión no se pudo actualizar",
+  "companion.review.refreshError": "No se pudo actualizar Flow",
   "companion.search.closeDocumentSearch": "Cerrar búsqueda de documentos",
   "companion.search.nextMatch": "Próximo partido",
   "companion.search.previousMatch": "Partido anterior",

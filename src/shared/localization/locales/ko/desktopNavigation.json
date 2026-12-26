@@ -35,7 +35,7 @@
   "desktop.workspace.settings": "설정",
   "desktop.workspace.enterFlow": "Flow로 전환",
   "desktop.workspace.leaveFlow": "Flow 나가기",
-  "desktop.workspace.reviewQueueEmpty": "검토 대기열이 비어 있음",
+  "desktop.workspace.reviewQueueEmpty": "Flow에 항목 없음",
   "desktop.reviewQueue.emptyDialog.confirm": "알았어",
   "desktop.workspace.appearanceMode.current": "모양 모드: {mode}",
   "desktop.workspace.appearanceMode.systemCurrent": "시스템 설정 따르기(현재 {resolved})",

@@ -37,7 +37,7 @@
   "companion.review.connectForWork": "Connectez l’application de bureau pour transférer les révisions sur cet appareil.",
   "companion.review.noTopicsTitle": "Aucun sujet synchronisé pour le moment",
   "companion.review.noTopicsDescription": "Connectez cet appareil à l’application de bureau et gardez les deux appareils sur le même réseau.",
-  "companion.review.refreshError": "Impossible d’actualiser la file de révision",
+  "companion.review.refreshError": "Impossible d’actualiser Flow",
   "companion.search.closeDocumentSearch": "Fermer la recherche de documents",
   "companion.search.nextMatch": "Match suivant",
   "companion.search.previousMatch": "Match précédent",

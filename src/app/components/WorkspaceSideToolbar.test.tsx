@@ -234,7 +234,7 @@ it('keeps the Flow button enabled with an empty review queue prompt', () => {
     </AppearanceSettingsProvider>
   );
 
-  const studyButton = screen.getByRole('button', { name: 'Review queue empty' });
+  const studyButton = screen.getByRole('button', { name: 'Nothing in Flow' });
   expect(studyButton).not.toBeDisabled();
 
   fireEvent.click(studyButton);

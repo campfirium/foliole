@@ -37,7 +37,7 @@
   "companion.review.connectForWork": "Подключитесь к рабочему столу, чтобы перенести работу по проверке на это устройство.",
   "companion.review.noTopicsTitle": "Темы пока не синхронизированы",
   "companion.review.noTopicsDescription": "Подключите это устройство к настольному компьютеру и держите оба устройства в одной сети.",
-  "companion.review.refreshError": "Очередь проверки не удалось обновить.",
+  "companion.review.refreshError": "Не удалось обновить Flow",
   "companion.search.closeDocumentSearch": "Закрыть поиск документов",
   "companion.search.nextMatch": "Следующий матч",
   "companion.search.previousMatch": "Предыдущий матч",

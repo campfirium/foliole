@@ -31,7 +31,7 @@ function expectReviewQueueAttachmentProgressAfterActiveTopic() {
 
   expect(summary.title).toBe('Review resources');
   expect(summary.status).toBe('1/3');
-  expect(summary.detail).toBe('Review queue: 3 attachments');
+  expect(summary.detail).toBe('Due items: 3 attachments');
 }
 
 function expectRemainingAttachmentBacklogLabel() {

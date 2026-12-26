@@ -12,7 +12,7 @@
   "companion.capture.saving": "Сохранение...",
   "companion.capture.error.inboxUnavailable": "Синхронизируйте это устройство, прежде чем сохранять новую тему.",
   "companion.capture.error.saveFailed": "Не удалось сохранить тему. Попробуйте еще раз.",
-  "companion.capture.import.readingModeDescription": "Выберите, как главы попадают в очередь повторения.",
+  "companion.capture.import.readingModeDescription": "Выберите, как главы попадают во Flow.",
   "companion.capture.error.clipboardEmpty": "В буфере обмена нет текста.",
   "companion.capture.error.clipboardFailed": "Не удалось прочитать буфер обмена. Разрешите доступ и повторите попытку.",
   "companion.capture.error.zipNoMarkdown": "В архиве нет файла Markdown с текстом.",

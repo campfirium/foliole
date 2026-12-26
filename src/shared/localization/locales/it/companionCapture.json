@@ -12,7 +12,7 @@
   "companion.capture.saving": "Salvataggio in corso...",
   "companion.capture.error.inboxUnavailable": "Sincronizza questo dispositivo prima di salvare un nuovo argomento.",
   "companion.capture.error.saveFailed": "Impossibile salvare questo argomento. Riprova.",
-  "companion.capture.import.readingModeDescription": "Scegli come inserire i capitoli nella coda di ripasso.",
+  "companion.capture.import.readingModeDescription": "Scegli come i capitoli entrano in Flow.",
   "companion.capture.error.clipboardEmpty": "Nessun testo trovato negli appunti.",
   "companion.capture.error.clipboardFailed": "Impossibile leggere gli appunti. Consenti l’accesso e riprova.",
   "companion.capture.error.zipNoMarkdown": "Il pacchetto non contiene alcun file Markdown con testo.",

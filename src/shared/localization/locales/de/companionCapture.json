@@ -12,7 +12,7 @@
   "companion.capture.saving": "Speichern...",
   "companion.capture.error.inboxUnavailable": "Synchronisieren Sie dieses Gerät, bevor Sie ein neues Thema speichern.",
   "companion.capture.error.saveFailed": "Dieses Thema konnte nicht gespeichert werden. Versuchen Sie es erneut.",
-  "companion.capture.import.readingModeDescription": "Wählen Sie, wie Kapitel in die Wiederholungswarteschlange aufgenommen werden.",
+  "companion.capture.import.readingModeDescription": "Wählen Sie, wie Kapitel in Flow aufgenommen werden.",
   "companion.capture.error.clipboardEmpty": "Kein Text in der Zwischenablage gefunden.",
   "companion.capture.error.clipboardFailed": "Die Zwischenablage konnte nicht gelesen werden. Erlauben Sie den Zugriff und versuchen Sie es erneut.",
   "companion.capture.error.zipNoMarkdown": "Das Paket enthält keine Markdown-Datei mit Text.",

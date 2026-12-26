@@ -77,7 +77,7 @@ export const EN_COMPANION_TRANSLATIONS = {
   'companion.review.connectForWork': 'Connect to desktop to bring review work onto this device.',
   'companion.review.noTopicsTitle': 'No topics synced yet',
   'companion.review.noTopicsDescription': 'Connect this device with desktop and keep both devices on the same network.',
-  'companion.review.refreshError': 'Review queue could not refresh',
+  'companion.review.refreshError': 'Flow could not refresh',
   'companion.search.closeDocumentSearch': 'Close document search',
   'companion.search.nextMatch': 'Next match',
   'companion.search.previousMatch': 'Previous match',

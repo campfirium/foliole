@@ -37,7 +37,7 @@
   "companion.review.connectForWork": "デスクトップに接続して、レビュー作業をこのデバイスに取り込みます。",
   "companion.review.noTopicsTitle": "トピックはまだ同期されていません",
   "companion.review.noTopicsDescription": "このデバイスをデスクトップに接続し、両方のデバイスを同じネットワーク上に保ちます。",
-  "companion.review.refreshError": "レビューキューを更新できませんでした",
+  "companion.review.refreshError": "Flow を更新できませんでした",
   "companion.search.closeDocumentSearch": "ドキュメント検索を閉じる",
   "companion.search.nextMatch": "次の試合",
   "companion.search.previousMatch": "前回の一致",

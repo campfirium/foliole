@@ -35,7 +35,7 @@
   "desktop.workspace.settings": "Configurações",
   "desktop.workspace.enterFlow": "Entrar no Flow",
   "desktop.workspace.leaveFlow": "Sair do Flow",
-  "desktop.workspace.reviewQueueEmpty": "Fila de revisão vazia",
+  "desktop.workspace.reviewQueueEmpty": "Nada no Flow",
   "desktop.reviewQueue.emptyDialog.confirm": "OK",
   "desktop.workspace.appearanceMode.current": "Modo de aparência: {mode}",
   "desktop.workspace.appearanceMode.systemCurrent": "Seguir o sistema (atualmente {resolved})",

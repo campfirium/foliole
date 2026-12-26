@@ -78,7 +78,7 @@ export const ZH_HANS_COMPANION_TRANSLATIONS: Partial<Record<TranslationKey, stri
   'companion.review.connectForWork': '连接桌面端后，可把复习内容同步到这台设备。',
   'companion.review.noTopicsTitle': '还没有同步主题',
   'companion.review.noTopicsDescription': '将这台设备连接到桌面端，并保持两台设备在同一网络。',
-  'companion.review.refreshError': '复习队列无法刷新',
+  'companion.review.refreshError': 'Flow 无法刷新',
   'companion.search.closeDocumentSearch': '关闭文档搜索',
   'companion.search.nextMatch': '下一个匹配项',
   'companion.search.previousMatch': '上一个匹配项',

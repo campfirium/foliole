@@ -35,7 +35,7 @@
   "desktop.workspace.settings": "Einstellungen",
   "desktop.workspace.enterFlow": "Zu Flow wechseln",
   "desktop.workspace.leaveFlow": "Flow verlassen",
-  "desktop.workspace.reviewQueueEmpty": "Überprüfungswarteschlange leer",
+  "desktop.workspace.reviewQueueEmpty": "Nichts in Flow",
   "desktop.reviewQueue.emptyDialog.confirm": "OK",
   "desktop.workspace.appearanceMode.current": "Darstellungsmodus: {mode}",
   "desktop.workspace.appearanceMode.systemCurrent": "Systemeinstellung folgen (derzeit {resolved})",

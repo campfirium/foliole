@@ -12,7 +12,7 @@
   "companion.capture.saving": "Guardando...",
   "companion.capture.error.inboxUnavailable": "Sincroniza este dispositivo antes de guardar un tema nuevo.",
   "companion.capture.error.saveFailed": "No se pudo guardar este tema. Intentar otra vez.",
-  "companion.capture.import.readingModeDescription": "Elige cómo entran los capítulos en la cola de repaso.",
+  "companion.capture.import.readingModeDescription": "Elige cómo entran los capítulos en Flow.",
   "companion.capture.error.clipboardEmpty": "No se encontró texto en el portapapeles.",
   "companion.capture.error.clipboardFailed": "No se pudo leer el portapapeles. Permite el acceso e inténtalo de nuevo.",
   "companion.capture.error.zipNoMarkdown": "El paquete no contiene ningún archivo Markdown con texto.",

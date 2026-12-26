@@ -12,7 +12,7 @@
   "companion.capture.saving": "保存中...",
   "companion.capture.error.inboxUnavailable": "新しいトピックを保存する前に、このデバイスを同期してください。",
   "companion.capture.error.saveFailed": "このトピックを保存できませんでした。もう一度やり直してください。",
-  "companion.capture.import.readingModeDescription": "章を復習キューに追加する方法を選択します。",
+  "companion.capture.import.readingModeDescription": "章を Flow に追加する方法を選択します。",
   "companion.capture.error.clipboardEmpty": "クリップボードにテキストが見つかりません。",
   "companion.capture.error.clipboardFailed": "クリップボードを読み取れませんでした。アクセスを許可して再試行してください。",
   "companion.capture.error.zipNoMarkdown": "圧縮ファイルに本文のある Markdown ファイルがありません。",

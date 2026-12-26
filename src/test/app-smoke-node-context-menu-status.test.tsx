@@ -76,8 +76,8 @@ it('shows relearn actions for pending reading nodes and keeps the pending icon s
 });
 
 it.each([
-  { multiple: false, title: '重新学习此主题？', description: '这将清除该主题的复习进度，并将其放回复习队列。' },
-  { multiple: true, title: '重新学习所选主题？', description: '这将清除所选主题的复习进度，并将它们放回复习队列。' }
+  { multiple: false, title: '重新学习此主题？', description: '这将清除该主题的复习进度，并将其放回 Flow。' },
+  { multiple: true, title: '重新学习所选主题？', description: '这将清除所选主题的复习进度，并将它们放回 Flow。' }
 ])('shows $title in Simplified Chinese', async ({ multiple, title, description }) => {
   await preloadTranslationCatalog('zh-Hans');
   setStoredAppLocale('zh-Hans');

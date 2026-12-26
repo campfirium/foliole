@@ -32,7 +32,7 @@ it('offers the shared reading choices after import and preserves the separate dr
   const result = setup();
   const dialog = await screen.findByRole('dialog', { name: 'Choose reading mode' });
   expect(result.navigate).toHaveBeenCalledWith('book');
-  expect(dialog).toHaveTextContent('Choose how chapters enter the Review queue.');
+  expect(dialog).toHaveTextContent('Choose how chapters enter Flow.');
   fireEvent.click(screen.getByRole('button', { name: /Sequential reading/ }));
   await waitFor(() => expect(dialog).not.toBeInTheDocument());
   expect(result.apply).toHaveBeenCalledWith('sequential');

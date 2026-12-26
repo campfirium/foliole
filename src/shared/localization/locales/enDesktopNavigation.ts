@@ -36,7 +36,7 @@ export const EN_DESKTOP_NAVIGATION_TRANSLATIONS = {
   'desktop.workspace.enterFlow': 'Enter Flow',
   'desktop.workspace.leaveFlowHere': 'Exit Flow',
   'desktop.workspace.leaveFlow': 'Exit Flow',
-  'desktop.workspace.reviewQueueEmpty': 'Review queue empty',
+  'desktop.workspace.reviewQueueEmpty': 'Nothing in Flow',
   'desktop.reviewQueue.emptyDialog.confirm': 'OK',
   'desktop.workspace.appearanceMode.current': 'Appearance mode: {mode}',
   'desktop.workspace.appearanceMode.systemCurrent': 'Follow system (currently {resolved})',

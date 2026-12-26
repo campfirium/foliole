@@ -12,7 +12,7 @@
   "companion.capture.saving": "Enregistrement...",
   "companion.capture.error.inboxUnavailable": "Synchronisez cet appareil avant d'enregistrer un nouveau sujet.",
   "companion.capture.error.saveFailed": "Impossible d'enregistrer ce sujet. Essayer à nouveau.",
-  "companion.capture.import.readingModeDescription": "Choisissez comment les chapitres rejoignent la file de révision.",
+  "companion.capture.import.readingModeDescription": "Choisissez comment les chapitres entrent dans Flow.",
   "companion.capture.error.clipboardEmpty": "Aucun texte trouvé dans le presse-papiers.",
   "companion.capture.error.clipboardFailed": "Impossible de lire le presse-papiers. Autorisez l’accès et réessayez.",
   "companion.capture.error.zipNoMarkdown": "L’archive ne contient aucun fichier Markdown avec du texte.",

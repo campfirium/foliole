@@ -36,7 +36,7 @@
   "desktop.workspace.enterFlow": "Flow शुरू करें",
   "desktop.workspace.leaveFlowHere": "Flow से निकलें",
   "desktop.workspace.leaveFlow": "Flow से निकलें",
-  "desktop.workspace.reviewQueueEmpty": "दोहराई की कतार खाली है",
+  "desktop.workspace.reviewQueueEmpty": "Flow में कुछ नहीं है",
   "desktop.reviewQueue.emptyDialog.confirm": "ठीक है",
   "desktop.workspace.appearanceMode.current": "दिखावट का मोड: {mode}",
   "desktop.workspace.appearanceMode.systemCurrent": "सिस्टम के मुताबिक (अभी {resolved})",

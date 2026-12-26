@@ -89,7 +89,7 @@ it('commits priority changes when the dialog closes', () => {
     />
   );
 
-  fireEvent.change(screen.getByLabelText('Review queue priority'), { target: { value: '7' } });
+  fireEvent.change(screen.getByLabelText('Priority'), { target: { value: '7' } });
 
   expect(onPriorityChange).not.toHaveBeenCalled();
   expect(onShortTermChange).not.toHaveBeenCalled();
@@ -137,7 +137,7 @@ it('keeps the enforcing value visible while editing and saving the topic value',
     onDesiredRetentionChange={() => undefined} onPriorityChange={onPriorityChange}
     onShortTermChange={() => undefined} />);
 
-  const slider = screen.getByRole('slider', { name: 'Review queue priority' });
+  const slider = screen.getByRole('slider', { name: 'Priority' });
   const marker = screen.getByRole('button', { name: 'Effective priority P2' });
   expect(slider).toHaveValue('6');
   fireEvent.change(slider, { target: { value: '4' } });

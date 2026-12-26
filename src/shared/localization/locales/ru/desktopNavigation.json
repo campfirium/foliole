@@ -35,7 +35,7 @@
   "desktop.workspace.settings": "Настройки",
   "desktop.workspace.enterFlow": "Войти в Flow",
   "desktop.workspace.leaveFlow": "Выйти из Flow",
-  "desktop.workspace.reviewQueueEmpty": "Очередь проверки пуста",
+  "desktop.workspace.reviewQueueEmpty": "Во Flow ничего нет",
   "desktop.reviewQueue.emptyDialog.confirm": "ОК",
   "desktop.workspace.appearanceMode.current": "Режим оформления: {mode}",
   "desktop.workspace.appearanceMode.systemCurrent": "Следовать настройкам системы (сейчас {resolved})",

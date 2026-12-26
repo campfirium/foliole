@@ -175,11 +175,11 @@
       "meaning": "Question, cloze, or front/back item that is reviewed; never a generic folder member."
     },
     {
-      "id": "review-queue",
-      "en": "Review queue",
-      "zhHans": "复习队列",
+      "id": "queue",
+      "en": "Queue",
+      "zhHans": "队列",
       "status": "decided",
-      "meaning": "Items waiting for review."
+      "meaning": "The part of the day's Flow that has an end."
     },
     {
       "id": "inbox",
@@ -246,6 +246,20 @@
     }
   ],
   "avoid": [
+    {
+      "id": "review-queue",
+      "en": [
+        "review queue"
+      ],
+      "zhHans": [
+        "复习队列"
+      ],
+      "prefer": [
+        "Flow",
+        "Queue"
+      ],
+      "status": "decided"
+    },
     {
       "id": "tree-children",
       "en": [
