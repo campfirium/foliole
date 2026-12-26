@@ -117,6 +117,7 @@ Write your own thoughts about a passage.
 ## [reading.text-cloze] Text cloze
 <!-- platforms: all -->
 <!-- keywords: fill in the blank, make a question, flashcard, hide a word, test myself -->
+<!-- related: rule.kinds, rule.edit-source, rule.cloze-count -->
 
 Hides key words in a passage to make a fill-in-the-blank item.
 
@@ -132,8 +133,9 @@ Hides key words in a passage to make a fill-in-the-blank item.
 ## [reading.image-cloze] Image cloze
 <!-- platforms: all -->
 <!-- keywords: image occlusion, hide part of a picture, anatomy, map, diagram -->
+<!-- related: rule.cloze-count -->
 
-Covers parts of an image to make items you answer by looking at the picture.
+Covers parts of an image to make an item you answer by looking at the picture.
 
 - **Where**: on a computer, drag over the areas to cover on an image in the text and confirm with the check mark. On the phone, tap the image, choose [[ui:companion.imageCloze.modeCloze]], and draw the boxes.
 - The image must already be saved on the device.

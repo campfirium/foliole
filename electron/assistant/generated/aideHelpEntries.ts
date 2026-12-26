@@ -87,6 +87,11 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "reading.text-cloze",
     "keywords": "fill in the blank, make a question, flashcard, hide a word, test myself",
     "platforms": "all",
+    "related": [
+      "rule.kinds",
+      "rule.edit-source",
+      "rule.cloze-count"
+    ],
     "text": "Hides key words in a passage to make a fill-in-the-blank item.\n\n- **Where**: select the text to hide and choose [[ui:companion.selection.cloze]].\n- The question is the whole text as it is at that moment, with the selected part replaced by [...]. The original stays unchanged apart from a mark.\n- Later edits to the original do not change the question. Delete the item if you no longer want it.\n- For a long text, Foliole warns: [[ui:desktop.clozeGuard.title]]. It is better to excerpt a short passage first, but [[ui:desktop.clozeGuard.cloze]] also works. Adjust the warning with the [[ui:settings.editor.clozeGuard.section]] setting.\n\n**Questions**\n\n- **I fixed a typo in the original but the question still has it?** Questions are not updated automatically. Edit the item directly.",
     "title": "Text cloze"
   },
@@ -95,7 +100,10 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "reading.image-cloze",
     "keywords": "image occlusion, hide part of a picture, anatomy, map, diagram",
     "platforms": "all",
-    "text": "Covers parts of an image to make items you answer by looking at the picture.\n\n- **Where**: on a computer, drag over the areas to cover on an image in the text and confirm with the check mark. On the phone, tap the image, choose [[ui:companion.imageCloze.modeCloze]], and draw the boxes.\n- The image must already be saved on the device.\n- Later you can [[ui:desktop.editor.image.editCloze]] or [[ui:desktop.editor.image.removeImageCloze]].",
+    "related": [
+      "rule.cloze-count"
+    ],
+    "text": "Covers parts of an image to make an item you answer by looking at the picture.\n\n- **Where**: on a computer, drag over the areas to cover on an image in the text and confirm with the check mark. On the phone, tap the image, choose [[ui:companion.imageCloze.modeCloze]], and draw the boxes.\n- The image must already be saved on the device.\n- Later you can [[ui:desktop.editor.image.editCloze]] or [[ui:desktop.editor.image.removeImageCloze]].",
     "title": "Image cloze"
   },
   {
@@ -1197,5 +1205,68 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     ],
     "text": "Postpone sets when a topic returns. It is for topics only.\n\n- The weeks or days are counted from now, not added to the date the topic was already due.\n- 0 cancels a postpone: the topic goes back to the date its last reading interval gives, or is due now if that date has passed.\n- A topic never read can be postponed. It then enters the reading schedule.\n- A dismissed topic cannot be postponed.\n- Postpone does not change the length of the reading interval.",
     "title": "How Postpone sets the date"
+  },
+  {
+    "group": "Processing rules",
+    "id": "rule.kinds",
+    "keywords": "highlight cloze item, highlight inside an item, cloze in a card, difference between topic and item, cloze inside a card, highlight a card, add child, split a card, excerpt of an excerpt",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.excerpt",
+      "rule.item-stop"
+    ],
+    "text": "A folder organizes material, a topic is something to read, and an item is something to recall.\n\n- A folder can hold folders, topics, and items.\n- A topic can have topics and items under it. An excerpt is a topic, so it can be highlighted, annotated, and turned into clozes again.\n- Nothing can be put under an item. Text in an item cannot be highlighted, annotated, or turned into a cloze, and an item cannot be split.",
+    "title": "What folders, topics, and items can do"
+  },
+  {
+    "group": "Processing rules",
+    "id": "rule.excerpt",
+    "keywords": "priority of excerpt, retention of cards, new excerpt schedule, inherits from book, progress shared with original",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.priority",
+      "rule.new-item"
+    ],
+    "text": "A highlight makes an excerpt under the source topic; a cloze makes an item under it.\n\n- They have no priority or desired retention of their own. They follow the source topic and the folders above it, so a later change there applies to them too, until one is set on them.\n- Their reading or review progress is separate from the source's.\n- A new excerpt can be read at once. A new item is first due on a later learning day.\n- Highlighting exactly the same passage a second time removes that highlight and its excerpt.",
+    "title": "What an excerpt or item inherits"
+  },
+  {
+    "group": "Processing rules",
+    "id": "rule.cloze-count",
+    "keywords": "several boxes on a picture, one card or three, image occlusion count, formula boxes",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.new-item"
+    ],
+    "text": "Each confirmation makes one item, except for formulas on the phone.\n\n- A text cloze makes one item from the selected words.\n- An image cloze makes one item from all the boxes drawn before confirming. To get separate items, confirm after each box.\n- For a formula, each drag on a computer makes one item, and on the phone each box makes one item.",
+    "title": "How many items a cloze makes"
+  },
+  {
+    "group": "Processing rules",
+    "id": "rule.edit-source",
+    "keywords": "fixed a typo card not updated, edit original update cards, drag the ends of a cloze mark, adjust cloze range, changes question and answer, excerpt text follows",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.excerpt",
+      "rule.item-grading"
+    ],
+    "text": "Editing the original does not rewrite the excerpts and items already made from it. Their marks move with the text.\n\n- Dragging the ends of a highlight changes the excerpt's text too, unless you have edited the excerpt yourself.\n- Dragging the ends of a cloze mark changes the answer. The question and title follow only if you have not edited them yourself.\n- Editing a question or answer does not reset its review progress.",
+    "title": "What changes when you edit the original text"
+  },
+  {
+    "group": "Processing rules",
+    "id": "rule.split",
+    "keywords": "split topic lost highlights, cards after split, priority after split, reading progress after split",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.kinds"
+    ],
+    "text": "Splitting makes new topics from parts of the text. What happens to existing excerpts and items depends on whether the original is kept or replaced.\n\n- If the original is kept, everything stays under it, and the new parts go under it too.\n- If it is replaced, the original goes to Trash. A text highlight or cloze whose passage falls entirely inside one part moves to that part.\n- One that crosses two parts, or whose place cannot be told, and image excerpts, image clozes, formula clozes, and material added by hand under the topic stay with the original.\n- New parts start unread, so they are due at once. They do not take the original topic's own priority, desired retention, or reading progress.",
+    "title": "What happens to highlights and clozes when a topic is split"
   }
 ];

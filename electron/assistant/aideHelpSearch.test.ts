@@ -49,7 +49,14 @@ describe('Aide help search', () => {
     ['typed url quick capture page', 'rule.import-web'],
     ['delete original epub after import', 'rule.import-originals'],
     ['long text split size limit', 'rule.import-split'],
-    ['imported file went to inbox', 'rule.import-target']
+    ['imported file went to inbox', 'rule.import-target'],
+    ['cloze inside a card', 'rule.kinds'],
+    ['highlight cloze item', 'rule.kinds'],
+    ['priority of excerpt inherits from book', 'rule.excerpt'],
+    ['several boxes on a picture one card or three', 'rule.cloze-count'],
+    ['fixed a typo card not updated', 'rule.edit-source'],
+    ['drag cloze mark changes answer', 'rule.edit-source'],
+    ['split topic lost highlights', 'rule.split']
   ])('gives the rule behind "%s" as well as the guide', (query, id) => {
     const found = searchAideHelp(AIDE_HELP_ENTRIES, query);
     expect(found.kind === 'matches' && found.matches.map((match) => match.id)).toContain(id);
@@ -82,7 +89,7 @@ describe('Aide help search', () => {
       expect(searchAideHelp(AIDE_HELP_ENTRIES, query).kind, query).toBe('titles');
     }
     const unknown = searchAideHelp(AIDE_HELP_ENTRIES, 'handwriting stylus');
-    expect(unknown.kind === 'titles' && Object.keys(unknown.titles)).toHaveLength(11);
+    expect(unknown.kind === 'titles' && Object.keys(unknown.titles)).toHaveLength(12);
   });
 
   it('says where a feature is available and when it may still change', () => {
