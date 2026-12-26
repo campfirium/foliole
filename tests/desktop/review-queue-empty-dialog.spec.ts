@@ -1,34 +1,24 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
+import { getGuidedSampleRootTitles } from '../../lib/core/guidedSample/guidedSampleContent';
+
 import { expect, test } from './harness/fixtures';
 import { expectWorkspaceShell } from './harness/settings';
+import { waitForStartupGuidedSample } from './harness/startupGuidedSample';
 
 const SCREENSHOT_PATH = path.resolve('.tmp/artifacts/review-queue-empty-dialog-hidden.png');
 const MODE_UNAVAILABLE_SCREENSHOT_PATH = path.resolve('.tmp/artifacts/review-mode-unavailable-hidden.png');
 const MODE_UNAVAILABLE_HOVER_SCREENSHOT_PATH = path.resolve('.tmp/artifacts/review-mode-unavailable-hover-hidden.png');
 
-async function waitForGuidedStartup(desktopWindow: import('@playwright/test').Page) {
-  await desktopWindow.waitForFunction(() => globalThis.window.__folioleWorkspaceDebug?.listNodes().some(
-    (node) => /^(Welcome to Foliole|欢迎使用 Foliole)$/.test(node.title)
-  ));
-  await expect(desktopWindow.getByRole('button', { name: /^(Exit Flow|退出 Flow)$/ })).toBeVisible();
-}
-
-async function seedEmptyReviewQueueWorkspace(desktopWindow: import('@playwright/test').Page) {
-  await desktopWindow.evaluate(async () => {
-    await globalThis.window.__folioleWorkspaceDebug?.seedNodes([
-      {
-        content: '',
-        id: 'empty-review-topic',
-        kind: 'topic',
-        title: 'Empty Review Queue Topic'
-      }
-    ], { persist: false });
-  });
-  await desktopWindow.waitForFunction(() =>
-    globalThis.window.__folioleWorkspaceDebug?.listNodes().some((node) => node.id === 'empty-review-topic')
-  );
+// Flow is built from the stored library, so "nothing available" means the sample really is in Trash.
+async function trashGuidedSample(desktopWindow: import('@playwright/test').Page) {
+  const trashed = await desktopWindow.evaluate(async (rootTitles) => {
+    const api = window.__folioleWorkspaceDebug!;
+    const root = api.listNodes().find((node) => rootTitles.includes(node.title));
+    return root ? api.deleteNode(root.id) : false;
+  }, [...getGuidedSampleRootTitles()]);
+  expect(trashed).toBe(true);
 }
 
 async function exitFlowIfActive(desktopWindow: import('@playwright/test').Page) {
@@ -41,9 +31,9 @@ async function exitFlowIfActive(desktopWindow: import('@playwright/test').Page) 
 
 test('clicking the empty review queue action opens a workspace notice', async ({ desktopWindow }) => {
   await expectWorkspaceShell(desktopWindow);
-  await waitForGuidedStartup(desktopWindow);
+  await waitForStartupGuidedSample(desktopWindow);
   await exitFlowIfActive(desktopWindow);
-  await seedEmptyReviewQueueWorkspace(desktopWindow);
+  await trashGuidedSample(desktopWindow);
 
   await desktopWindow.waitForFunction(() => {
     const reviewAction = Array.from(document.querySelectorAll('button')).find((button) =>
@@ -64,18 +54,8 @@ test('clicking the empty review queue action opens a workspace notice', async ({
 
 test('an unavailable mode stays out of the active Flow session', async ({ desktopWindow }) => {
   await expectWorkspaceShell(desktopWindow);
-  await waitForGuidedStartup(desktopWindow);
+  await waitForStartupGuidedSample(desktopWindow);
   await exitFlowIfActive(desktopWindow);
-  await desktopWindow.evaluate(async () => {
-    await globalThis.window.__folioleWorkspaceDebug?.seedNodes([
-      {
-        content: 'Reading remains after review work is clear.',
-        id: 'review-mode-fallback-reading',
-        kind: 'topic',
-        title: 'Review Mode Fallback Reading'
-      }
-    ], { persist: false });
-  });
 
   await desktopWindow.getByRole('button', { name: /^(Enter Flow|进入 Flow)$/ }).click();
   await expect(desktopWindow.getByRole('group', { name: 'Flow toolbar' })).toBeVisible();
@@ -98,15 +78,18 @@ test('an unavailable mode stays out of the active Flow session', async ({ deskto
   await expect.poll(() => reviewFirstLabel.evaluate((element) => getComputedStyle(element).color)).toBe(restingColor);
   await mkdir(path.dirname(MODE_UNAVAILABLE_HOVER_SCREENSHOT_PATH), { recursive: true });
   await desktopWindow.screenshot({ path: MODE_UNAVAILABLE_HOVER_SCREENSHOT_PATH });
+  const currentNodeId = () => desktopWindow.evaluate(() =>
+    globalThis.window.__folioleWorkspaceDebug?.getReviewSession?.().currentNodeId ?? null
+  );
+  const readingNodeId = await currentNodeId();
+  expect(readingNodeId).toBeTruthy();
   await reviewFirst.click();
 
   await expect(desktopWindow.getByText(/Nothing is available to review in Flow|Flow 中没有可复习内容/)).toBeVisible();
   await expect(desktopWindow.getByRole('button', { name: /^(Read|阅读)$/ })).toBeVisible();
   await expect(desktopWindow.getByRole('button', { name: /^(Continue|继续)$/ })).toHaveCount(0);
   await expect(desktopWindow.getByRole('button', { name: /^(Change session mode|更改会话模式)$/ })).toBeVisible();
-  await expect.poll(() => desktopWindow.evaluate(() =>
-    globalThis.window.__folioleWorkspaceDebug?.getReviewSession?.().currentNodeId ?? null
-  )).toBe('review-mode-fallback-reading');
+  expect(await currentNodeId()).toBe(readingNodeId);
   await mkdir(path.dirname(MODE_UNAVAILABLE_SCREENSHOT_PATH), { recursive: true });
   await desktopWindow.screenshot({ path: MODE_UNAVAILABLE_SCREENSHOT_PATH });
 });

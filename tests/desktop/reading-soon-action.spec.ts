@@ -111,7 +111,10 @@ test('clicking Soon advances the guided reading review action in the desktop run
   await expectWorkspaceShell(desktopWindow);
   await enterFlowIfNeeded(desktopWindow);
   await expect(desktopWindow.getByRole('button', { name: 'Read', exact: true })).toBeVisible();
+  const firstTopic = (await collectReviewState(desktopWindow)).activeNodeId;
   await desktopWindow.getByRole('button', { name: 'Read', exact: true }).click();
+  // Soon is already on screen for the first topic, so wait for Flow to move on before reading its state.
+  await expect.poll(async () => (await collectReviewState(desktopWindow)).activeNodeId).not.toBe(firstTopic);
   await expect(desktopWindow.getByRole('button', { name: 'Soon', exact: true })).toBeVisible();
 
   const deferredTopic = await pushCurrentTopicSoon(desktopWindow, testInfo);
