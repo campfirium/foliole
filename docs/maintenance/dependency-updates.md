@@ -183,43 +183,27 @@ and reports each one; a refused one stays open for review.
 
 ## Pending centralized QA
 
-The December 26 batch is adopted locally and waits for one full hosted run. All
-proposals are verified `app/renovate` heads against `dev`. Local evidence: the
-lock file gains no package with an install script, production audit reports zero
-vulnerabilities, desktop, shared and Android type checks, both web builds and the
-dependency scan pass. Required coverage: full scope, including the Android build
-for protobuf.
-
-| PR | Reviewed head | Local adoption |
-| --- | --- | --- |
-| #474 | `9c9b1e516` | @capacitor/local-notifications 8.3.2 |
-| #470 | `65daa3951` | @radix-ui/react-dialog 1.3.6, react-dropdown-menu 2.3.1, react-tooltip 1.5.1 |
-| #469 | `ddaa4f6f6` | playwright and @playwright/test 1.66.1 |
-| #468 | `abc7ec56d` | @noble/hashes 2.5.1 |
-| #467 | `1b3e53273` | @electron/get 5.1.1 |
-| #458 | `9933dbab5` | glob 15.0.9 overrides (proposal names 15.0.8) |
-| #457 | `caf6318c0` | typescript-eslint 8.76.0 |
-| #456 | `cb9280e1c` | knip 6.56.2 |
-| #455 | `2a6aa60df` | @tanstack/react-virtual 3.15.4 |
-| #454 | `f12869e60` | vite 8.4.4 |
-| #453 | `65339927d` | prettier 3.10.3 |
-| #452 | `7d7c3ee02` | @types/react 19.3.4 |
-| #446 | `3a8c2c0c8` | minimatch 11.0.19 override (proposal names 11.0.18) |
-| #444 | `018c0f75d` | tar 8.1.10 override |
-| #443 | `32f9c6231` | opentype.js 2.0.2 |
-| #438 | `d494451eb` | lucide-react 1.94.0 |
-| #437 | `806171c11` | protobuf 4.37.1 |
-| #436 | `c40c0a873` | eslint-plugin-import-x 4.20.3 |
-
-Held back: #447 (jsdom 31.3.0, reviewed head `33ac27d3d`). That release renames
+No update waits for a hosted run. Held back: #447 (jsdom 31.3.0, reviewed head `33ac27d3d`). That release renames
 the generated binding helper that Vitest 5.1.2, the latest version, uses to read
 the bytes of a jsdom Blob, so `URL.createObjectURL` throws in every jsdom test.
 Keep 31.2.0 and leave the proposal open until a Vitest release supports it.
 
-Not in this batch: #472 (TypeScript 7) stays deferred as recorded below, #416
+Open outside the batches: #472 (TypeScript 7) stays deferred as recorded below, #416
 stays under task T1032, #379 under task S1037, and #471 (Mermaid 13, a rewrite
 that moves formulas, the hand-drawn look and icons into separate plugins) under
-task S1107. Completed batches follow.
+task S1107.
+
+Completed batches follow.
+
+### Completed December 26 batch
+
+Full quality run 51958943306, including dependency hardening and the Android build,
+passed on `9ead573c6`. The validated dev tip `cc83cdd63` is on remote `dev`; the
+proposals are closed without merging and their source branches are deleted.
+
+| Closed PR | Local adoption |
+| --- | --- |
+| #474, #470, #469, #468, #467, #458, #457, #456, #455, #454, #453, #452, #446, #444, #443, #438, #437, #436 | @capacitor/local-notifications 8.3.2, @radix-ui/react-dialog 1.3.6, react-dropdown-menu 2.3.1, react-tooltip 1.5.1, playwright and @playwright/test 1.66.1, @noble/hashes 2.5.1, @electron/get 5.1.1, glob 15.0.9 overrides, typescript-eslint 8.76.0, knip 6.56.2, @tanstack/react-virtual 3.15.4, vite 8.4.4, prettier 3.10.3, @types/react 19.3.4, minimatch 11.0.19 override, tar 8.1.10 override, opentype.js 2.0.2, lucide-react 1.94.0, protobuf 4.37.1, eslint-plugin-import-x 4.20.3 |
 
 ### Completed December 19 pre-release batch
 
