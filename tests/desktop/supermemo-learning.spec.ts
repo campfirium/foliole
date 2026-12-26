@@ -177,7 +177,7 @@ test('imports paired Learning, studies, relaunches, and restores the saved batch
 test('makes an imported due card available in an already prepared empty Flow', async ({ desktopWindow: page, desktopApp: app }, testInfo) => {
   await clearStarterTopics(page);
   await exitFlowIfNeeded(page);
-  await expect(page.getByRole('button', { name: /^(Review queue empty|复习队列为空)$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(Nothing in Flow|Flow 暂无内容)$/ })).toBeVisible();
   const dialog = await openPreview(page);
   const source = `<SuperMemoCollection><Count>1</Count>
     <SuperMemoElement><ID>1</ID><Type>Item</Type><Title>Due imported card</Title>

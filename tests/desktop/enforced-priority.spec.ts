@@ -8,7 +8,7 @@ import { expectWorkspaceShell } from './harness/settings';
 async function verifyTopicReviewOptions(page: Page, options: Locator) {
   await page.locator('[data-node-id="enforcing-topic"]').first().click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Review options…', exact: true }).click();
-  const slider = options.getByRole('slider', { name: 'Review queue priority' });
+  const slider = options.getByRole('slider', { name: 'Priority', exact: true });
   const effective = options.getByRole('button', { name: 'Effective priority P3' });
   await expect(slider).toHaveValue('7');
   await expect(effective).toBeVisible();

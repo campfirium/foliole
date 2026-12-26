@@ -255,8 +255,8 @@
         "复习队列"
       ],
       "prefer": [
-        "Flow",
-        "Queue"
+        "flow",
+        "queue"
       ],
       "status": "decided"
     },

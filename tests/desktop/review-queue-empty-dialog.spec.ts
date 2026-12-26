@@ -47,7 +47,7 @@ test('clicking the empty review queue action opens a workspace notice', async ({
 
   await desktopWindow.waitForFunction(() => {
     const reviewAction = Array.from(document.querySelectorAll('button')).find((button) =>
-      /^(Review queue empty|复习队列为空|Enter Flow|进入 Flow)$/.test(button.getAttribute('aria-label') ?? '')
+      /^(Nothing in Flow|Flow 暂无内容|Enter Flow|进入 Flow)$/.test(button.getAttribute('aria-label') ?? '')
     );
     reviewAction?.click();
     return Boolean(reviewAction);

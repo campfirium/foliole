@@ -29,7 +29,7 @@ test('shows the effective priority source and opens its review options', async (
   await inspector.getByRole('button', { name: 'Source', exact: true }).click();
   await tooltip.getByRole('button', { name: 'English', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Review options · English' });
-  const priority = dialog.getByRole('slider', { name: 'Review queue priority' });
+  const priority = dialog.getByRole('slider', { name: 'Priority', exact: true });
   await expect(priority).toHaveValue('2');
   await priority.press('ArrowRight');
   await page.keyboard.press('Escape');

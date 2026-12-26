@@ -126,7 +126,7 @@ test('clicking Soon advances the guided reading review action in the desktop run
   const exitFlow = desktopWindow.getByRole('button', { name: /^(Exit Flow|退出 Flow)$/ });
   await exitFlow.click();
   await expect(exitFlow).toBeHidden();
-  await desktopWindow.getByRole('button', { name: /^(Review queue empty|复习队列为空|Enter Flow|进入 Flow)$/ }).click();
+  await desktopWindow.getByRole('button', { name: /^(Nothing in Flow|Flow 暂无内容|Enter Flow|进入 Flow)$/ }).click();
   await expect(allClearNotice).toContainText('All clear for now.');
   await expect(reviewActionsToolbar(desktopWindow)).toHaveCount(0);
 });
