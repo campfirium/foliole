@@ -11,14 +11,18 @@ Foliole remembers how far you have read in each topic and opens it there next ti
 
 ## [reading.immersive] Immersive reading
 <!-- platforms: desktop -->
-<!-- keywords: full screen, focus mode, distraction free, hide sidebars -->
+<!-- keywords: full screen, focus mode, distraction free, hide sidebars, read only, lock text, accidental edit -->
 
 Hides the rest of the interface and leaves only the text.
 
 - **Where**: run the command [[ui:desktop.command.enterImmersiveReading]]; leave with [[ui:desktop.command.exitImmersiveReading]].
 - You can still highlight, annotate, and see the outline.
-- Turn on [[ui:settings.search.editorImmersiveDoubleClick.title]] to edit the text by double-clicking it.
+- To edit, press Enter or double-click the text.
 - The phone reading page already fills the screen. Tap the text to show or hide the toolbar.
+
+**Questions**
+
+- **Can I lock the text so I do not edit it by accident?** Read in this mode and turn off [[ui:settings.search.editorImmersiveDoubleClick.title]] in settings. Outside it the text is always editable, because incremental reading means trimming and rewriting as you read.
 
 ## [reading.mobile-paging] Paged reading and end-of-topic actions on the phone
 <!-- platforms: mobile -->
@@ -143,12 +147,16 @@ Covers parts of an image to make an item you answer by looking at the picture.
 
 ## [reading.formula-cloze] Formula cloze
 <!-- platforms: all -->
-<!-- keywords: math, equation, hide a term, latex, chemistry -->
+<!-- keywords: math, equation, hide a term, latex, chemistry, whole formula -->
 
 Covers part of a formula to test yourself.
 
 - **Where**: on a computer, drag over the part to hide in the rendered formula. On the phone, tap the formula, choose [[ui:companion.formulaCloze.title]], draw boxes on the full-screen view, and tap [[ui:companion.formulaCloze.confirm]].
 - On the phone, each box makes one item.
+
+**Questions**
+
+- **Should I cover the whole formula?** It is better to leave part of it as a cue, for example by covering only one side of the equation. Recalling all of it at once makes the item harder than it needs to be. On a computer, you can add your own explanation in the answer section of the item.
 
 ## [reading.table] Marking text in tables
 <!-- platforms: all -->

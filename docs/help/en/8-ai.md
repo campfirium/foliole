@@ -66,7 +66,7 @@ Let Aide use other model services with an OpenAI-compatible interface.
 
 Let a terminal, a script, or another AI agent read, create, and organize content in the library.
 
-- **Where**: settings → [[ui:settings.category.general.label]] → [[ui:settings.general.externalAccess.section]] → [[ui:settings.search.aboutCli.title]]. In the Mac App Store version, choose [[ui:settings.about.cli.action.install]] and pick a directory for commands. Linux packages include it. It is not available on Windows yet.
+- **Where**: settings → [[ui:settings.category.general.label]] → [[ui:settings.general.externalAccess.section]] → [[ui:settings.search.aboutCli.title]]. In the Mac App Store version, choose [[ui:settings.about.cli.action.install]] and pick a directory for commands. The Windows installer and Linux packages include it.
 - Then run `foliole --help` in a terminal to see what it can do. Foliole must be open; `foliole open` starts it.
 - It can search and read material, create and edit, move, move to Trash and restore, and manage Virtuals and web page rules.
 - Changes from the command line take effect immediately, without Aide's permissions or confirmation. Use it only with tools you trust.

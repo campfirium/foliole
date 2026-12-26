@@ -13,9 +13,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Reading, editing, and excerpting",
     "id": "reading.immersive",
-    "keywords": "full screen, focus mode, distraction free, hide sidebars",
+    "keywords": "full screen, focus mode, distraction free, hide sidebars, read only, lock text, accidental edit",
     "platforms": "desktop",
-    "text": "Hides the rest of the interface and leaves only the text.\n\n- **Where**: run the command [[ui:desktop.command.enterImmersiveReading]]; leave with [[ui:desktop.command.exitImmersiveReading]].\n- You can still highlight, annotate, and see the outline.\n- Turn on [[ui:settings.search.editorImmersiveDoubleClick.title]] to edit the text by double-clicking it.\n- The phone reading page already fills the screen. Tap the text to show or hide the toolbar.",
+    "text": "Hides the rest of the interface and leaves only the text.\n\n- **Where**: run the command [[ui:desktop.command.enterImmersiveReading]]; leave with [[ui:desktop.command.exitImmersiveReading]].\n- You can still highlight, annotate, and see the outline.\n- To edit, press Enter or double-click the text.\n- The phone reading page already fills the screen. Tap the text to show or hide the toolbar.\n\n**Questions**\n\n- **Can I lock the text so I do not edit it by accident?** Read in this mode and turn off [[ui:settings.search.editorImmersiveDoubleClick.title]] in settings. Outside it the text is always editable, because incremental reading means trimming and rewriting as you read.",
     "title": "Immersive reading"
   },
   {
@@ -109,9 +109,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Reading, editing, and excerpting",
     "id": "reading.formula-cloze",
-    "keywords": "math, equation, hide a term, latex, chemistry",
+    "keywords": "math, equation, hide a term, latex, chemistry, whole formula",
     "platforms": "all",
-    "text": "Covers part of a formula to test yourself.\n\n- **Where**: on a computer, drag over the part to hide in the rendered formula. On the phone, tap the formula, choose [[ui:companion.formulaCloze.title]], draw boxes on the full-screen view, and tap [[ui:companion.formulaCloze.confirm]].\n- On the phone, each box makes one item.",
+    "text": "Covers part of a formula to test yourself.\n\n- **Where**: on a computer, drag over the part to hide in the rendered formula. On the phone, tap the formula, choose [[ui:companion.formulaCloze.title]], draw boxes on the full-screen view, and tap [[ui:companion.formulaCloze.confirm]].\n- On the phone, each box makes one item.\n\n**Questions**\n\n- **Should I cover the whole formula?** It is better to leave part of it as a cue, for example by covering only one side of the equation. Recalling all of it at once makes the item harder than it needs to be. On a computer, you can add your own explanation in the answer section of the item.",
     "title": "Formula cloze"
   },
   {
@@ -215,6 +215,18 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   },
   {
     "group": "Flow and review",
+    "id": "flow.daily-practice",
+    "keywords": "incremental reading, method, workflow, daily routine, getting started, how to learn, why it works, spaced repetition, active recall",
+    "platforms": "all",
+    "related": [
+      "rule.queue",
+      "rule.kinds"
+    ],
+    "text": "Read many things a little at a time, and turn what matters into questions that come back for review.\n\n- Import what you want to read, highlight the passages worth keeping, and turn their key points into cloze items.\n- Each day, open Flow and work through what it brings: articles, excerpts, and items, mixed together.\n- Make a real attempt to recall each item before showing the answer. Reading can be looser: a chapter, a paragraph, or skip it for now.\n- When time is short, switch to [[ui:desktop.reviewSession.mode.reviewFirst]] and only review items.\n\n**Questions**\n\n- **Why does this work?** Recalling an answer strengthens memory more than seeing it again, and reviews help most around the time you begin to forget. Mixing materials and spreading them over several days, with sleep in between, also tends to work better than finishing one thing in a single sitting.",
+    "title": "Learning with Foliole day by day"
+  },
+  {
+    "group": "Flow and review",
     "id": "flow.flow",
     "keywords": "study, what to do today, review queue, start reviewing, backlog, queue clear, overdue",
     "platforms": "all",
@@ -272,7 +284,7 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "related": [
       "rule.priority"
     ],
-    "text": "Decides what comes first among due material, from P0 to P9. A smaller number means higher priority.\n\n- **Where**: the menu of the material or folder → [[ui:desktop.nodeReview.title]].\n- Due P0 topics always come before other topics, and due P0 items before other items. P1 to P9 are mixed: smaller numbers come up more often, but larger ones still get a turn.\n- Material without its own setting uses the priority of the topic or folder above it. Set priorities mainly on folders rather than one by one.\n- Turn on [[ui:desktop.nodeReview.priority.enforce]] for a folder to apply its priority to everything inside. Priorities set on the material itself are kept but not used meanwhile. If an inner folder also has it on, the one closest to the material wins.",
+    "text": "Decides what comes first among due material, from P0 to P9. A smaller number means higher priority.\n\n- **Where**: the menu of the material or folder → [[ui:desktop.nodeReview.title]].\n- Due P0 topics always come before other topics, and due P0 items before other items. P1 to P9 are mixed: smaller numbers come up more often, but larger ones still get a turn.\n- Material without its own setting uses the priority of the topic or folder above it. Set priorities mainly on folders rather than one by one.\n- Turn on [[ui:desktop.nodeReview.priority.enforce]] for a folder to apply its priority to everything inside. Priorities set on the material itself are kept but not used meanwhile. If an inner folder also has it on, the one closest to the material wins.\n\n**Questions**\n\n- **Are ten levels enough for thousands of topics?** Usually, because even a large library tends to have only a few dozen folders to set. Finer values are hard to tell apart consistently and take effort to maintain, while changing little about what you see each day.",
     "title": "Priority"
   },
   {
@@ -685,7 +697,7 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "data.storage-space",
     "keywords": "disk usage, free up space, compress pdf, delete attachments, compact database",
     "platforms": "all",
-    "text": "See how much space attachments take and remove unused ones. A computer can also compress files and compact the database.\n\n- **Where**: [[ui:settings.attachments.title]], in settings → [[ui:settings.category.library.label]] on a computer and in settings on the phone.\n- With [[ui:settings.attachments.automatic]] on, attachments no topic uses are permanently deleted after the number of days you set. Only days on which Foliole was opened count.\n- On a computer, [[ui:settings.attachments.manager.title]] can delete [[ui:settings.attachments.manager.tab.unreferenced]] attachments or [[ui:settings.attachments.manager.compress.start]] PDFs and images that are in use. The files before compression are kept in the \"Foliole originals\" folder in Downloads. The phone has no manual cleanup or compression.\n- [[ui:settings.backups.database.action]], in [[ui:settings.category.backups.label]] in settings on a computer, reclaims database space and deletes no material.\n\n**Questions**\n\n- **Can cleanup delete attachments still in use?** Attachments the library still refers to are not deleted. References in backups do not count: if you later restore an old backup, images or PDFs in it may be missing and cannot be recovered.",
+    "text": "See how much space attachments take and remove unused ones. A computer can also compress files and compact the database.\n\n- **Where**: [[ui:settings.attachments.title]], in settings → [[ui:settings.category.library.label]] on a computer and in settings on the phone.\n- With [[ui:settings.attachments.automatic]] on, attachments no topic uses are permanently deleted after the number of days you set. Only days on which Foliole was opened count.\n- On a computer, [[ui:settings.attachments.manager.title]] can delete [[ui:settings.attachments.manager.tab.unreferenced]] attachments or [[ui:settings.attachments.manager.compress.start]] PDFs and images that are in use. The files before compression are kept in the \"Foliole Original Files\" folder in Downloads. The phone has no manual cleanup or compression.\n- [[ui:settings.backups.database.action]], in [[ui:settings.category.backups.label]] in settings on a computer, reclaims database space and deletes no material.\n\n**Questions**\n\n- **Can cleanup delete attachments still in use?** Attachments the library still refers to are not deleted. References in backups do not count: if you later restore an old backup, images or PDFs in it may be missing and cannot be recovered.",
     "title": "Attachment and database space"
   },
   {
@@ -739,14 +751,14 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Data",
     "id": "data.backup",
-    "keywords": "recover data, restore library, snapshot, new phone, lost data",
+    "keywords": "recover data, restore library, snapshot, new phone, new computer, lost data, missing pdf after restore",
     "platforms": "all",
     "related": [
       "rule.backup-kept",
       "rule.backup-phone",
       "rule.backup-contents"
     ],
-    "text": "Save a copy of the library and use it to replace the current one when something goes wrong.\n\n- **Where**: [[ui:settings.category.backups.label]] in settings on a computer. Use [[ui:settings.backups.create.title]], view and restore automatic backups, or set [[ui:settings.backups.location.title]], [[ui:settings.backups.extra.title]], and [[ui:settings.backups.rules.title]]. Old backups beyond the rules are moved to the system Trash or Recycle Bin.\n- **Backups on a computer do not include attachments**: keep imported PDFs, images, and external originals separately.\n- Before restoring, a computer saves a safety snapshot. If neither the current library nor the backup is in a sync group, restoring starts at once without asking again.\n- If their sync groups differ, first choose which sync settings to use. If you choose the side with a sync group, also choose between overwriting the whole group now, or pausing sync and restoring only this device. Resuming sync later still overwrites the whole group with this device's data.\n- **Phone**: choose a folder under [[ui:companion.settings.storage.databaseBackup]], then use [[ui:companion.settings.storage.backupNow]] or turn on [[ui:companion.settings.storage.automaticBackup]]. Backups include the attachments on the phone. [[ui:companion.settings.storage.restore]] replaces the library on this phone and clears the backup folder setting, so choose the folder again afterwards to continue automatic backups.\n\n**Questions**\n\n- **Can I go back if I restored the wrong backup on the phone?** Yes, with [[ui:companion.settings.storage.revert]]. Only the latest one is kept; another restore deletes the one before.\n- **Can a backup from a computer be restored on the phone?** No. Use a sync group to bring material to the phone. A phone already in a sync group must leave it before restoring a backup.",
+    "text": "Save a copy of the library and use it to replace the current one when something goes wrong.\n\n- **Where**: [[ui:settings.category.backups.label]] in settings on a computer. Use [[ui:settings.backups.create.title]], view and restore automatic backups, or set [[ui:settings.backups.location.title]], [[ui:settings.backups.extra.title]], and [[ui:settings.backups.rules.title]]. Old backups beyond the rules are moved to the system Trash or Recycle Bin.\n- **Backups on a computer do not include attachments**: keep imported PDFs, images, and external originals separately.\n- Before restoring, a computer saves a safety snapshot. If neither the current library nor the backup is in a sync group, restoring starts at once without asking again.\n- If their sync groups differ, first choose which sync settings to use. If you choose the side with a sync group, also choose between overwriting the whole group now, or pausing sync and restoring only this device. Resuming sync later still overwrites the whole group with this device's data.\n- **Phone**: choose a folder under [[ui:companion.settings.storage.databaseBackup]], then use [[ui:companion.settings.storage.backupNow]] or turn on [[ui:companion.settings.storage.automaticBackup]]. Backups include the attachments on the phone. [[ui:companion.settings.storage.restore]] replaces the library on this phone and clears the backup folder setting, so choose the folder again afterwards to continue automatic backups.\n\n**Questions**\n\n- **Can I go back if I restored the wrong backup on the phone?** Yes, with [[ui:companion.settings.storage.revert]]. Only the latest one is kept; another restore deletes the one before.\n- **Why are PDFs and images missing after I restored a backup on another computer?** The backup does not contain them. Close Foliole on both computers and copy the contents of the attachments folder to the one on the other computer; files already there can be skipped. The folder is shown in settings → [[ui:settings.category.library.label]]. If you use several computers regularly, use sync instead of moving backups.\n- **Can a backup from a computer be restored on the phone?** No. Use a sync group to bring material to the phone. A phone already in a sync group must leave it before restoring a backup.",
     "title": "Backup and restore"
   },
   {
@@ -771,9 +783,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Sources",
     "id": "sources.files",
-    "keywords": "ebook, upload document, zip, add book, pdf, epub, html, txt",
+    "keywords": "ebook, upload document, zip, add book, pdf, epub, html, txt, which format, papers, convert",
     "platforms": "all",
-    "text": "Turns TXT, Markdown, HTML, EPUB, and PDF files into topics in the library, including images and formulas.\n\n- **Where**: [[ui:desktop.command.importFiles]] on a computer, also in the left toolbar. On the phone, tap [[ui:companion.capture.title]] and choose [[ui:companion.capture.upload]]. Both accept several files at once.\n- Both can import ZIP files, which suits Markdown or saved web pages packed with their images. Missing images are listed.\n- An EPUB with a table of contents can be imported whole or split by it for sequential reading. Very large files and very long chapters are split automatically.",
+    "text": "Turns TXT, Markdown, HTML, EPUB, and PDF files into topics in the library, including images and formulas.\n\n- **Where**: [[ui:desktop.command.importFiles]] on a computer, also in the left toolbar. On the phone, tap [[ui:companion.capture.title]] and choose [[ui:companion.capture.upload]]. Both accept several files at once.\n- Both can import ZIP files, which suits Markdown or saved web pages packed with their images. Missing images are listed.\n- An EPUB with a table of contents can be imported whole or split by it for sequential reading. Very large files and very long chapters are split automatically.\n\n**Questions**\n\n- **Which format is best for papers?** For arXiv, import the link: text and formulas can then be edited, with no conversion needed. If arXiv has no web version, the PDF is imported. For other papers, choose Markdown or EPUB if you want to edit the text and formulas, and PDF if you want the original pages. Pack Markdown and its images into one ZIP.",
     "title": "Import files"
   },
   {
@@ -975,7 +987,7 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "ai.command-line",
     "keywords": "cli, terminal, script, claude code, automation, external tools",
     "platforms": "desktop",
-    "text": "Let a terminal, a script, or another AI agent read, create, and organize content in the library.\n\n- **Where**: settings → [[ui:settings.category.general.label]] → [[ui:settings.general.externalAccess.section]] → [[ui:settings.search.aboutCli.title]]. In the Mac App Store version, choose [[ui:settings.about.cli.action.install]] and pick a directory for commands. Linux packages include it. It is not available on Windows yet.\n- Then run `foliole --help` in a terminal to see what it can do. Foliole must be open; `foliole open` starts it.\n- It can search and read material, create and edit, move, move to Trash and restore, and manage Virtuals and web page rules.\n- Changes from the command line take effect immediately, without Aide's permissions or confirmation. Use it only with tools you trust.\n- To set schedules and priorities, for example when migrating learning progress, first turn on [[ui:settings.general.agentControl.learningImport]] in the same place.",
+    "text": "Let a terminal, a script, or another AI agent read, create, and organize content in the library.\n\n- **Where**: settings → [[ui:settings.category.general.label]] → [[ui:settings.general.externalAccess.section]] → [[ui:settings.search.aboutCli.title]]. In the Mac App Store version, choose [[ui:settings.about.cli.action.install]] and pick a directory for commands. The Windows installer and Linux packages include it.\n- Then run `foliole --help` in a terminal to see what it can do. Foliole must be open; `foliole open` starts it.\n- It can search and read material, create and edit, move, move to Trash and restore, and manage Virtuals and web page rules.\n- Changes from the command line take effect immediately, without Aide's permissions or confirmation. Use it only with tools you trust.\n- To set schedules and priorities, for example when migrating learning progress, first turn on [[ui:settings.general.agentControl.learningImport]] in the same place.",
     "title": "Command line and agents"
   },
   {
@@ -1388,14 +1400,16 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Processing rules",
     "id": "rule.kinds",
-    "keywords": "highlight cloze item, highlight inside an item, cloze in a card, difference between topic and item, cloze inside a card, highlight a card, add child, split a card, excerpt of an excerpt",
+    "keywords": "highlight cloze item, highlight inside an item, cloze in a card, difference between topic and item, cloze inside a card, highlight a card, add child, split a card, excerpt of an excerpt, new idea during review",
     "kind": "rule",
     "platforms": "all",
     "related": [
       "rule.excerpt",
-      "rule.item-stop"
+      "rule.item-stop",
+      "sources.quick-capture",
+      "sources.global-clip"
     ],
-    "text": "A folder organizes material, a topic is something to read, and an item is something to recall.\n\n- A folder can hold folders, topics, and items.\n- A topic can have topics and items under it. An excerpt is a topic, so it can be highlighted, annotated, and turned into clozes again.\n- Nothing can be put under an item. Text in an item cannot be highlighted, annotated, or turned into a cloze, and an item cannot be split.",
+    "text": "A folder organizes material, a topic is something to read, and an item is something to recall.\n\n- A folder can hold folders, topics, and items.\n- A topic can have topics and items under it. An excerpt is a topic, so it can be highlighted, annotated, and turned into clozes again.\n- Nothing can be put under an item. Text in an item cannot be highlighted, annotated, or turned into a cloze, and an item cannot be split. Items stay simple so that recall stays quick. For an idea that comes up during review, use Quick capture or Global capture to save it as a new topic.",
     "title": "What folders, topics, and items can do"
   },
   {

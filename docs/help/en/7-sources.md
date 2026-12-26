@@ -2,13 +2,17 @@
 
 ## [sources.files] Import files
 <!-- platforms: all -->
-<!-- keywords: ebook, upload document, zip, add book, pdf, epub, html, txt -->
+<!-- keywords: ebook, upload document, zip, add book, pdf, epub, html, txt, which format, papers, convert -->
 
 Turns TXT, Markdown, HTML, EPUB, and PDF files into topics in the library, including images and formulas.
 
 - **Where**: [[ui:desktop.command.importFiles]] on a computer, also in the left toolbar. On the phone, tap [[ui:companion.capture.title]] and choose [[ui:companion.capture.upload]]. Both accept several files at once.
 - Both can import ZIP files, which suits Markdown or saved web pages packed with their images. Missing images are listed.
 - An EPUB with a table of contents can be imported whole or split by it for sequential reading. Very large files and very long chapters are split automatically.
+
+**Questions**
+
+- **Which format is best for papers?** For arXiv, import the link: text and formulas can then be edited, with no conversion needed. If arXiv has no web version, the PDF is imported. For other papers, choose Markdown or EPUB if you want to edit the text and formulas, and PDF if you want the original pages. Pack Markdown and its images into one ZIP.
 
 ## [sources.folder] Import a folder
 <!-- platforms: desktop -->

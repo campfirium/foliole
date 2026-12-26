@@ -24,7 +24,14 @@ describe('Aide help search', () => {
     ['feed subscription refresh app closed', 'Feed subscriptions'],
     ['ignored topic resume reading', 'Dismiss and Relearn'],
     ['exam target date', 'Deep Dive (experimental)'],
-    ['folder dive virtual difference', 'Folders']
+    ['folder dive virtual difference', 'Folders'],
+    ['incremental reading daily routine', 'Learning with Foliole day by day'],
+    ['ten priority levels enough large library', 'Priority'],
+    ['best format import math papers', 'Import files'],
+    ['pdf missing after restore another computer', 'Backup and restore'],
+    ['cloze whole formula', 'Formula cloze'],
+    ['lock text read only accidental edit', 'Immersive reading'],
+    ['new idea while reviewing card', 'What folders, topics, and items can do']
   ])('answers "%s" with %s first', (query, title) => {
     expect(titles(query)[0]).toBe(title);
   });

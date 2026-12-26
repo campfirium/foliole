@@ -1,5 +1,21 @@
 # Flow and review
 
+## [flow.daily-practice] Learning with Foliole day by day
+<!-- platforms: all -->
+<!-- keywords: incremental reading, method, workflow, daily routine, getting started, how to learn, why it works, spaced repetition, active recall -->
+<!-- related: rule.queue, rule.kinds -->
+
+Read many things a little at a time, and turn what matters into questions that come back for review.
+
+- Import what you want to read, highlight the passages worth keeping, and turn their key points into cloze items.
+- Each day, open Flow and work through what it brings: articles, excerpts, and items, mixed together.
+- Make a real attempt to recall each item before showing the answer. Reading can be looser: a chapter, a paragraph, or skip it for now.
+- When time is short, switch to [[ui:desktop.reviewSession.mode.reviewFirst]] and only review items.
+
+**Questions**
+
+- **Why does this work?** Recalling an answer strengthens memory more than seeing it again, and reviews help most around the time you begin to forget. Mixing materials and spreading them over several days, with sleep in between, also tends to work better than finishing one thing in a single sitting.
+
 ## [flow.flow] Flow
 <!-- platforms: all -->
 <!-- keywords: study, what to do today, review queue, start reviewing, backlog, queue clear, overdue -->
@@ -94,6 +110,10 @@ Decides what comes first among due material, from P0 to P9. A smaller number mea
 - Due P0 topics always come before other topics, and due P0 items before other items. P1 to P9 are mixed: smaller numbers come up more often, but larger ones still get a turn.
 - Material without its own setting uses the priority of the topic or folder above it. Set priorities mainly on folders rather than one by one.
 - Turn on [[ui:desktop.nodeReview.priority.enforce]] for a folder to apply its priority to everything inside. Priorities set on the material itself are kept but not used meanwhile. If an inner folder also has it on, the one closest to the material wins.
+
+**Questions**
+
+- **Are ten levels enough for thousands of topics?** Usually, because even a large library tends to have only a few dozen folders to set. Finer values are hard to tell apart consistently and take effort to maintain, while changing little about what you see each day.
 
 ## [flow.postpone] Postpone a topic
 <!-- platforms: all -->

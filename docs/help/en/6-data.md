@@ -20,7 +20,7 @@ See how much space attachments take and remove unused ones. A computer can also 
 
 - **Where**: [[ui:settings.attachments.title]], in settings → [[ui:settings.category.library.label]] on a computer and in settings on the phone.
 - With [[ui:settings.attachments.automatic]] on, attachments no topic uses are permanently deleted after the number of days you set. Only days on which Foliole was opened count.
-- On a computer, [[ui:settings.attachments.manager.title]] can delete [[ui:settings.attachments.manager.tab.unreferenced]] attachments or [[ui:settings.attachments.manager.compress.start]] PDFs and images that are in use. The files before compression are kept in the "Foliole originals" folder in Downloads. The phone has no manual cleanup or compression.
+- On a computer, [[ui:settings.attachments.manager.title]] can delete [[ui:settings.attachments.manager.tab.unreferenced]] attachments or [[ui:settings.attachments.manager.compress.start]] PDFs and images that are in use. The files before compression are kept in the "Foliole Original Files" folder in Downloads. The phone has no manual cleanup or compression.
 - [[ui:settings.backups.database.action]], in [[ui:settings.category.backups.label]] in settings on a computer, reclaims database space and deletes no material.
 
 **Questions**
@@ -92,7 +92,7 @@ When the computer and phone are not on the same network, relays encrypted data t
 
 ## [data.backup] Backup and restore
 <!-- platforms: all -->
-<!-- keywords: recover data, restore library, snapshot, new phone, lost data -->
+<!-- keywords: recover data, restore library, snapshot, new phone, new computer, lost data, missing pdf after restore -->
 <!-- related: rule.backup-kept, rule.backup-phone, rule.backup-contents -->
 
 Save a copy of the library and use it to replace the current one when something goes wrong.
@@ -106,6 +106,7 @@ Save a copy of the library and use it to replace the current one when something 
 **Questions**
 
 - **Can I go back if I restored the wrong backup on the phone?** Yes, with [[ui:companion.settings.storage.revert]]. Only the latest one is kept; another restore deletes the one before.
+- **Why are PDFs and images missing after I restored a backup on another computer?** The backup does not contain them. Close Foliole on both computers and copy the contents of the attachments folder to the one on the other computer; files already there can be skipped. The folder is shown in settings → [[ui:settings.category.library.label]]. If you use several computers regularly, use sync instead of moving backups.
 - **Can a backup from a computer be restored on the phone?** No. Use a sync group to bring material to the phone. A phone already in a sync group must leave it before restoring a backup.
 
 ## [data.merge-library] Merge another library

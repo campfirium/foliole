@@ -2,14 +2,14 @@
 
 ## [rule.kinds] What folders, topics, and items can do
 <!-- platforms: all -->
-<!-- keywords: highlight cloze item, highlight inside an item, cloze in a card, difference between topic and item, cloze inside a card, highlight a card, add child, split a card, excerpt of an excerpt -->
-<!-- related: rule.excerpt, rule.item-stop -->
+<!-- keywords: highlight cloze item, highlight inside an item, cloze in a card, difference between topic and item, cloze inside a card, highlight a card, add child, split a card, excerpt of an excerpt, new idea during review -->
+<!-- related: rule.excerpt, rule.item-stop, sources.quick-capture, sources.global-clip -->
 
 A folder organizes material, a topic is something to read, and an item is something to recall.
 
 - A folder can hold folders, topics, and items.
 - A topic can have topics and items under it. An excerpt is a topic, so it can be highlighted, annotated, and turned into clozes again.
-- Nothing can be put under an item. Text in an item cannot be highlighted, annotated, or turned into a cloze, and an item cannot be split.
+- Nothing can be put under an item. Text in an item cannot be highlighted, annotated, or turned into a cloze, and an item cannot be split. Items stay simple so that recall stays quick. For an idea that comes up during review, use Quick capture or Global capture to save it as a new topic.
 
 ## [rule.excerpt] What an excerpt or item inherits
 <!-- platforms: all -->
