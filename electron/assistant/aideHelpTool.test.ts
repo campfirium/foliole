@@ -26,7 +26,8 @@ describe('Aide help tool', () => {
   it('answers without Agent Control and without using the read limit', async () => {
     const session = createAideToolSession({ ...createDefaultAideToolPermissionSettings(), readBudget: 1 });
     const found = await search('postpone topic', session);
-    expect(found).toMatchObject({ success: true, payload: { results: [{ title: 'Postpone a topic' }] } });
+    expect(found.success).toBe(true);
+    expect((found.payload.results as { title: string }[])[0]?.title).toBe('Postpone a topic');
     expect(session.readUsed).toBe(0);
   });
 

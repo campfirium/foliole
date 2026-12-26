@@ -212,7 +212,7 @@ function expectImportedChildrenInSnapshot(nodeId: string, sourceFingerprint: str
     }),
     expect.objectContaining({
       kind: 'topic',
-      anchorLink: { id: expect.stringMatching(/^imported-highlight-/), kind: 'highlight' },
+      anchorLink: { id: expect.stringMatching(/^imported-highlight-/), kind: 'highlight', origin: 'imported' },
       content: 'quote that is not present in the body\n※ Unmatched note'
     })
   ]);
