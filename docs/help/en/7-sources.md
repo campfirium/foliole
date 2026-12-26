@@ -13,8 +13,9 @@ Turns TXT, Markdown, HTML, EPUB, and PDF files into topics in the library, inclu
 ## [sources.folder] Import a folder
 <!-- platforms: desktop -->
 <!-- keywords: bulk import, whole directory, drop folder, inbox folder, automatic import -->
+<!-- related: rule.import-folders -->
 
-Imports a whole folder and keeps its structure. You can also set an inbox folder whose files are imported automatically.
+Imports the Markdown and HTML files of a whole folder, including its subfolders, into the Inbox. You can also set an inbox folder whose files are imported automatically.
 
 - **Where**: search for [[ui:desktop.command.importFolder]] in the command palette. Set the inbox folder in [[ui:settings.category.intake.label]] in settings.
 - With [[ui:desktop.command.importFolder]], the original files stay where they are.

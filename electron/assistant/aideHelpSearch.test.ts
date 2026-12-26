@@ -41,7 +41,15 @@ describe('Aide help search', () => {
     ['suspend card stop reviewing', 'rule.item-stop'],
     ['dismissed book cards still appear', 'rule.item-stop'],
     ['postpone from original due date', 'rule.postpone'],
-    ['relearn reset progress', 'rule.relearn']
+    ['relearn reset progress', 'rule.relearn'],
+    ['import word docx supported formats', 'rule.import-files'],
+    ['import folder keeps subfolders', 'rule.import-folders'],
+    ['import same file again duplicate', 'rule.import-duplicates'],
+    ['title is not the file name', 'rule.import-title'],
+    ['typed url quick capture page', 'rule.import-web'],
+    ['delete original epub after import', 'rule.import-originals'],
+    ['long text split size limit', 'rule.import-split'],
+    ['imported file went to inbox', 'rule.import-target']
   ])('gives the rule behind "%s" as well as the guide', (query, id) => {
     const found = searchAideHelp(AIDE_HELP_ENTRIES, query);
     expect(found.kind === 'matches' && found.matches.map((match) => match.id)).toContain(id);
@@ -74,7 +82,7 @@ describe('Aide help search', () => {
       expect(searchAideHelp(AIDE_HELP_ENTRIES, query).kind, query).toBe('titles');
     }
     const unknown = searchAideHelp(AIDE_HELP_ENTRIES, 'handwriting stylus');
-    expect(unknown.kind === 'titles' && Object.keys(unknown.titles)).toHaveLength(10);
+    expect(unknown.kind === 'titles' && Object.keys(unknown.titles)).toHaveLength(11);
   });
 
   it('says where a feature is available and when it may still change', () => {

@@ -278,7 +278,7 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Flow and review",
     "id": "flow.dismiss-relearn",
-    "keywords": "ignore, stop showing, stop appearing, finish reading, reset progress, start over, bring back dismissed",
+    "keywords": "ignore, stop showing, stop appearing, finish reading, reset progress, start over, bring back dismissed, resume ignored topic reading",
     "platforms": "all",
     "related": [
       "rule.item-stop",
@@ -737,7 +737,10 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "sources.folder",
     "keywords": "bulk import, whole directory, drop folder, inbox folder, automatic import",
     "platforms": "desktop",
-    "text": "Imports a whole folder and keeps its structure. You can also set an inbox folder whose files are imported automatically.\n\n- **Where**: search for [[ui:desktop.command.importFolder]] in the command palette. Set the inbox folder in [[ui:settings.category.intake.label]] in settings.\n- With [[ui:desktop.command.importFolder]], the original files stay where they are.\n- Files in the inbox folder are moved to the system Trash or Recycle Bin once imported; files that fail stay. Images are accepted here too, except HEIC and TIFF.",
+    "related": [
+      "rule.import-folders"
+    ],
+    "text": "Imports the Markdown and HTML files of a whole folder, including its subfolders, into the Inbox. You can also set an inbox folder whose files are imported automatically.\n\n- **Where**: search for [[ui:desktop.command.importFolder]] in the command palette. Set the inbox folder in [[ui:settings.category.intake.label]] in settings.\n- With [[ui:desktop.command.importFolder]], the original files stay where they are.\n- Files in the inbox folder are moved to the system Trash or Recycle Bin once imported; files that fail stay. Images are accepted here too, except HEIC and TIFF.",
     "title": "Import a folder"
   },
   {
@@ -1029,6 +1032,102 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     ],
     "text": "With sequential reading on, one topic of a book or folder is available and the ones after it wait. Waiting topics do not appear in Flow.\n\n**What releases the next one**\n\n- Read chosen at or near the end of the topic. Read in the middle only schedules that topic to return.\n- Dismiss, anywhere in the topic, or moving the topic to Trash.\n- Later and Soon do not release anything.\n\n**Order**\n\n- A book follows its own order, including its nested sections. A folder follows its manual order.\n- Topics that are dismissed, shelved, or in Trash are skipped.\n- With sequential reading on a folder, a topic dismissed while excerpts under it are still unfinished keeps its place, and the next one waits until those are dismissed too. Read at the end is not held back by excerpts.\n\n**Effect on Flow**\n\n- The released topic is available at once and joins the end of the day's list, but not that day's Queue. The list can therefore stay the same length while you read, and a Queue that is clear stays clear.\n- Read & Next Topic and Dismiss & Next Topic open the next one immediately instead.\n- Turning sequential reading off, or moving a waiting topic out of the book or folder, makes it available as usual.",
     "title": "When sequential reading releases the next topic"
+  },
+  {
+    "group": "Import rules",
+    "id": "rule.import-files",
+    "keywords": "supported formats, file types, word docx, zip contents, pdf in zip",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.import-folders",
+      "rule.import-originals"
+    ],
+    "text": "Foliole imports TXT, Markdown, HTML, EPUB, and PDF files. Each becomes a topic; an EPUB can become a topic with its chapters under it.\n\n- Word and other office formats are not imported.\n- A ZIP package brings in only its Markdown and HTML files, each as its own topic, with the images they use from the package. PDFs, EPUBs, and other files inside it are ignored.\n- On a computer, a ZIP package is imported whole or not at all.",
+    "title": "Which files can be imported"
+  },
+  {
+    "group": "Import rules",
+    "id": "rule.import-folders",
+    "keywords": "import a folder, directory structure, subfolders, flatten, library import directory, automatic import, inbox directory, original files after import",
+    "kind": "rule",
+    "platforms": "desktop",
+    "related": [
+      "rule.import-files",
+      "rule.import-target"
+    ],
+    "text": "Only the Import directory inside the library turns subfolders into library folders.\n\n- [[ui:desktop.command.importFolder]] imports only the Markdown and HTML files of a folder, including those in its subfolders. All topics go into the Inbox, without folders. The original files stay.\n- The inbox directory set in settings also puts everything into the Inbox.\n- In the library's Import directory, a file in a subfolder goes into a folder of the same name. Files directly in it go to the Inbox.\n- The two watched directories accept TXT, Markdown, HTML, EPUB, PDF, and images. A file imported from them is moved to the system Trash or Recycle Bin. A file that fails stays.",
+    "title": "Folders, subfolders, and watched import directories"
+  },
+  {
+    "group": "Import rules",
+    "id": "rule.import-target",
+    "keywords": "imported to inbox, wrong folder, import into current folder, share to foliole",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.import-folders"
+    ],
+    "text": "Most imports go to the Inbox.\n\n- On a computer, [[ui:desktop.command.importFiles]] puts files in the Inbox, whatever folder is open.\n- Importing the clipboard from a folder's menu in the tree puts it in that folder. From the left toolbar it goes to the Inbox. An EPUB goes to the Inbox either way.\n- On the phone, writing, pasting, or uploading from capture opened inside a folder saves into that folder. Material shared from another app goes to the Inbox.",
+    "title": "Where imported material goes"
+  },
+  {
+    "group": "Import rules",
+    "id": "rule.import-duplicates",
+    "keywords": "imported twice, duplicate, overwrite, skip, same file again, same link with utm",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.import-target"
+    ],
+    "text": "Files, folders, ZIP packages, clipboard text, and quick notes are not checked for duplicates. Importing again makes another topic and leaves the earlier one as it is.\n\n- If the title is already taken, a number is added to it.\n- A web link is different. If the page is already in the library, its topic opens instead, and is restored first if it was in Trash.\n- The same page means the same address apart from tracking parameters such as utm and the part after #. The different addresses of one arXiv paper or YouTube video also count as one.\n- A link saved only as a note, because its page could not be read, does not count.\n- In the library's Import directory, a file placed again at the path it was imported from is offered as an update to that topic.",
+    "title": "Importing the same thing again"
+  },
+  {
+    "group": "Import rules",
+    "id": "rule.import-title",
+    "keywords": "title not file name, wrong title, naming, heading, frontmatter title",
+    "kind": "rule",
+    "platforms": "all",
+    "text": "A topic takes its title from the text first and from the file name only if the text gives none.\n\n- The order is: the title in frontmatter, then the only level-one heading, then the file name.\n- With no level-one heading or more than one, the file name is used. From a folder import, it includes the subfolder names.\n- Pasted text and quick notes without a heading take the first 48 characters or so.\n- An EPUB takes the book's title. A PDF takes its file name; a paper imported from arXiv takes the paper's title.\n- A title is at most 100 characters.",
+    "title": "Where a title comes from"
+  },
+  {
+    "group": "Import rules",
+    "id": "rule.import-web",
+    "keywords": "typed url, paste link, quick capture address, only link saved, text with a link",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.import-duplicates"
+    ],
+    "text": "Foliole fetches the page when what you give it is a web address and nothing else.\n\n- On a computer this works for a link copied to the clipboard and for one typed into quick capture.\n- On the phone it works for a shared link and for a pasted one. An address typed by hand in capture is saved as text.\n- Text that contains a link among other words is saved as text.\n- If the page cannot be read, the link is saved as a note.",
+    "title": "When a link brings in the page"
+  },
+  {
+    "group": "Import rules",
+    "id": "rule.import-split",
+    "keywords": "very large file, long text, numbered parts, epub split, chapters all at once, size limit",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.import-files",
+      "rule.sequential-release"
+    ],
+    "text": "One topic holds at most 1 MiB of text. Longer text is split into numbered topics under the original, whose own text is left empty.\n\n- Importing an EPUB with a table of contents on a computer by hand asks whether to keep it whole or split it by levels, and whether to read in order. Cancelling imports nothing.\n- An EPUB that arrives through a watched directory is split the default way without asking, and Sequential Reading is not set.",
+    "title": "How long material is split"
+  },
+  {
+    "group": "Import rules",
+    "id": "rule.import-originals",
+    "keywords": "delete the source file, keep the epub, pdf copy, original not stored",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.import-folders"
+    ],
+    "text": "Only a PDF is kept as a file in the library.\n\n- A PDF is copied into the library, so the original outside can be deleted.\n- EPUB, HTML, Markdown, and TXT files are converted into topics, with images saved alongside. The original file is not stored, so keep it if you may want it again.\n- Importing by hand leaves the original where it was. The watched directories move it to the system Trash or Recycle Bin.",
+    "title": "What happens to the original files"
   },
   {
     "group": "Item rules",

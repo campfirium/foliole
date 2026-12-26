@@ -112,7 +112,7 @@ Have a topic appear again after a number of days or weeks, for example when the 
 
 ## [flow.dismiss-relearn] Dismiss and Relearn
 <!-- platforms: all -->
-<!-- keywords: ignore, stop showing, stop appearing, finish reading, reset progress, start over, bring back dismissed -->
+<!-- keywords: ignore, stop showing, stop appearing, finish reading, reset progress, start over, bring back dismissed, resume ignored topic reading -->
 <!-- related: rule.item-stop, rule.relearn -->
 
 Dismiss stops a topic from appearing automatically. Relearn clears its progress and starts over.
