@@ -70,6 +70,8 @@ it('cuts through the real autosaving editor and restores or reapplies the image 
     <CompanionDraftProvider><Reader /></CompanionDraftProvider>
   </MouseGestureSettingsProvider></LocalizationProvider>);
   await waitFor(() => expect(view.container.querySelector('.cm-content')).toHaveAttribute('contenteditable', 'true'));
+  // The editor is in the page before its mount effects run, and those close any open image menu.
+  await act(async () => {});
   fireEvent.contextMenu(view.container.querySelector('.cm-md-image-widget')!);
   fireEvent.click(screen.getByRole('menuitem', { name: 'Cut image' }));
   await waitFor(() => expect(library!.database.prepare("SELECT content FROM nodes WHERE id='topic'").pluck().get()).toBe(removed), { timeout: 5000 });

@@ -146,7 +146,7 @@ function expectDiagnosticSummary() {
 function expectStageCheckpoint() {
   expect(screen.queryByText('Topic list')).not.toBeInTheDocument();
   expect(screen.queryByText('Stage 1 · Library index')).not.toBeInTheDocument();
-  expect(screen.getByText('Stage 2 · Review queue')).toBeInTheDocument();
+  expect(screen.getByText('Stage 2 · Due items')).toBeInTheDocument();
   expect(screen.getByText('Stage 3 · Body downloads')).toBeInTheDocument();
   expect(screen.getByText('Stage 4 · Attachments')).toBeInTheDocument();
   expect(screen.getByText('Current topic: 1 body, 1 attachment remaining')).toBeInTheDocument();
