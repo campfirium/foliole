@@ -104,5 +104,6 @@
   "settings.general.searchEnhancement.option.cjk": "Chinois, japonais ou coréen",
   "settings.general.searchEnhancement.option.wordBased": "Langues avec espacement des mots",
   "settings.general.searchEnhancement.ready": "Les données de recherche sont prêtes pour les langues avec espacement des mots.",
+  "settings.about.cli.status.package_missing": "Réinstallez Foliole pour ajouter la commande foliole.",
   "settings.about.cli.status.unavailable": "Cette version n’a pas d’installateur CLI."
 }

@@ -7,16 +7,24 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 const electronMocks = vi.hoisted(() => ({
   showOpenDialog: vi.fn(),
   stopAccess: vi.fn(),
-  userData: ''
+  appPath: '',
+  userData: '',
+  userPath: ''
 }));
 
 vi.mock('electron', () => ({
   app: {
     get isPackaged() { return true; },
+    getAppPath: () => electronMocks.appPath,
     getPath: () => electronMocks.userData,
     startAccessingSecurityScopedResource: () => electronMocks.stopAccess
   },
   dialog: { showOpenDialog: electronMocks.showOpenDialog }
+}));
+
+vi.mock('node:child_process', () => ({
+  execFile: (_file: string, _args: string[], _options: object,
+    done: (error: null, output: { stdout: string }) => void) => done(null, { stdout: electronMocks.userPath })
 }));
 
 import {
@@ -27,6 +35,7 @@ import {
 
 const roots: string[] = [];
 let originalPlatform: PropertyDescriptor | undefined;
+const originalExecPath = process.execPath;
 
 beforeEach(() => {
   originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
@@ -40,6 +49,7 @@ afterEach(async () => {
   Reflect.deleteProperty(process, 'mas');
   Reflect.deleteProperty(process, 'resourcesPath');
   if (originalPlatform) Object.defineProperty(process, 'platform', originalPlatform);
+  Object.defineProperty(process, 'execPath', { configurable: true, value: originalExecPath });
   await Promise.all(roots.splice(0).map((root) => fs.rm(root, { force: true, recursive: true })));
 });
 
@@ -148,4 +158,37 @@ it('repairs the managed link after the packaged app moves and then removes it', 
   expect(await fs.readlink(path.join(directory, 'foliole'))).toBe(second.target);
   await expect(runFolioleCliInstallAction('remove', null)).resolves.toMatchObject({ status: 'not_installed' });
   await expect(fs.access(path.join(directory, 'foliole'))).rejects.toThrow();
+});
+
+async function prepareWindowsRuntime(channel: string) {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-cli-windows-'));
+  roots.push(root);
+  Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' });
+  Object.defineProperty(process, 'execPath', { configurable: true, value: path.join(root, 'Foliole.exe') });
+  electronMocks.appPath = root;
+  await fs.writeFile(path.join(root, 'package.json'), JSON.stringify({ folioleBuildChannel: channel }));
+  const bin = path.join(root, 'bin');
+  await fs.mkdir(bin);
+  await fs.writeFile(path.join(bin, 'foliole.cmd'), '@echo off\n');
+  return bin;
+}
+
+it('reports the command added by the Windows installer', async () => {
+  const bin = await prepareWindowsRuntime('github');
+  electronMocks.userPath = `C:\\Tools;${bin.toUpperCase()}\\\r\n`;
+
+  expect(await runFolioleCliInstallAction('status', null)).toMatchObject({ packageManaged: true, status: 'installed' });
+});
+
+it('reports a missing Windows PATH entry as not installed', async () => {
+  await prepareWindowsRuntime('github');
+  electronMocks.userPath = 'C:\\Tools';
+
+  expect(await runFolioleCliInstallAction('status', null)).toMatchObject({ packageManaged: true, status: 'not_installed' });
+});
+
+it('keeps Windows builds without the CLI installer step unavailable', async () => {
+  await prepareWindowsRuntime('internal');
+
+  expect(await runFolioleCliInstallAction('status', null)).toMatchObject({ status: 'unavailable' });
 });

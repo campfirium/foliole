@@ -36,6 +36,14 @@ it('reports a package-managed command without offering write actions', async () 
   expect(screen.queryByRole('button', { name: /command/i })).not.toBeInTheDocument();
 });
 
+it('asks to reinstall when a package-managed command is missing', async () => {
+  runAction.mockResolvedValue(state('not_installed', null, true));
+  renderWithLocalization(<SettingsCliSection />);
+
+  expect(await screen.findByText('Reinstall Foliole to add the foliole command.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /command/i })).not.toBeInTheDocument();
+});
+
 it('keeps the install action after cancellation and disables it on conflict', async () => {
   runAction
     .mockResolvedValueOnce(state('not_installed'))

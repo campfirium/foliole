@@ -32,7 +32,9 @@ export function SettingsCliSection() {
   const action = actionFor(state.status);
   const feedbackKey = state.error
     ? `settings.about.cli.error.${state.error}` as const
-    : `settings.about.cli.status.${state.status}` as const;
+    : state.packageManaged && state.status === 'not_installed'
+      ? 'settings.about.cli.status.package_missing' as const
+      : `settings.about.cli.status.${state.status}` as const;
   const run = async () => {
     setBusy(true);
     try {

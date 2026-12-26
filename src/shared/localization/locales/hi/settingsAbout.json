@@ -104,5 +104,6 @@
   "settings.general.searchEnhancement.option.cjk": "चीनी, जापानी या कोरियाई",
   "settings.general.searchEnhancement.option.wordBased": "शब्दों के बीच स्पेस वाली भाषाएँ",
   "settings.general.searchEnhancement.ready": "शब्दों के बीच स्पेस वाली भाषाओं के लिए खोज का डेटा तैयार है।",
+  "settings.about.cli.status.package_missing": "foliole कमांड जोड़ने के लिए Foliole फिर से इंस्टॉल करें।",
   "settings.about.cli.status.unavailable": "इस बिल्ड में CLI इंस्टॉलर नहीं है।"
 }

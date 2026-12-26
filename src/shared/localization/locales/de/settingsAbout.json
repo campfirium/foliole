@@ -104,5 +104,6 @@
   "settings.general.searchEnhancement.option.cjk": "Chinesisch, Japanisch oder Koreanisch",
   "settings.general.searchEnhancement.option.wordBased": "Sprachen mit Wortabstand",
   "settings.general.searchEnhancement.ready": "Suchdaten sind für Sprachen mit Wortabständen bereit.",
+  "settings.about.cli.status.package_missing": "Installieren Sie Foliole erneut, um den foliole-Befehl hinzuzufügen.",
   "settings.about.cli.status.unavailable": "Auf diesem Build ist kein CLI-Installationsprogramm vorhanden."
 }

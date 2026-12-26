@@ -104,5 +104,6 @@
   "settings.general.searchEnhancement.option.cjk": "Chinês, japonês ou coreano",
   "settings.general.searchEnhancement.option.wordBased": "Idiomas com espaçamento entre palavras",
   "settings.general.searchEnhancement.ready": "Os dados de pesquisa estão prontos para idiomas com espaçamento entre palavras.",
+  "settings.about.cli.status.package_missing": "Reinstale o Foliole para adicionar o comando foliole.",
   "settings.about.cli.status.unavailable": "Não foi possível encontrar as conexões do Codex para ChatGPT"
 }

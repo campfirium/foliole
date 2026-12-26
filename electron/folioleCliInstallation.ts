@@ -1,6 +1,8 @@
+import { execFile } from 'node:child_process';
 import { constants } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { promisify } from 'node:util';
 
 import { app, dialog, type BrowserWindow } from 'electron';
 
@@ -28,6 +30,47 @@ async function inspectLinuxPackageCli() {
   } catch {
     return result('not_installed', LINUX_CLI_COMMAND, null, true);
   }
+}
+
+// Only the public NSIS installer adds the command to PATH; Store and internal builds do not run that step.
+async function isWindowsInstallerBuild() {
+  if (process.windowsStore) return false;
+  try {
+    const metadata = JSON.parse(await fs.readFile(path.join(app.getAppPath(), 'package.json'), 'utf8')) as
+      { folioleBuildChannel?: unknown };
+    return metadata.folioleBuildChannel === 'github';
+  } catch {
+    return false;
+  }
+}
+
+async function readWindowsUserPath() {
+  try {
+    const { stdout } = await promisify(execFile)('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      "[Console]::OutputEncoding=[Text.Encoding]::UTF8; [Environment]::GetEnvironmentVariable('Path','User')"
+    ], { windowsHide: true });
+    return String(stdout);
+  } catch {
+    return process.env.PATH ?? '';
+  }
+}
+
+function normalizeWindowsPathEntry(entry: string) {
+  return entry.trim().replace(/^"|"$/gu, '').replace(/[\\/]+$/u, '').toLowerCase();
+}
+
+async function inspectWindowsInstallerCli() {
+  const directory = path.join(path.dirname(process.execPath), 'bin');
+  const commandPath = path.join(directory, 'foliole.cmd');
+  try {
+    await fs.access(commandPath);
+  } catch {
+    return result('not_installed', commandPath, null, true);
+  }
+  const expected = normalizeWindowsPathEntry(directory);
+  const registered = (await readWindowsUserPath()).split(';')
+    .some((entry) => normalizeWindowsPathEntry(entry) === expected);
+  return result(registered ? 'installed' : 'not_installed', commandPath, null, true);
 }
 
 export function resolvePackagedFolioleCliPath(resourcesPath = process.resourcesPath) {
@@ -125,6 +168,9 @@ async function repairOrRemove(action: 'remove' | 'repair', receiptPath: string,
 
 export async function runFolioleCliInstallAction(action: CliAction, window: BrowserWindow | null) {
   if (process.platform === 'linux' && app.isPackaged) return inspectLinuxPackageCli();
+  if (process.platform === 'win32' && app.isPackaged && await isWindowsInstallerBuild()) {
+    return inspectWindowsInstallerCli();
+  }
   if (process.platform !== 'darwin' || process.mas !== true || !app.isPackaged) return result('unavailable');
   const currentTarget = resolvePackagedFolioleCliPath();
   try {
