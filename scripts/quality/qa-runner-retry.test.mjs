@@ -55,3 +55,54 @@ it('checks ownership again after the backoff before retrying', async () => {
   await expect(waitForQaWithRunnerRetries(options)).rejects.toThrow('QA candidate changed');
   expect(options.runner.mock.calls.some(([, args]) => args[0] === 'run')).toBe(false);
 });
+
+const realFailure = { id: 9, name: 'Ubuntu first', status: 'completed', conclusion: 'failure', runner_id: 3, steps: [{ name: 'Test' }] };
+
+/** A run with one real failure and jobs that get a runner only after the given number of requeues. */
+function mixedFixture(requeuesNeeded) {
+  let attempt = 1;
+  const reruns = [];
+  const count = name => reruns.filter(other => other === name).length;
+  const job = (name, index) => ({ ...noRunner, id: attempt * 100 + index, name, started_at: `${name}-${count(name)}`,
+    ...(count(name) < requeuesNeeded[name] ? {} : { conclusion: 'success', runner_id: 5, steps: [{ name: 'Run' }] }) });
+  const jobs = () => [...Object.keys(requeuesNeeded).map(job), realFailure, verdict];
+  let history = jobs();
+  // Only the attempt a job was queued in keeps its annotation; copies in later attempts lose it.
+  const annotated = new Set(history.map(({ id }) => id));
+  const run = () => ({ head_sha: targetSha, head_branch: 'review', run_attempt: attempt, status: 'completed',
+    conclusion: 'failure', updated_at: new Date().toISOString() });
+  const runner = vi.fn(async (command, args) => {
+    const target = args.at(-1);
+    const reply = data => ({ code: 0, stdout: JSON.stringify(data) });
+    const id = Number(target.split('/').at(-2));
+    if (target.endsWith('/rerun')) {
+      const { name } = jobs().find(item => item.id === id);
+      reruns.push(name);
+      attempt++;
+      history = [...history, ...jobs()];
+      annotated.add(jobs().find(item => item.name === name).id);
+      return reply({});
+    }
+    if (target.endsWith('/annotations')) return reply(annotated.has(id) ? [missingAnnotation] : []);
+    if (target.includes('filter=all')) return reply([{ jobs: history }]);
+    return reply(run());
+  });
+  return { reruns, options: { monitor: vi.fn(async () => ({ failed: true, jobs: jobs(), run: run() })), runner,
+    retryWait: vi.fn(async () => {}), assertCandidate: vi.fn(), cwd: '/qa', branch: 'review', repo, targetSha, runId } };
+}
+
+it('requeues every missing job next to a real failure until each has run, without repeating that failure', async () => {
+  const { options, reruns } = mixedFixture({ 'iOS one': 2, 'iOS two': 6 });
+  const result = await waitForQaWithRunnerRetries({ ...options, alongsideFailures: true });
+  expect(result.jobs.filter(job => job.conclusion !== 'success').map(job => job.name)).toEqual(['Ubuntu first', verdict.name]);
+  expect(reruns.filter(name => name === 'iOS one')).toHaveLength(2);
+  expect(reruns.filter(name => name === 'iOS two')).toHaveLength(6);
+  expect(reruns.slice(0, 2)).toEqual(['iOS one', 'iOS two']);
+});
+
+it('stops requeuing when the caller has moved on', async () => {
+  const { options, reruns } = mixedFixture({ 'iOS one': 3 });
+  options.assertCandidate.mockImplementation(async () => { throw new Error('newer run'); });
+  await expect(waitForQaWithRunnerRetries({ ...options, alongsideFailures: true })).rejects.toThrow('newer run');
+  expect(reruns).toEqual([]);
+});

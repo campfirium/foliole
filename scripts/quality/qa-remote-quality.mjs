@@ -128,7 +128,9 @@ export async function runQaRemoteQuality({ args, cwd, repo, runner, preflight = 
         }
       } })
     : await monitor(monitorOptions);
-  if (result.failed) throw new Error(`QA ${args.scope} failed: ${run.url}`);
+  if (result.failed) {
+    throw new Error(`QA ${args.scope} failed: ${run.url}\nJobs that never got a runner: npm run quality:qa:workspace -- retry-runners`);
+  }
   if (run.scope === 'full') {
     const receipt = await readVerdict({ repository: repo, runId: run.runId, targetSha });
     if (receipt.kind !== 'full' || receipt.verdict !== 'passed' || receipt.accepted_sha !== targetSha) {
@@ -137,4 +139,19 @@ export async function runQaRemoteQuality({ args, cwd, repo, runner, preflight = 
   }
   saveRun(cwd, { ...run, passed: true });
   return { ...run, sourceRef: `refs/heads/${QA_BRANCH}`, jobs: result.jobs };
+}
+
+/** Requeues the jobs of the recorded full run that never got a runner, while its real failures are being repaired. */
+export async function retryQaMissingRunners({ repoRoot, repo, runner, monitor = monitorRemoteQualityJobs, ...waitOptions }) {
+  const { run, worktreePath: cwd } = readQaWorkspace(repoRoot);
+  if (run?.scope !== 'full' || run.mobileDistribution) throw new Error('retry-runners needs a recorded full QA run');
+  const result = await waitForQaWithRunnerRetries({ ...waitOptions, cwd, repo, runner, monitor, runId: run.runId,
+    targetSha: run.targetSha, branch: QA_BRANCH, alongsideFailures: true,
+    assertCandidate: () => {
+      const current = readQaWorkspace(repoRoot);
+      if (current.phase !== 'prepared' || current.run?.runId !== run.runId) {
+        throw new Error('QA moved on to another run; its missing runners are no longer needed');
+      }
+    } });
+  return { runId: run.runId, attempt: result.run.run_attempt, conclusion: result.run.conclusion };
 }

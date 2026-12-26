@@ -24,7 +24,7 @@ export { monitorRemoteQualityJobs } from './remote-quality-monitor.mjs';
 
 const QUALITY_WORKFLOWS = ['remote-quality.yml', 't7-hosted-quality.yml'];
 
-async function runProcess(command, args, options = {}) {
+export async function runProcess(command, args, options = {}) {
   return new Promise((resolve) => {
     const capture = options.capture !== false;
     const child = spawn(command, args, {
