@@ -126,7 +126,7 @@ function expectUpdatedReadwiseChildren(childRows: Array<{ anchor_link: string | 
       title: 'Beta sentence.'
     },
     {
-      anchorLink: null,
+      anchorLink: { id: expect.stringMatching(/^imported-highlight-/), kind: 'highlight', origin: 'imported' },
       content: 'Gamma missing.',
       parent_id: nodeId,
       title: 'Gamma missing.'

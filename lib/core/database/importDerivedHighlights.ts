@@ -86,8 +86,11 @@ function insertImportedHighlight(
 ) {
   const nodeId = highlight.nodeId ?? `node-${randomUUID()}`;
   const imageRegions = toImportedImageRegions(input.parentContent, highlight);
+  // A highlight whose place was not found is still an excerpt; it keeps that identity without a locator.
+  const anchorLink = toImportedAnchorLink(highlight)
+    ?? JSON.stringify({ id: `imported-highlight-${nodeId}`, kind: 'highlight', origin: 'imported' });
   const existing = highlight.nodeId ? reuseImportedHighlightNode({
-    anchorLink: toImportedAnchorLink(highlight), driver: input.driver, imageRegions,
+    anchorLink, driver: input.driver, imageRegions,
     importedAt: input.importedAt, nodeId, parentContent: input.parentContent, parentNodeId: input.parentNodeId
   }) : 'missing';
   if (existing === 'blocked') return null;
@@ -102,13 +105,13 @@ function insertImportedHighlight(
     const title = deriveImportedHighlightTitle(promptContent);
     insertClozeNode.run([
       nodeId, input.parentNodeId, title, content, bodyHash, resolveNodeOpeningText(promptContent, title),
-      highlight.content, toImportedAnchorLink(highlight), imageRegions, input.importedAt, input.importedAt
+      highlight.content, anchorLink, imageRegions, input.importedAt, input.importedAt
     ]);
   } else {
     const title = deriveImportedHighlightTitle(highlight.content);
     insertNode.run([
       nodeId, input.parentNodeId, title, content, bodyHash, resolveNodeOpeningText(highlight.content, title),
-      toImportedAnchorLink(highlight), imageRegions, input.importedAt, input.importedAt
+      anchorLink, imageRegions, input.importedAt, input.importedAt
     ]);
   }
   return nodeId;

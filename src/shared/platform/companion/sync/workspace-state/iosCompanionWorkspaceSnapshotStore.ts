@@ -37,7 +37,7 @@ async function loadSnapshot(connection: DbPort, onNodeOrder?: (ids: readonly str
   const nodeOrder = await loadDerivedNodeOrderWithDbPort(connection, members, true);
   if (onNodeOrder) {
     const anchorKinds = new Map(nodes.map(row => [String(row.id),
-      row.learning_anchor_unmapped === 1 ? null : nodesById[String(row.id)]?.anchorLink?.kind ?? null]));
+      nodesById[String(row.id)]?.anchorLink?.kind ?? null]));
     onNodeOrder(nodeOrder, anchorKinds);
   }
   const activeNodeId = await loadMetaValue(connection, 'workspace_meta', ACTIVE_NODE_KEY);

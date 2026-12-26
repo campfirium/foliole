@@ -1,5 +1,6 @@
 import type { PreparedImportHighlightRecord, PreparedImportRecord } from '../import/contract.js';
 
+import { parseStoredAnchorLink } from './anchorLinkCodec.js';
 import type { DatabaseDriver } from './driver.js';
 import { insertImportedHighlightNodes, toImportedAnchorLink } from './importDerivedHighlights.js';
 import type { AnchoredImportedHighlightRecord } from './importHighlightAnchors.js';
@@ -18,7 +19,11 @@ function isAnchoredHighlight(
   return 'anchorId' in highlight;
 }
 
-function findUnanchoredChildByContent(
+function hasLocation(child: ReturnType<typeof readExistingChildHighlights>[number]) {
+  return Boolean(parseStoredAnchorLink(child.anchor_link)?.locator);
+}
+
+function findUnlocatedChildByContent(
   existingChildren: ReturnType<typeof readExistingChildHighlights>,
   usedChildIds: Set<string>,
   content: string
@@ -30,7 +35,7 @@ function findUnanchoredChildByContent(
   return (
     existingChildren.find(
       (child) =>
-        !child.anchor_link &&
+        !hasLocation(child) &&
         !usedChildIds.has(child.id) &&
         normalizeImportedHighlightContent(child.content) === normalized
     ) ?? null
@@ -56,7 +61,7 @@ export function persistReadwiseHighlightUpdates(input: {
   const bounded = filterImportHighlightsWithinBudget(input.highlights, input.parentContent, input.budgetFailures);
   bounded.highlights.forEach((highlight) => {
     const repairTarget = !highlight.nodeId && isAnchoredHighlight(highlight)
-      ? findUnanchoredChildByContent(existingChildren, usedChildIds, highlight.content)
+      ? findUnlocatedChildByContent(existingChildren, usedChildIds, highlight.content)
       : null;
     if (!repairTarget) {
       highlightsToInsert.push(highlight);
@@ -94,7 +99,7 @@ export function updateExistingReadwiseNode(input: {
 }) {
   const existingChildren = readExistingChildHighlights(input.driver, input.existingNode.id);
   const readwiseUpdate = resolveReadwiseHighlightUpdate({
-    existingAnchoredChildContents: existingChildren.filter((row) => row.anchor_link).map((row) => row.content),
+    existingAnchoredChildContents: existingChildren.filter(hasLocation).map((row) => row.content),
     existingChildContents: existingChildren.map((row) => row.content),
     existingContent: input.existingNode.content,
     existingFrontmatter: input.driver.queryOne<{ frontmatter: string | null }>(

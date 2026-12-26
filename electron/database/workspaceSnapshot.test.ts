@@ -243,5 +243,6 @@ it('preserves text anchor locators after sqlite reload', () => {
   openDatabaseConnection().driver.execute(
     "UPDATE nodes SET anchor_resolution_status = 'unmapped_missing' WHERE id = ?", ['node-highlight']
   );
-  expect(loadWorkspaceSnapshot()?.nodesById['node-highlight']?.anchorLink).toBeNull();
+  // The place is lost, but the topic is still an excerpt.
+  expect(loadWorkspaceSnapshot()?.nodesById['node-highlight']?.anchorLink).toEqual({ id: 'anchor-1', kind: 'highlight' });
 });

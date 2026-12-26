@@ -1,4 +1,5 @@
 import { parseStoredAnchorLink } from '../database/anchorLinkCodec.js';
+import { effectiveAnchorLinkSql } from '../database/effectiveAnchorSql.js';
 import { parseReviewModels, REVIEW_MODELS_SQL } from '../database/reviewTrainingModels.js';
 import { toReadingProfile, toReviewProfile, type WorkspaceLearningProfileRow } from '../database/workspaceLearningProfiles.js';
 import { isNodeKind } from '../nodes/nodeKind.js';
@@ -24,7 +25,7 @@ interface LearningRow extends DbRow {
 type NodeMetadata = ReadonlyMap<string, Readonly<PriorityIndexNode>>;
 const CONTENT_COLUMNS = `CASE WHEN n.body_blob_hash IS NOT NULL OR LENGTH(TRIM(n.content)) > 0 THEN 1 ELSE 0 END AS has_content,
     CASE WHEN n.reveal IS NOT NULL THEN 1 ELSE 0 END AS has_reveal`;
-const ANCHOR_COLUMN = `CASE WHEN n.anchor_resolution_status LIKE 'unmapped_%' THEN NULL ELSE n.anchor_link END AS anchor_link`;
+const ANCHOR_COLUMN = effectiveAnchorLinkSql();
 const NODE_COLUMNS = `n.id, n.parent_id, n.priority, n.enforce_priority, n.created_at, n.deleted_at, n.kind, n.shelved_at, ${CONTENT_COLUMNS}, ${ANCHOR_COLUMN}`;
 const PREPARED_NODE_COLUMNS = 'n.id';
 const PROFILE_COLUMNS = `    rd.interval_duration_ms AS reading_interval_duration_ms,

@@ -131,7 +131,7 @@ function expectReadwiseDerivedChildren(input: {
       title: 'Another matching excerpt'
     },
     {
-      anchorLink: null,
+      anchorLink: { id: expect.stringMatching(/^imported-highlight-/), kind: 'highlight', origin: 'imported' },
       content: 'quote that is not present in the body\n※ Unmatched note',
       kind: 'topic',
       parent_id: input.nodeId,
@@ -212,7 +212,7 @@ function expectImportedChildrenInSnapshot(nodeId: string, sourceFingerprint: str
     }),
     expect.objectContaining({
       kind: 'topic',
-      anchorLink: null,
+      anchorLink: { id: expect.stringMatching(/^imported-highlight-/), kind: 'highlight' },
       content: 'quote that is not present in the body\n※ Unmatched note'
     })
   ]);

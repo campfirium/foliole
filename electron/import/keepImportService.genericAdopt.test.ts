@@ -179,6 +179,9 @@ it('previews both matched and unmatched generic split sidecar highlights', async
   ]);
 });
 
+/** A highlight without a place in the body stays an excerpt. */
+const unlocated = { id: expect.stringMatching(/^imported-highlight-/), kind: 'highlight', origin: 'imported' };
+
 it('retains unmatched generic split highlights independently through reopen and explicit refresh', async () => {
   const { highlightDir, sourceDir } = await seedGenericSplitSidecarFixture(tempRoot);
   const config = createGenericKeepImportConfig(sourceDir, 'draft-import-source-102', 'reference_only', highlightDir);
@@ -204,7 +207,7 @@ it('retains unmatched generic split highlights independently through reopen and 
       content: 'matching highlight',
       title: 'matching highlight'
     },
-    { anchorLink: null, content: 'missing highlight', title: 'missing highlight' }
+    { anchorLink: unlocated, content: 'missing highlight', title: 'missing highlight' }
   ]);
 
   closeDatabaseConnection();
@@ -218,7 +221,7 @@ it('retains unmatched generic split highlights independently through reopen and 
   const refreshed = readSplitChildren(row.id);
   expect(refreshed.map(child => child.content)).toEqual(['matching highlight', 'Other body.', 'missing highlight']);
   expect(refreshed.filter(child => child.content !== 'Other body.').map(child => child.id)).toEqual(childRows.map(child => child.id));
-  expect(refreshed.at(-1)?.anchor_link).toBeNull();
+  expect(JSON.parse(refreshed.at(-1)!.anchor_link!)).toEqual(unlocated);
   closeDatabaseConnection();
   expect(readSplitChildren(row.id)).toEqual(refreshed);
   await runKeepImportRule(config);
@@ -235,8 +238,8 @@ it('retains every generic sidecar excerpt when none match the source body', asyn
   ).get() as { id: string };
   const children = readSplitChildren(row.id);
   expect(mapChildRowsWithAnchorLink(children)).toEqual([
-    { anchorLink: null, content: 'matching highlight', title: 'matching highlight' },
-    { anchorLink: null, content: 'missing highlight', title: 'missing highlight' }
+    { anchorLink: unlocated, content: 'matching highlight', title: 'matching highlight' },
+    { anchorLink: unlocated, content: 'missing highlight', title: 'missing highlight' }
   ]);
   closeDatabaseConnection();
   expect(readSplitChildren(row.id)).toEqual(children);

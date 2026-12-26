@@ -108,7 +108,8 @@ it('keeps title matches unmapped across first, duplicate, and incremental Readwi
     'Heading target', 'First body target.', 'Second body target.'
   ]));
   expect(children).toHaveLength(3);
-  expect(children.find((child) => child.content === 'Heading target')?.anchor_link).toBeNull();
+  expect(JSON.parse(children.find((child) => child.content === 'Heading target')!.anchor_link!)).toEqual(
+    { id: expect.stringMatching(/^imported-highlight-/), kind: 'highlight', origin: 'imported' });
   assertRealBodyLocator(parent?.content ?? '',
     children.find((child) => child.content === 'First body target.')?.anchor_link ?? null, 'First body target.');
   assertRealBodyLocator(parent?.content ?? '',

@@ -99,6 +99,22 @@ it('targets the first live historical import when no mirror record exists', () =
   });
 });
 
+it('offers an update to a topic whose only excerpt has no location, but not to one with a located excerpt', () => {
+  const sourceLocator = path.join(tempRoot, 'Import', 'Memo', 'note.md');
+  const now = '2026-07-04T03:01:00.000Z';
+  seedImportedTopic({ importedAt: now, nodeId: 'node-original', sourceLocator });
+  const excerpt = (nodeId: string, locator?: { from: number; originalText: string; to: number }) => upsertNodeSnapshot({
+    anchorLink: { id: `anchor-${nodeId}`, kind: 'highlight', ...(locator ? { locator } : {}) }, content: 'topic',
+    createdAt: now, isTitleManual: false, kind: 'topic', nodeId, parentNodeId: 'node-original', position: null,
+    priority: null, reveal: null, title: 'topic', updatedAt: now });
+  const target = () => resolveIncomingUpdateTarget({ relativePath: 'Memo/note.md', sourceLocator });
+
+  excerpt('unlocated');
+  expect(target()?.topicId).toBe('node-original');
+  excerpt('located', { from: 11, originalText: 'topic', to: 16 });
+  expect(target()).toBeNull();
+});
+
 const incoming = { importedAt: '2026-10-07T00:00:00.000Z', sourcePath: 'Memo/note.md', topicId: 'incoming-topic' };
 
 it.each(['', '\ufeff中😀\0文'.repeat(60000)])('retains incoming identities, metadata and exact full text across replacements', (content) => {

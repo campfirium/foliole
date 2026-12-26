@@ -1,3 +1,4 @@
+import { effectiveAnchorLinkSql } from '../../lib/core/database/effectiveAnchorSql.js';
 import { loadScopedChildOrders } from '../../lib/core/database/parentChildOrder.js';
 import {
   buildWorkspaceSnapshotMetadata,
@@ -14,7 +15,7 @@ const NODE_COLUMNS = `n.rowid AS row_order, n.id, n.current_version_id, n.parent
   n.enforce_priority, n.desired_retention, n.enable_short_term, n.sequential_reading_enabled, n.shelved_at,
   n.initial_review_due, n.manual_child_order, n.title, n.is_title_manual, n.hide_title_heading, n.body_blob_hash,
   n.opening_text, n.virtual_filter, '' AS content, NULL AS reveal,
-  CASE WHEN n.anchor_resolution_status LIKE 'unmapped_%' THEN NULL ELSE n.anchor_link END AS anchor_link,
+  ${effectiveAnchorLinkSql()},
   n.image_regions, n.image_sources, n.resource_references, n.import_content_fingerprint,
   n.import_source_fingerprint, n.created_at, n.updated_at, n.deleted_at`;
 

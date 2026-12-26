@@ -1,6 +1,7 @@
 import type { Database } from 'better-sqlite3';
 
 import { parseStoredAnchorLink } from '../../lib/core/database/anchorLinkCodec.js';
+import { effectiveAnchorLinkSql } from '../../lib/core/database/effectiveAnchorSql.js';
 import type { PriorityIndexNode } from '../../lib/core/nodes/workspaceNodePriorityState.js';
 
 const NODE_COLUMNS = ['id', 'title', 'parent_id', 'priority', 'enforce_priority', 'created_at', 'deleted_at', 'kind', 'shelved_at',
@@ -47,7 +48,7 @@ export function readDesktopIndexNodes(sqlite: Database, ids?: readonly string[])
   const rows = sqlite.prepare(`SELECT id, title, parent_id, priority, enforce_priority, created_at, deleted_at, kind, shelved_at,
     CASE WHEN body_blob_hash IS NOT NULL OR LENGTH(TRIM(content)) > 0 THEN 1 ELSE 0 END AS has_content,
     CASE WHEN reveal IS NOT NULL THEN 1 ELSE 0 END AS has_reveal,
-    CASE WHEN anchor_resolution_status LIKE 'unmapped_%' THEN NULL ELSE anchor_link END AS anchor_link
+    ${effectiveAnchorLinkSql('')}
     FROM nodes${ids ? ' WHERE id IN (SELECT value FROM json_each(?))' : ''}`)
     .all(...(ids ? [JSON.stringify(ids)] : [])) as NodeRow[];
   return rows.map(row => ({ id: row.id, title: row.title, parentNodeId: row.parent_id, priority: row.priority, enforcePriority: row.enforce_priority === 1,

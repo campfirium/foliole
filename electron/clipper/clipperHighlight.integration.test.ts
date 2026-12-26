@@ -48,7 +48,10 @@ const clip = (text?: string, context = '', saveCopy = false) => importClippedPag
 function highlights(articleId: string | null) {
   return openDatabaseConnection().driver.queryAll<{ anchor_link: string | null; content: string }>(
     'SELECT anchor_link, content FROM nodes WHERE parent_id = ? AND deleted_at IS NULL', [articleId!]
-  ).map(({ anchor_link: anchor, content }) => ({ content, locator: anchor ? (JSON.parse(anchor) as { locator: { from: number; to: number } }).locator : null }));
+  ).map(({ anchor_link: anchor, content }) => ({
+    content, isExcerpt: anchor !== null,
+    locator: anchor ? (JSON.parse(anchor) as { locator?: { from: number; to: number } }).locator ?? null : null
+  }));
 }
 
 function articleText(id: string | null) {
@@ -90,7 +93,7 @@ it.each([
 ])('keeps %s under the article without a place', async (_name, text) => {
   const { highlight, node_id: id } = await clip(text);
   expect(highlight).toBe('unlocated');
-  expect(highlights(id)).toEqual([{ content: text, locator: null }]);
+  expect(highlights(id)).toEqual([{ content: text, isExcerpt: true, locator: null }]);
 });
 
 it.each(['Closing words of the article', '这句话只在评论里出现过，正文没有。'])('does not add "%s" twice', async (text) => {

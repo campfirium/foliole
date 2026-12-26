@@ -66,13 +66,20 @@ function highlights() {
       ORDER BY child.id`);
 }
 
+/** Every placed highlight is an excerpt; one without a found place has no locator. */
+function isLocated(row: { anchor_link: string | null }) {
+  const anchor = JSON.parse(row.anchor_link ?? 'null') as { kind: string; locator?: unknown } | null;
+  expect(anchor?.kind).toBe('highlight');
+  return Boolean(anchor?.locator);
+}
+
 it.each(['unique', 'first'] as const)('routes overlap rejection to the final dedicated container (%s)', (policy) => {
   const body = seedBook();
   expect(place(body, ['Exact excerpt.', 'Exact excerpt.'], policy)).toBe(2);
   const rows = highlights();
   expect(rows).toHaveLength(2);
-  expect(rows.filter((row) => row.anchor_link !== null).map((row) => row.parent_title)).toEqual(['Chapter']);
-  expect(rows.filter((row) => row.anchor_link === null).map((row) => row.parent_title)).toEqual(['※']);
+  expect(rows.filter((row) => isLocated(row)).map((row) => row.parent_title)).toEqual(['Chapter']);
+  expect(rows.filter((row) => !isLocated(row)).map((row) => row.parent_title)).toEqual(['※']);
   expect(rows.map((row) => row.content)).toEqual(['Exact excerpt.', 'Exact excerpt.']);
   const driver = openDatabaseConnection().driver;
   const lastChild = readParentChildOrder(driver, 'book').childIds.at(-1);
@@ -85,7 +92,7 @@ it('keeps distinct matches anchored without creating a fallback container', () =
   const body = seedBook();
   place(body, ['Exact excerpt.', 'Another passage.']);
   expect(highlights()).toHaveLength(2);
-  expect(highlights().every((row) => row.parent_title === 'Chapter' && row.anchor_link !== null)).toBe(true);
+  expect(highlights().every((row) => row.parent_title === 'Chapter' && isLocated(row))).toBe(true);
   expect(openDatabaseConnection().driver.queryOne(
     "SELECT id FROM nodes WHERE title='※'"
   )).toBeUndefined();
@@ -98,8 +105,8 @@ it('does not guess ambiguous or absent matches and does not reuse ordinary same-
     VALUES ('ordinary','book','topic','※',1,'User content','old','old')`);
   place(body, ['Repeated text.', 'Missing text.', 'Unique excerpt.', 'Unique excerpt.']);
   const rows = highlights();
-  expect(rows.filter((row) => row.anchor_link === null)).toHaveLength(3);
-  expect(rows.filter((row) => row.anchor_link === null).every((row) => row.parent_title === '※')).toBe(true);
+  expect(rows.filter((row) => !isLocated(row))).toHaveLength(3);
+  expect(rows.filter((row) => !isLocated(row)).every((row) => row.parent_title === '※')).toBe(true);
   expect(driver.queryOne("SELECT COUNT(*) count FROM nodes WHERE parent_id='ordinary'")).toEqual({ count: 0 });
   expect(driver.queryOne("SELECT content FROM nodes WHERE id='chapter'")).toEqual({ content: body });
 });
@@ -108,14 +115,14 @@ it('preserves edited content and identity when placement is repeated', () => {
   const body = seedBook();
   place(body, ['Exact excerpt.', 'Exact excerpt.']);
   const before = highlights();
-  const rejected = before.find((row) => row.anchor_link === null)!;
+  const rejected = before.find((row) => !isLocated(row))!;
   openDatabaseConnection().driver.execute(
     "UPDATE nodes SET content='Local edited note',title='Local title',is_title_manual=1 WHERE id=?", [rejected.id]
   );
   place(body, ['Exact excerpt.', 'Exact excerpt.']);
   expect(highlights().map((row) => row.id)).toEqual(before.map((row) => row.id));
   expect(highlights().find((row) => row.id === rejected.id)).toMatchObject({
-    anchor_link: null, content: 'Local edited note', parent_title: '※'
+    anchor_link: rejected.anchor_link, content: 'Local edited note', parent_title: '※'
   });
   expect(openDatabaseConnection().driver.queryOne(
     'SELECT title,is_title_manual FROM nodes WHERE id=?', [rejected.id]

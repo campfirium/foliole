@@ -39,8 +39,8 @@ function createUnlocated(articleId: string, text: string) {
   const nodeId = `node-${randomUUID()}`;
   const now = new Date().toISOString();
   createVersionedNodeSnapshot({
-    anchorLink: null, content: text, createdAt: now, isTitleManual: false, kind: 'topic', nodeId, parentNodeId: articleId,
-    position: null, reveal: null, title: deriveNodeTitleFromContent(text), updatedAt: now
+    anchorLink: { id: `anchor-${randomUUID()}`, kind: 'highlight' }, content: text, createdAt: now, isTitleManual: false,
+    kind: 'topic', nodeId, parentNodeId: articleId, position: null, reveal: null, title: deriveNodeTitleFromContent(text), updatedAt: now
   });
   return nodeId;
 }

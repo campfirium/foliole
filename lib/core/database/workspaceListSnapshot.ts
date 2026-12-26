@@ -1,4 +1,5 @@
 import type { DatabaseDriver, DatabaseRow } from './driver.js';
+import { effectiveAnchorLinkSql } from './effectiveAnchorSql.js';
 import { loadNodeOpenStateById } from './nodeOpenState.js';
 import { NODE_PDF_RESOURCES_SQL } from './nodePdfResourcesSql.js';
 import { loadDerivedNodeOrder } from './parentChildOrder.js';
@@ -51,7 +52,7 @@ export function queryWorkspaceRows(driver: DatabaseDriver, nodeIds?: readonly st
        ${WORKSPACE_BODY_STATUS_SQL} AS body_status,
        CASE WHEN n.body_blob_hash IS NOT NULL OR LENGTH(TRIM(n.content)) > 0 THEN 1 ELSE 0 END AS has_content,
        CASE WHEN n.reveal IS NOT NULL THEN 1 ELSE 0 END AS has_reveal,
-       CASE WHEN n.anchor_resolution_status LIKE 'unmapped_%' THEN NULL ELSE n.anchor_link END AS anchor_link,
+       ${effectiveAnchorLinkSql()},
        n.image_regions, n.resource_references,
        n.import_content_fingerprint,
        n.import_source_fingerprint,

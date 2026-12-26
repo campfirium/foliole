@@ -1,4 +1,5 @@
 import { parseStoredAnchorLink } from '../../../../../lib/core/database/anchorLinkCodec';
+import { effectiveAnchorLinkSql } from '../../../../../lib/core/database/effectiveAnchorSql';
 import { loadDerivedNodeOrderWithDbPort } from '../../../../../lib/core/database/parentChildOrder';
 import type { WorkspaceRefreshScope } from '../../../../../lib/core/database/workspaceSnapshotRefresh';
 import { WorkspaceNodePriorityState, type PriorityIndexNode } from '../../../../../lib/core/nodes/workspaceNodePriorityState';
@@ -99,7 +100,7 @@ async function readNodes(db: DbPort, ids?: readonly string[]) {
   const rows = await db.query<PriorityRow>(`${ids ? 'WITH changed(id) AS (SELECT value FROM json_each(?)) ' : ''}SELECT id, title, parent_id, priority, created_at, deleted_at, kind, shelved_at, enforce_priority,
     CASE WHEN body_blob_hash IS NOT NULL OR LENGTH(TRIM(content)) > 0 THEN 1 ELSE 0 END AS has_content,
     CASE WHEN reveal IS NOT NULL THEN 1 ELSE 0 END AS has_reveal,
-    CASE WHEN anchor_resolution_status LIKE 'unmapped_%' THEN NULL ELSE anchor_link END AS anchor_link FROM nodes${ids
+    ${effectiveAnchorLinkSql('')} FROM nodes${ids
     ? ' WHERE id IN changed OR (parent_id IN changed AND anchor_link IS NOT NULL)' : ''}`, ids ? [JSON.stringify(ids)] : []);
   return rows.map(row => ({ id: row.id, title: row.title, parentNodeId: row.parent_id, priority: row.priority, enforcePriority: row.enforce_priority === 1,
     createdAt: row.created_at, deletedAt: row.deleted_at, kind: row.kind, shelvedAt: row.shelved_at,

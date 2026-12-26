@@ -87,12 +87,13 @@ function findFirstLiveImportTopicBySourceLocator(sourceLocator: string) {
   );
 }
 
-function hasAnchorDerivedChildren(topicId: string) {
+/** Whether a new text of the topic could move an excerpt. One without a location has no place to lose. */
+function hasLocatedExcerpts(topicId: string) {
   const row = openDatabaseConnection().driver.queryOne<{ count: number }>(
     `SELECT COUNT(*) AS count
      FROM nodes
      WHERE parent_id = ?
-       AND anchor_link IS NOT NULL
+       AND CASE WHEN json_valid(anchor_link) THEN json_extract(anchor_link, '$.locator') END IS NOT NULL
        AND deleted_at IS NULL`,
     [topicId]
   );
@@ -104,7 +105,7 @@ function resolveMirrorIncomingUpdateTarget(relativePath: string) {
   if (!mirrorTopic) {
     return null;
   }
-  if (hasAnchorDerivedChildren(mirrorTopic.article_id)) {
+  if (hasLocatedExcerpts(mirrorTopic.article_id)) {
     return null;
   }
 
@@ -119,7 +120,7 @@ function resolveHistoricalImportIncomingUpdateTarget(input: IncomingUpdateTarget
     return null;
   }
   const importedTopic = findFirstLiveImportTopicBySourceLocator(input.sourceLocator);
-  if (!importedTopic || hasAnchorDerivedChildren(importedTopic.node_id)) {
+  if (!importedTopic || hasLocatedExcerpts(importedTopic.node_id)) {
     return null;
   }
 

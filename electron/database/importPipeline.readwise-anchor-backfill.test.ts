@@ -76,7 +76,7 @@ it('backfills an existing readwise highlight child when a duplicate import can n
   const first = runPreparedImport(simulateLegacyUnmatchedImport(prepared));
   expect(readChildRows(first.nodeId)).toEqual([
     {
-      anchor_link: null,
+      anchor_link: expect.stringMatching(/^\{"id":"imported-highlight-[^"]+","kind":"highlight","origin":"imported"\}$/),
       content: ['1. Alpha step.', '  2. Beta step.'].join('\n')
     }
   ]);

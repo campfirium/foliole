@@ -1,6 +1,7 @@
 import type { PersistedNodeViewState } from '../../platform/persistedNodeViewState.js';
 
 import type { DatabaseDriver, DatabaseRow } from './driver.js';
+import { effectiveAnchorLinkSql } from './effectiveAnchorSql.js';
 import { loadNodeOpenStateById, type NodeOpenState } from './nodeOpenState.js';
 import { loadDerivedNodeOrder } from './parentChildOrder.js';
 import { requireDatabaseHostName } from './syncHostIdentity.js';
@@ -117,7 +118,7 @@ function buildWorkspaceRowsSql(options: WorkspaceSnapshotLoadOptions) {
        n.virtual_filter,
        ${contentExpression} AS content,
        ${options?.includeReveal === false ? 'NULL' : 'n.reveal'} AS reveal,
-       CASE WHEN n.anchor_resolution_status LIKE 'unmapped_%' THEN NULL ELSE n.anchor_link END AS anchor_link,
+       ${effectiveAnchorLinkSql()},
        n.image_regions, n.image_sources, n.resource_references,
        n.import_content_fingerprint,
        n.import_source_fingerprint,

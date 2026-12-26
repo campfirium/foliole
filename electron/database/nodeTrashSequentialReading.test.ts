@@ -86,3 +86,28 @@ it('changes no reading state without an enabled source in reach', () => {
   expect(restoreNodesWithParents({ nodeIds: ['a'] }).readingNodeIds).toBeUndefined();
   expect(states(['a', 'b'])).toEqual({ a: 'active', b: 'locked' });
 });
+
+it('keeps an excerpt whose place in the text is lost out of the order of its book', () => {
+  seed('folder', null, 'folder');
+  seed('book', 'folder', 'topic', true);
+  for (const id of ['a', 'lost-excerpt', 'b', 'c']) seed(id, 'book', 'topic');
+  openDatabaseConnection().driver.execute(
+    "UPDATE nodes SET anchor_link = ?, anchor_resolution_status = 'unmapped_missing' WHERE id = 'lost-excerpt'",
+    [JSON.stringify({ id: 'anchor', kind: 'highlight', locator: { from: 0, originalText: 'Gone', to: 4 } })]);
+  read('a', 'active');
+  for (const id of ['lost-excerpt', 'b', 'c']) read(id, 'locked');
+  softDeleteNodesWithParents({ nodeIds: ['a'], deletedAt: now });
+  expect(states(['lost-excerpt', 'b', 'c'])).toEqual({ 'lost-excerpt': 'active', b: 'active', c: 'locked' });
+});
+
+it('still moves topics to Trash when an anchor of the book is damaged', () => {
+  seed('folder', null, 'folder');
+  seed('book', 'folder', 'topic', true);
+  for (const id of ['a', 'damaged', 'b']) seed(id, 'book', 'topic');
+  openDatabaseConnection().driver.execute(
+    "UPDATE nodes SET anchor_link = '{', anchor_resolution_status = 'unmapped_missing' WHERE id = 'damaged'");
+  read('a', 'active');
+  for (const id of ['damaged', 'b']) read(id, 'locked');
+  softDeleteNodesWithParents({ nodeIds: ['a'], deletedAt: now });
+  expect(states(['damaged', 'b'])).toEqual({ damaged: 'active', b: 'locked' });
+});

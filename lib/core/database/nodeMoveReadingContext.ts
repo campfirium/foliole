@@ -20,7 +20,7 @@ function loadReadingNodes(driver: DatabaseDriver, nodeIds: string[]): Sequential
   const rows = driver.queryAll<ReadingRow>(`SELECT n.id, n.parent_id, n.kind, n.title, n.created_at, n.updated_at,
     n.priority, n.sequential_reading_enabled, n.shelved_at, n.manual_child_order,
     CASE WHEN n.body_blob_hash IS NOT NULL OR LENGTH(TRIM(n.content)) > 0 THEN 1 ELSE 0 END AS has_content,
-    CASE WHEN n.anchor_resolution_status LIKE 'unmapped_%' THEN NULL ELSE json_extract(n.anchor_link, '$.kind') END AS anchor_kind,
+    CASE WHEN json_valid(n.anchor_link) THEN json_extract(n.anchor_link, '$.kind') END AS anchor_kind,
     r.interval_duration_ms, r.interval_growth_factor, r.last_handled_at, r.next_at,
     r.priority AS reading_priority, h.reading_position, r.repetition_count, r.state AS reading_state
     FROM nodes n LEFT JOIN node_reading r ON r.node_id = n.id
