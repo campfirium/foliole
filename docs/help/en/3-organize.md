@@ -30,11 +30,12 @@ Show the contents of a folder as a list, a table, or tiles with images.
 ## [organize.dive] Dives
 <!-- platforms: all -->
 <!-- keywords: collection, project, exam material, group material, study set -->
+<!-- related: rule.dive-members -->
 
 Bring together material from different places to read and study it as one subject. The material stays where it is.
 
 - **Where**: [[ui:desktop.nodeList.dive.create]] on a computer, [[ui:companion.browse.createHere]] in the directory on the phone. To add material, choose [[ui:desktop.nodeList.menu.addToDive]] from its right-click menu on a computer or its menu on the phone.
-- Add single topics or whole folders. Topics added to such a folder later are included automatically.
+- Add whole folders, or topics that sit directly in a folder or at the top level. Sections, excerpts, and items cannot be added on their own. Topics added to such a folder later are included automatically.
 - The same material can be in several Dives.
 - Deleting a Dive deletes only the Dive. The material stays in the library.
 
@@ -45,6 +46,7 @@ Bring together material from different places to read and study it as one subjec
 ## [organize.index] Virtuals
 <!-- platforms: all -->
 <!-- keywords: smart folder, saved search, collection, favorites, auto collect, virtual folder, index -->
+<!-- related: rule.virtual-members -->
 
 Collect material in one list without moving it, picked by hand or gathered automatically by keyword.
 
@@ -70,6 +72,7 @@ Write something yourself without importing, or make a question and answer direct
 ## [organize.move] Move and organize in bulk
 <!-- platforms: all -->
 <!-- keywords: change folder, multi-select, batch, drag and drop, relocate -->
+<!-- related: rule.move-inherit -->
 
 Move material somewhere else, or handle several pieces at once.
 
@@ -132,6 +135,7 @@ Find material you recently opened, edited, or pinned.
 ## [organize.links] Links between topics and backlinks
 <!-- platforms: all -->
 <!-- keywords: wiki links, double brackets, internal links, references, graph -->
+<!-- related: rule.link-rename -->
 
 Link to other material from the text, and see what links to the current topic.
 

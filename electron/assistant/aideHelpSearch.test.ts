@@ -62,7 +62,24 @@ describe('Aide help search', () => {
     ['restore cards with article', 'rule.trash-restore'],
     ['trash emptied automatically', 'rule.trash-scope'],
     ['delete forever review statistics', 'rule.permanent-delete'],
-    ['edited on one device deleted on another', 'rule.delete-devices']
+    ['edited on one device deleted on another', 'rule.delete-devices'],
+    ['does the phone sync in the background', 'rule.sync-timing'],
+    ['which version wins after both devices changed', 'rule.sync-conflict'],
+    ['do preferences sync to the phone', 'rule.sync-settings'],
+    ['are manual backups deleted', 'rule.backup-kept'],
+    ['older phone backup', 'rule.backup-phone'],
+    ['are feeds backed up', 'rule.backup-contents'],
+    ['merge keeps reading progress', 'rule.merge-scope'],
+    ['priority after move to another folder', 'rule.move-inherit'],
+    ['does a dive include cards', 'rule.dive-members'],
+    ['add a card to a virtual', 'rule.virtual-members'],
+    ['rename breaks links', 'rule.link-rename'],
+    ['file changed on disk no accept update', 'rule.source-updates'],
+    ['rename file in watched folder', 'rule.watched-files'],
+    ['edited highlight in Reader', 'rule.readwise-sync'],
+    ['edited by another program', 'rule.live-files'],
+    ['only 20 articles after subscribing', 'rule.feed-kept'],
+    ['only WebDAV reading schedule not synced', 'rule.sync-webdav']
   ])('gives the rule behind "%s" as well as the guide', (query, id) => {
     const found = searchAideHelp(AIDE_HELP_ENTRIES, query);
     expect(found.kind === 'matches' && found.matches.map((match) => match.id)).toContain(id);
@@ -95,7 +112,7 @@ describe('Aide help search', () => {
       expect(searchAideHelp(AIDE_HELP_ENTRIES, query).kind, query).toBe('titles');
     }
     const unknown = searchAideHelp(AIDE_HELP_ENTRIES, 'handwriting stylus');
-    expect(unknown.kind === 'titles' && Object.keys(unknown.titles)).toHaveLength(13);
+    expect(unknown.kind === 'titles' && Object.keys(unknown.titles)).toHaveLength(16);
   });
 
   it('says where a feature is available and when it may still change', () => {

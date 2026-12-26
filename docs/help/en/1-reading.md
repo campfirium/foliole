@@ -263,6 +263,7 @@ Paste a version revised elsewhere and compare it side by side with the current t
 ## [reading.alternative-body] Alternative text versions
 <!-- platforms: all -->
 <!-- keywords: sync conflict, other version, lost edit, merged library, two versions -->
+<!-- related: rule.sync-conflict -->
 
 When two devices edit the same topic, or a merged library has different text, the version that was not used is kept for you to choose from.
 

@@ -63,6 +63,7 @@ Save a single topic, PDF, or image outside Foliole.
 ## [data.lan-sync] Sync on the local network and sync groups
 <!-- platforms: all -->
 <!-- keywords: sync phone and computer, pair devices, cannot connect, overwrite, merge, wifi, multiple devices -->
+<!-- related: rule.sync-timing, rule.sync-settings -->
 
 Syncs devices on the same network with each other, without a cloud server.
 
@@ -79,6 +80,7 @@ Syncs devices on the same network with each other, without a cloud server.
 ## [data.webdav] WebDAV sync
 <!-- platforms: all -->
 <!-- keywords: cloud drive, remote sync, different network, away from home, nextcloud, encrypted -->
+<!-- related: rule.sync-webdav, rule.sync-timing -->
 
 When the computer and phone are not on the same network, relays encrypted data through your own WebDAV service.
 
@@ -91,6 +93,7 @@ When the computer and phone are not on the same network, relays encrypted data t
 ## [data.backup] Backup and restore
 <!-- platforms: all -->
 <!-- keywords: recover data, restore library, snapshot, new phone, lost data -->
+<!-- related: rule.backup-kept, rule.backup-phone, rule.backup-contents -->
 
 Save a copy of the library and use it to replace the current one when something goes wrong.
 
@@ -108,6 +111,7 @@ Save a copy of the library and use it to replace the current one when something 
 ## [data.merge-library] Merge another library
 <!-- platforms: desktop -->
 <!-- keywords: combine two libraries, import from backup, old computer, bring phone data to computer -->
+<!-- related: rule.merge-scope -->
 
 Adds the contents of another library or backup to the current library instead of replacing it.
 

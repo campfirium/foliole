@@ -107,6 +107,7 @@ Save the web page you are viewing to Foliole with a browser extension.
 ## [sources.watched-folders] Watched folders
 <!-- platforms: desktop -->
 <!-- keywords: auto import, obsidian notes, monitor folder, sync directory -->
+<!-- related: rule.watched-files, rule.source-updates -->
 
 Choose a folder, and new documents in it are imported as topics automatically.
 
@@ -117,12 +118,13 @@ Choose a folder, and new documents in it are imported as topics automatically.
 
 **Questions**
 
-- **If I change the original file, does the topic change too?** Not automatically. [[ui:desktop.command.reviewSourceUpdate]] appears on the topic, and you decide whether to accept it.
+- **If I change the original file, does the topic change too?** Not automatically. [[ui:desktop.command.reviewSourceUpdate]] appears on the topic. There you compare the two and carry over what you want yourself.
 - **What if I delete the original or stop watching?** Imported topics stay. Likewise, topics you delete in Foliole are not imported again automatically.
 
 ## [sources.external-folders] External folders
 <!-- platforms: all -->
 <!-- keywords: view without importing, reference folder, read-only, outside documents -->
+<!-- related: rule.live-files -->
 
 Browse and search folders outside the library without turning their contents into topics.
 
@@ -138,6 +140,7 @@ Browse and search folders outside the library without turning their contents int
 ## [sources.local-markdown] Open Markdown files on the computer
 <!-- platforms: desktop -->
 <!-- keywords: md editor, default app, edit file directly, double-click file -->
+<!-- related: rule.live-files -->
 
 Open Markdown files on disk to read and edit them without importing.
 
@@ -149,6 +152,7 @@ Open Markdown files on disk to read and edit them without importing.
 <!-- platforms: all -->
 <!-- status: preview -->
 <!-- keywords: rss reader, subscribed articles, news, unread, old articles removed -->
+<!-- related: rule.feed-kept -->
 
 Read the articles you subscribe to in one place and save the ones worth studying. Read state and progress sync between devices.
 
@@ -193,6 +197,7 @@ Lets your own Cloudflare service check subscriptions on a schedule, even when th
 ## [sources.readwise-reader] Readwise Reader
 <!-- platforms: desktop -->
 <!-- keywords: read later, sync reader, token, resync, import from readwise -->
+<!-- related: rule.readwise-sync -->
 
 Connect your Readwise account and bring in what you have in Reader.
 
@@ -238,9 +243,10 @@ Bring over a SuperMemo collection with its structure, priorities, and learning h
 ## [sources.updates] Source updates
 <!-- platforms: desktop -->
 <!-- keywords: original changed, compare versions, accept update, file changed -->
+<!-- related: rule.source-updates -->
 
 When an original file changes, you decide whether to use the change.
 
 - **Where**: [[ui:desktop.command.reviewSourceUpdate]] on a topic with an update.
-- After comparing, choose [[ui:desktop.sourceUpdate.accept]], Dismiss, or [[ui:desktop.sourceUpdate.importAsNew]]. Updates never apply by themselves.
+- For a file put into the inbox folder again, choose [[ui:desktop.sourceUpdate.accept]], Dismiss, or [[ui:desktop.sourceUpdate.importAsNew]] after comparing. For a watched folder, copy what you want into the topic, or paste the new text and choose [[ui:desktop.sourceUpdate.setAsBody]]. Updates never apply by themselves.
 - Topics imported from a watched folder or Readwise and then deleted can be restored from Trash.

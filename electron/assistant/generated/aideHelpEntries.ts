@@ -207,6 +207,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "reading.alternative-body",
     "keywords": "sync conflict, other version, lost edit, merged library, two versions",
     "platforms": "all",
+    "related": [
+      "rule.sync-conflict"
+    ],
     "text": "When two devices edit the same topic, or a merged library has different text, the version that was not used is kept for you to choose from.\n\n- **Where**: on a computer, the [[ui:desktop.sourceUpdate.alternative.title]] button at the top of the topic. On the phone, [[ui:companion.reading.alternative.open]] at the top.\n- Choose [[ui:desktop.sourceUpdate.setAsBody]] to use it. If you do not need it, choose [[ui:desktop.sourceUpdate.alternative.remove]] on a computer or [[ui:companion.reading.alternative.dismiss]] on the phone.\n- Up to 3 versions are kept per topic, for 30 days each. After that they are gone, so handle important ones in time.",
     "title": "Alternative text versions"
   },
@@ -369,7 +372,10 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "organize.dive",
     "keywords": "collection, project, exam material, group material, study set",
     "platforms": "all",
-    "text": "Bring together material from different places to read and study it as one subject. The material stays where it is.\n\n- **Where**: [[ui:desktop.nodeList.dive.create]] on a computer, [[ui:companion.browse.createHere]] in the directory on the phone. To add material, choose [[ui:desktop.nodeList.menu.addToDive]] from its right-click menu on a computer or its menu on the phone.\n- Add single topics or whole folders. Topics added to such a folder later are included automatically.\n- The same material can be in several Dives.\n- Deleting a Dive deletes only the Dive. The material stays in the library.\n\n**Questions**\n\n- **Can a Dive and a Virtual be converted into each other?** Yes, with [[ui:desktop.nodeList.dive.convertToIndex]] and [[ui:desktop.nodeList.dive.convertToDive]]. A Virtual based on a keyword keeps only what matched at that moment once it becomes a Dive, and no longer collects new material.",
+    "related": [
+      "rule.dive-members"
+    ],
+    "text": "Bring together material from different places to read and study it as one subject. The material stays where it is.\n\n- **Where**: [[ui:desktop.nodeList.dive.create]] on a computer, [[ui:companion.browse.createHere]] in the directory on the phone. To add material, choose [[ui:desktop.nodeList.menu.addToDive]] from its right-click menu on a computer or its menu on the phone.\n- Add whole folders, or topics that sit directly in a folder or at the top level. Sections, excerpts, and items cannot be added on their own. Topics added to such a folder later are included automatically.\n- The same material can be in several Dives.\n- Deleting a Dive deletes only the Dive. The material stays in the library.\n\n**Questions**\n\n- **Can a Dive and a Virtual be converted into each other?** Yes, with [[ui:desktop.nodeList.dive.convertToIndex]] and [[ui:desktop.nodeList.dive.convertToDive]]. A Virtual based on a keyword keeps only what matched at that moment once it becomes a Dive, and no longer collects new material.",
     "title": "Dives"
   },
   {
@@ -377,6 +383,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "organize.index",
     "keywords": "smart folder, saved search, collection, favorites, auto collect, virtual folder, index",
     "platforms": "all",
+    "related": [
+      "rule.virtual-members"
+    ],
     "text": "Collect material in one list without moving it, picked by hand or gathered automatically by keyword.\n\n- **Where**: on a computer, [[ui:desktop.command.createVirtualFolder]], then [[ui:desktop.nodeList.menu.addToVirtualFolder]] on the material. On the phone, create one in the directory, then choose [[ui:companion.index.addSourcePrompt]] on it.\n- Automatic: on a computer, open the root of Virtual, search, and choose [[ui:desktop.virtualSearch.save]]. On the phone, choose [[ui:companion.search.saveAsIndex]] on the search page.\n- An automatic Virtual matches one keyword against titles, text, and document properties, and keeps itself up to date. It leaves out excerpts, clozes, folders, and text inside PDFs.\n- Three are built in: [[sys:published]], [[sys:shelved]], and [[sys:removed]]. The first two list topics published to a website and shelved. On a computer, [[sys:removed]] lists topics imported from a watched folder that you deleted permanently and whose file is still there; choose [[ui:desktop.removed.preview.reimport]] to bring one back. Deleted topics not yet removed permanently are in [[sys:trash]]. On the phone, [[sys:removed]] lists deleted topics.\n\n**Questions**\n\n- **Does deleting a Virtual delete the material?** No, only the Virtual itself.",
     "title": "Virtuals"
   },
@@ -393,6 +402,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "organize.move",
     "keywords": "change folder, multi-select, batch, drag and drop, relocate",
     "platforms": "all",
+    "related": [
+      "rule.move-inherit"
+    ],
     "text": "Move material somewhere else, or handle several pieces at once.\n\n- **Where**: on a computer, right-click and choose [[ui:desktop.nodeList.menu.moveTo]], or drag. On the phone, move from the menu of the material.\n- On a computer, [[ui:desktop.palette.move.executeAndGo]] moves the material and opens the destination.\n- With several selected on a computer, you can move them, add them to a Virtual or Dive, [[ui:desktop.folderList.pick.priority]], [[ui:desktop.folderList.pick.postpone]], shelve them, or move them to Trash.\n- On the phone, choose [[ui:companion.batch.select]] in the menu. The available actions depend on the page; in a folder they are move, add to a Dive, and delete.",
     "title": "Move and organize in bulk"
   },
@@ -441,6 +453,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "organize.links",
     "keywords": "wiki links, double brackets, internal links, references, graph",
     "platforms": "all",
+    "related": [
+      "rule.link-rename"
+    ],
     "text": "Link to other material from the text, and see what links to the current topic.\n\n- **Where**: put the target title in double square brackets in the text. [[ui:desktop.rightPanel.backlinks]] is in the right sidebar on a computer and in the menu of the reading page on the phone.\n- Select a link to open its target.\n- Backlinks count only this kind of link.\n\n**Questions**\n\n- **What if the linked title does not exist?** On a computer, selecting the link creates a topic with that title. The phone only says it cannot be found.",
     "title": "Links between topics and backlinks"
   },
@@ -702,6 +717,10 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "data.lan-sync",
     "keywords": "sync phone and computer, pair devices, cannot connect, overwrite, merge, wifi, multiple devices",
     "platforms": "all",
+    "related": [
+      "rule.sync-timing",
+      "rule.sync-settings"
+    ],
     "text": "Syncs devices on the same network with each other, without a cloud server.\n\n- **Where**: [[ui:settings.category.companionSync.label]] in settings, called [[ui:settings.companionSync.webdav.lanCategory]] on Mac. Choose [[ui:settings.companionSync.group.create]] on one device and [[ui:settings.companionSync.group.find]] on the others to ask to join. Syncing starts after approval. Use [[ui:settings.companionSync.group.syncNow.title]] when needed.\n- When joining, [[ui:syncGroup.join.mode.merge]] keeps both. Material deleted earlier may come back; what Foliole recognizes goes into a \"Merge conflicts\" folder. A computer makes a backup before merging, the phone does not.\n- [[ui:syncGroup.join.mode.useGroup]] replaces what is on this device after asking you to confirm. A computer makes a backup first, the phone does not, so make one there yourself if you want to keep anything.\n- [[ui:syncGroup.join.mode.overwrite]], under [[ui:syncGroup.join.mode.more]], appears only when a computer joins another computer. It replaces the data on every other device in the group, and changes only they had are lost. You must type the name of the sync group to run it.\n- Attachments arrive when you open material that uses them. A computer can use [[ui:settings.companionSync.group.remove]] on other devices, and any device can [[ui:settings.companionSync.group.leave]].\n\n**Questions**\n\n- **Can a device that has not synced for a long time keep going?** After more than 90 days without syncing, its data must first be overwritten with the group's data. Changes on it that were never synced are lost.",
     "title": "Sync on the local network and sync groups"
   },
@@ -710,6 +729,10 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "data.webdav",
     "keywords": "cloud drive, remote sync, different network, away from home, nextcloud, encrypted",
     "platforms": "all",
+    "related": [
+      "rule.sync-webdav",
+      "rule.sync-timing"
+    ],
     "text": "When the computer and phone are not on the same network, relays encrypted data through your own WebDAV service.\n\n- **Where**: [[ui:settings.companionSync.webdav.category]] in settings on Mac. For now it supports only one Mac with one Android phone. Windows and iPhone are not supported.\n- Finish one sync on the local network first, then [[ui:settings.companionSync.webdav.service]]. On the same network, choose [[ui:settings.companionSync.webdav.connectDevice]] and check that the security code (fingerprint) is the same on both screens.\n- It can be used together with local network sync, which is preferred when the devices can reach each other.\n- Everything is encrypted before upload. The server cannot see text or attachments, but it can see the number, size, and time of files.\n- [[ui:settings.companionSync.webdav.attachments]] can be turned off or limited by size. Skipped attachments can still sync on the local network. WebDAV is only a relay, not a backup.",
     "title": "WebDAV sync"
   },
@@ -718,6 +741,11 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "data.backup",
     "keywords": "recover data, restore library, snapshot, new phone, lost data",
     "platforms": "all",
+    "related": [
+      "rule.backup-kept",
+      "rule.backup-phone",
+      "rule.backup-contents"
+    ],
     "text": "Save a copy of the library and use it to replace the current one when something goes wrong.\n\n- **Where**: [[ui:settings.category.backups.label]] in settings on a computer. Use [[ui:settings.backups.create.title]], view and restore automatic backups, or set [[ui:settings.backups.location.title]], [[ui:settings.backups.extra.title]], and [[ui:settings.backups.rules.title]]. Old backups beyond the rules are moved to the system Trash or Recycle Bin.\n- **Backups on a computer do not include attachments**: keep imported PDFs, images, and external originals separately.\n- Before restoring, a computer saves a safety snapshot. If neither the current library nor the backup is in a sync group, restoring starts at once without asking again.\n- If their sync groups differ, first choose which sync settings to use. If you choose the side with a sync group, also choose between overwriting the whole group now, or pausing sync and restoring only this device. Resuming sync later still overwrites the whole group with this device's data.\n- **Phone**: choose a folder under [[ui:companion.settings.storage.databaseBackup]], then use [[ui:companion.settings.storage.backupNow]] or turn on [[ui:companion.settings.storage.automaticBackup]]. Backups include the attachments on the phone. [[ui:companion.settings.storage.restore]] replaces the library on this phone and clears the backup folder setting, so choose the folder again afterwards to continue automatic backups.\n\n**Questions**\n\n- **Can I go back if I restored the wrong backup on the phone?** Yes, with [[ui:companion.settings.storage.revert]]. Only the latest one is kept; another restore deletes the one before.\n- **Can a backup from a computer be restored on the phone?** No. Use a sync group to bring material to the phone. A phone already in a sync group must leave it before restoring a backup.",
     "title": "Backup and restore"
   },
@@ -726,6 +754,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "data.merge-library",
     "keywords": "combine two libraries, import from backup, old computer, bring phone data to computer",
     "platforms": "desktop",
+    "related": [
+      "rule.merge-scope"
+    ],
     "text": "Adds the contents of another library or backup to the current library instead of replacing it.\n\n- **Where**: [[ui:settings.backups.merge.title]] in settings → [[ui:settings.category.backups.label]] on a computer. Use [[ui:settings.backups.merge.choose]], then [[ui:settings.backups.merge.run]].\n- Choose a computer library, a computer backup, or a phone backup.\n- New material goes into its own \"Merged material\" folder together with its review history. Settings are not brought over.\n- Existing material is not overwritten. If the other text differs, it is kept as an alternative version. Material you deleted here is not merged back in.\n- Whether two pieces are the same depends on their identity, not on title or text. A file imported separately into both libraries will appear twice.\n- Make a backup before merging.",
     "title": "Merge another library"
   },
@@ -811,7 +842,11 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "sources.watched-folders",
     "keywords": "auto import, obsidian notes, monitor folder, sync directory",
     "platforms": "desktop",
-    "text": "Choose a folder, and new documents in it are imported as topics automatically.\n\n- **Where**: [[ui:settings.category.import.label]] in settings. Choose [[ui:desktop.importSource.add]], preview, then turn it on.\n- Only Markdown and HTML are imported, including from subfolders. For TXT, EPUB, and PDF, use the inbox folder or [[ui:desktop.command.importFiles]].\n- Choose whether to [[ui:desktop.readwise.cleanup.keep]] the original files or delete them. When deleting, originals are moved to the system Trash or Recycle Bin after a successful import.\n- A folder belongs to the computer that added it, and that computer does the importing.\n\n**Questions**\n\n- **If I change the original file, does the topic change too?** Not automatically. [[ui:desktop.command.reviewSourceUpdate]] appears on the topic, and you decide whether to accept it.\n- **What if I delete the original or stop watching?** Imported topics stay. Likewise, topics you delete in Foliole are not imported again automatically.",
+    "related": [
+      "rule.watched-files",
+      "rule.source-updates"
+    ],
+    "text": "Choose a folder, and new documents in it are imported as topics automatically.\n\n- **Where**: [[ui:settings.category.import.label]] in settings. Choose [[ui:desktop.importSource.add]], preview, then turn it on.\n- Only Markdown and HTML are imported, including from subfolders. For TXT, EPUB, and PDF, use the inbox folder or [[ui:desktop.command.importFiles]].\n- Choose whether to [[ui:desktop.readwise.cleanup.keep]] the original files or delete them. When deleting, originals are moved to the system Trash or Recycle Bin after a successful import.\n- A folder belongs to the computer that added it, and that computer does the importing.\n\n**Questions**\n\n- **If I change the original file, does the topic change too?** Not automatically. [[ui:desktop.command.reviewSourceUpdate]] appears on the topic. There you compare the two and carry over what you want yourself.\n- **What if I delete the original or stop watching?** Imported topics stay. Likewise, topics you delete in Foliole are not imported again automatically.",
     "title": "Watched folders"
   },
   {
@@ -819,6 +854,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "sources.external-folders",
     "keywords": "view without importing, reference folder, read-only, outside documents",
     "platforms": "all",
+    "related": [
+      "rule.live-files"
+    ],
     "text": "Browse and search folders outside the library without turning their contents into topics.\n\n- **Where**: on a computer, [[ui:desktop.externalLibrary.menu.connectFolder]] under [[ui:desktop.externalLibrary.rootTitle]] in the sidebar. On the phone, [[ui:companion.directory.section.external]] in the directory shows connected sources; new folders cannot be connected there.\n- Shows Markdown and TXT files only, as a read-only preview.\n- To study a document, choose [[ui:desktop.externalLibrary.preview.importToFoliole]] and a topic is created in the library.\n- On Windows, folders above a connected folder may not be renamable or movable. Quit Foliole completely first if you need to.\n\n**Questions**\n\n- **How is this different from importing?** External files stay as they are and are not scheduled for reading or review. Only imported ones are topics in the library.",
     "title": "External folders"
   },
@@ -827,6 +865,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "sources.local-markdown",
     "keywords": "md editor, default app, edit file directly, double-click file",
     "platforms": "desktop",
+    "related": [
+      "rule.live-files"
+    ],
     "text": "Open Markdown files on disk to read and edit them without importing.\n\n- **Where**: [[ui:desktop.command.openFile]] in the left toolbar. Settings → [[ui:settings.category.general.label]] → [[ui:settings.markdownAssociation.title]] explains how to make Foliole the default app.\n- Changes are saved to the original file. If another app changed it at the same time, choose [[ui:desktop.externalLibrary.localFile.saveMine]] or [[ui:desktop.externalLibrary.localFile.reload]].\n- TXT files can be opened too.",
     "title": "Open Markdown files on the computer"
   },
@@ -835,6 +876,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "sources.feed-reading",
     "keywords": "rss reader, subscribed articles, news, unread, old articles removed",
     "platforms": "all",
+    "related": [
+      "rule.feed-kept"
+    ],
     "status": "preview",
     "text": "Read the articles you subscribe to in one place and save the ones worth studying. Read state and progress sync between devices.\n\n- **Where**: Feed in the left toolbar on a computer, in the bottom bar or directory on the phone.\n- [[ui:desktop.feed.save]] puts an article in the Inbox. Highlighting, annotating, or making a cloze in an unsaved article saves it first.\n- The phone can read, search, save, and mark articles, but not add or manage subscriptions.\n\n**Questions**\n\n- **Are unsaved articles removed?** They stay in the list. Unread and saved articles keep their full text. Read articles older than [[ui:desktop.feed.fetch.retention]] keep only the beginning and are fetched again when opened. Articles without a web page always keep their full text. Unsubscribing removes the unsaved articles of that subscription.",
     "title": "Reading in Feed"
@@ -860,6 +904,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "sources.readwise-reader",
     "keywords": "read later, sync reader, token, resync, import from readwise",
     "platforms": "desktop",
+    "related": [
+      "rule.readwise-sync"
+    ],
     "text": "Connect your Readwise account and bring in what you have in Reader.\n\n- **Where**: Readwise Reader in settings. Copy your Readwise token, choose [[ui:desktop.readwise.api.connection.connect]], check the import rules, and turn it on.\n- Choose a destination by content type and by whether there are highlights: the Inbox, the external library ([[ui:desktop.externalLibrary.rootTitle]] in the sidebar), or do not import.\n- It syncs automatically while Foliole is running, or use [[ui:desktop.readwise.sync.action]]. With several computers, only one does the importing.\n- Get an original PDF later with [[ui:desktop.nodeList.readwisePdf.get]] in the right-click menu of the topic. For EPUBs, use [[ui:desktop.nodeList.menu.useOriginalEpub]].\n\n**Questions**\n\n- **Does syncing again overwrite my edits?** Regular syncing does not change the text or title of imported topics. It only adds new highlights, and deleted topics do not come back by themselves. [[ui:desktop.nodeList.menu.readwiseResync]], which you run yourself, overwrites edits to the text but keeps highlights, clozes, and annotations.",
     "title": "Readwise Reader"
   },
@@ -885,7 +932,10 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "sources.updates",
     "keywords": "original changed, compare versions, accept update, file changed",
     "platforms": "desktop",
-    "text": "When an original file changes, you decide whether to use the change.\n\n- **Where**: [[ui:desktop.command.reviewSourceUpdate]] on a topic with an update.\n- After comparing, choose [[ui:desktop.sourceUpdate.accept]], Dismiss, or [[ui:desktop.sourceUpdate.importAsNew]]. Updates never apply by themselves.\n- Topics imported from a watched folder or Readwise and then deleted can be restored from Trash.",
+    "related": [
+      "rule.source-updates"
+    ],
+    "text": "When an original file changes, you decide whether to use the change.\n\n- **Where**: [[ui:desktop.command.reviewSourceUpdate]] on a topic with an update.\n- For a file put into the inbox folder again, choose [[ui:desktop.sourceUpdate.accept]], Dismiss, or [[ui:desktop.sourceUpdate.importAsNew]] after comparing. For a watched folder, copy what you want into the topic, or paste the new text and choose [[ui:desktop.sourceUpdate.setAsBody]]. Updates never apply by themselves.\n- Topics imported from a watched folder or Readwise and then deleted can be restored from Trash.",
     "title": "Source updates"
   },
   {
@@ -927,6 +977,87 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "platforms": "desktop",
     "text": "Let a terminal, a script, or another AI agent read, create, and organize content in the library.\n\n- **Where**: settings → [[ui:settings.category.general.label]] → [[ui:settings.general.externalAccess.section]] → [[ui:settings.search.aboutCli.title]]. In the Mac App Store version, choose [[ui:settings.about.cli.action.install]] and pick a directory for commands. Linux packages include it. It is not available on Windows yet.\n- Then run `foliole --help` in a terminal to see what it can do. Foliole must be open; `foliole open` starts it.\n- It can search and read material, create and edit, move, move to Trash and restore, and manage Virtuals and web page rules.\n- Changes from the command line take effect immediately, without Aide's permissions or confirmation. Use it only with tools you trust.\n- To set schedules and priorities, for example when migrating learning progress, first turn on [[ui:settings.general.agentControl.learningImport]] in the same place.",
     "title": "Command line and agents"
+  },
+  {
+    "group": "Sync and backup rules",
+    "id": "rule.sync-timing",
+    "keywords": "does the phone sync in the background, how often does it sync, not arrived yet, automatic sync",
+    "kind": "rule",
+    "platforms": "all",
+    "text": "Syncing runs while the apps are running. It is not a permanent live connection.\n\n- On the local network the phone syncs on its own when you return to the app, when it has changes, and when the computer reports changes.\n- The phone stops syncing when the app leaves the screen, apart from finishing what it had started.\n- WebDAV sends about 60 seconds after a change and receives when the app starts or returns to the screen. It does not check on a fixed timer, so an app left open may not yet have the other device's latest changes.\n- Attachments arrive when you open material that uses them.",
+    "title": "When devices sync"
+  },
+  {
+    "group": "Sync and backup rules",
+    "id": "rule.sync-webdav",
+    "keywords": "only WebDAV, reading schedule not synced, dismissed still shows on other device, reading position away from home, manual order not synced",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.sync-timing"
+    ],
+    "text": "WebDAV relays part of what local network sync carries. The rest waits until the devices meet on the same network.\n\n- Carried: topics, items, and folders with their text, title, location, shelving, and deletion; item review grades; alternative versions; Feed; and attachments as your limits allow.\n- Not carried: a topic's reading schedule (Read, Later, postponed), Dismiss, reading position, the manual order you set by dragging, and settings.",
+    "title": "What WebDAV carries"
+  },
+  {
+    "group": "Sync and backup rules",
+    "id": "rule.sync-conflict",
+    "keywords": "both devices changed the same article, which version wins, no alternative button on a card, lost edit",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.delete-devices"
+    ],
+    "text": "Title, location, and deletion merge separately, so a change made on only one side is kept. When both sides changed the text of a topic:\n\n1. A version you chose with \"set as body\" wins.\n2. Otherwise the version with more highlights and clozes under it wins.\n3. If that is equal, the longer text wins.\n4. If that is equal too, the later one wins.\n\n- The other text of a topic is kept as an alternative version.\n- Alternative versions exist only for topics. When both sides changed the text of an item or a folder, one is chosen and the other cannot be brought back in the interface.",
+    "title": "Edits to the same material on two devices"
+  },
+  {
+    "group": "Sync and backup rules",
+    "id": "rule.sync-settings",
+    "keywords": "settings on phone change too, do preferences sync, backup settings per device, AI key sync",
+    "kind": "rule",
+    "platforms": "all",
+    "text": "Most settings belong to one device.\n\n- Carried with the library: review scheduling, search aliases, names of system entries, folder sorting and views, Readwise sources, Dive destinations, and web page rules.\n- Kept on each device: general app settings, backups, import and publishing settings, and AI keys.",
+    "title": "Which settings follow you"
+  },
+  {
+    "group": "Sync and backup rules",
+    "id": "rule.backup-kept",
+    "keywords": "are manual backups deleted, how often automatic backup, keep a backup forever, backup at a set time, retention",
+    "kind": "rule",
+    "platforms": "desktop",
+    "text": "Manual and automatic backups are thinned by the same rules.\n\n- By default Foliole keeps up to 8 hourly, 5 daily, 1 weekly, and 0 monthly backups within 2 GB. The newest one is always kept. Others go to the system Trash or Recycle Bin.\n- To keep one for good, copy it somewhere else.\n- Automatic backups follow the finest level in use (hourly by default), only while Foliole is running. No new file is made if nothing changed. Setting all four levels to 0 stops them. There is no way to pick a time of day.\n- Safety snapshots made before a restore are kept separately, 2 by default.",
+    "title": "Which computer backups are kept"
+  },
+  {
+    "group": "Sync and backup rules",
+    "id": "rule.backup-phone",
+    "keywords": "restore phone to three days ago, older phone backup, phone backup history",
+    "kind": "rule",
+    "platforms": "mobile",
+    "related": [
+      "rule.backup-contents"
+    ],
+    "text": "The backup folder on the phone holds one backup of the library, which is overwritten as the library changes.\n\n- With automatic backup on, it is written shortly after changes, while the app is open.\n- You cannot go back a number of days with it. A mistake, including a deletion, is carried into it. Copy the file elsewhere to keep a point in time.",
+    "title": "The phone keeps one backup"
+  },
+  {
+    "group": "Sync and backup rules",
+    "id": "rule.backup-contents",
+    "keywords": "are feeds backed up, RSS subscriptions in backup, does backup include images and PDF",
+    "kind": "rule",
+    "platforms": "all",
+    "text": "A backup holds the library: material, history, and settings.\n\n- RSS subscriptions and feed articles you have not saved are kept separately and are in no backup, on the computer or the phone. Articles saved as topics are included.\n- Computer backups leave out attachments. Phone backups include the attachments on the phone.",
+    "title": "What a backup does not contain"
+  },
+  {
+    "group": "Sync and backup rules",
+    "id": "rule.merge-scope",
+    "keywords": "merge keeps reading progress, merge settings subscriptions, merge again",
+    "kind": "rule",
+    "platforms": "desktop",
+    "text": "Merging another library brings in material and review history, with attachments where needed.\n\n- It does not bring reading progress, Dismiss or other reading state, earlier versions, settings, or RSS subscriptions.\n- A different text of the same topic is kept as an alternative version for 30 days, at most 3 per topic.\n- Merging the same source again adds nothing twice.",
+    "title": "What merging a library brings in"
   },
   {
     "group": "Flow rules",
@@ -1212,6 +1343,49 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "title": "How Postpone sets the date"
   },
   {
+    "group": "Organizing and linking rules",
+    "id": "rule.move-inherit",
+    "keywords": "move to another folder, priority after move, progress after move, settings inherited",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.priority",
+      "rule.sequential-release"
+    ],
+    "text": "Moving changes where material is kept. It keeps its own settings, review schedule, and reading progress.\n\n- What it has not set itself, it now takes from the new place.\n- A destination with priority enforcement on overrides its priority.\n- With sequential reading in the old or new place, which topic is waiting is worked out again.",
+    "title": "What moving material changes"
+  },
+  {
+    "group": "Organizing and linking rules",
+    "id": "rule.dive-members",
+    "keywords": "add a chapter to a dive, add one excerpt or item to a dive, does a dive include cards, dive contents change",
+    "kind": "rule",
+    "platforms": "all",
+    "text": "What you add to a Dive is a folder, or a topic that sits directly in a folder or at the top level.\n\n- Sections of a book, excerpts, and items cannot be added on their own.\n- Flow in a Dive covers every topic and item under what you added, including excerpts and cards.\n- Membership follows the folders: material added to a source folder joins, and material moved out leaves.",
+    "title": "What belongs to a Dive"
+  },
+  {
+    "group": "Organizing and linking rules",
+    "id": "rule.virtual-members",
+    "keywords": "add a card to a virtual, add a folder to a virtual, favorites list contents, items in virtual",
+    "kind": "rule",
+    "platforms": "all",
+    "text": "You can add topics, including sections and excerpts, and folders. Items cannot be added.\n\n- A folder contributes the topics in it and in its subfolders, and follows later changes to them.\n- What sits under an added topic is not listed automatically. Add it separately.",
+    "title": "What a hand-picked Virtual holds"
+  },
+  {
+    "group": "Organizing and linking rules",
+    "id": "rule.link-rename",
+    "keywords": "rename breaks links, backlinks disappeared, link to deleted topic, two topics with the same title",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.trash-restore"
+    ],
+    "text": "A link written as a title in double square brackets finds its target by that title, ignoring letter case.\n\n- Renaming a topic does not rewrite such links, so they stop pointing to it.\n- Material in Trash is ignored. Selecting a title link to it on a computer creates a new topic with that title, so restoring the old one later leaves two.\n- With several topics of the same title, a link opens one of them, and all of them count its backlink.\n- Links that Foliole made with an internal ID during import are not affected by renaming. If the target was deleted, they say it no longer exists.",
+    "title": "Links after renaming or deleting"
+  },
+  {
     "group": "Processing rules",
     "id": "rule.kinds",
     "keywords": "highlight cloze item, highlight inside an item, cloze in a card, difference between topic and item, cloze inside a card, highlight a card, add child, split a card, excerpt of an excerpt",
@@ -1336,5 +1510,61 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     ],
     "text": "A deletion reaches your other devices when they sync.\n\n- Moving to Trash wins over an edit made on another device at the same time: the material ends up in Trash, with the edit kept.\n- Permanent deletion also wins over an edit elsewhere. Material that another device had put under the deleted entry moves to the Inbox.\n- A deleted folder comes back if another device has since put new material into it.",
     "title": "Deletion and your other devices"
+  },
+  {
+    "group": "Connected source rules",
+    "id": "rule.source-updates",
+    "keywords": "file changed on disk, accept update, same file in the inbox folder again, Readwise text changed, no update prompt",
+    "kind": "rule",
+    "platforms": "desktop",
+    "related": [
+      "rule.watched-files",
+      "rule.readwise-sync"
+    ],
+    "text": "Foliole never replaces a topic's text with a changed original on its own.\n\n- **Watched folder**: the topic shows that its source changed. The comparison view has no accept or dismiss button: copy what you want into the topic, or paste the new text there and set it as the body. The notice stays until the text matches the file.\n- **Inbox folder**: when the same file is put there again and its topic has no highlights or clozes yet, you can accept the update, dismiss it, or import it as new. Accepting replaces the whole text and keeps the title. If the topic already has highlights or clozes, the file is imported in the usual way instead.\n- **No notice**: topics from import commands or from an external folder are independent copies. Text changed in Readwise Reader is not reported either.",
+    "title": "When an original changes"
+  },
+  {
+    "group": "Connected source rules",
+    "id": "rule.watched-files",
+    "keywords": "rename file in watched folder, moved note imported twice, switch to delete originals, deleted topic comes back",
+    "kind": "rule",
+    "platforms": "desktop",
+    "related": [
+      "rule.source-updates"
+    ],
+    "text": "A watched folder recognizes a file by its path inside the folder.\n\n- A renamed or moved file is imported as new, and the earlier topic stays.\n- A topic you deleted is not imported again, even if the file changes. Restoring it reads the file as it is now, so the file must still be there.\n- With deleting originals on, files imported earlier and unchanged since are removed too on the next run, not only new ones. They go to the system Trash or Recycle Bin. Files changed since import, and files whose topic you deleted, are left.",
+    "title": "How watched folders follow files"
+  },
+  {
+    "group": "Connected source rules",
+    "id": "rule.readwise-sync",
+    "keywords": "edited highlight in Reader, deleted in Reader still in Foliole, archived article, sync frequency, deleted highlight comes back",
+    "kind": "rule",
+    "platforms": "desktop",
+    "related": [
+      "rule.source-updates"
+    ],
+    "text": "Syncing only adds. It runs hourly by default, while Foliole is running.\n\n- New documents, highlights, and notes are added. The text and title you have in Foliole stay as they are.\n- Editing or deleting a highlight or note in Reader does not change what was already imported.\n- Deleting or archiving a document in Reader does not remove its topic.\n- A highlight or topic you deleted in Foliole does not come back.",
+    "title": "What syncing Readwise changes"
+  },
+  {
+    "group": "Connected source rules",
+    "id": "rule.live-files",
+    "keywords": "auto save markdown, edited by another program, how fast does an external folder update",
+    "kind": "rule",
+    "platforms": "desktop",
+    "text": "- A Markdown or TXT file you open directly is written back about a second after you stop typing. When you return to the window it is read again, unless you have unsaved changes; if both sides changed, you choose.\n- External folders are read-only and follow changes on disk, usually at once. Some locations, such as network drives, can take about 15 minutes.",
+    "title": "Files opened without importing"
+  },
+  {
+    "group": "Connected source rules",
+    "id": "rule.feed-kept",
+    "keywords": "only 20 articles after subscribing, author edited article, save an article twice, unsubscribe keeps saved",
+    "kind": "rule",
+    "platforms": "all",
+    "status": "preview",
+    "text": "- A new subscription brings in the newest 20 articles. Later checks take up to 50 new ones each; older ones beyond that are not shown later either.\n- An article already received is not updated if its author edits it.\n- A saved article is an independent topic. It stays when you unsubscribe. Saving something already in the library opens that topic, restoring it from Trash if needed.",
+    "title": "What Feed keeps"
   }
 ];
