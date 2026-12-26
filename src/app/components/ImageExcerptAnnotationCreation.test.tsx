@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
@@ -38,7 +38,8 @@ function selectRegion() {
     rect: { height: 0.2, width: 0.3, x: 0.1, y: 0.4 },
     top: 80
   };
-  window.dispatchEvent(new CustomEvent(IMAGE_EXCERPT_REGION_SELECTED_EVENT, { detail }));
+  // The panel listens for Escape and outside clicks only once its effects have run.
+  act(() => { window.dispatchEvent(new CustomEvent(IMAGE_EXCERPT_REGION_SELECTED_EVENT, { detail })); });
 }
 
 beforeEach(() => {

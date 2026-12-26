@@ -188,7 +188,7 @@ proposals are verified `app/renovate` heads against `dev`. Local evidence: the
 lock file gains no package with an install script, production audit reports zero
 vulnerabilities, desktop, shared and Android type checks, both web builds and the
 dependency scan pass. Required coverage: full scope, including the Android build
-for protobuf and every test on the jsdom environment.
+for protobuf.
 
 | PR | Reviewed head | Local adoption |
 | --- | --- | --- |
@@ -204,13 +204,17 @@ for protobuf and every test on the jsdom environment.
 | #454 | `f12869e60` | vite 8.4.4 |
 | #453 | `65339927d` | prettier 3.10.3 |
 | #452 | `7d7c3ee02` | @types/react 19.3.4 |
-| #447 | `33ac27d3d` | jsdom 31.3.0 |
 | #446 | `3a8c2c0c8` | minimatch 11.0.19 override (proposal names 11.0.18) |
 | #444 | `018c0f75d` | tar 8.1.10 override |
 | #443 | `32f9c6231` | opentype.js 2.0.2 |
 | #438 | `d494451eb` | lucide-react 1.94.0 |
 | #437 | `806171c11` | protobuf 4.37.1 |
 | #436 | `c40c0a873` | eslint-plugin-import-x 4.20.3 |
+
+Held back: #447 (jsdom 31.3.0, reviewed head `33ac27d3d`). That release renames
+the generated binding helper that Vitest 5.1.2, the latest version, uses to read
+the bytes of a jsdom Blob, so `URL.createObjectURL` throws in every jsdom test.
+Keep 31.2.0 and leave the proposal open until a Vitest release supports it.
 
 Not in this batch: #472 (TypeScript 7) stays deferred as recorded below, #416
 stays under task T1032, #379 under task S1037, and #471 (Mermaid 13, a rewrite
