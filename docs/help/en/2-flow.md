@@ -37,6 +37,7 @@ After reading a topic, decide when it comes back.
 ## [flow.grading] Grading items
 <!-- platforms: all -->
 <!-- keywords: score, rating, remember, forgot, again hard good easy, repeats immediately, undo grade -->
+<!-- related: rule.item-grading -->
 
 After seeing the answer, grade how hard it was to recall. Foliole schedules the next review from that.
 
@@ -50,7 +51,8 @@ Grade only how well you recalled it before seeing the answer. Do not choose by h
 
 **Questions**
 
-- **I chose Again and the same item came straight back?** That is normal. The item is due again very soon, so it repeats when nothing else is due. If you recall it this time, grade it accordingly.
+- **I chose Again and the same item came straight back?** That is normal when it is due again very soon: it repeats when nothing else is due. If you recall it this time, grade it accordingly.
+- **I chose Again and the item did not come back today?** A well-known item can be scheduled days later even after Again.
 - **I chose the wrong grade?** Use [[ui:desktop.command.undo]] and grade it again. On the phone, the undo button is at the top of the item page.
 
 ## [flow.mode] Flow mode
@@ -96,11 +98,12 @@ Decides what comes first among due material, from P0 to P9. A smaller number mea
 ## [flow.postpone] Postpone a topic
 <!-- platforms: all -->
 <!-- keywords: delay, push back, read in a few weeks, snooze -->
+<!-- related: rule.postpone -->
 
 Have a topic appear again after a number of days or weeks, for example when the next chapter depends on something you have not learned yet.
 
 - **Where**: the right-click menu of a topic on a computer, also available in Flow. On the phone, long-press a topic while browsing, or use the ⋯ menu of the reading page.
-- Choose a number of weeks or enter the days.
+- Choose a number of weeks or enter the days, counted from now. 0 cancels a postpone.
 - For topics only. Items are scheduled by their grades.
 
 **Questions**
@@ -110,6 +113,7 @@ Have a topic appear again after a number of days or weeks, for example when the 
 ## [flow.dismiss-relearn] Dismiss and Relearn
 <!-- platforms: all -->
 <!-- keywords: ignore, stop showing, stop appearing, finish reading, reset progress, start over, bring back dismissed -->
+<!-- related: rule.item-stop, rule.relearn -->
 
 Dismiss stops a topic from appearing automatically. Relearn clears its progress and starts over.
 
@@ -117,6 +121,7 @@ Dismiss stops a topic from appearing automatically. Relearn clears its progress 
 - Dismiss does not delete the topic. It stays where it is and can be opened at any time. Excerpts and items made from it keep appearing.
 - [[ui:desktop.nodeList.menu.dismissTopic]] in the menu also stops the sections and excerpts under it, while items continue to be reviewed. The phone also has [[ui:companion.workspace.dismissEntireTopic]], which starts from the outermost book or article.
 - Relearn works for topics and items and does not affect material made from them.
+- Items cannot be dismissed. To stop one from appearing, move it to Trash.
 
 **Questions**
 

@@ -231,7 +231,10 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "flow.grading",
     "keywords": "score, rating, remember, forgot, again hard good easy, repeats immediately, undo grade",
     "platforms": "all",
-    "text": "After seeing the answer, grade how hard it was to recall. Foliole schedules the next review from that.\n\n- **Where**: the action bar in Flow once the answer is shown.\n- [[ui:desktop.reviewActions.grade.again]]: you could not recall the answer.\n- [[ui:desktop.reviewActions.grade.hard]]: you recalled it, with effort.\n- [[ui:desktop.reviewActions.grade.good]]: you recalled it.\n- [[ui:desktop.reviewActions.grade.easy]]: the answer was obvious.\n\nGrade only how well you recalled it before seeing the answer. Do not choose by how soon you want to see it again.\n\n**Questions**\n\n- **I chose Again and the same item came straight back?** That is normal. The item is due again very soon, so it repeats when nothing else is due. If you recall it this time, grade it accordingly.\n- **I chose the wrong grade?** Use [[ui:desktop.command.undo]] and grade it again. On the phone, the undo button is at the top of the item page.",
+    "related": [
+      "rule.item-grading"
+    ],
+    "text": "After seeing the answer, grade how hard it was to recall. Foliole schedules the next review from that.\n\n- **Where**: the action bar in Flow once the answer is shown.\n- [[ui:desktop.reviewActions.grade.again]]: you could not recall the answer.\n- [[ui:desktop.reviewActions.grade.hard]]: you recalled it, with effort.\n- [[ui:desktop.reviewActions.grade.good]]: you recalled it.\n- [[ui:desktop.reviewActions.grade.easy]]: the answer was obvious.\n\nGrade only how well you recalled it before seeing the answer. Do not choose by how soon you want to see it again.\n\n**Questions**\n\n- **I chose Again and the same item came straight back?** That is normal when it is due again very soon: it repeats when nothing else is due. If you recall it this time, grade it accordingly.\n- **I chose Again and the item did not come back today?** A well-known item can be scheduled days later even after Again.\n- **I chose the wrong grade?** Use [[ui:desktop.command.undo]] and grade it again. On the phone, the undo button is at the top of the item page.",
     "title": "Grading items"
   },
   {
@@ -266,7 +269,10 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "flow.postpone",
     "keywords": "delay, push back, read in a few weeks, snooze",
     "platforms": "all",
-    "text": "Have a topic appear again after a number of days or weeks, for example when the next chapter depends on something you have not learned yet.\n\n- **Where**: the right-click menu of a topic on a computer, also available in Flow. On the phone, long-press a topic while browsing, or use the ⋯ menu of the reading page.\n- Choose a number of weeks or enter the days.\n- For topics only. Items are scheduled by their grades.\n\n**Questions**\n\n- **How is it different from Later?** Later means you read part of it, and Foliole decides when to continue. With Postpone you choose the time yourself. Flow on the phone has only Later.",
+    "related": [
+      "rule.postpone"
+    ],
+    "text": "Have a topic appear again after a number of days or weeks, for example when the next chapter depends on something you have not learned yet.\n\n- **Where**: the right-click menu of a topic on a computer, also available in Flow. On the phone, long-press a topic while browsing, or use the ⋯ menu of the reading page.\n- Choose a number of weeks or enter the days, counted from now. 0 cancels a postpone.\n- For topics only. Items are scheduled by their grades.\n\n**Questions**\n\n- **How is it different from Later?** Later means you read part of it, and Foliole decides when to continue. With Postpone you choose the time yourself. Flow on the phone has only Later.",
     "title": "Postpone a topic"
   },
   {
@@ -274,7 +280,11 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "flow.dismiss-relearn",
     "keywords": "ignore, stop showing, stop appearing, finish reading, reset progress, start over, bring back dismissed",
     "platforms": "all",
-    "text": "Dismiss stops a topic from appearing automatically. Relearn clears its progress and starts over.\n\n- **Where**: the menu of the topic. Dismiss is also in the Flow action bar.\n- Dismiss does not delete the topic. It stays where it is and can be opened at any time. Excerpts and items made from it keep appearing.\n- [[ui:desktop.nodeList.menu.dismissTopic]] in the menu also stops the sections and excerpts under it, while items continue to be reviewed. The phone also has [[ui:companion.workspace.dismissEntireTopic]], which starts from the outermost book or article.\n- Relearn works for topics and items and does not affect material made from them.\n\n**Questions**\n\n- **How do I continue reading something I dismissed?** Right after a mistake, just undo. Later, find the topic and choose [[ui:desktop.nodeList.menu.relearn]] in its menu, on a computer or the phone.",
+    "related": [
+      "rule.item-stop",
+      "rule.relearn"
+    ],
+    "text": "Dismiss stops a topic from appearing automatically. Relearn clears its progress and starts over.\n\n- **Where**: the menu of the topic. Dismiss is also in the Flow action bar.\n- Dismiss does not delete the topic. It stays where it is and can be opened at any time. Excerpts and items made from it keep appearing.\n- [[ui:desktop.nodeList.menu.dismissTopic]] in the menu also stops the sections and excerpts under it, while items continue to be reviewed. The phone also has [[ui:companion.workspace.dismissEntireTopic]], which starts from the outermost book or article.\n- Relearn works for topics and items and does not affect material made from them.\n- Items cannot be dismissed. To stop one from appearing, move it to Trash.\n\n**Questions**\n\n- **How do I continue reading something I dismissed?** Right after a mistake, just undo. Later, find the topic and choose [[ui:desktop.nodeList.menu.relearn]] in its menu, on a computer or the phone.",
     "title": "Dismiss and Relearn"
   },
   {
@@ -915,7 +925,7 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
       "rule.soon",
       "rule.learning-day"
     ],
-    "text": "Flow is one list for the current learning day. It holds the items to review and the topics to read that are due that day. The Queue is the part of it with an end; Flow itself goes on after that end while anything is available.\n\n- The list is made when Flow is first opened in a learning day. A new learning day makes a new list.\n- In [[ui:desktop.reviewSession.mode.recommended]], items and topics are interleaved: by default 5 items, then 1 topic. [[ui:settings.search.reviewMix.title]] changes the ratio. The other two modes give only items or only topics.\n- An item with a short waiting time, for example after Again, is shown when its time comes, ahead of the rest.\n- When material is added, removed, or becomes available during the day, the list is updated. What was already in it keeps its place, and new material joins at the end.\n- After the last entry, Flow goes through the list again for whatever is still available.\n\n**Devices**\n\n- Each device keeps its own list, order, and place in it, so the order can differ between a computer and a phone.\n- What was handled syncs: grades, reading choices, Soon, undo, and the day's totals. Work done on one device does not have to be done again on the other once both have synced.\n\n**Not the same as**\n\n- Queue: only the first part of this list.\n- A Dive: its Flow has parts of its own and covers only the material in that Dive.",
+    "text": "Flow is one list for the current learning day. It holds the items to review and the topics to read that are due that day. The Queue is the part of it with an end; Flow itself goes on after that end while anything is available.\n\n- The list is made when Flow is first opened in a learning day. A new learning day makes a new list.\n- In [[ui:desktop.reviewSession.mode.recommended]], items and topics are interleaved: by default 5 items, then 1 topic. [[ui:settings.search.reviewMix.title]] changes the ratio. The other two modes give only items or only topics.\n- An item with a short waiting time, for example after Again, is shown when its time comes, ahead of the rest.\n- When material is added, removed, or becomes available during the day, the list is updated. What was already in it keeps its place, and new material joins at the end.\n- After the last entry, Flow goes through the list again for whatever is still available.\n\n**Devices**\n\n- Each device keeps its own list, order, and place in it, so the order can differ between a computer and a phone.\n- With local network sync, what was handled syncs: grades, reading choices, Soon, undo, and the day's totals. Work done on one device does not have to be done again on the other once both have synced.\n\n**Not the same as**\n\n- Queue: only the first part of this list.\n- A Dive: its Flow has parts of its own and covers only the material in that Dive.",
     "title": "How Flow builds and orders the day's list"
   },
   {
@@ -943,9 +953,10 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
       "rule.learning-day",
       "rule.reading-interval",
       "rule.queue",
-      "rule.sequential-release"
+      "rule.sequential-release",
+      "rule.new-item"
     ],
-    "text": "Due means the material may appear in Flow. It stays due until it is handled; overdue material is not lost.\n\n**Items**\n\n- An interval of one day or longer: due from the start of the learning day it falls on, not at the exact hour.\n- A shorter interval, such as a learning step or Again: due at the exact time.\n- An item never reviewed is due at once.\n\n**Topics**\n\n- If the scheduled time falls in a later learning day than the last time the topic was handled, it is due from the start of that day. A topic read at 15:00 with a one-day interval is available from the start of the next learning day, 04:00 by default, not only from 15:00.\n- Within the same learning day, it is due at the exact time.\n- A topic never handled is due from its creation.\n\n**What does not appear even when due**\n\n- Material in Trash, and material with no content.\n- Topics that are dismissed, shelved (or inside something shelved), or waiting in sequential reading.\n- Shelving a topic does not stop its items; they are still reviewed.",
+    "text": "Due means the material may appear in Flow. It stays due until it is handled; overdue material is not lost.\n\n**Items**\n\n- An interval of one day or longer: due from the start of the learning day it falls on, not at the exact hour.\n- A shorter interval, such as a learning step or Again: due at the exact time.\n- A newly made item is first due on a later learning day, not at once. An item without any schedule, for example after Relearn, is due at once.\n\n**Topics**\n\n- If the scheduled time falls in a later learning day than the last time the topic was handled, it is due from the start of that day. A topic read at 15:00 with a one-day interval is available from the start of the next learning day, 04:00 by default, not only from 15:00.\n- Within the same learning day, it is due at the exact time.\n- A topic never handled is due from its creation.\n\n**What does not appear even when due**\n\n- Material in Trash, and material with no content.\n- Topics that are dismissed, shelved (or inside something shelved), or waiting in sequential reading.\n- Shelving a topic does not stop its items; they are still reviewed.",
     "title": "When an item or topic becomes due"
   },
   {
@@ -1018,5 +1029,74 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     ],
     "text": "With sequential reading on, one topic of a book or folder is available and the ones after it wait. Waiting topics do not appear in Flow.\n\n**What releases the next one**\n\n- Read chosen at or near the end of the topic. Read in the middle only schedules that topic to return.\n- Dismiss, anywhere in the topic, or moving the topic to Trash.\n- Later and Soon do not release anything.\n\n**Order**\n\n- A book follows its own order, including its nested sections. A folder follows its manual order.\n- Topics that are dismissed, shelved, or in Trash are skipped.\n- With sequential reading on a folder, a topic dismissed while excerpts under it are still unfinished keeps its place, and the next one waits until those are dismissed too. Read at the end is not held back by excerpts.\n\n**Effect on Flow**\n\n- The released topic is available at once and joins the end of the day's list, but not that day's Queue. The list can therefore stay the same length while you read, and a Queue that is clear stays clear.\n- Read & Next Topic and Dismiss & Next Topic open the next one immediately instead.\n- Turning sequential reading off, or moving a waiting topic out of the book or folder, makes it available as usual.",
     "title": "When sequential reading releases the next topic"
+  },
+  {
+    "group": "Item rules",
+    "id": "rule.new-item",
+    "keywords": "new item, new card, cloze made today, not in today's flow, first review, load balancing, spread out, many clozes, same day, tomorrow",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.due",
+      "rule.learning-day",
+      "rule.item-grading"
+    ],
+    "text": "A new item, whether a cloze or one made by hand, is not due on the day it is made. Foliole schedules its first review on one of the next learning days.\n\n- It picks the day with the fewest items already due among the next few learning days, 7 by default.\n- Many items made at once are spread over those days, not put on one.\n- [[ui:settings.review.newItemLoadBalancing.title]] sets the number of days, from 1 to 99. 1 puts every new item on the next learning day.\n- An item made inside a Dive with a target date is scheduled no later than the start of its preparation period. If no later day is left before that, it is due today.\n\n**Not the same as**\n\n- An excerpt. It is a topic, not an item, and can be read as soon as it is made.",
+    "title": "When a new item first appears"
+  },
+  {
+    "group": "Item rules",
+    "id": "rule.item-grading",
+    "keywords": "again not coming back, grade, next interval, fsrs, days later, short-term learning steps, desired retention changed, existing due dates, edit card resets progress",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.due",
+      "rule.new-item",
+      "rule.queue"
+    ],
+    "text": "Each grade schedules the next review from how well the item is remembered. The interval is calculated by the FSRS algorithm.\n\n- [[ui:desktop.reviewActions.grade.again]] does not always bring the item straight back. By default it may come back at once, within minutes or hours, or days later: the better the item was known, the longer. It stays in today's list only if it is still due.\n- With [[ui:desktop.nodeReview.shortTerm]] on for the item, or for a topic or folder above it, Again brings it back after about 1 minute for a new item and about 10 minutes for an item already in review. It is off by default.\n- An interval of one day or longer makes the item due from the start of that learning day.\n- A change to [[ui:desktop.nodeReview.desiredRetention]] does not move dates already set. It applies from each item's next grade. A higher value then gives shorter intervals.\n- Editing the question or answer does not reset progress.",
+    "title": "When an item comes back after a grade"
+  },
+  {
+    "group": "Item rules",
+    "id": "rule.item-stop",
+    "keywords": "stop reviewing a card, suspend item, pause card, dismiss item, shelve item, postpone item, remove from review, dismissed book cards still appear",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.item-grading",
+      "rule.relearn"
+    ],
+    "text": "Items cannot be dismissed, shelved, or postponed, and there is no way to suspend one for a while.\n\n- Dismiss and Shelve apply to topics. The items made from a dismissed or shelved topic keep appearing.\n- To stop an item, move it to Trash. Moving a topic or folder to Trash takes the items inside it along, so they stop too. Restoring brings them back.\n- [[ui:desktop.nodeList.menu.relearn]] does not stop an item; it only clears its progress.",
+    "title": "How to stop an item from appearing"
+  },
+  {
+    "group": "Item rules",
+    "id": "rule.relearn",
+    "keywords": "relearn, start over, reset progress, forget history, restart a card, delete and recreate",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.item-stop",
+      "rule.due",
+      "rule.new-item"
+    ],
+    "text": "Relearn clears the learning progress of one item or topic, so it starts again as never studied. There is no need to delete and recreate it.\n\n- The content stays unchanged.\n- An item is due again at once. It is not spread over later days like a newly made item.\n- A topic loses its reading schedule, so it is due again at once.\n- Relearn also removes a topic's own shelved state.\n- It affects only the chosen material, not the topics or items made from it.",
+    "title": "What Relearn does"
+  },
+  {
+    "group": "Item rules",
+    "id": "rule.postpone",
+    "keywords": "postpone, delay, two weeks later, 0 weeks, undo postpone, never read topic",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.reading-interval",
+      "rule.due",
+      "rule.item-stop"
+    ],
+    "text": "Postpone sets when a topic returns. It is for topics only.\n\n- The weeks or days are counted from now, not added to the date the topic was already due.\n- 0 cancels a postpone: the topic goes back to the date its last reading interval gives, or is due now if that date has passed.\n- A topic never read can be postponed. It then enters the reading schedule.\n- A dismissed topic cannot be postponed.\n- Postpone does not change the length of the reading interval.",
+    "title": "How Postpone sets the date"
   }
 ];

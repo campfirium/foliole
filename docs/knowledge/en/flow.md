@@ -16,7 +16,7 @@ Flow is one list for the current learning day. It holds the items to review and 
 **Devices**
 
 - Each device keeps its own list, order, and place in it, so the order can differ between a computer and a phone.
-- What was handled syncs: grades, reading choices, Soon, undo, and the day's totals. Work done on one device does not have to be done again on the other once both have synced.
+- With local network sync, what was handled syncs: grades, reading choices, Soon, undo, and the day's totals. Work done on one device does not have to be done again on the other once both have synced.
 
 **Not the same as**
 
@@ -53,7 +53,7 @@ Material that becomes due later the same day is not in the Queue when it is set.
 ## [rule.due] When an item or topic becomes due
 <!-- platforms: all -->
 <!-- keywords: due time, available today, tomorrow, exact time, not appearing, missing from flow, overdue, new item, one day interval -->
-<!-- related: rule.learning-day, rule.reading-interval, rule.queue, rule.sequential-release -->
+<!-- related: rule.learning-day, rule.reading-interval, rule.queue, rule.sequential-release, rule.new-item -->
 
 Due means the material may appear in Flow. It stays due until it is handled; overdue material is not lost.
 
@@ -61,7 +61,7 @@ Due means the material may appear in Flow. It stays due until it is handled; ove
 
 - An interval of one day or longer: due from the start of the learning day it falls on, not at the exact hour.
 - A shorter interval, such as a learning step or Again: due at the exact time.
-- An item never reviewed is due at once.
+- A newly made item is first due on a later learning day, not at once. An item without any schedule, for example after Relearn, is due at once.
 
 **Topics**
 

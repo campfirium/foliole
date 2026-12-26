@@ -618,9 +618,17 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Get original PDF",
     "english": "Get original PDF"
   },
+  "ui:desktop.nodeReview.desiredRetention": {
+    "current": "Desired retention",
+    "english": "Desired retention"
+  },
   "ui:desktop.nodeReview.priority.enforce": {
     "current": "Enforce Priority",
     "english": "Enforce Priority"
+  },
+  "ui:desktop.nodeReview.shortTerm": {
+    "current": "Short-term learning steps",
+    "english": "Short-term learning steps"
   },
   "ui:desktop.nodeReview.title": {
     "current": "Review options",
@@ -1313,6 +1321,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
   "ui:settings.review.later.title": {
     "current": "Custom Later interval",
     "english": "Custom Later interval"
+  },
+  "ui:settings.review.newItemLoadBalancing.title": {
+    "current": "New item load balancing",
+    "english": "New item load balancing"
   },
   "ui:settings.review.optimization": {
     "current": "Automatic review optimization",

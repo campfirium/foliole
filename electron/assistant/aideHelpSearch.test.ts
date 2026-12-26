@@ -33,7 +33,15 @@ describe('Aide help search', () => {
     ['queue clear continue', 'rule.queue'],
     ['priority P0 P1', 'rule.priority'],
     ['reading later read interval', 'rule.reading-interval'],
-    ['learning day start midnight', 'rule.learning-day']
+    ['learning day start midnight', 'rule.learning-day'],
+    ['new card not in today flow', 'rule.new-item'],
+    ['again grade item not coming back', 'rule.item-grading'],
+    ['desired retention change existing due dates', 'rule.item-grading'],
+    ['edit card reset progress', 'rule.item-grading'],
+    ['suspend card stop reviewing', 'rule.item-stop'],
+    ['dismissed book cards still appear', 'rule.item-stop'],
+    ['postpone from original due date', 'rule.postpone'],
+    ['relearn reset progress', 'rule.relearn']
   ])('gives the rule behind "%s" as well as the guide', (query, id) => {
     const found = searchAideHelp(AIDE_HELP_ENTRIES, query);
     expect(found.kind === 'matches' && found.matches.map((match) => match.id)).toContain(id);
@@ -57,7 +65,7 @@ describe('Aide help search', () => {
 
   it('finds an entry by the name the person sees and repeats that name in the text', () => {
     const found = searchAideHelp(AIDE_HELP_ENTRIES, '“从头再来”是什么', LABELS);
-    expect(found).toMatchObject({ kind: 'matches', matches: [{ title: 'Dismiss and Relearn' }] });
+    expect(found.kind === 'matches' && found.matches.map(({ title }) => title)).toContain('Dismiss and Relearn');
     expect(JSON.stringify(found)).toContain('“从头再来”');
   });
 
@@ -66,7 +74,7 @@ describe('Aide help search', () => {
       expect(searchAideHelp(AIDE_HELP_ENTRIES, query).kind, query).toBe('titles');
     }
     const unknown = searchAideHelp(AIDE_HELP_ENTRIES, 'handwriting stylus');
-    expect(unknown.kind === 'titles' && Object.keys(unknown.titles)).toHaveLength(9);
+    expect(unknown.kind === 'titles' && Object.keys(unknown.titles)).toHaveLength(10);
   });
 
   it('says where a feature is available and when it may still change', () => {
