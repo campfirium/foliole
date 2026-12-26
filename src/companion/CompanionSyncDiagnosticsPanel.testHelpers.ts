@@ -12,11 +12,11 @@ export function expectAndroidDiagnosticRows() {
   expect(screen.getAllByText('Attachment bytes to download').length).toBeGreaterThan(0);
   expect(screen.getByText('Failed body downloads')).toBeInTheDocument();
   expect(screen.getByText('Failed attachment downloads')).toBeInTheDocument();
-  expect(screen.getByText('Review queue bodies')).toBeInTheDocument();
+  expect(screen.getByText('Due item bodies')).toBeInTheDocument();
   expect(screen.getByText('Current topic body')).toBeInTheDocument();
   expect(screen.getByText('Top-level topic bodies')).toBeInTheDocument();
   expect(screen.getByText('Derived topic bodies')).toBeInTheDocument();
-  expect(screen.getByText('Review queue attachments')).toBeInTheDocument();
+  expect(screen.getByText('Due item attachments')).toBeInTheDocument();
   expect(screen.getByText('Current topic attachments')).toBeInTheDocument();
   expect(screen.getByText('Image attachments')).toBeInTheDocument();
   expect(screen.getByText('PDF attachments')).toBeInTheDocument();

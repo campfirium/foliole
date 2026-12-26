@@ -35,7 +35,9 @@ describe('Aide help search', () => {
   ])('answers "%s" with %s first', (query, title) => {
     expect(titles(query)[0]).toBe(title);
   });
+});
 
+describe('Aide help rule search', () => {
   it.each([
     ['queue clear continue', 'rule.queue'],
     ['priority P0 P1', 'rule.priority'],
@@ -91,7 +93,9 @@ describe('Aide help search', () => {
     const found = searchAideHelp(AIDE_HELP_ENTRIES, query);
     expect(found.kind === 'matches' && found.matches.map((match) => match.id)).toContain(id);
   });
+});
 
+describe('Aide help search results', () => {
   it('gives both the interval rule and what each reading choice means', () => {
     expect(titles('Read vs Later interval').slice(0, 2))
       .toEqual(['How long until a topic returns', 'Reading schedule (Soon, Later, Read, Dismiss)']);
