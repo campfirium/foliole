@@ -1,4 +1,4 @@
-// Generated from docs/help/en by `npm run help:generate`. Do not edit.
+// Generated from docs/help/en and docs/knowledge/en by `npm run help:generate`. Do not edit.
 export const AIDE_HELP_COPY_KEYS = [
   "companion.batch.emptyTrash",
   "companion.batch.select",
@@ -335,7 +335,12 @@ export const AIDE_HELP_COPY_KEYS = [
   "settings.search.libraryMirror.title",
   "settings.search.libraryMirrorLinks.title",
   "settings.search.libraryMirrorOutput.title",
+  "settings.search.reviewDayStart.title",
+  "settings.search.reviewDefaultPriority.title",
+  "settings.search.reviewInitialInterval.title",
+  "settings.search.reviewIntervalGrowth.title",
   "settings.search.reviewMix.title",
+  "settings.search.reviewPriorityWeight.title",
   "settings.search.reviewRetention.title",
   "settings.webLookup.add",
   "settings.webLookup.articleTarget",

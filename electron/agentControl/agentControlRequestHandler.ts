@@ -1,5 +1,7 @@
 import type http from 'node:http';
 
+import { executeAideHelpTool } from '../assistant/aideHelpTool.js';
+import { AIDE_HELP_ENGLISH_LABELS } from '../assistant/generated/aideHelpEnglishLabels.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 
 import { recordAgentControlAuditEvent, type AgentControlAuditSink } from './agentControlAudit.js';
@@ -107,6 +109,27 @@ function handleVerify(request: http.IncomingMessage, response: http.ServerRespon
   sendJson(response, 200, { ok: true });
 }
 
+/** Answers from data shipped with the app, so it never waits for the library. */
+async function handleGuideSearch(request: http.IncomingMessage, response: http.ServerResponse, options: AgentControlRequestHandlerOptions) {
+  const capability = 'foundation.guide.search';
+  if (!requireAuthorized(request, response, options, capability)) return;
+  const body = await prepareAgentControlJsonBody(request);
+  if (!body.ok) {
+    recordRequest({ capability, errorCategory: body.errorCategory, options, request, result: 'failed' });
+    sendJson(response, body.statusCode, { error: body.error });
+    return;
+  }
+  const found = executeAideHelpTool(body.value, AIDE_HELP_ENGLISH_LABELS);
+  recordRequest({
+    capability,
+    ...(found.ok ? {} : { errorCategory: 'invalid_arguments' }),
+    options,
+    request,
+    result: found.ok ? 'success' : 'failed'
+  });
+  sendJson(response, found.ok ? 200 : 400, found.payload);
+}
+
 export function createAgentControlRequestHandler(options: AgentControlRequestHandlerOptions) {
   return (request: http.IncomingMessage, response: http.ServerResponse) => {
     void handleRequest(request, response, options).catch(() => {
@@ -181,6 +204,10 @@ async function handleRequest(
   }
   if (request.method === 'POST' && url.pathname === '/agent-control/v1/auth/verify') {
     handleVerify(request, response, options);
+    return;
+  }
+  if (request.method === 'POST' && url.pathname === '/agent-control/v1/guide/search') {
+    await handleGuideSearch(request, response, options);
     return;
   }
   const capability = capabilityForProtectedPath(request.method, url.pathname);

@@ -11,6 +11,9 @@ export const AGENT_CONTROL_ROUTE_REGISTRY = /** @type {const} */ ([
     cli: cliRoute('health', 'Check whether Foliole Agent Control is available.', { auth: false })
   }),
   registryRoute('foundation', 'POST', 'auth/verify', 'foundation.auth.verify'),
+  registryRoute('foundation', 'POST', 'guide/search', 'foundation.guide.search', {
+    cli: cliRoute('guide/search', 'Look up how a Foliole feature works and the rules behind it.', required('query'))
+  }),
   registryRoute('product', 'POST', 'materials/create', 'materials.create', {
     capabilityOrder: 3,
     cli: cliRoute('materials/create', 'Create a Topic, Folder, or question-answer Item.', optionalAndRequired(['content', 'content-stdin', 'parent-id', 'reading-schedule', 'request-id', 'reveal', 'review-schedule', 'title'], ['kind'])),

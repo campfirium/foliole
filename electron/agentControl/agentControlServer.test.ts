@@ -173,6 +173,33 @@ it('exposes health without auth and protects token-scoped discovery routes', asy
   ]));
 });
 
+it('answers guide searches for authorized callers with English interface names', async () => {
+  const descriptorPath = descriptorPathFor('guide');
+  const status = await ensureAgentControlApiServer({ appVersion: '0.1.0-test', descriptorPath });
+  const token = String((await readJson(descriptorPath)).token);
+  const search = (body: string, authorization = `Bearer ${token}`) => fetch(`${status.endpoint}/agent-control/v1/guide/search`, {
+    body, headers: { authorization }, method: 'POST'
+  });
+
+  expect((await search('{"query":"queue"}', 'Bearer wrong')).status).toBe(401);
+
+  const found = await search('{"query":"rule.queue"}');
+  expect(found.status).toBe(200);
+  const { results } = await responseJson(found) as { results: { id: string; text: string }[] };
+  expect(results.map(({ id }) => id)).toEqual(['rule.queue']);
+  expect(results[0]?.text).toMatch(/“[A-Z]/u);
+  expect(results[0]?.text).not.toMatch(/\[\[|“\w+\.\w+/u);
+
+  const nothing = await search('{"query":"quantum teleportation"}');
+  expect(nothing.status).toBe(200);
+  expect(await responseJson(nothing)).toMatchObject({ related_titles: expect.any(Object), results: [] });
+
+  const missing = await search('{}');
+  expect(missing.status).toBe(400);
+  expect(await responseJson(missing)).toMatchObject({ error: 'invalid_arguments' });
+  expect((await search('{')).status).toBe(400);
+});
+
 it('rejects browser-origin requests for protected routes without enabling CORS', async () => {
   const descriptorPath = descriptorPathFor('origin');
   const auditEvents: AgentControlAuditEvent[] = [];

@@ -1,5 +1,6 @@
 /** The wording of command help: group names, options, notes, and examples. */
 export const GROUP_LABELS = {
+  guide: 'Guide and Product Rules',
   materials: 'Topics, Folders, and Items',
   'virtual-folders': 'Virtual Folders',
   'web-capture': 'Web Page Rules'
@@ -26,7 +27,7 @@ export const FLAG_DESCRIPTIONS = {
   'material-ids': 'Comma-separated Topic or Folder IDs in the requested order.',
   'parent-id': 'Parent ID, or root for the workspace root; root means Inbox for Items.',
   priority: 'Set a material priority from 0 to 9, or pass inherit to clear it.',
-  query: 'Search text.',
+  query: 'Search text. For guide/search, two to five English keywords, or one entry ID exactly and alone.',
   'remove-selector': 'CSS selector of parts to leave out of the body. Separate several with commas.',
   'review-schedule': 'Item schedule JSON with due, priority, and optional history of reviewed_at and grade events.',
   reveal: 'Item answer, limited to 4,000 characters.',
@@ -42,6 +43,16 @@ export const FLAG_DESCRIPTIONS = {
 const LINK_NOTE = 'Accepts an ID or a link such as foliole://node/<id>. Results include a link that opens the content in Foliole.';
 
 export const COMMAND_DETAILS = {
+  'guide/search': details([
+    'Searches the guide shipped with the app. It does not search the library; use materials/search for that.',
+    'Results of kind rule state how Foliole behaves; results of kind guide say how to use it.',
+    'To read an entry listed in related, run the command again with its ID as --query.',
+    'Names in “ ” are the English interface names. The app may show them in another language or as renamed by the user.',
+    'Without a clear match, results is empty and related_titles lists what the guide covers. Do not guess the answer.'
+  ], [
+    'foliole guide/search --query "queue order"',
+    'foliole guide/search --query rule.queue'
+  ]),
   'materials/create': details(
     [
       'Topic and Folder require --title. Item requires --content and --reveal and does not accept --title.',

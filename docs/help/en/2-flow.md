@@ -3,6 +3,7 @@
 ## [flow.flow] Flow
 <!-- platforms: all -->
 <!-- keywords: study, what to do today, review queue, start reviewing, backlog, queue clear, overdue -->
+<!-- related: rule.flow, rule.queue -->
 
 Presents the topics to read and the items to review in order, so you do not have to decide what comes next.
 
@@ -12,17 +13,18 @@ Presents the topics to read and the items to review in order, so you do not have
 
 **Questions**
 
-- **Does Queue clear mean everything is finished?** It means this round is finished. If more is due, or you chose Soon for a topic, Flow keeps going; stop whenever you like.
-- **What if a lot has piled up?** You do not need to clear it all at once. Higher priority comes first, so do as much as your time allows.
+- **Does Queue clear mean everything is finished?** It means the Queue, the part of today's Flow with an end, is done. Other topics, and those you chose Soon for, can still follow; stop whenever you like.
+- **What if a lot has piled up?** You do not need to clear it all at once. Higher priority tends to come first, so do as much as your time allows.
 
 ## [flow.reading-schedule] Reading schedule (Soon, Later, Read, Dismiss)
 <!-- platforms: all -->
 <!-- keywords: finished reading, read again, not now, stop showing, difference between later and read, custom interval -->
+<!-- related: rule.reading-interval, rule.soon -->
 
 After reading a topic, decide when it comes back.
 
 - **Where**: the action bar while reading a topic in Flow.
-- **Soon**: not now. It returns after this round.
+- **Soon**: not now. It returns later the same day, after the rest of the list.
 - **Later**: you read part of it and want to continue after a somewhat shorter interval.
 - **Read**: you read part of it and want to continue after the normal interval. It does not mean "finished"; the topic will appear again.
 - **Dismiss**: you are done with it or no longer want to read it. It stops appearing automatically.
@@ -82,11 +84,12 @@ Study only the material in one Dive and leave the rest alone for now.
 ## [flow.priority] Priority
 <!-- platforms: all -->
 <!-- keywords: importance, what comes first, P0, order, enforce priority -->
+<!-- related: rule.priority -->
 
 Decides what comes first among due material, from P0 to P9. A smaller number means higher priority.
 
 - **Where**: the menu of the material or folder → [[ui:desktop.nodeReview.title]].
-- Due P0 material always comes first. P1 to P9 are mixed: smaller numbers come up more often, but larger ones still get a turn.
+- Due P0 topics always come before other topics, and due P0 items before other items. P1 to P9 are mixed: smaller numbers come up more often, but larger ones still get a turn.
 - Material without its own setting uses the priority of the topic or folder above it. Set priorities mainly on folders rather than one by one.
 - Turn on [[ui:desktop.nodeReview.priority.enforce]] for a folder to apply its priority to everything inside. Priorities set on the material itself are kept but not used meanwhile. If an inner folder also has it on, the one closest to the material wins.
 
@@ -137,6 +140,7 @@ Set material aside for now and continue later from the same progress.
 ## [flow.sequential] Sequential reading
 <!-- platforms: all -->
 <!-- keywords: read in order, chapter by chapter, start to finish, series, next chapter does not appear -->
+<!-- related: rule.sequential-release, rule.queue -->
 
 Presents a book or folder one topic at a time in order, for material meant to be read from start to finish.
 
@@ -149,7 +153,7 @@ Presents a book or folder one topic at a time in order, for material meant to be
 
 - **I chose Read, so why did the next one not appear?** Choose Read at the end of the topic. In the middle, Read only schedules this topic to be continued.
 - **I used Dismiss and the next one still did not appear?** With sequential reading on a folder, excerpts of the topic that are not finished come first. Use [[ui:desktop.nodeList.menu.dismissTopic]] to stop the topic together with its excerpts.
-- **Why does the Flow list never get shorter?** Finishing a topic makes the next one in that book or folder available right away, so the list stays the same length until a book or folder runs out. The new topics are not part of today's queue. On a computer, a line in the list on the right marks where the queue ends, and a small sprout next to the heading means it is clear. You can stop there and continue another day.
+- **Why does the Flow list never get shorter?** Finishing a topic makes the next one available right away. It is not part of today's Queue. On a computer, a line in the list on the right marks where the Queue ends, and a small sprout next to the heading means it is clear. You can stop there and continue another day.
 
 ## [flow.deep-dive] Deep Dive (experimental)
 <!-- platforms: all -->

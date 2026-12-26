@@ -1,4 +1,4 @@
-// Generated from docs/help/en by `npm run help:generate`. Do not edit.
+// Generated from docs/help/en and docs/knowledge/en by `npm run help:generate`. Do not edit.
 import type { AideHelpEntry } from '../aideHelpSearch.js';
 
 export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
@@ -207,7 +207,11 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "flow.flow",
     "keywords": "study, what to do today, review queue, start reviewing, backlog, queue clear, overdue",
     "platforms": "all",
-    "text": "Presents the topics to read and the items to review in order, so you do not have to decide what comes next.\n\n- **Where**: the left toolbar on a computer, the bottom bar on the phone.\n- Read a topic, then choose when to see it again. For an item, recall first, then show the answer and grade it.\n- Stop at any time and continue later.\n\n**Questions**\n\n- **Does Queue clear mean everything is finished?** It means this round is finished. If more is due, or you chose Soon for a topic, Flow keeps going; stop whenever you like.\n- **What if a lot has piled up?** You do not need to clear it all at once. Higher priority comes first, so do as much as your time allows.",
+    "related": [
+      "rule.flow",
+      "rule.queue"
+    ],
+    "text": "Presents the topics to read and the items to review in order, so you do not have to decide what comes next.\n\n- **Where**: the left toolbar on a computer, the bottom bar on the phone.\n- Read a topic, then choose when to see it again. For an item, recall first, then show the answer and grade it.\n- Stop at any time and continue later.\n\n**Questions**\n\n- **Does Queue clear mean everything is finished?** It means the Queue, the part of today's Flow with an end, is done. Other topics, and those you chose Soon for, can still follow; stop whenever you like.\n- **What if a lot has piled up?** You do not need to clear it all at once. Higher priority tends to come first, so do as much as your time allows.",
     "title": "Flow"
   },
   {
@@ -215,7 +219,11 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "flow.reading-schedule",
     "keywords": "finished reading, read again, not now, stop showing, difference between later and read, custom interval",
     "platforms": "all",
-    "text": "After reading a topic, decide when it comes back.\n\n- **Where**: the action bar while reading a topic in Flow.\n- **Soon**: not now. It returns after this round.\n- **Later**: you read part of it and want to continue after a somewhat shorter interval.\n- **Read**: you read part of it and want to continue after the normal interval. It does not mean \"finished\"; the topic will appear again.\n- **Dismiss**: you are done with it or no longer want to read it. It stops appearing automatically.\n\n**Questions**\n\n- **Why do Later and Read give the same interval?** The first time you handle a topic, both use the same initial interval. From the second time on, Later is shorter than Read.\n- **Can Later always wait a fixed number of days?** Yes. Enter the days in the [[ui:settings.review.later.title]] setting.",
+    "related": [
+      "rule.reading-interval",
+      "rule.soon"
+    ],
+    "text": "After reading a topic, decide when it comes back.\n\n- **Where**: the action bar while reading a topic in Flow.\n- **Soon**: not now. It returns later the same day, after the rest of the list.\n- **Later**: you read part of it and want to continue after a somewhat shorter interval.\n- **Read**: you read part of it and want to continue after the normal interval. It does not mean \"finished\"; the topic will appear again.\n- **Dismiss**: you are done with it or no longer want to read it. It stops appearing automatically.\n\n**Questions**\n\n- **Why do Later and Read give the same interval?** The first time you handle a topic, both use the same initial interval. From the second time on, Later is shorter than Read.\n- **Can Later always wait a fixed number of days?** Yes. Enter the days in the [[ui:settings.review.later.title]] setting.",
     "title": "Reading schedule (Soon, Later, Read, Dismiss)"
   },
   {
@@ -247,7 +255,10 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "flow.priority",
     "keywords": "importance, what comes first, P0, order, enforce priority",
     "platforms": "all",
-    "text": "Decides what comes first among due material, from P0 to P9. A smaller number means higher priority.\n\n- **Where**: the menu of the material or folder → [[ui:desktop.nodeReview.title]].\n- Due P0 material always comes first. P1 to P9 are mixed: smaller numbers come up more often, but larger ones still get a turn.\n- Material without its own setting uses the priority of the topic or folder above it. Set priorities mainly on folders rather than one by one.\n- Turn on [[ui:desktop.nodeReview.priority.enforce]] for a folder to apply its priority to everything inside. Priorities set on the material itself are kept but not used meanwhile. If an inner folder also has it on, the one closest to the material wins.",
+    "related": [
+      "rule.priority"
+    ],
+    "text": "Decides what comes first among due material, from P0 to P9. A smaller number means higher priority.\n\n- **Where**: the menu of the material or folder → [[ui:desktop.nodeReview.title]].\n- Due P0 topics always come before other topics, and due P0 items before other items. P1 to P9 are mixed: smaller numbers come up more often, but larger ones still get a turn.\n- Material without its own setting uses the priority of the topic or folder above it. Set priorities mainly on folders rather than one by one.\n- Turn on [[ui:desktop.nodeReview.priority.enforce]] for a folder to apply its priority to everything inside. Priorities set on the material itself are kept but not used meanwhile. If an inner folder also has it on, the one closest to the material wins.",
     "title": "Priority"
   },
   {
@@ -279,7 +290,11 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "flow.sequential",
     "keywords": "read in order, chapter by chapter, start to finish, series, next chapter does not appear",
     "platforms": "all",
-    "text": "Presents a book or folder one topic at a time in order, for material meant to be read from start to finish.\n\n- **Where**: the menu of a folder, or of a topic directly in a folder such as a book → [[ui:desktop.nodeList.menu.enableSequentialReading]]. You can also choose it when importing an EPUB.\n- Only the first topic appears at the start. Read to the end and choose Read, and the next one appears later in Flow. Dismiss works too.\n- To stay with the same book or folder, use [[ui:companion.reading.readNextTopic]] or [[ui:companion.reading.dismissNextTopic]] at the end of the topic. The next one opens right away.\n- Topics still waiting do not appear in Flow. They return when sequential reading is turned off.\n\n**Questions**\n\n- **I chose Read, so why did the next one not appear?** Choose Read at the end of the topic. In the middle, Read only schedules this topic to be continued.\n- **I used Dismiss and the next one still did not appear?** With sequential reading on a folder, excerpts of the topic that are not finished come first. Use [[ui:desktop.nodeList.menu.dismissTopic]] to stop the topic together with its excerpts.\n- **Why does the Flow list never get shorter?** Finishing a topic makes the next one in that book or folder available right away, so the list stays the same length until a book or folder runs out. The new topics are not part of today's queue. On a computer, a line in the list on the right marks where the queue ends, and a small sprout next to the heading means it is clear. You can stop there and continue another day.",
+    "related": [
+      "rule.sequential-release",
+      "rule.queue"
+    ],
+    "text": "Presents a book or folder one topic at a time in order, for material meant to be read from start to finish.\n\n- **Where**: the menu of a folder, or of a topic directly in a folder such as a book → [[ui:desktop.nodeList.menu.enableSequentialReading]]. You can also choose it when importing an EPUB.\n- Only the first topic appears at the start. Read to the end and choose Read, and the next one appears later in Flow. Dismiss works too.\n- To stay with the same book or folder, use [[ui:companion.reading.readNextTopic]] or [[ui:companion.reading.dismissNextTopic]] at the end of the topic. The next one opens right away.\n- Topics still waiting do not appear in Flow. They return when sequential reading is turned off.\n\n**Questions**\n\n- **I chose Read, so why did the next one not appear?** Choose Read at the end of the topic. In the middle, Read only schedules this topic to be continued.\n- **I used Dismiss and the next one still did not appear?** With sequential reading on a folder, excerpts of the topic that are not finished come first. Use [[ui:desktop.nodeList.menu.dismissTopic]] to stop the topic together with its excerpts.\n- **Why does the Flow list never get shorter?** Finishing a topic makes the next one available right away. It is not part of today's Queue. On a computer, a line in the list on the right marks where the Queue ends, and a small sprout next to the heading means it is clear. You can stop there and continue another day.",
     "title": "Sequential reading"
   },
   {
@@ -886,5 +901,122 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "platforms": "desktop",
     "text": "Let a terminal, a script, or another AI agent read, create, and organize content in the library.\n\n- **Where**: settings → [[ui:settings.category.general.label]] → [[ui:settings.general.externalAccess.section]] → [[ui:settings.search.aboutCli.title]]. In the Mac App Store version, choose [[ui:settings.about.cli.action.install]] and pick a directory for commands. Linux packages include it. It is not available on Windows yet.\n- Then run `foliole --help` in a terminal to see what it can do. Foliole must be open; `foliole open` starts it.\n- It can search and read material, create and edit, move, move to Trash and restore, and manage Virtuals and web page rules.\n- Changes from the command line take effect immediately, without Aide's permissions or confirmation. Use it only with tools you trust.\n- To set schedules and priorities, for example when migrating learning progress, first turn on [[ui:settings.general.agentControl.learningImport]] in the same place.",
     "title": "Command line and agents"
+  },
+  {
+    "group": "Flow rules",
+    "id": "rule.flow",
+    "keywords": "flow list, daily list, session, order, mixing topics and items, different order on another device, two devices, progress sync, never ends",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.queue",
+      "rule.due",
+      "rule.priority",
+      "rule.soon",
+      "rule.learning-day"
+    ],
+    "text": "Flow is one list for the current learning day. It holds the items to review and the topics to read that are due that day. The Queue is the part of it with an end; Flow itself goes on after that end while anything is available.\n\n- The list is made when Flow is first opened in a learning day. A new learning day makes a new list.\n- In [[ui:desktop.reviewSession.mode.recommended]], items and topics are interleaved: by default 5 items, then 1 topic. [[ui:settings.search.reviewMix.title]] changes the ratio. The other two modes give only items or only topics.\n- An item with a short waiting time, for example after Again, is shown when its time comes, ahead of the rest.\n- When material is added, removed, or becomes available during the day, the list is updated. What was already in it keeps its place, and new material joins at the end.\n- After the last entry, Flow goes through the list again for whatever is still available.\n\n**Devices**\n\n- Each device keeps its own list, order, and place in it, so the order can differ between a computer and a phone.\n- What was handled syncs: grades, reading choices, Soon, undo, and the day's totals. Work done on one device does not have to be done again on the other once both have synced.\n\n**Not the same as**\n\n- Queue: only the first part of this list.\n- A Dive: its Flow has parts of its own and covers only the material in that Dive.",
+    "title": "How Flow builds and orders the day's list"
+  },
+  {
+    "group": "Flow rules",
+    "id": "rule.queue",
+    "keywords": "queue clear, cleared, continue after clear, queue contents, end of queue, due topics left, mode switch, clear again after sync, reopened, again, round",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.flow",
+      "rule.due",
+      "rule.soon",
+      "rule.sequential-release"
+    ],
+    "text": "The Queue is the part of the day's Flow that has an end. It is set when the day's list is made. Passing its end is “Queue clear”; Flow can continue afterwards. It is one part per day, not a series of rounds.\n\n**What is in it**, by the mode in use when the list is made:\n\n- [[ui:desktop.reviewSession.mode.recommended]] with items due: all due items, plus the topics interleaved among them, up to the last due item. Other due topics are still in Flow, but not in the Queue.\n- [[ui:desktop.reviewSession.mode.recommended]] with no items due: all topics available to read.\n- [[ui:desktop.reviewSession.mode.reviewFirst]]: the due items only.\n- [[ui:desktop.reviewSession.mode.readingOnly]]: all topics available to read. This mode has a Queue too.\n\nMaterial that becomes due later the same day is not in the Queue when it is set.\n\n**When it is clear**\n\n- Clear means Flow has moved past the end of that part. It does not mean every topic is read, and due topics can remain.\n- A topic given Soon and an item graded Again move behind and no longer hold the Queue open, however often that happens. Deleted or shelved material drops out.\n- Changing the mode during the day does not set the Queue again. After a change to [[ui:desktop.reviewSession.mode.reviewFirst]], topics left in it are passed over, so it can become clear without them.\n\n**When it stops being clear**\n\n- If new material arrives, for example by sync or import, and belongs in the Queue by the rules above, such as a newly due item, the Queue is open again until that is done. Material already handled does not return because of this.\n- The next topic released by sequential reading does not join that day's Queue.",
+    "title": "What the Queue contains and when it is clear"
+  },
+  {
+    "group": "Flow rules",
+    "id": "rule.due",
+    "keywords": "due time, available today, tomorrow, exact time, not appearing, missing from flow, overdue, new item, one day interval",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.learning-day",
+      "rule.reading-interval",
+      "rule.queue",
+      "rule.sequential-release"
+    ],
+    "text": "Due means the material may appear in Flow. It stays due until it is handled; overdue material is not lost.\n\n**Items**\n\n- An interval of one day or longer: due from the start of the learning day it falls on, not at the exact hour.\n- A shorter interval, such as a learning step or Again: due at the exact time.\n- An item never reviewed is due at once.\n\n**Topics**\n\n- If the scheduled time falls in a later learning day than the last time the topic was handled, it is due from the start of that day. A topic read at 15:00 with a one-day interval is available from the start of the next learning day, 04:00 by default, not only from 15:00.\n- Within the same learning day, it is due at the exact time.\n- A topic never handled is due from its creation.\n\n**What does not appear even when due**\n\n- Material in Trash, and material with no content.\n- Topics that are dismissed, shelved (or inside something shelved), or waiting in sequential reading.\n- Shelving a topic does not stop its items; they are still reviewed.",
+    "title": "When an item or topic becomes due"
+  },
+  {
+    "group": "Flow rules",
+    "id": "rule.learning-day",
+    "keywords": "day boundary, midnight, after midnight, 4 am, 2 am, new day, day starts, late night, tomorrow's items, time zone",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.due",
+      "rule.flow",
+      "rule.queue"
+    ],
+    "text": "A learning day runs from the hour in [[ui:settings.search.reviewDayStart.title]] to the same hour the next calendar day. The default is 04:00, local time; any full hour from 0 to 23 can be set.\n\n- Work before that hour belongs to the previous day. At 02:00 it is still yesterday, in Flow and in the statistics.\n- Items and topics scheduled for the next day become available at that hour, not at midnight, so they do not appear at 02:00.\n- A new learning day makes a new Flow list with a new Queue.\n- Waiting times shorter than a day, such as after Again, follow the clock and are not tied to this hour.\n\n**Devices**\n\n- The device that opens the day's Flow first fixes when that day starts and ends, and synced devices share it until it ends. This keeps two devices in different time zones on the same day.",
+    "title": "When a learning day starts and ends"
+  },
+  {
+    "group": "Flow rules",
+    "id": "rule.priority",
+    "keywords": "P0, P1, P5, P9, P0 vs P1, weight, chance, probability, lower priority first, default priority, inherit, enforce, always first",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.flow",
+      "rule.reading-interval",
+      "rule.queue"
+    ],
+    "text": "Priority goes from P0 to P9; a smaller number is more important. It orders material that is due. It does not make anything due earlier or later by itself.\n\n- **P0** is absolute: due P0 topics come before all other topics, and due P0 items before all other items.\n- **P1 to P9** are chances, not a fixed order. A smaller number is picked more often, but a P7 can come before a P1. By default P1 is 5 times as likely to be picked as P9. [[ui:settings.search.reviewPriorityWeight.title]] changes this; 1 gives all of them the same chance.\n- Topics and items are ordered separately and then interleaved. In [[ui:desktop.reviewSession.mode.recommended]] a P0 topic therefore waits for its place among the items, and may come after several of them.\n- At the same priority, items more likely to be forgotten come first, and topics from different sources are spread out.\n\n**Where a priority comes from**\n\n- The material's own setting, else the nearest topic or folder above that has one, else [[ui:settings.search.reviewDefaultPriority.title]], P5 unless changed.\n- A folder with [[ui:desktop.nodeReview.priority.enforce]] on overrides the settings of everything inside. The nearest such folder wins.\n\n**Effect on reading intervals**\n\n- For topics, priority also sets how fast the interval grows: higher priority grows more slowly, so the topic returns more often. Item intervals come from grades and do not depend on priority.",
+    "title": "How priority decides what comes first"
+  },
+  {
+    "group": "Flow rules",
+    "id": "rule.reading-interval",
+    "keywords": "reading interval, read again, later vs read, growth factor, initial interval, how many days, next reading, formula, calculation",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.due",
+      "rule.priority",
+      "rule.soon",
+      "rule.sequential-release"
+    ],
+    "text": "Read and Later both schedule a topic to return after an interval counted from now.\n\n- **First time**: both use [[ui:settings.search.reviewInitialInterval.title]], 1 day by default.\n- **Read, after that**: the previous interval times a growth factor. The factor depends on priority, evenly from 1.1 at P1 to 1.5 at P9, so 1.3 at the default P5; P0 uses the P1 factor. For P5: about 1 day, 1.3 days, 1.7 days, 2.2 days. [[ui:settings.search.reviewIntervalGrowth.title]] changes the range.\n- **Later, after that**: the previous interval times the square root of that factor, about 1.14 at P5. It is somewhat shorter than Read, not a fixed number of days less.\n- Neither gives less than the initial interval.\n- The day a topic returns follows the rules for due topics: it is available from the start of that learning day.\n\n**Exceptions**\n\n- With a number of days in [[ui:settings.review.later.title]], Later always waits that many days, the first time included. It then leaves the interval used by the next Read unchanged. 0 returns to the calculation above.\n- Soon does not use or change the interval. Dismiss ends the schedule.\n\n**Not the same as**\n\n- Item intervals. Those come from the grades and the desired retention, not from these factors.",
+    "title": "How long until a topic returns"
+  },
+  {
+    "group": "Flow rules",
+    "id": "rule.soon",
+    "keywords": "soon again, comes back today, skip for now, not now, end of list, soon and schedule, no other topics",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.queue",
+      "rule.flow",
+      "rule.reading-interval"
+    ],
+    "text": "Soon puts the current topic off within the same day. It is for topics only.\n\n- The topic moves to the end of the day's list and comes back in the same Flow after the rest.\n- Its reading schedule does not change: no new interval, and it does not count as another pass. It stays due.\n- It no longer holds the Queue open. The Queue can be clear while Soon topics are still waiting, and they are one reason Flow continues after that.\n- Soon can be chosen again when it comes back. If nothing else is available, the topic stays and Foliole says there are no other topics.\n- If it is still not read when the learning day ends, it is due the next day like any other due topic.\n\n**Not the same as**\n\n- Later: sets a new interval, normally a day or more.",
+    "title": "What Soon does"
+  },
+  {
+    "group": "Flow rules",
+    "id": "rule.sequential-release",
+    "keywords": "next chapter, released, locked, waiting chapter, read in order, folder order, unfinished excerpts, list stays the same length",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.queue",
+      "rule.due",
+      "rule.reading-interval"
+    ],
+    "text": "With sequential reading on, one topic of a book or folder is available and the ones after it wait. Waiting topics do not appear in Flow.\n\n**What releases the next one**\n\n- Read chosen at or near the end of the topic. Read in the middle only schedules that topic to return.\n- Dismiss, anywhere in the topic, or moving the topic to Trash.\n- Later and Soon do not release anything.\n\n**Order**\n\n- A book follows its own order, including its nested sections. A folder follows its manual order.\n- Topics that are dismissed, shelved, or in Trash are skipped.\n- With sequential reading on a folder, a topic dismissed while excerpts under it are still unfinished keeps its place, and the next one waits until those are dismissed too. Read at the end is not held back by excerpts.\n\n**Effect on Flow**\n\n- The released topic is available at once and joins the end of the day's list, but not that day's Queue. The list can therefore stay the same length while you read, and a Queue that is clear stays clear.\n- Read & Next Topic and Dismiss & Next Topic open the next one immediately instead.\n- Turning sequential reading off, or moving a waiting topic out of the book or folder, makes it available as usual.",
+    "title": "When sequential reading releases the next topic"
   }
 ];

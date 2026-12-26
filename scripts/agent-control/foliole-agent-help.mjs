@@ -65,6 +65,7 @@ function createHelpDocument(topic) {
       'Commands other than help, open, and --version need the Foliole desktop app running.',
       'Run `foliole open` first to start the desktop app when it is not running.',
       'To open a foliole://node/<id> link, pass it to `foliole materials/read --id <link> --content-mode full`.',
+      'To learn how Foliole itself works, such as Flow, Queue, or priority, use `foliole guide/search --query <keywords>`.',
       'Command results and errors are written as one JSON line.'
     ],
     usage: [

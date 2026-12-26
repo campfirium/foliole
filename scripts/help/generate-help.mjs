@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 /* global console, process */
 
-// Builds the read-only help data Foliole Aide searches from docs/help/en.
+// Builds the read-only help data Foliole Aide and the CLI search from docs/help/en and docs/knowledge/en.
 //   --check   fail when the generated files do not match the sources
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { readEnglishLabel } from './help-english-labels.mjs';
 import { loadHelpEntries, renderHelpOutputs } from './help-source.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const outputs = Object.entries(renderHelpOutputs(loadHelpEntries(repoRoot)));
+const outputs = Object.entries(renderHelpOutputs(loadHelpEntries(repoRoot), readEnglishLabel));
 
 if (process.argv.includes('--check')) {
   const stale = outputs.filter(([file, content]) => {

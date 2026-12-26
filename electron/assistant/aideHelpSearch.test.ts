@@ -18,7 +18,6 @@ function titles(query: string, entries: readonly AideHelpEntry[] = AIDE_HELP_ENT
 describe('Aide help search', () => {
   it.each([
     ['same item appears again immediately', 'Grading items'],
-    ['Read vs Later interval', 'Reading schedule (Soon, Later, Read, Dismiss)'],
     ['next chapter not appearing sequential', 'Sequential reading'],
     ['remove highlight keep excerpt', 'Highlights and excerpts'],
     ['backup attachments restore', 'Backup and restore'],
@@ -28,6 +27,28 @@ describe('Aide help search', () => {
     ['folder dive virtual difference', 'Folders']
   ])('answers "%s" with %s first', (query, title) => {
     expect(titles(query)[0]).toBe(title);
+  });
+
+  it.each([
+    ['queue clear continue', 'rule.queue'],
+    ['priority P0 P1', 'rule.priority'],
+    ['reading later read interval', 'rule.reading-interval'],
+    ['learning day start midnight', 'rule.learning-day']
+  ])('gives the rule behind "%s" as well as the guide', (query, id) => {
+    const found = searchAideHelp(AIDE_HELP_ENTRIES, query);
+    expect(found.kind === 'matches' && found.matches.map((match) => match.id)).toContain(id);
+  });
+
+  it('gives both the interval rule and what each reading choice means', () => {
+    expect(titles('Read vs Later interval').slice(0, 2))
+      .toEqual(['How long until a topic returns', 'Reading schedule (Soon, Later, Read, Dismiss)']);
+  });
+
+  it('gives one entry by its id, and names related entries without their text', () => {
+    const found = searchAideHelp(AIDE_HELP_ENTRIES, ' rule.queue ');
+    expect(found.kind === 'matches' && found.matches).toHaveLength(1);
+    expect(found).toMatchObject({ matches: [{ id: 'rule.queue', kind: 'rule' }] });
+    expect(found.kind === 'matches' && found.matches[0]?.related).toContainEqual({ id: 'rule.soon', title: 'What Soon does' });
   });
 
   it('returns at most three entries', () => {
@@ -41,11 +62,11 @@ describe('Aide help search', () => {
   });
 
   it('gives only titles for something the guide does not cover', () => {
-    for (const query of ['password lock library', 'export items Anki', 'pomodoro timer enable', 'real-time collaboration shared topic editing']) {
+    for (const query of ['password lock library', 'export items Anki', 'export cards by priority Anki', 'pomodoro timer enable', 'real-time collaboration shared topic editing']) {
       expect(searchAideHelp(AIDE_HELP_ENTRIES, query).kind, query).toBe('titles');
     }
     const unknown = searchAideHelp(AIDE_HELP_ENTRIES, 'handwriting stylus');
-    expect(unknown.kind === 'titles' && Object.keys(unknown.titles)).toHaveLength(8);
+    expect(unknown.kind === 'titles' && Object.keys(unknown.titles)).toHaveLength(9);
   });
 
   it('says where a feature is available and when it may still change', () => {

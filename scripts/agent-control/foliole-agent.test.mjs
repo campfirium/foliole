@@ -59,6 +59,21 @@ function material(overrides = {}) {
 }
 
 describe('foliole agent cli', () => {
+  it('searches the guide whatever library permissions are on', async () => {
+    const descriptor = await descriptorPath({ capabilities: ['foundation.capabilities'] });
+    const calls = [];
+    const fetch = async (url, init) => {
+      calls.push({ body: JSON.parse(init.body), url });
+      return response({ results: [] });
+    };
+    const result = await runAgentCli(['guide', 'search', '--query', 'queue order', '--descriptor', descriptor], { fetch });
+    expect(result).toMatchObject({ output: { results: [] }, status: 0 });
+    expect(calls).toEqual([{ body: { query: 'queue order' }, url: 'http://127.0.0.1:3456/agent-control/v1/guide/search' }]);
+
+    const missing = await runAgentCli(['guide/search', '--descriptor', descriptor], { fetch });
+    expect(missing).toMatchObject({ output: { error: 'missing_query' }, status: 2 });
+  });
+
   it('calls a read route through the descriptor without leaking the token', async () => {
     const descriptor = await descriptorPath();
     const calls = [];

@@ -4,7 +4,10 @@ export interface AideHelpEntry {
   group: string;
   id: string;
   keywords: string;
+  /** States the rules behind a feature; without it the entry is a guide to using one. */
+  kind?: 'rule';
   platforms: 'all' | 'desktop' | 'mobile';
+  related?: string[];
   status?: 'preview';
   text: string;
   title: string;
@@ -12,6 +15,9 @@ export interface AideHelpEntry {
 
 export interface AideHelpMatch {
   availability: string;
+  id: string;
+  kind: 'guide' | 'rule';
+  related?: { id: string; title: string }[];
   text: string;
   title: string;
 }
@@ -42,6 +48,8 @@ export function searchAideHelp(
   query: string,
   labels: NativeAssistantHelpLabels = {}
 ): AideHelpSearchResult {
+  const requested = entries.find(({ id }) => id === query.trim());
+  if (requested) return { kind: 'matches', matches: [toMatch(requested, entries, labels)] };
   const indexed = entries.map((entry) => indexEntry(entry, labels));
   const words = [...new Set(splitWords(query))];
   const weights = words.map((word) => ({ weight: wordWeight(indexed, word), word }));
@@ -63,7 +71,7 @@ export function searchAideHelp(
   const matches = ranked
     .filter(({ score, strong }) => strong && score >= best.score * RELATED_SCORE)
     .slice(0, MAX_MATCHES)
-    .map(({ entry }) => toMatch(entry, labels));
+    .map(({ entry }) => toMatch(entry, entries, labels));
   return { kind: 'matches', matches };
 }
 
@@ -118,10 +126,15 @@ function listTitles(entries: readonly AideHelpEntry[], rankedGroups: readonly st
     [group, entries.filter((entry) => entry.group === group).map(({ title }) => title)]));
 }
 
-function toMatch(entry: AideHelpEntry, labels: NativeAssistantHelpLabels): AideHelpMatch {
+function toMatch(entry: AideHelpEntry, entries: readonly AideHelpEntry[], labels: NativeAssistantHelpLabels): AideHelpMatch {
   const place = { all: 'Computer and phone', desktop: 'Computer only', mobile: 'Phone only' }[entry.platforms];
+  const related = (entry.related ?? []).flatMap((id) => entries.find((other) => other.id === id) ?? [])
+    .map(({ id, title }) => ({ id, title }));
   return {
     availability: entry.status === 'preview' ? `${place}; preview, may still change` : place,
+    id: entry.id,
+    kind: entry.kind ?? 'guide',
+    ...(related.length ? { related } : {}),
     text: entry.text.replace(LABEL_REF, (_, ref: string) => `“${labels[ref]?.current ?? ref.replace(/^\w+:/u, '')}”`),
     title: entry.title
   };

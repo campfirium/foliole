@@ -7,12 +7,12 @@ const MAX_QUERY_CHARS = 200;
 
 // Help describes Foliole itself, so it needs neither Agent Control, AI permissions, nor the read budget.
 export const AIDE_HELP_TOOL = {
-  description: 'Search the Foliole user guide for how a feature works, where it is, or why Foliole behaves as it does. It does not search the library. Names in “ ” are what the interface shows this person; repeat them exactly.',
+  description: 'Search the Foliole user guide and product rules for how a feature works, where it is, or why Foliole behaves as it does. It does not search the library. Results of kind rule state how Foliole behaves; results of kind guide say how to use it. When a related entry is needed to answer fully, call again with its id. Names in “ ” are what the interface shows this person; repeat them exactly.',
   inputSchema: {
     additionalProperties: false,
     properties: {
       query: {
-        description: 'Two to five English keywords for the feature or problem, plus any interface name the person used, as they wrote it.',
+        description: 'Two to five English keywords for the feature or problem, plus any interface name the person used, as they wrote it. Or one entry id from related, exactly and alone.',
         minLength: 1,
         type: 'string'
       }

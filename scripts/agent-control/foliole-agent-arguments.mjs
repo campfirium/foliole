@@ -1,5 +1,6 @@
 export function buildAgentCliBody(command, flags) {
   if (command === 'health' || command === 'capabilities') return { body: null, ok: true };
+  if (command === 'guide/search') return requireFields(flags, ['query']);
   if (command === 'materials/create') return buildMaterialCreateBody(flags);
   if (command === 'materials/create-text-excerpt') return requireFields(flags, ['source_id', 'expected_updated_at', 'from', 'to']);
   if (command === 'materials/list-children') return requireFields(flags, [], ['parent_id', 'limit', 'offset']);

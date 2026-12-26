@@ -51,7 +51,7 @@ New conversation opens an empty Aide composer on desktop. The conversation is cr
 
 Desktop Aide reads skills from `SKILL.md` folders under the library's Aide Skills folder. Both model providers list the skill names and descriptions for each reply and read one through an Aide-only action that works without Agent Control. Folder names use lowercase letters, digits and hyphens. Aide cannot run scripts or read other files in a skill folder. Agent Control has no skill routes.
 
-Desktop Aide answers questions about Foliole itself through an Aide-only `search_help` action, which searches the user guide shipped with the app and works without Agent Control. The guide sources are in `docs/help/en`; run `npm run help:generate` after changing them. Agent Control has no help route.
+Desktop Aide answers questions about Foliole itself through an Aide-only `search_help` action, which searches the user guide and product rules shipped with the app and works without Agent Control. `POST /agent-control/v1/guide/search` and `foliole guide/search --query <keywords>` return the same results to external tools, with interface names in English. The route needs the bearer token but has no permission switch, because it reads nothing from the library. The guide sources are in `docs/help/en` and the rules in `docs/knowledge/en`; run `npm run help:generate` after changing them.
 
 Clicking an unresolved title-based wiki link in the desktop editor creates and opens a Topic in Inbox. This is an editor interaction. Agent Control clients can create the same Topic with its title and the Inbox parent ID.
 
