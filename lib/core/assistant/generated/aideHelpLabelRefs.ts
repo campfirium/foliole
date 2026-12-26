@@ -59,6 +59,7 @@ export const AIDE_HELP_COPY_KEYS = [
   "desktop.command.annotateSelection",
   "desktop.command.compareWithDraft",
   "desktop.command.configureCleanFormatting",
+  "desktop.command.copyLink",
   "desktop.command.createItem",
   "desktop.command.createTopic",
   "desktop.command.createVirtualFolder",

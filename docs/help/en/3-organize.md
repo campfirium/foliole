@@ -149,7 +149,6 @@ Link to other material from the text, and see what links to the current topic.
 
 ## [organize.foliole-link] Foliole links
 <!-- platforms: all -->
-<!-- status: unreleased -->
 <!-- keywords: deep link, open from another app, link address, url to topic -->
 
 Create a link to a piece of material that opens it from other apps. An agent can use it too.

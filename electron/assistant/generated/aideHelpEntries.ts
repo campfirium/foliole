@@ -473,6 +473,14 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   },
   {
     "group": "Organizing and finding",
+    "id": "organize.foliole-link",
+    "keywords": "deep link, open from another app, link address, url to topic",
+    "platforms": "all",
+    "text": "Create a link to a piece of material that opens it from other apps. An agent can use it too.\n\n- **Where**: [[ui:desktop.command.copyLink]] in the menu of the material.\n- The link works only with the library that contains the material. It is not a public web page.",
+    "title": "Foliole links"
+  },
+  {
+    "group": "Organizing and finding",
     "id": "organize.split",
     "keywords": "divide long text, into chapters, separator, one into many",
     "platforms": "desktop",
