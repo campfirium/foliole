@@ -72,14 +72,14 @@ Choose share in another phone app and pick Foliole to save the content to the In
 ## [sources.web-link] Import a web link
 <!-- platforms: all -->
 <!-- status: preview -->
-<!-- keywords: url, save web page, article, arxiv, paper, only link saved, youtube -->
+<!-- keywords: url, save web page, article, arxiv, paper, only link saved, youtube, video subtitles, transcript -->
 
 Give Foliole a link to save the text and images of the page as a topic.
 
 - **Where**: on a computer, copy the link and use [[ui:desktop.command.importClipboard]]. On the phone, share the link to Foliole or paste it in [[ui:companion.capture.title]].
 - A link to an arXiv paper imports the full paper.
 - If the page is already in the library, the existing topic opens instead of a second import. If that topic is in Trash, it is restored first.
-- Importing YouTube subtitles has not been released yet.
+- A link to a YouTube video saves its description and its subtitles, with a time you can select to open the video at that moment. If no subtitles can be read, only the description is saved.
 
 **Questions**
 
