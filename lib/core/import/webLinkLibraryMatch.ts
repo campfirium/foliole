@@ -88,15 +88,28 @@ export async function findWebLinkLibraryTopic(db: DbPort, url: string): Promise<
   return imported ?? feed;
 }
 
-/** Brings a Topic back from the trash under its old parent, or the Inbox when that is gone too. */
-export async function restoreWebLinkTopic(db: DbPort, nodeId: string, hostName: string, now = new Date().toISOString()) {
+/**
+ * Readies a trashed Topic to come back: under its old parent, or in the Inbox when that is gone too (it moves there
+ * while still in the trash). Returns the Topic and what was deleted together with it, which the one trash restore
+ * brings back as a whole; null when there is nowhere to put it.
+ */
+export async function planWebLinkTopicRestore(db: DbPort, nodeId: string, hostName: string, now = new Date().toISOString()) {
   const existing = await loadCompanionWorkspaceNodeFromDb(db, nodeId);
-  if (!existing?.deletedAt) return false;
+  if (!existing?.deletedAt) return null;
   const parent = existing.parentNodeId ? await loadCompanionWorkspaceNodeFromDb(db, existing.parentNodeId) : null;
-  const inbox = await loadCompanionWorkspaceNodeFromDb(db, INBOX_NODE_ID);
-  const parentNodeId = parent && !parent.deletedAt ? parent.id : inbox && !inbox.deletedAt ? inbox.id : null;
-  if (!parentNodeId) return false;
-  const restored = { ...existing, deletedAt: null, parentNodeId, updatedAt: now };
-  await applyLocalNodeVersionsWithDbPort(db, [await toWorkspaceNativeNodeVersion(restored, hostName)], 'local_restore');
-  return true;
+  if (!parent || parent.deletedAt) {
+    const inbox = await loadCompanionWorkspaceNodeFromDb(db, INBOX_NODE_ID);
+    if (!inbox || inbox.deletedAt) return null;
+    const moved = { ...existing, parentNodeId: inbox.id, updatedAt: now };
+    await applyLocalNodeVersionsWithDbPort(db, [await toWorkspaceNativeNodeVersion(moved, hostName)], 'local_mutation');
+  }
+  // Content below it that was deleted separately has another deletion time and stays in the trash.
+  const rows = await db.query<{ id: string }>(
+    `WITH RECURSIVE together(id) AS (
+       SELECT id FROM nodes WHERE id = ?
+       UNION SELECT n.id FROM nodes n JOIN together t ON n.parent_id = t.id WHERE n.deleted_at = ?
+     ) SELECT id FROM together`,
+    [nodeId, existing.deletedAt]
+  );
+  return rows.map(row => row.id);
 }

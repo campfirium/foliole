@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
 
-import { canonicalWebLinkSource, findWebLinkLibraryTopic, restoreWebLinkTopic } from '../../lib/core/import/webLinkLibraryMatch.js';
+import { canonicalWebLinkSource, findWebLinkLibraryTopic, planWebLinkTopicRestore } from '../../lib/core/import/webLinkLibraryMatch.js';
 import { openNodeSqliteFixture } from '../database/nodeSqliteFixture.testSupport.js';
 
 const NOW = '2026-12-17T00:00:00.000Z';
@@ -56,7 +56,7 @@ it('finds a post saved from a feed', async () => {
   await expect(findWebLinkLibraryTopic(library.port, 'https://news.example/a?utm_source=rss')).resolves.toEqual({ deleted: false, nodeId: 'node-feed' });
 });
 
-it('prefers a live Topic, and brings a trashed one back to the Inbox when its folder is gone', async () => {
+it('prefers a live Topic, and readies a trashed one for the Inbox when its folder is gone', async () => {
   const library = openLibrary();
   library.imported('node-old', 'html', 'https://blog.example/p', '2026-12-01T00:00:00.000Z');
   await expect(findWebLinkLibraryTopic(library.port, 'https://blog.example/p')).resolves.toEqual({ deleted: true, nodeId: 'node-old' });
@@ -64,9 +64,9 @@ it('prefers a live Topic, and brings a trashed one back to the Inbox when its fo
     VALUES ('folder-gone', NULL, 'folder', 'Gone', 1, 0, '', ?, ?, ?)`).run(NOW, NOW, NOW);
   library.sqlite.prepare("UPDATE nodes SET parent_id = 'folder-gone' WHERE id = 'node-old'").run();
 
-  await expect(restoreWebLinkTopic(library.port, 'node-old', 'test-host', NOW)).resolves.toBe(true);
+  await expect(planWebLinkTopicRestore(library.port, 'node-old', 'test-host', NOW)).resolves.toEqual(['node-old']);
   expect(library.sqlite.prepare('SELECT parent_id, deleted_at FROM nodes WHERE id = ?').get('node-old'))
-    .toEqual({ deleted_at: null, parent_id: 'special-inbox' });
+    .toEqual({ deleted_at: '2026-12-01T00:00:00.000Z', parent_id: 'special-inbox' });
 
   library.imported('node-new', 'html', 'https://blog.example/p/', '2026-12-02T00:00:00.000Z');
   library.sqlite.prepare("UPDATE nodes SET deleted_at = '2026-12-03T00:00:00.000Z' WHERE id = 'node-old'").run();
