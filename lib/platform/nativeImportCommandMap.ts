@@ -82,6 +82,7 @@ export type NativeImportCommandMap = {
       incoming_update_id?: string;
       kind?: 'incoming_update' | 'source_update';
       source_node_id: string;
+      source_signature?: string;
       updated_content: string;
     } | null;
   };
@@ -114,6 +115,10 @@ export type NativeImportCommandMap = {
   [NATIVE_COMMANDS.dismissIncomingUpdate]: {
     args: { incoming_update_id: string };
     result: { incoming_update_id: string; node_id: string | null; status: 'dismissed' | 'unavailable' };
+  };
+  [NATIVE_COMMANDS.clearWatchedSourceUpdate]: {
+    args: { node_id: string; source_signature: string };
+    result: { node_id: string; status: 'cleared' | 'unavailable' };
   };
   [NATIVE_COMMANDS.importIncomingUpdateAsNew]: {
     args: { incoming_update_id: string };

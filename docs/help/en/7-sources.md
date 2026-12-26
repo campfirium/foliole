@@ -118,7 +118,7 @@ Choose a folder, and new documents in it are imported as topics automatically.
 
 **Questions**
 
-- **If I change the original file, does the topic change too?** Not automatically. [[ui:desktop.command.reviewSourceUpdate]] appears on the topic. There you compare the two and carry over what you want yourself.
+- **If I change the original file, does the topic change too?** Not automatically. [[ui:desktop.command.reviewSourceUpdate]] appears on the topic. There you compare the two, then choose [[ui:desktop.sourceUpdate.accept]] or Dismiss.
 - **What if I delete the original or stop watching?** Imported topics stay. Likewise, topics you delete in Foliole are not imported again automatically.
 
 ## [sources.external-folders] External folders
@@ -248,5 +248,5 @@ Bring over a SuperMemo collection with its structure, priorities, and learning h
 When an original file changes, you decide whether to use the change.
 
 - **Where**: [[ui:desktop.command.reviewSourceUpdate]] on a topic with an update.
-- For a file put into the inbox folder again, choose [[ui:desktop.sourceUpdate.accept]], Dismiss, or [[ui:desktop.sourceUpdate.importAsNew]] after comparing. For a watched folder, copy what you want into the topic, or paste the new text and choose [[ui:desktop.sourceUpdate.setAsBody]]. Updates never apply by themselves.
+- For a file put into the inbox folder again, choose [[ui:desktop.sourceUpdate.accept]], Dismiss, or [[ui:desktop.sourceUpdate.importAsNew]] after comparing. For a watched folder, choose [[ui:desktop.sourceUpdate.accept]] or Dismiss. Updates never apply by themselves.
 - Topics imported from a watched folder or Readwise and then deleted can be restored from Trash.

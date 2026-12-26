@@ -9,6 +9,8 @@ export interface RuntimeNodeSourceUpdatePreview {
   alternatives?: TopicTextAlternative[];
   kind: 'incoming_update' | 'source_update' | 'sync_alternative';
   sourceNodeId: string;
+  /** Set only for watched folder changes; names the file version on screen. */
+  sourceSignature?: string;
   updatedHighlightCount: number;
   updatedContent: string;
 }
@@ -60,6 +62,7 @@ export function toRuntimeNodeSourceUpdatePreview(value: unknown): RuntimeNodeSou
     alternativeId: typeof payload.alternative_id === 'string' ? payload.alternative_id : null,
     kind: isNodeSourceUpdateKind(payload.kind) ? payload.kind : 'source_update',
     sourceNodeId: payload.source_node_id,
+    ...(typeof payload.source_signature === 'string' ? { sourceSignature: payload.source_signature } : {}),
     updatedHighlightCount: payload.updated_highlight_count,
     updatedContent: payload.updated_content
   };

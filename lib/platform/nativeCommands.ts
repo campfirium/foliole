@@ -67,6 +67,7 @@ export const NATIVE_COMMANDS = {
   promoteNodeTextAlternative: 'promote_node_text_alternative',
   acceptIncomingUpdate: 'accept_incoming_update',
   dismissIncomingUpdate: 'dismiss_incoming_update',
+  clearWatchedSourceUpdate: 'clear_watched_source_update',
   importIncomingUpdateAsNew: 'import_incoming_update_as_new',
   previewKeepImportRule: 'preview_keep_import_rule',
   loadImportOverview: 'load_import_overview',

@@ -21,6 +21,7 @@ import {
 import { notifyManagedInboxUpdated } from '../import/managedInboxEvents.js';
 import { loadNodeSourceUpdatePreview } from '../import/nodeSourceUpdatePreview.js';
 import { restoreRemovedSource } from '../import/removedSourceRestore.js';
+import { clearWatchedSourceUpdate } from '../import/watchedSourceUpdate.js';
 
 import { asString } from './commandParsers.js';
 import { handleDailyFlowCommand } from './dailyFlowCommands.js';
@@ -174,6 +175,11 @@ async function handleImportMutationCommand(
   if (command === NATIVE_COMMANDS.dismissIncomingUpdate) {
     const result = dismissPendingIncomingUpdate(asString(args.incoming_update_id, 'incoming_update_id'));
     notifyManagedInboxUpdated(result.incoming_update_id);
+    return result;
+  }
+  if (command === NATIVE_COMMANDS.clearWatchedSourceUpdate) {
+    const result = clearWatchedSourceUpdate(asString(args.node_id, 'node_id'), asString(args.source_signature, 'source_signature'));
+    notifyManagedInboxUpdated(result.node_id);
     return result;
   }
   if (command === NATIVE_COMMANDS.importIncomingUpdateAsNew) {

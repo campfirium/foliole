@@ -13,6 +13,7 @@ import {
 import type { DocumentPanelSectionProps } from './documentPanelSectionTypes';
 import type { SourceUpdateDraft } from './sourceUpdateDraftState';
 import type { useNodeSourceUpdatePreview } from './useNodeSourceUpdatePreview';
+import { useWatchedSourceUpdateActions } from './useWatchedSourceUpdateActions';
 
 export function useDocumentComparisonSourceActions(args: {
   clearPanel: () => void;
@@ -60,9 +61,11 @@ export function useDocumentComparisonSourceActions(args: {
     args.clearPanel();
   }, [args, incomingUpdateId]);
 
+  const watched = useWatchedSourceUpdateActions(args);
+
   return {
-    handleIncomingUpdateAccept: incomingUpdateId || alternativeId ? accept : undefined,
-    handleIncomingUpdateDismiss: incomingUpdateId || alternativeId ? dismiss : undefined,
+    handleIncomingUpdateAccept: incomingUpdateId || alternativeId ? accept : watched?.accept,
+    handleIncomingUpdateDismiss: incomingUpdateId || alternativeId ? dismiss : watched?.dismiss,
     handleIncomingUpdateImportAsNew: incomingUpdateId && !alternativeId ? importAsNew : undefined
   };
 }

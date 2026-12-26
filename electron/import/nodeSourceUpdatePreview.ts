@@ -2,8 +2,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { openDatabaseConnection } from '../database/connection.js';
-import { readKeepImportItem } from '../database/keepImportItems.js';
-import { loadNodeSourceDetails } from '../database/nodeSourceDetails.js';
 import { resolveImportKind, type DirectoryImportSourceDescriptor } from '../ipc/importSourcePipeline.js';
 
 import { loadImportManagerSettings } from './importManagerSettings.js';
@@ -16,6 +14,11 @@ import {
   normalizeNodeSourcePreviewContent
 } from './nodeSourceUpdatePreviewContent.js';
 import { loadReadwiseApiUpdatePreview } from './readwiseApiSourceUpdatePreview.js';
+import {
+  clearWatchedSourceUpdate,
+  readPendingWatchedSourceItem,
+  watchedSourceSignature
+} from './watchedSourceUpdate.js';
 
 export { normalizeNodeSourcePreviewContent } from './nodeSourceUpdatePreviewContent.js';
 
@@ -26,6 +29,7 @@ export interface NodeSourceUpdatePreview {
   incoming_update_id?: string;
   kind?: 'incoming_update' | 'source_update';
   source_node_id: string;
+  source_signature?: string;
   updated_highlight_count: number;
   updated_content: string;
 }
@@ -100,16 +104,11 @@ async function buildSourceDescriptor(primaryPath: string, sourcePath: string): P
 }
 
 async function loadDirectorySourceUpdatePreview(nodeId: string): Promise<NodeSourceUpdatePreview | null> {
-  const sourceDetails = loadNodeSourceDetails(nodeId);
-  if (!sourceDetails || sourceDetails.sourceNodeId !== nodeId || !sourceDetails.keepImportItem) {
+  const keepImportItem = readPendingWatchedSourceItem(nodeId);
+  if (!keepImportItem) {
     return null;
   }
-
-  const keepImportItem = readKeepImportItem(sourceDetails.keepImportItem.rule_id, sourceDetails.keepImportItem.source_path);
-  if (!keepImportItem || !keepImportItem.has_source_update) {
-    return null;
-  }
-  const sourceNode = readSourceNode(sourceDetails.sourceNodeId);
+  const sourceNode = readSourceNode(nodeId);
   if (!sourceNode) {
     return null;
   }
@@ -127,6 +126,8 @@ async function loadDirectorySourceUpdatePreview(nodeId: string): Promise<NodeSou
   const comparableCurrentContent = normalizeComparableSourcePreviewContent(sourceNode.content);
   const comparablePreparedContent = normalizeComparableSourcePreviewContent(prepared.content);
   if (comparableCurrentContent === comparablePreparedContent) {
+    // The topic already matches the file, so this change is answered.
+    clearWatchedSourceUpdate(nodeId, watchedSourceSignature(keepImportItem));
     return null;
   }
 
@@ -136,6 +137,7 @@ async function loadDirectorySourceUpdatePreview(nodeId: string): Promise<NodeSou
     current_content: normalizeNodeSourcePreviewContent(sourceNode.content),
     kind: 'source_update',
     source_node_id: sourceNode.id,
+    source_signature: watchedSourceSignature(keepImportItem),
     updated_highlight_count: prepared.matchedHighlights?.length ?? 0,
     updated_content: normalizeNodeSourcePreviewContent(prepared.content)
   };

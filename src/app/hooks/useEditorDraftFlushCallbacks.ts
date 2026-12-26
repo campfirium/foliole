@@ -14,6 +14,7 @@ export interface EditorDraftCommitOptions {
   baseContent?: string;
   newImageReferences?: readonly ContentImageReference[] | undefined;
   baseVersionId?: string | null;
+  frontmatter?: string | null;
   historyReplay?: boolean;
   publishLocal?: boolean;
 }

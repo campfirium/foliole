@@ -165,6 +165,13 @@ export async function dismissRuntimeIncomingUpdate(incomingUpdateId: string): Pr
   );
 }
 
+export async function clearRuntimeWatchedSourceUpdate(nodeId: string, sourceSignature: string): Promise<void> {
+  await getRuntimeInvoke()?.(NATIVE_COMMANDS.clearWatchedSourceUpdate, {
+    node_id: nodeId,
+    source_signature: sourceSignature
+  });
+}
+
 export async function importRuntimeIncomingUpdateAsNew(incomingUpdateId: string): Promise<RuntimeIncomingUpdateActionResult | null> {
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) {

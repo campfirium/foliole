@@ -26,7 +26,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     saveReadingProgress saveNodeOpenState saveEditorOperationHistory saveNodeReadingState saveNodeReviewState
     createDive renameDive convertDiveDirectory addDiveSources removeDiveSource retainNodeEditorBase
     setNodeContentEditingSession releaseNodeEditorBase splitTopic deleteNodesPermanently resetSourceDispositions
-    dismissNodeTextAlternative promoteNodeTextAlternative acceptIncomingUpdate dismissIncomingUpdate
+    dismissNodeTextAlternative promoteNodeTextAlternative acceptIncomingUpdate dismissIncomingUpdate clearWatchedSourceUpdate
     importIncomingUpdateAsNew restoreRemovedSource saveWatchedFolderConflict
     importClipboardImageAttachment importLocalImageAttachment importRemoteImageAttachment forgetRemoteImageLearnedSource
     saveRemoteImageSourceOrigin saveFolderListSortMemory saveFolderListView saveFolderListViewLook manageFolderListView listWebPageRules saveWebPageRule deleteWebPageRule saveDiveTarget

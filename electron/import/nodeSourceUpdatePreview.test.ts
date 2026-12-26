@@ -89,6 +89,7 @@ it('returns plain markdown updates for generic adopt imports after the source ch
     current_content: 'Before important after',
     kind: 'source_update',
     source_node_id: importedNode.latest_node_id,
+    source_signature: expect.any(String),
     updated_highlight_count: 1,
     updated_content: 'Before important after again'
   });

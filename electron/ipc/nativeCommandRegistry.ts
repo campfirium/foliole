@@ -82,6 +82,7 @@ export const NATIVE_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.promoteNodeTextAlternative, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.acceptIncomingUpdate, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.dismissIncomingUpdate, route: 'storage', capability: 'dataMutation' },
+  { command: NATIVE_COMMANDS.clearWatchedSourceUpdate, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.importIncomingUpdateAsNew, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.previewKeepImportRule, route: 'import', capability: 'read' },
   { command: NATIVE_COMMANDS.loadImportOverview, route: 'storage', capability: 'read' },

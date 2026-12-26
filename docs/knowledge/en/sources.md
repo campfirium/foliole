@@ -7,7 +7,7 @@
 
 Foliole never replaces a topic's text with a changed original on its own.
 
-- **Watched folder**: the topic shows that its source changed. The comparison view has no accept or dismiss button: copy what you want into the topic, or paste the new text there and set it as the body. The notice stays until the text matches the file.
+- **Watched folder**: the topic shows that its source changed. In the comparison view you can accept the update or dismiss it, also when the topic has highlights or clozes. Accepting replaces the whole text with what the comparison shows; highlight marks added to the file do not become new highlights. Dismissing keeps your text. Either way the notice stays away until the file changes again. It also clears when your text already matches the file.
 - **Inbox folder**: when the same file is put there again and its topic has no highlights or clozes yet, you can accept the update, dismiss it, or import it as new. Accepting replaces the whole text and keeps the title. If the topic already has highlights or clozes, the file is imported in the usual way instead.
 - **No notice**: topics from import commands or from an external folder are independent copies. Text changed in Readwise Reader is not reported either.
 
