@@ -11,7 +11,7 @@ vi.mock('electron', async () => {
   return { app: mocks.app, ipcMain: mocks.ipcMain };
 });
 
-import { installNodeLinkOpenLifecycle } from './nodeLinkOpen.js';
+import { installNodeLinkOpenLifecycle, openNodeInWorkspace } from './nodeLinkOpen.js';
 
 const originalArgv = process.argv;
 
@@ -51,6 +51,15 @@ it('keeps only the last link clicked before the workspace is ready', () => {
   expect(openedIds(contents)).toEqual(['second']);
   listen(contents);
   expect(openedIds(contents)).toEqual(['second']);
+});
+
+it('opens content for a request that did not arrive as a link', () => {
+  const openMainWindow = vi.fn().mockResolvedValue(null);
+  installNodeLinkOpenLifecycle(openMainWindow).markStarted();
+  const contents = new FakeContents();
+  openNodeInWorkspace('clipped');
+  listen(contents);
+  expect([openMainWindow.mock.calls.length, openedIds(contents)]).toEqual([1, ['clipped']]);
 });
 
 it('takes a link from the launch arguments and from a second instance', () => {

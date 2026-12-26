@@ -39,10 +39,10 @@
     "message": "You did not allow this extension in Foliole. Nothing was saved."
   },
   "existing": {
-    "message": "Already in your library."
+    "message": "Already in your library"
   },
   "in_trash": {
-    "message": "This page is in Foliole’s Trash. Nothing was saved."
+    "message": "In Foliole’s Trash"
   },
   "interrupted": {
     "message": "The connection to Foliole was lost. Click again to check whether the page was saved."
@@ -63,16 +63,16 @@
     "message": "Saved to Foliole, but the custom rule for this site found nothing."
   },
   "saved": {
-    "message": "Saved to Foliole."
+    "message": "Saved to Foliole"
   },
   "saved_highlight": {
-    "message": "Saved to Foliole with your highlight."
+    "message": "Saved to Foliole with your highlight"
   },
   "highlight_added": {
-    "message": "Highlight added to the article in your library."
+    "message": "Highlight added to the article in your library"
   },
   "highlight_exists": {
-    "message": "This highlight is already in your library."
+    "message": "This highlight is already in your library"
   },
   "highlight_unlocated": {
     "message": "Highlight saved under the article, but its place in the text was not found."
@@ -94,5 +94,14 @@
   },
   "get_foliole": {
     "message": "Get Foliole"
+  },
+  "restored": {
+    "message": "Restored"
+  },
+  "restore": {
+    "message": "Restore"
+  },
+  "open": {
+    "message": "Open"
   }
 }

@@ -43,7 +43,7 @@ afterEach(async () => {
 });
 
 const clip = (text?: string, context = '', saveCopy = false) => importClippedPage(
-  { html: PAGE, saveCopy, url: URL_OF_PAGE, ...(text ? { selection: { context, text } } : {}) }, { notifyImported: vi.fn() });
+  { html: PAGE, restore: false, saveCopy, url: URL_OF_PAGE, ...(text ? { selection: { context, text } } : {}) }, { notifyImported: vi.fn() });
 
 function highlights(articleId: string | null) {
   return openDatabaseConnection().driver.queryAll<{ anchor_link: string | null; content: string }>(

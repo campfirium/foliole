@@ -27,7 +27,7 @@ function resolveClipperConnectionDialogOptions(origin: string, locale: string): 
     ? {
       buttons: ['不允许', '允许'],
       detail: official
-        ? '允许后，点扩展图标就能把当前网页存进 Foliole。'
+        ? '允许后，点扩展图标就能把当前网页保存到 Foliole。'
         : `Foliole 不认识这个扩展，它的编号是 ${id}。不是你自己安装的，就不要允许。允许后，它可以往你的资料库里添加网页。`,
       message: official ? '允许 Foliole 官方浏览器扩展保存网页？' : '允许未知的浏览器扩展保存网页？'
     }

@@ -78,7 +78,7 @@ it('tells whether the library holds the page, leaving out the trash', async () =
 it('saves the page as it is loaded, once', async () => {
   panel(ARTICLE);
   expect(await saveLinkPanelPage(7, host)).toBe('saved');
-  expect(mocks.importPage).toHaveBeenCalledWith({ html: ARTICLE, saveCopy: true, url: 'https://a.example/post' }, expect.anything());
+  expect(mocks.importPage).toHaveBeenCalledWith({ html: ARTICLE, restore: false, saveCopy: true, url: 'https://a.example/post' }, expect.anything());
 
   mocks.open.mockResolvedValueOnce({ nodeId: 'topic', restored: false }).mockResolvedValueOnce({ nodeId: 'topic', restored: true });
   expect(await saveLinkPanelPage(7, host)).toBe('existing');

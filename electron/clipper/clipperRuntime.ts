@@ -1,9 +1,10 @@
 import type http from 'node:http';
 
-import type { BrowserWindow } from 'electron';
+import { app, type BrowserWindow } from 'electron';
 
 import { isHiddenNativeDesktopTest } from '../hiddenNativeDesktopTest.js';
 import { notifyManagedInboxUpdated } from '../import/managedInboxEvents.js';
+import { openNodeInWorkspace } from '../nodeLinkOpen.js';
 import { requestWebPageRepair } from '../webPageRepairRequest.js';
 
 import { confirmClipperConnection } from './clipperConnectionDialog.js';
@@ -47,6 +48,11 @@ export async function startClipper(openMainWindow: () => Promise<BrowserWindow |
     importPage: (page) => importClippedPage(page, { notifyImported: notifyManagedInboxUpdated }),
     instance: settings.instance,
     isAuthorized: (origin, authorization) => isClipperKeyGranted(loadClipperSettings().grants, origin, authorization),
+    openArticle: (nodeId) => {
+      openNodeInWorkspace(nodeId);
+      // The browser is in front, and the user has just clicked to leave it.
+      app.focus({ steal: true });
+    },
     repairPage: (page) => repairClippedPage(page, { openMainWindow, requestRepair: requestWebPageRepair })
   });
   for (const port of CLIPPER_PORTS) {

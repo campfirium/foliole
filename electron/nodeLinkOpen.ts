@@ -12,6 +12,13 @@ export function isFolioleLinkArg(arg: string) {
   return /^foliole:/iu.test(arg);
 }
 
+let openNodeFromHere: ((nodeId: string) => void) | null = null;
+
+/** Opens content the way its `foliole://node/<ID>` link would, for a request that did not arrive as a link. */
+export function openNodeInWorkspace(nodeId: string) {
+  openNodeFromHere?.(nodeId);
+}
+
 /** Waits for startup, and never creates two windows for two links in a row. */
 function createWindowRequest(openMainWindow: () => Promise<BrowserWindow | null>) {
   let hasStarted = false;
@@ -44,11 +51,15 @@ export function installNodeLinkOpenLifecycle(openMainWindow: () => Promise<Brows
   const openNode = holdForRenderer<{ nodeId: string }>({
     listening: IPC_NODE_LINK_LISTENING_CHANNEL, message: IPC_NODE_LINK_OPENED_CHANNEL
   });
+  const showNode = (nodeId: string) => {
+    windowRequest.request();
+    openNode({ nodeId });
+  };
+  openNodeFromHere = showNode;
   const receive = (link: string) => {
     if (FOLIOLE_OPEN_LINK.test(link)) return windowRequest.request();
-    windowRequest.request();
     // An empty string stands for a broken link, so the user still learns that nothing was found.
-    openNode({ nodeId: parseNodeLink(link) ?? '' });
+    showNode(parseNodeLink(link) ?? '');
   };
   const receiveArgv = (argv: readonly string[]) => {
     const link = argv.filter(isFolioleLinkArg).at(-1);

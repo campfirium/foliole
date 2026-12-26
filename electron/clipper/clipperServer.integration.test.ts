@@ -35,6 +35,7 @@ let endpoint = '';
 let server: http.Server;
 let tempRoot = '';
 const notifyImported = vi.fn();
+const openArticle = vi.fn();
 const openMainWindow = vi.fn(async () => null);
 const requestRepair = vi.fn();
 const localFetch = globalThis.fetch;
@@ -44,12 +45,13 @@ beforeEach(async () => {
   tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-clipper-'));
   appDataDir = path.join(tempRoot, 'app-data');
   initializeDatabase();
-  for (const mock of [notifyImported, openMainWindow, requestRepair]) mock.mockClear();
+  for (const mock of [notifyImported, openArticle, openMainWindow, requestRepair]) mock.mockClear();
   networkFetch.mockClear();
   vi.stubGlobal('fetch', networkFetch);
   server = createClipperHttpServer({
     connect: () => ({ status: 'denied' }), importPage: (page) => importClippedPage(page, { notifyImported }), instance: 'test',
     isAuthorized: (origin, authorization) => origin === ORIGIN && authorization === 'Bearer dev-key',
+    openArticle,
     repairPage: (page) => repairClippedPage(page, { openMainWindow, requestRepair })
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -119,7 +121,7 @@ it('adds another article only when asked, and leaves the first one alone', async
   expect(savedArticles()).toHaveLength(2);
 });
 
-it('says that a page is in the trash without bringing it back', async () => {
+it('says that a page is in the trash, and brings it back only when asked', async () => {
   const first = await send({ html: PAGE, url: URL_OF_PAGE });
   const { driver } = openDatabaseConnection();
   driver.execute('UPDATE nodes SET deleted_at = ? WHERE id = ?', ['2026-12-01T00:00:00.000Z', first.body.node_id as string]);
@@ -127,6 +129,19 @@ it('says that a page is in the trash without bringing it back', async () => {
   expect((await send({ html: PAGE, url: URL_OF_PAGE })).body).toEqual({ node_id: first.body.node_id, status: 'in_trash' });
   expect(driver.queryOne<{ deleted_at: string | null }>('SELECT deleted_at FROM nodes WHERE id = ?', [first.body.node_id as string])!.deleted_at)
     .not.toBeNull();
+
+  const selection = { context: '', text: '中文正文也要完整保留。' };
+  expect((await send({ html: PAGE, restore: true, selection, url: URL_OF_PAGE })).body)
+    .toEqual({ highlight: 'added', node_id: first.body.node_id, status: 'restored' });
+  expect((await send({ html: PAGE, url: URL_OF_PAGE })).body.status).toBe('existing');
+  expect(savedArticles()).toHaveLength(1);
+});
+
+it('opens an article only for an allowed extension', async () => {
+  expect((await send({ node_id: 'node-1' }, {}, 'opens')).body).toEqual({ status: 'opened' });
+  expect((await send({ node_id: 'node-1' }, { Authorization: '' }, 'opens')).status).toBe(401);
+  expect((await send({ node_id: '../x' }, {}, 'opens')).status).toBe(400);
+  expect(openArticle.mock.calls).toEqual([['node-1']]);
 });
 
 it.each([

@@ -31,7 +31,7 @@ it('has every message the extension shows, in every language', () => {
   const notices = /const NOTICES = \{([\s\S]*?)\n\};/.exec(scripts)[1];
   const used = [
     ...[...notices.matchAll(/^ {2}(\w+):/gm)].map(([, name]) => name),
-    ...[...scripts.matchAll(/(?:label: |notify\(|getMessage\()'(\w+)'/g)].map(([, name]) => name),
+    ...[...scripts.matchAll(/(?:label: |notify\(tabId, |getMessage\()'(\w+)'/g)].map(([, name]) => name),
     ...[...fs.readFileSync(path.join(sourceRoot, 'manifest.json'), 'utf8').matchAll(/__MSG_(\w+)__/g)].map(([, name]) => name)
   ];
   for (const locale of fs.readdirSync(path.join(sourceRoot, '_locales'))) {

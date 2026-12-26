@@ -43,6 +43,8 @@
       return;
     }
     if (node.nodeType !== Node.ELEMENT_NODE || REMOVED.has(node.tagName.toUpperCase())) return;
+    // The card of an earlier click.
+    if (node.id === 'foliole-clipper-notice') return;
     const inBody = Boolean(document.body?.contains(node)) || node.getRootNode() !== document;
     const style = inBody ? getComputedStyle(node) : null;
     if (style?.display === 'none') return;
@@ -73,5 +75,5 @@
 
   const root = copyDocument.importNode(document.documentElement, false);
   for (const child of document.documentElement.childNodes) copyInto(root, child, true);
-  return { html: `<!doctype html>${root.outerHTML}`, url: location.href, ...readSelection() };
+  return { html: `<!doctype html>${root.outerHTML}`, title: document.title.trim(), url: location.href, ...readSelection() };
 })();

@@ -4,7 +4,7 @@ import type { PageSelection } from '../../lib/core/import/pageSelectionLocator.j
 import { parseYoutubeVideoId } from '../../lib/core/import/youtubeLink.js';
 import type { NativeNodeMutationPatchResult, NativeWebLinkFallback } from '../../lib/platform/nativeContract.js';
 import { runWebLinkImport, type WebLinkImportDeps } from '../import/webLinkImport.js';
-import { peekWebLinkLibraryTopic } from '../import/webLinkLibrary.js';
+import { openWebLinkLibraryTopic, peekWebLinkLibraryTopic } from '../import/webLinkLibrary.js';
 import type { WebPage } from '../import/webPageRead.js';
 
 import { addClippedHighlight, type ClipHighlightOutcome } from './clipperHighlight.js';
@@ -12,6 +12,8 @@ import { addClippedHighlight, type ClipHighlightOutcome } from './clipperHighlig
 /** A page as the browser shows it, sent by the clipper extension. */
 export interface ClippedPage {
   html: string;
+  /** The user asked to bring the article back from the trash. */
+  restore: boolean;
   /** The user asked for another article although the library holds this page. */
   saveCopy: boolean;
   /** Text the user had selected on the page, kept as a highlight. */
@@ -24,7 +26,7 @@ export interface ClipOutcome {
   highlight?: ClipHighlightOutcome;
   node_id: string | null;
   /** `saved`, or why the page is not a new article. */
-  status: 'in_trash' | 'saved' | NativeWebLinkFallback['reason'];
+  status: 'in_trash' | 'restored' | 'saved' | NativeWebLinkFallback['reason'];
 }
 
 export interface ClipperImportDeps extends Pick<WebLinkImportDeps, 'localizeImages'> {
@@ -41,7 +43,7 @@ export function toWebPage({ html, url }: Pick<ClippedPage, 'html' | 'url'>): Web
 
 /**
  * Imports the page the user has open the way its link would be, reading the sent HTML in place of a download.
- * A page the library or its trash already holds is only reported, unless the user asked for a copy.
+ * A page the library or its trash already holds is only reported, unless the user asked for a copy or to have it restored.
  * Selected text becomes a highlight of the article, whether the article is new or already there.
  * An arXiv paper still comes from its web version, whichever of its pages is open, and a YouTube video from its transcript.
  */
@@ -60,6 +62,10 @@ function readVideoTitle(html: string) {
 async function importArticle(page: ClippedPage, deps: ClipperImportDeps): Promise<ClipOutcome> {
   const { localizeImages, notifyImported } = deps;
   const existing = page.saveCopy ? null : await peekWebLinkLibraryTopic(page.url);
+  if (existing?.deleted && page.restore) {
+    const topic = await openWebLinkLibraryTopic(page.url);
+    if (topic) return { node_id: topic.nodeId, status: 'restored' };
+  }
   if (existing) return { node_id: existing.nodeId, status: existing.deleted ? 'in_trash' : 'existing' };
   const outcome = await runWebLinkImport(page.url, undefined, {
     findExisting: async () => null,

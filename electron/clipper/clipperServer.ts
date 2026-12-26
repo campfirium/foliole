@@ -2,6 +2,7 @@ import http from 'node:http';
 
 import type { PageSelection } from '../../lib/core/import/pageSelectionLocator.js';
 import { canonicalWebLinkSource } from '../../lib/core/import/webLinkLibraryMatch.js';
+import { buildNodeLink } from '../../lib/platform/nodeLink.js';
 import { REMOTE_WEB_PAGE_MAX_BYTES } from '../../lib/platform/remoteImageResourceContract.js';
 import { readPublicPageUrl } from '../import/publicPageUrl.js';
 
@@ -10,6 +11,7 @@ import type { ClipOutcome, ClippedPage } from './clipperPageImport.js';
 
 export const CLIPPER_PATHS = {
   connections: '/clipper/v1/connections',
+  opens: '/clipper/v1/opens',
   pages: '/clipper/v1/pages',
   repairs: '/clipper/v1/repairs',
   status: '/clipper/v1/status'
@@ -24,6 +26,8 @@ export interface ClipperServerOptions {
   importPage: (page: ClippedPage) => Promise<ClipOutcome>;
   instance: string;
   isAuthorized: (origin: string, authorization: string | undefined) => boolean;
+  /** Shows an article in Foliole, which comes to the front. */
+  openArticle: (nodeId: string) => void;
   /** Keeps the page for an agent and opens the repair in Foliole. */
   repairPage: (page: ClippedPage) => void;
 }
@@ -62,10 +66,10 @@ function readSelection(value: unknown): PageSelection | null {
 }
 
 function readPage(body: string): ClippedPage | null {
-  const { html, save_copy: saveCopy, selection: sentSelection, url } = readFields(body) ?? {};
+  const { html, restore, save_copy: saveCopy, selection: sentSelection, url } = readFields(body) ?? {};
   if (typeof html !== 'string' || !html.trim() || typeof url !== 'string' || !readPublicPageUrl(url)) return null;
   const selection = readSelection(sentSelection);
-  return { html, saveCopy: saveCopy === true, url, ...(selection ? { selection } : {}) };
+  return { html, restore: restore === true, saveCopy: saveCopy === true, url, ...(selection ? { selection } : {}) };
 }
 
 /**
@@ -77,7 +81,7 @@ function createImportOnce(importPage: ClipperServerOptions['importPage']) {
   const lastBySource = new Map<string, Promise<ClipOutcome>>();
   return (page: ClippedPage) => {
     const source = canonicalWebLinkSource(page.url);
-    const key = JSON.stringify([source, page.saveCopy, page.selection?.text ?? '']);
+    const key = JSON.stringify([source, page.restore, page.saveCopy, page.selection?.text ?? '']);
     const started = running.get(key);
     if (started) return started;
     const before = lastBySource.get(source)?.catch(() => undefined);
@@ -104,6 +108,15 @@ export function createClipperHttpServer(options: ClipperServerOptions) {
     sendJson(response, 200, options.connect(origin, typeof requestId === 'string' ? requestId : null));
   };
 
+  const open = async (origin: string, request: http.IncomingMessage, response: http.ServerResponse) => {
+    if (!options.isAuthorized(origin, request.headers.authorization)) return sendJson(response, 401, { error: 'unauthorized' });
+    const body = await readBody(request, SMALL_BODY_MAX_BYTES);
+    const nodeId = body === null ? null : readFields(body)?.node_id;
+    if (typeof nodeId !== 'string' || !buildNodeLink(nodeId)) return sendJson(response, 400, { error: 'invalid_request' });
+    options.openArticle(nodeId);
+    return sendJson(response, 200, { status: 'opened' });
+  };
+
   const receivePage = async (
     origin: string, request: http.IncomingMessage, response: http.ServerResponse, use: (page: ClippedPage) => object | Promise<object>
   ) => {
@@ -126,6 +139,7 @@ export function createClipperHttpServer(options: ClipperServerOptions) {
     if (request.method !== 'POST') return sendJson(response, 404, { error: 'not_found' });
     if (request.url === CLIPPER_PATHS.status) return sendJson(response, 200, { app: 'foliole', instance: options.instance });
     if (request.url === CLIPPER_PATHS.connections) return connect(origin, request, response);
+    if (request.url === CLIPPER_PATHS.opens) return open(origin, request, response);
     if (request.url === CLIPPER_PATHS.pages) return receivePage(origin, request, response, importOnce);
     if (request.url === CLIPPER_PATHS.repairs) return receivePage(origin, request, response, repair);
     return sendJson(response, 404, { error: 'not_found' });

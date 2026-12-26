@@ -95,7 +95,7 @@ export async function saveLinkPanelPage(id: unknown, sender: WebContents | undef
     const existing = await openWebLinkLibraryTopic(url);
     if (existing) return existing.restored ? 'restored' : 'existing';
     if (html === null) return 'failed';
-    const outcome = await importClippedPage({ html, saveCopy: true, url }, { notifyImported: notifyManagedInboxUpdated });
+    const outcome = await importClippedPage({ html, restore: false, saveCopy: true, url }, { notifyImported: notifyManagedInboxUpdated });
     if (outcome.node_id) return 'saved';
     return outcome.status === 'no_article' ? 'no_article' : 'failed';
   } catch (error) {
