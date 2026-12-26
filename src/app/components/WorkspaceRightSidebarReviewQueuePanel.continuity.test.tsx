@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import type { WorkspaceNodeSnapshot } from '../../../lib/core/database/workspaceSnapshotHelpers';
@@ -53,4 +53,37 @@ it('keeps the real subscribed panel usable through body and title refreshes, the
   await act(async () => { finish({ ...response, view: { ...view, revision: 2, nodeIds: ['first'] } }); });
   await waitFor(() => expect(screen.queryByRole('button', { name: 'second' })).not.toBeInTheDocument());
   expect(screen.getByRole('button', { name: 'Renamed first' })).toBeInTheDocument();
+});
+
+const renderPanel = () => renderWithLocalization(<WorkspaceRightSidebarReviewQueuePanel currentNodeId={null}
+  flowWindow={{ queueNodeIds: [], readyNodeIds: [], upcomingNodeIds: [], dayBuckets: [], dayOffsetByNodeId: {}, queriedAt: now }} nodesById={{}} onSelectNode={() => {}} />);
+
+it('draws a line where the Queue ends and no sprout while it still has tasks', async () => {
+  vi.mocked(loadDailyFlowViewRuntime).mockResolvedValue({ ...response, view: { ...view, queueLength: 1, queueCleared: false } });
+  renderPanel();
+  const list = await screen.findByRole('list', { name: 'Flow items' });
+  expect([...list.children].map(child => child.getAttribute('role') ?? child.textContent)).toEqual(['first', 'presentation', 'second']);
+  expect(screen.queryByRole('img', { name: 'Queue clear' })).not.toBeInTheDocument();
+  expect(screen.queryByText('Library')).not.toBeInTheDocument();
+});
+
+it('replaces the line with a sprout once the Queue is done', async () => {
+  vi.mocked(loadDailyFlowViewRuntime).mockResolvedValue({ ...response, view: { ...view, queueLength: 0, queueCleared: true } });
+  renderPanel();
+  expect(await screen.findByRole('img', { name: 'Queue clear' })).toBeInTheDocument();
+  expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
+});
+
+it('heads the list with Dive and names the Dive only on hover', async () => {
+  vi.mocked(loadDailyFlowViewRuntime).mockResolvedValue({ ...response, view: { ...view, queueLength: 2, queueCleared: false } });
+  act(() => useWorkspaceStore.setState(state => ({
+    nodesById: { ...state.nodesById, dive: { ...createQaNode('dive', now), title: 'Exam prep' } },
+    reviewSession: { ...state.reviewSession, dive: { id: 'dive', topicIds: [], mode: 'recommended', phase: 'initial',
+      position: 0, limit: 2, hasWork: true, stop: null } } })));
+  renderPanel();
+  const heading = await screen.findByRole('heading', { name: 'Dive' });
+  expect(screen.queryByText('Exam prep')).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Flow' })).not.toBeInTheDocument();
+  fireEvent.focus(heading);
+  expect((await screen.findAllByText('Exam prep')).length).toBeGreaterThan(0);
 });

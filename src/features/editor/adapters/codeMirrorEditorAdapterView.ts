@@ -106,6 +106,14 @@ export function subscribeToEditorScroll(view: EditorView, listener: (event: Edit
   };
 }
 
+export function subscribeToEditorResize(view: EditorView, listener: () => void) {
+  if (typeof ResizeObserver === 'undefined') return () => {};
+  const observer = new ResizeObserver(listener);
+  observer.observe(view.contentDOM);
+  observer.observe(view.scrollDOM);
+  return () => observer.disconnect();
+}
+
 export function resolvePreferredViewportX(rect: { left: number; right: number; width: number }) {
   const safeWidth = Math.max(rect.width, 0);
   const leftInset = Math.min(Math.max(safeWidth * 0.08, 24), Math.max(24, safeWidth - 12));

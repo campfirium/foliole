@@ -16,13 +16,15 @@ export function hasPersistentDailyFlow(session: ReviewSessionState) {
 }
 
 export function saveDailyReading(session: ReviewSessionState, entry: WorkspaceTopicDismissHistoryEntry,
-  now: string, _nextSession: ReviewSessionState, completedReviewDay: string | undefined, nodes: Record<string, Node>) {
+  now: string, _nextSession: ReviewSessionState, completedReviewDay: string | undefined, nodes: Record<string, Node>,
+  nextReadingNodeId?: string) {
   const changes = [{ nodeId: entry.nodeId, before: entry.beforeReading ?? null, after: entry.afterReading ?? null,
     ...(completedReviewDay === undefined ? {} : { completedReviewDay }) },
   ...(entry.relatedReadings ?? []).map(value => ({ nodeId: value.nodeId,
     before: value.beforeReading ?? null, after: value.afterReading ?? null }))];
   return commitDailyFlowRuntime({ opId: entry.id, now, token: session.daily!, sourceSession: session,
     ...(entry.title === 'Soon Topic' ? { readingAction: 'soon' as const } : {}), readings: changes,
+    ...(nextReadingNodeId ? { nextReadingNodeId } : {}),
     ...(entry.title === 'Read Topic' ? { readingAction: 'read' as const }
       : entry.title === 'Later Topic' ? { readingAction: 'later' as const }
       : entry.title === 'Dismiss Topic' ? { readingAction: 'dismiss' as const } : {}) }, nodes);

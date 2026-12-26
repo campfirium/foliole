@@ -218,7 +218,6 @@
   "desktop.rightPanel.highlights.count": "하이라이트({count})",
   "desktop.rightPanel.highlights.list": "문서 하이라이트",
   "desktop.workspace.leaveFlowHere": "Flow 나가기",
-  "desktop.rightPanel.flow.libraryScope": "라이브러리 전체",
   "desktop.splitTopic.unavailable.item": "주제에서만 사용할 수 있습니다.",
   "desktop.splitTopic.unavailable.linked": "분할하려면 소스 주제를 여세요.",
   "desktop.splitTopic.unavailable.noTopic": "분할하려면 주제를 여세요.",

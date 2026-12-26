@@ -218,7 +218,6 @@
   "desktop.rightPanel.highlights.count": "ハイライト({count})",
   "desktop.rightPanel.highlights.list": "ドキュメントのハイライト",
   "desktop.workspace.leaveFlowHere": "Flow を終了",
-  "desktop.rightPanel.flow.libraryScope": "ライブラリ全体",
   "desktop.splitTopic.unavailable.item": "トピックでのみ使用できます。",
   "desktop.splitTopic.unavailable.linked": "元のトピックを開いて分割してください。",
   "desktop.splitTopic.unavailable.noTopic": "トピックを開いて分割してください。",

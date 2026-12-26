@@ -17,7 +17,7 @@ import {
 } from './codeMirrorEditorAdapterActions';
 import { createCodeMirrorEditorAdapterRuntime } from './codeMirrorEditorAdapterRuntime';
 import { RemoteImageLocalizationController, type CodeMirrorEditorAdapterOptions } from './codeMirrorEditorAdapterSupport';
-import { subscribeToEditorScroll } from './codeMirrorEditorAdapterView';
+import { subscribeToEditorResize, subscribeToEditorScroll } from './codeMirrorEditorAdapterView';
 import { CodeMirrorEditorNavigation } from './codeMirrorEditorNavigation';
 import type { HighlightRangePreview } from './codeMirrorHighlightRangePreview';
 import { reconfigureCodeMirrorLiveMarkdown } from './codeMirrorLiveMarkdownReconfigure';
@@ -215,6 +215,7 @@ export class CodeMirrorEditorAdapter extends CodeMirrorEditorNavigation implemen
     };
   }
   onScroll(listener: Parameters<typeof subscribeToEditorScroll>[1]) { return subscribeToEditorScroll(this.view, listener); }
+  onResize(listener: () => void) { return subscribeToEditorResize(this.view, listener); }
   onBodyOverflow(listener: (request: import('./EditorAdapter').EditorBodyOverflow) => void) {
     return this.bodyOverflow.subscribe(listener);
   }

@@ -119,4 +119,6 @@ export interface EditorAdapter {
   setSearchDecorations(searchDecorations: EditorSearchDecorations | null): void;
   onContentChange(listener: (content: string, meta?: EditorContentChangeMeta) => void): () => void;
   onScroll(listener: (event: EditorScrollEvent) => void): () => void;
+  /** Runs when the text or its viewport changes height, including when the editor leaves the page. */
+  onResize?(listener: () => void): () => void;
 }

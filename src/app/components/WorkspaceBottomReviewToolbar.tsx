@@ -11,6 +11,7 @@ import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { DiveFlowCheckpointContext } from './diveFlowActionContext';
 import { useFeedViewOpen } from './feed/feedViewStore';
+import { FlowNextTopicActions } from './FlowNextTopicActions';
 import { useReadActionAdvanceState } from './readActionAdvanceState';
 import { ReviewModeToolbar } from './ReviewModeToolbar';
 import { ReviewToolbarProgressLine } from './ReviewToolbarSessionFrame';
@@ -184,6 +185,9 @@ function WorkspaceBottomReviewToolbarContent(props: WorkspaceBottomReviewToolbar
       )}
       <BottomReviewModeToolbar {...props} />
       <div className={`workspace-footer-document pointer-events-none relative z-workspace-overlay row-start-1 h-full ${props.isImmersiveMode ? 'col-start-1' : 'col-start-3 max-[1080px]:col-start-1'}`}>
+        {props.isCurrentReviewItemVisible && !props.isCurrentReviewItemGradable && props.reviewCurrentNodeId ? (
+          <FlowNextTopicActions editorAdapterRef={props.editorAdapterRef} nodeId={props.reviewCurrentNodeId} />
+        ) : null}
         {showReviewProgressLine ? (
           <ReviewToolbarProgressLine
             completedCount={props.reviewCompletedCount}

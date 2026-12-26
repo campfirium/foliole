@@ -93,3 +93,19 @@ it('prepares the next day after idle without starting a new learning session', a
   expect(next.session.readTopicCount).toBe(0);
   expect(await peer.port.query('SELECT * FROM daily_flow_operations')).toEqual([]);
 });
+
+it('marks where the Queue ends and when it is done while Flow goes on', async () => {
+  for (const id of ['a', 'b']) node(peer, id, 'topic');
+  let session = (await openDailyFlow(peer.port, { now, mode: 'recommended' }, config(), persistence)).session;
+  expect(await view()).toMatchObject({ queueLength: 2, queueCleared: false });
+  session = await act(peer, session, 'soon');
+  const during = await view();
+  if (during.status !== 'ready') throw new Error('missing view');
+  expect(during.nodeIds).toHaveLength(2);
+  expect(during).toMatchObject({ queueLength: 1, queueCleared: false });
+  await act(peer, session, 'soon');
+  const after = await view();
+  if (after.status !== 'ready') throw new Error('missing view');
+  expect(after.nodeIds).toHaveLength(2);
+  expect(after).toMatchObject({ queueLength: 0, queueCleared: true });
+});

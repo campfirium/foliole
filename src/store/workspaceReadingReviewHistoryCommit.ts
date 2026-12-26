@@ -41,6 +41,7 @@ export interface ReadingReviewPatchResult {
   nextNodesForSync: Node[];
   patch: Partial<WorkspaceState>;
   completedReviewDay?: string;
+  nextReadingNodeId?: string;
   receiptLearning?: Record<string, DailyFlowLearningReceipt>;
   receiptNodes?: Record<string, WorkspaceNodeSnapshot>;
   beforeNodes?: Record<string, Node>;
@@ -176,7 +177,7 @@ async function persistPreparedReading(get: WorkspaceGet, result: ReadingReviewPa
   persistence: WorkspaceReviewPersistenceAdapter) {
       if (hasPersistentDailyFlow(get().reviewSession)) {
         const saved = await saveDailyReading(get().reviewSession, result.historyEntry,
-          result.historyEntry.mutationTimestamp, result.patch.reviewSession!, result.completedReviewDay, get().nodesById);
+          result.historyEntry.mutationTimestamp, result.patch.reviewSession!, result.completedReviewDay, get().nodesById, result.nextReadingNodeId);
         for (const value of saved.appliedReadings ?? []) {
           if (value.nodeId === result.historyEntry.nodeId) result.historyEntry.beforeReading = value.before;
           const related = result.historyEntry.relatedReadings?.find(item => item.nodeId === value.nodeId);

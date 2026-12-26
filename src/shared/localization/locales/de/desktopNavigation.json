@@ -218,7 +218,6 @@
   "desktop.rightPanel.highlights.count": "HERVORHEBUNGEN({count})",
   "desktop.rightPanel.highlights.list": "Dokumenthervorhebungen",
   "desktop.workspace.leaveFlowHere": "Flow verlassen",
-  "desktop.rightPanel.flow.libraryScope": "Bibliothek",
   "desktop.splitTopic.unavailable.item": "Nur für Themen verfügbar.",
   "desktop.splitTopic.unavailable.linked": "Öffne das Quellthema, um es zu teilen.",
   "desktop.splitTopic.unavailable.noTopic": "Öffne ein Thema, um es zu teilen.",

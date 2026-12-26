@@ -1,6 +1,7 @@
 import { isReadingReviewItemNode } from '../features/review/model/reviewItemKind';
 
 import { prepareWorkspaceFlowDay } from './workspaceFlowDayAction';
+import { continueIntoNextTopic } from './workspaceNextTopicReading';
 import { readWorkspaceReadingActionLearning } from './workspaceReadingActionLearning';
 import { buildReadingReviewDomainPatch } from './workspaceReadingReviewDomain';
 import {
@@ -14,6 +15,7 @@ import {
 } from './workspaceReviewPersistence';
 import type { WorkspaceState } from './workspaceStore';
 import { createReadingReviewHistoryEntry } from './workspaceStoreReviewActionHelpers';
+import type { DismissReviewTopicOptions } from './workspaceStoreTypes';
 import type { WorkspaceTopicDismissHistoryEntry } from './workspaceTopicDismissActionHistory';
 
 type WorkspaceSet = (
@@ -24,24 +26,29 @@ type WorkspaceGet = () => WorkspaceState;
 interface DismissReviewPatchResult {
   historyEntry: WorkspaceTopicDismissHistoryEntry;
   nextNodesForSync: WorkspaceState['nodesById'][string][];
+  nextReadingNodeId?: string;
   patch: Partial<WorkspaceState>;
 }
 
 async function buildDismissReviewPatch(args: {
   currentNodeId: string;
+  nextTopicId?: string | undefined;
   now: string;
   snapshot: WorkspaceState;
   state: WorkspaceState;
 }): Promise<DismissReviewPatchResult | null> {
-  const nodesById = await readWorkspaceReadingActionLearning(args.state, args.currentNodeId, 'dismiss');
+  const nodesById = await readWorkspaceReadingActionLearning(args.state, args.currentNodeId, 'dismiss', false, args.nextTopicId);
   if (!nodesById) return null;
-  const result = buildReadingReviewDomainPatch({
+  const state = { ...args.state, nodesById };
+  const applied = buildReadingReviewDomainPatch({
     action: 'dismiss',
     currentNodeId: args.currentNodeId,
     now: args.now,
     snapshot: { ...args.snapshot, nodesById },
-    state: { ...args.state, nodesById }
+    state
   });
+  const result = applied && args.nextTopicId
+    ? continueIntoNextTopic(applied, { ...args, nextTopicId: args.nextTopicId, state }) : applied;
   if (!result) return null;
   const nextNodeId = args.currentNodeId;
   const nextReviewSession = args.snapshot.reviewSession;
@@ -65,6 +72,7 @@ async function buildDismissReviewPatch(args: {
       state: args.state,
       title: 'Dismiss Topic'
     }),
+    ...(args.nextTopicId ? { nextReadingNodeId: args.nextTopicId } : {}),
     nextNodesForSync: result.nextNodesForSync,
     patch: {
       ...activeContext,
@@ -84,7 +92,7 @@ export function createDismissReviewTopicActionWithPending(
   pendingNodeIds: ReadingReviewPendingNodeIds,
   persistence: WorkspaceReviewPersistenceAdapter = runtimeWorkspaceReviewPersistence
 ) {
-  return async (now = new Date().toISOString()) => {
+  return async (now = new Date().toISOString(), options: DismissReviewTopicOptions = {}) => {
     if (!await prepareWorkspaceFlowDay(set, get, now)) return false;
     const snapshot = get();
     const currentNodeId = snapshot.reviewSession.currentNodeId;
@@ -93,7 +101,7 @@ export function createDismissReviewTopicActionWithPending(
     if (!currentNode || !isReadingReviewItemNode(currentNode)) return false;
     if (pendingNodeIds.has(currentNodeId)) return false;
     const committed = await persistAndApplyReadingReviewPatch({
-      buildPatch: state => buildDismissReviewPatch({ currentNodeId, now, snapshot, state }),
+      buildPatch: state => buildDismissReviewPatch({ currentNodeId, nextTopicId: options.nextTopicId, now, snapshot, state }),
       currentNodeId,
       get,
       pendingNodeIds,

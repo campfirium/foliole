@@ -141,14 +141,15 @@ Set material aside for now and continue later from the same progress.
 Presents a book or folder one topic at a time in order, for material meant to be read from start to finish.
 
 - **Where**: the menu of a folder, or of a topic directly in a folder such as a book → [[ui:desktop.nodeList.menu.enableSequentialReading]]. You can also choose it when importing an EPUB.
-- Only the first topic appears at the start. Read to the end and choose Read, and the next one appears. Dismiss works too.
+- Only the first topic appears at the start. Read to the end and choose Read, and the next one appears later in Flow. Dismiss works too.
+- To stay with the same book or folder, use [[ui:companion.reading.readNextTopic]] or [[ui:companion.reading.dismissNextTopic]] at the end of the topic. The next one opens right away.
 - Topics still waiting do not appear in Flow. They return when sequential reading is turned off.
 
 **Questions**
 
 - **I chose Read, so why did the next one not appear?** Choose Read at the end of the topic. In the middle, Read only schedules this topic to be continued.
 - **I used Dismiss and the next one still did not appear?** With sequential reading on a folder, excerpts of the topic that are not finished come first. Use [[ui:desktop.nodeList.menu.dismissTopic]] to stop the topic together with its excerpts.
-- **Why does the Flow list never get shorter?** Finishing a topic makes the next one in that book or folder available right away, so the list stays the same length until a book or folder runs out. The new topics are not part of today's count. Once Flow shows that the queue is clear, you can stop and continue another day.
+- **Why does the Flow list never get shorter?** Finishing a topic makes the next one in that book or folder available right away, so the list stays the same length until a book or folder runs out. The new topics are not part of today's queue. On a computer, a line in the list on the right marks where the queue ends, and a small sprout next to the heading means it is clear. You can stop there and continue another day.
 
 ## [flow.deep-dive] Deep Dive (experimental)
 <!-- platforms: all -->

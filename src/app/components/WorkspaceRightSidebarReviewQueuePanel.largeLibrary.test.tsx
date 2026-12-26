@@ -36,3 +36,21 @@ it('renders only nearby rows of a large review backlog and keeps their list posi
   expect(rows[0]).toHaveAttribute('aria-posinset', '1');
   expect(rows[0]).toHaveAttribute('aria-setsize', '3000');
 });
+
+it('keeps one continuous windowed list across the end of the Queue', () => {
+  const nodes = Array.from({ length: 3000 }, (_, index) => createNode(index));
+  const ids = nodes.map((node) => node.id);
+  renderWithLocalization(<FlowQueuePanel
+    currentNodeId="topic-0"
+    flowWindow={{ dayBuckets: [], dayOffsetByNodeId: {}, queueNodeIds: ids.slice(0, 2), readyNodeIds: ids.slice(2), upcomingNodeIds: [] }}
+    nodesById={Object.fromEntries(nodes.map((node) => [node.id, node]))}
+    onSelectNode={() => undefined}
+  />);
+
+  const rows = within(screen.getByRole('list')).getAllByRole('listitem');
+  expect(rows.length).toBeLessThan(200);
+  expect(rows[2]).toHaveTextContent('Queued 2');
+  expect(rows[2]).toHaveAttribute('aria-posinset', '3');
+  expect(rows[2]).toHaveAttribute('aria-setsize', '3000');
+  expect(rows[2]!.previousElementSibling).toHaveAttribute('role', 'presentation');
+});

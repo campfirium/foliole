@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react';
+import { Fragment, useState, type RefObject } from 'react';
 
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { isFsrsReviewItemNode } from '../../features/review/model/reviewItemKind';
@@ -15,6 +15,8 @@ import {
 
 // QueueRow's min-h-10.
 const QUEUE_ROW_HEIGHT_PX = 40;
+// The divider's h-px with my-3 on both sides.
+const QUEUE_DIVIDER_HEIGHT_PX = 25;
 const getQueueRowKey = (nodeId: string) => nodeId;
 
 export function buildDisplayQueueNodeIds(queueNodeIds: string[], currentNodeId: string | null) {
@@ -85,7 +87,7 @@ function FlowSectionHeading({
   showDivider: boolean;
 }) {
   if (!heading) {
-    return showDivider ? <li className={`${inspectorListInsetClassName} my-1.5 h-px list-none ${inspectorListDividerLineClassName}`} role="presentation" /> : null;
+    return showDivider ? <li className={`${inspectorListInsetClassName} my-3 h-px list-none ${inspectorListDividerLineClassName}`} role="presentation" /> : null;
   }
   return (
     <li className={`flex list-none items-center gap-2 pb-2 ${showDivider ? 'pt-3' : 'pt-0'} ${inspectorListInsetPaddingClassName} ${inspectorListMetaClassName}`}>
@@ -98,6 +100,8 @@ function FlowSectionHeading({
 
 export function FlowSection(props: {
   heading?: string | undefined;
+  /** The row that starts after a divider line. */
+  dividerIndex?: number | undefined;
   nodeIds: string[];
   nodesById: Record<string, Node>;
   onSelectNode: (nodeId: string) => void;
@@ -112,14 +116,16 @@ export function FlowSection(props: {
   // Wrappers around windowed rows hide the native list position, so the rows state it themselves.
   const isWindowed = Boolean(props.scrollElementRef) && shouldVirtualizeList(props.nodeIds.length);
   const renderRow = (nodeId: string, index: number) => (
-    <QueueRow
-      key={nodeId}
-      listPosition={isWindowed ? { position: index + 1, size: props.nodeIds.length } : undefined}
-      node={props.nodesById[nodeId]!}
-      nodeId={nodeId}
-      onFocusRow={setFocusedNodeId}
-      onSelectNode={props.onSelectNode}
-    />
+    <Fragment key={nodeId}>
+      {index === props.dividerIndex ? <FlowSectionHeading showDivider /> : null}
+      <QueueRow
+        listPosition={isWindowed ? { position: index + 1, size: props.nodeIds.length } : undefined}
+        node={props.nodesById[nodeId]!}
+        nodeId={nodeId}
+        onFocusRow={setFocusedNodeId}
+        onSelectNode={props.onSelectNode}
+      />
+    </Fragment>
   );
   return (
     <>
@@ -128,7 +134,7 @@ export function FlowSection(props: {
         <VirtualListSurface
           accountForOffset
           autoScroll={false}
-          estimateSize={() => QUEUE_ROW_HEIGHT_PX}
+          estimateSize={index => QUEUE_ROW_HEIGHT_PX + (index === props.dividerIndex ? QUEUE_DIVIDER_HEIGHT_PX : 0)}
           getItemKey={getQueueRowKey}
           items={props.nodeIds}
           pinnedItemKey={focusedNodeId}

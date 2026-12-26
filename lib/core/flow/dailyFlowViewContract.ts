@@ -24,6 +24,9 @@ export type DailyFlowView = {
   status: 'ready'; scope: string; dayKey: string; revision: number; now: string; mode: ReviewSessionMode;
   currentNodeId: string | null; nodeIds: string[] | null; complete: boolean;
   modeAvailability: Record<ReviewSessionMode, boolean>; canContinueReading: boolean;
+  /** How many leading entries reach the last task still in the Queue; the rest of Flow follows them. */
+  queueLength?: number;
+  queueCleared?: boolean;
   /** When time alone can next change this view; absent leaves only the reader's longest wait. */
   nextChangeAt?: string;
 };

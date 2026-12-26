@@ -141,7 +141,7 @@ it('groups the current Demo Flow entries under Day 1', () => {
   expect(dayOneLabels.some((label) => label.closest('li')?.className.includes('px-inspector-list-inset'))).toBe(true);
   expect(dayOneLabels.some((label) => label.closest('li')?.className.includes('pt-0'))).toBe(true);
   expect(screen.getByText('Flow')).toHaveClass('whitespace-nowrap');
-  expect(screen.getByText('Flow').parentElement).toHaveClass('justify-between');
+  expect(screen.getByText('Flow').parentElement).not.toHaveClass('justify-between');
   expect(screen.getByRole('button', { name: 'Current Topic' })).toHaveClass('text-left');
   expect(screen.getByRole('button', { name: 'Current Topic' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Future Topic' })).toBeInTheDocument();

@@ -58,7 +58,7 @@ for (const kind of ['topic', 'item'] as const) {
     if (kind === 'topic') await finishDiveRounds(page, output);
     await page.getByRole('group', { name: 'Flow toolbar' }).getByRole('button', { name: 'Global', exact: true }).click();
     await expect.poll(current).toBe('global-first');
-    await expect(page.getByRole('complementary', { name: 'Inspector' }).getByText('Library', { exact: true })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Inspector' }).getByRole('heading', { name: 'Flow', exact: true })).toBeVisible();
 
     const learned = await page.evaluate(async ({ id, kind }) => {
       const node = (await window.electronAPI.invoke('load_workspace_snapshot', {})).nodesById[id];
@@ -86,7 +86,12 @@ async function expectDiveScope(page: import('@playwright/test').Page, dive: impo
   const panel = page.getByRole('complementary', { name: 'Current folder contents' });
   await expect(panel.getByRole('treeitem', { name: kind === 'item' ? /Dive item/ : /Dive topic/ })).toBeVisible();
   const inspector = page.getByRole('complementary', { name: 'Inspector' });
-  await expect(inspector.getByText('Renamed study', { exact: true })).toBeVisible();
+  const heading = inspector.getByRole('heading', { name: 'Dive', exact: true });
+  await expect(heading).toBeVisible();
+  await expect(inspector.getByText('Renamed study', { exact: true })).toHaveCount(0);
+  await heading.hover();
+  await expect(page.getByRole('tooltip').filter({ hasText: 'Renamed study' }).first()).toBeVisible();
+  await page.mouse.move(0, 0);
   const queue = inspector.getByRole('list', { name: 'Flow items' });
   await expect(queue.getByRole('button', { name: kind === 'item' ? 'Dive item' : 'Dive topic' })).toBeVisible();
   await expect(queue.getByRole('button', { name: 'Global first' })).toHaveCount(0);

@@ -218,7 +218,6 @@
   "desktop.rightPanel.highlights.count": "FAITS SAILLANTS({count})",
   "desktop.rightPanel.highlights.list": "Points saillants du document",
   "desktop.workspace.leaveFlowHere": "Quitter Flow",
-  "desktop.rightPanel.flow.libraryScope": "Bibliothèque",
   "desktop.splitTopic.unavailable.item": "Disponible uniquement pour les sujets.",
   "desktop.splitTopic.unavailable.linked": "Ouvrez le sujet source pour le diviser.",
   "desktop.splitTopic.unavailable.noTopic": "Ouvrez un sujet pour le diviser.",

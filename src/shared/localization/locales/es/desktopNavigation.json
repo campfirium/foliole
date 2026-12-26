@@ -218,7 +218,6 @@
   "desktop.rightPanel.highlights.count": "DESTACADOS({count})",
   "desktop.rightPanel.highlights.list": "Documento destacado",
   "desktop.workspace.leaveFlowHere": "Salir de Flow",
-  "desktop.rightPanel.flow.libraryScope": "Biblioteca",
   "desktop.splitTopic.unavailable.item": "Disponible solo para temas.",
   "desktop.splitTopic.unavailable.linked": "Abre el tema de origen para dividirlo.",
   "desktop.splitTopic.unavailable.noTopic": "Abre un tema para dividirlo.",

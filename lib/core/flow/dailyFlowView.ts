@@ -36,6 +36,13 @@ function earlierMemberDue(nextChangeAt: string, now: string, rows: readonly Cycl
   return new Date(next).toISOString();
 }
 
+function queueSegment(entries: readonly string[] | null, rows: readonly CycleStoredRow[], cleared: boolean) {
+  if (!entries) return {};
+  const tasks = new Set(rows.filter(row => row.initial_task).map(row => row.node_id));
+  const queueLength = cleared ? 0 : entries.reduce((length, id, index) => tasks.has(id) ? index + 1 : length, 0);
+  return { queueLength, queueCleared: cleared || queueLength === 0 };
+}
+
 export function readDailyFlowView(db: DbPort, args: DailyFlowViewArgs, settings: DailyFlowSettings,
   persistence: DailyFlowPersistence): Promise<DailyFlowViewResult> {
   return db.transaction(async tx => readStoredDailyFlowView(createSqliteDailyFlowStore(tx, persistence), args,
@@ -66,6 +73,7 @@ export async function readStoredDailyFlowView(store: DailyFlowStore, args: Daily
     const target = args.continueNodeId;
     return { status: 'ready', scope: settings.scope ?? '', dayKey: stored.day_key, revision: stored.revision,
       now: args.now, mode: args.mode, currentNodeId, nodeIds: ordered, complete: args.includeEntries,
+      ...queueSegment(ordered, rows, Boolean(meta.clearedAt)),
       modeAvailability: { recommended: available('recommended'), 'review-first': available('review-first'),
         'reading-only': available('reading-only') }, nextChangeAt: nextFlowChangeAt(args.now, settings, snapshot, ids),
       canContinueReading: Boolean(!stored.session.currentNodeId && target && target === stored.session.continueNodeId &&
@@ -82,7 +90,7 @@ async function readDeepDiveView(store: DailyFlowStore, stored: CycleStored, args
     ...coming.filter(id => isDeepDiveItemReady(snapshot, id, args.now, settings))];
   return { status: 'ready', scope: settings.scope ?? '', dayKey: stored.day_key, revision: stored.revision,
     now: args.now, mode: dive.mode, currentNodeId: current,
-    nodeIds: args.includeEntries ? entries : null, complete: args.includeEntries,
+    nodeIds: args.includeEntries ? entries : null, complete: args.includeEntries, queueCleared: true,
     modeAvailability: { recommended: entries.length > 0, 'review-first': entries.length > 0, 'reading-only': false },
     nextChangeAt: nextFlowChangeAt(args.now, settings), canContinueReading: false };
 }
@@ -97,7 +105,7 @@ async function readDiveView(store: DailyFlowStore, stored: CycleStored, args: Da
     const entries = current ? [current, ...unread] : unread;
     return { status: 'ready', scope: settings.scope ?? '', dayKey: stored.day_key, revision: stored.revision,
       now: args.now, mode: 'reading-only', currentNodeId: current,
-      nodeIds: args.includeEntries ? entries : null, complete: args.includeEntries,
+      nodeIds: args.includeEntries ? entries : null, complete: args.includeEntries, queueCleared: true,
       modeAvailability: { recommended: false, 'review-first': false, 'reading-only': entries.length > 0 },
       nextChangeAt: nextFlowChangeAt(args.now, settings),
       canContinueReading: false };
@@ -121,6 +129,8 @@ async function readDiveView(store: DailyFlowStore, stored: CycleStored, args: Da
   const nodeIds = args.includeEntries ? [...new Set([...(current ? [current] : []), ...nodeOrder.filter(id => ready.has(id))])] : null;
   return { status: 'ready', scope: settings.scope ?? '', dayKey: stored.day_key, revision: stored.revision,
     now: args.now, mode, currentNodeId: current, nodeIds, complete: args.includeEntries,
+    // The first segment is this Dive's share of the Queue.
+    ...queueSegment(nodeIds, memberRows, dive.stopped || dive.phase !== 'initial'),
     modeAvailability: { recommended: available('recommended'), 'review-first': available('review-first'),
       'reading-only': available('reading-only') },
     // A member behind the segment is served once due, so its stored instant must wake the view too.

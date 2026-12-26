@@ -93,7 +93,7 @@ export interface WorkspaceState {
   postponeReviewTopic: (now?: string) => Promise<boolean>;
   setReviewTopicDelay: (nodeId: string, delayLevel: number, now?: string, expectedReading?: Node['reading'], unit?: 'weeks' | 'days') => Promise<boolean>;
   revisitReviewTopicSoon: (now?: string) => Promise<SoonReviewActionResult>;
-  dismissReviewTopic: (now?: string) => Promise<boolean>;
+  dismissReviewTopic: (now?: string, options?: DismissReviewTopicOptions) => Promise<boolean>;
   exitReviewSession: () => void;
   deleteNode: (nodeId: string, continuation?: WorkspaceDeleteContinuation) => void;
   deleteImageClozeRegion: (parentNodeId: string, attachmentId: string, regionId: string) => void;
@@ -131,7 +131,11 @@ export interface ReviewSessionResumeOptions {
 
 export interface ReadReviewTopicOptions {
   releaseSequentialReading?: boolean;
+  /** Continue straight into this topic instead of the next one in Flow. */
+  nextTopicId?: string;
 }
+
+export type DismissReviewTopicOptions = Pick<ReadReviewTopicOptions, 'nextTopicId'>;
 
 export interface WorkspaceNodeContentOptions {
   historySave?: import('../features/editor/model/editorTextReplaySave').EditorTextReplaySave;

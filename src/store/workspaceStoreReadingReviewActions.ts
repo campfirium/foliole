@@ -3,6 +3,7 @@ import { isReadingReviewItemNode } from '../features/review/model/reviewItemKind
 import { getCurrentReviewSchedulerSettings } from '../features/settings/model/reviewSchedulerSettings';
 
 import { prepareWorkspaceFlowDay } from './workspaceFlowDayAction';
+import { continueIntoNextTopic } from './workspaceNextTopicReading';
 import { readWorkspaceReadingActionLearning } from './workspaceReadingActionLearning';
 import { buildReadingReviewDomainPatch } from './workspaceReadingReviewDomain';
 import {
@@ -87,7 +88,8 @@ export function createReadReviewTopicActionWithPending(
           action: 'read',
           currentNodeId,
           now,
-          releaseSequentialReading: options.releaseSequentialReading === true,
+          releaseSequentialReading: options.releaseSequentialReading === true && !options.nextTopicId,
+          ...(options.nextTopicId ? { nextTopicId: options.nextTopicId } : {}),
           snapshot,
           state,
           title: 'Read Topic'
@@ -107,15 +109,19 @@ async function buildReadOrPostponeReadingReviewPatch(args: {
   action: 'read' | 'later';
   currentNodeId: string;
   now: string;
+  nextTopicId?: string;
   releaseSequentialReading?: boolean;
   snapshot: WorkspaceState;
   state: WorkspaceState;
   title: 'Read Topic' | 'Later Topic';
 }): Promise<ReadingReviewPatchResult | null> {
-  const nodesById = await readWorkspaceReadingActionLearning(args.state, args.currentNodeId, args.action, args.releaseSequentialReading);
+  const nodesById = await readWorkspaceReadingActionLearning(args.state, args.currentNodeId, args.action,
+    args.releaseSequentialReading, args.nextTopicId);
   if (!nodesById) return null;
-  const result = buildReadingReviewDomainPatch({ ...args,
-    state: { ...args.state, nodesById }, snapshot: { ...args.snapshot, nodesById } });
+  const state = { ...args.state, nodesById };
+  const applied = buildReadingReviewDomainPatch({ ...args, state, snapshot: { ...args.snapshot, nodesById } });
+  const result = applied && args.nextTopicId
+    ? continueIntoNextTopic(applied, { ...args, nextTopicId: args.nextTopicId, state }) : applied;
   if (!result) return null;
   const reviewSession = args.snapshot.reviewSession;
   const activeContext = buildReviewActiveNodeContext(
@@ -141,6 +147,7 @@ async function buildReadOrPostponeReadingReviewPatch(args: {
       state: args.state,
       title: args.title
     }),
+    ...(args.nextTopicId ? { nextReadingNodeId: args.nextTopicId } : {}),
     nextNodesForSync: result.nextNodesForSync,
     patch: {
       ...activeContext,

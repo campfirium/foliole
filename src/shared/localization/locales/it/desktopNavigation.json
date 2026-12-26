@@ -218,7 +218,6 @@
   "desktop.rightPanel.highlights.count": "IN EVIDENZA({count})",
   "desktop.rightPanel.highlights.list": "Punti salienti del documento",
   "desktop.workspace.leaveFlowHere": "Esci da Flow",
-  "desktop.rightPanel.flow.libraryScope": "Biblioteca",
   "desktop.splitTopic.unavailable.item": "Disponibile solo per gli argomenti.",
   "desktop.splitTopic.unavailable.linked": "Apri l’argomento di origine per dividerlo.",
   "desktop.splitTopic.unavailable.noTopic": "Apri un argomento per dividerlo.",
