@@ -47,7 +47,7 @@ describe('convertHtmlToMarkdownCompatible', () => {
     expect(result.warnings).toEqual(['embedded_content_replaced']);
   });
 
-  it('keeps complex table fallbacks visible instead of dropping them silently', () => {
+  it('keeps a table with merged cells and reports that the merge is lost', () => {
     const result = convertHtmlToMarkdownCompatible(`
       <table>
         <tr><th>Name</th><th>Value</th></tr>
@@ -55,9 +55,7 @@ describe('convertHtmlToMarkdownCompatible', () => {
       </table>
     `);
 
-    expect(result.content).toContain('[Table degraded]');
-    expect(result.content).toContain('Name | Value');
-    expect(result.content).toContain('Merged');
+    expect(result.content).toBe('| Name | Value |\n| --- | --- |\n| Merged |   |');
     expect(result.warnings).toEqual(['table_degraded']);
   });
 

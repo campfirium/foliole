@@ -17,12 +17,25 @@ export function sanitizeMarkdownUrl(value: string | null) {
   }
 }
 
+/** Elements a browser starts on a line of their own. */
 export const BLOCK_TAGS = new Set([
+  'address',
   'article',
   'aside',
   'blockquote',
+  'center',
+  'dd',
+  'details',
+  'dialog',
+  'dir',
   'div',
+  'dl',
+  'dt',
+  'fieldset',
+  'figcaption',
+  'figure',
   'footer',
+  'form',
   'h1',
   'h2',
   'h3',
@@ -30,12 +43,19 @@ export const BLOCK_TAGS = new Set([
   'h5',
   'h6',
   'header',
+  'hgroup',
   'hr',
+  'legend',
+  'li',
   'main',
+  'menu',
+  'nav',
   'ol',
   'p',
   'pre',
+  'search',
   'section',
+  'summary',
   'table',
   'ul'
 ]);
@@ -128,7 +148,7 @@ export function findContentBlocks(node: HtmlElement): HtmlElement[] {
     if (!('tagName' in child)) return [];
     const inner = findContentBlocks(child);
     if (inner.length > 0) return inner;
-    return (isBlockNode(child) || child.tagName === 'li') && hasContent(child) ? [child] : [];
+    return isBlockNode(child) && hasContent(child) ? [child] : [];
   });
 }
 

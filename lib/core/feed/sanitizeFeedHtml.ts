@@ -1,6 +1,7 @@
 import { parseFragment, serialize, type DefaultTreeAdapterTypes } from 'parse5';
 
 import { convertHtmlToMarkdownCompatible } from '../import/htmlToMarkdownCompatible.js';
+import { BLOCK_TAGS } from '../import/htmlToMarkdownCompatibleUtils.js';
 
 type HtmlNode = DefaultTreeAdapterTypes.Node;
 type HtmlElement = DefaultTreeAdapterTypes.Element;
@@ -13,6 +14,10 @@ const REMOVED_TAGS = new Set([
   'meta', 'noscript', 'object', 'option', 'portal', 'script', 'select', 'style', 'svg', 'template', 'textarea'
 ]);
 const MEDIA_TAGS = new Set(['audio', 'source', 'track', 'video']);
+/** Where pages keep the address of an image that loads while scrolling. */
+const LAZY_SOURCE_ATTRIBUTES = ['data-src', 'data-original', 'data-lazy-src', 'data-actualsrc'];
+/** Besides blocks, what keeps the words on both sides apart in plain text. */
+const TEXT_SEPARATING_TAGS = new Set(['br', 'caption', 'td', 'th', 'tr']);
 const LINK_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 const IMAGE_PROTOCOLS = new Set(['http:', 'https:']);
 
@@ -88,7 +93,8 @@ function cleanChildren(parent: HtmlParentNode, baseUrl: string | null) {
     }
     if (tag === 'a') setAttribute(child, 'href', sanitizeFeedUrl(attribute(child, 'href'), baseUrl, 'link'));
     if (tag === 'img') {
-      const src = sanitizeFeedUrl(attribute(child, 'src'), baseUrl, 'image');
+      const src = [attribute(child, 'src'), ...LAZY_SOURCE_ATTRIBUTES.map((name) => attribute(child, name))]
+        .map((value) => sanitizeFeedUrl(value, baseUrl, 'image')).find(Boolean);
       if (!src) continue;
       setAttribute(child, 'src', src);
       setAttribute(child, 'srcset', null);
@@ -117,7 +123,7 @@ export function feedHtmlToPlainText(html: string, baseUrl: string | null) {
     if (node.nodeName === '#text') parts.push((node as DefaultTreeAdapterTypes.TextNode).value);
     if ('childNodes' in node) {
       for (const child of node.childNodes) walk(child);
-      if (isElement(node) && /^(p|div|br|li|h[1-6]|blockquote|tr)$/.test(node.tagName)) parts.push(' ');
+      if (isElement(node) && (BLOCK_TAGS.has(node.tagName) || TEXT_SEPARATING_TAGS.has(node.tagName))) parts.push(' ');
     }
   };
   walk(fragment);
