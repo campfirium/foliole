@@ -183,7 +183,39 @@ and reports each one; a refused one stays open for review.
 
 ## Pending centralized QA
 
-No entries are pending. Completed batches follow.
+The December 26 batch is adopted locally and waits for one full hosted run. All
+proposals are verified `app/renovate` heads against `dev`. Local evidence: the
+lock file gains no package with an install script, production audit reports zero
+vulnerabilities, desktop, shared and Android type checks, both web builds and the
+dependency scan pass. Required coverage: full scope, including the Android build
+for protobuf and every test on the jsdom environment.
+
+| PR | Reviewed head | Local adoption |
+| --- | --- | --- |
+| #474 | `9c9b1e516` | @capacitor/local-notifications 8.3.2 |
+| #470 | `65daa3951` | @radix-ui/react-dialog 1.3.6, react-dropdown-menu 2.3.1, react-tooltip 1.5.1 |
+| #469 | `ddaa4f6f6` | playwright and @playwright/test 1.66.1 |
+| #468 | `abc7ec56d` | @noble/hashes 2.5.1 |
+| #467 | `1b3e53273` | @electron/get 5.1.1 |
+| #458 | `9933dbab5` | glob 15.0.9 overrides (proposal names 15.0.8) |
+| #457 | `caf6318c0` | typescript-eslint 8.76.0 |
+| #456 | `cb9280e1c` | knip 6.56.2 |
+| #455 | `2a6aa60df` | @tanstack/react-virtual 3.15.4 |
+| #454 | `f12869e60` | vite 8.4.4 |
+| #453 | `65339927d` | prettier 3.10.3 |
+| #452 | `7d7c3ee02` | @types/react 19.3.4 |
+| #447 | `33ac27d3d` | jsdom 31.3.0 |
+| #446 | `3a8c2c0c8` | minimatch 11.0.19 override (proposal names 11.0.18) |
+| #444 | `018c0f75d` | tar 8.1.10 override |
+| #443 | `32f9c6231` | opentype.js 2.0.2 |
+| #438 | `d494451eb` | lucide-react 1.94.0 |
+| #437 | `806171c11` | protobuf 4.37.1 |
+| #436 | `c40c0a873` | eslint-plugin-import-x 4.20.3 |
+
+Not in this batch: #472 (TypeScript 7) stays deferred as recorded below, #416
+stays under task T1032, #379 under task S1037, and #471 (Mermaid 13, a rewrite
+that moves formulas, the hand-drawn look and icons into separate plugins) under
+task S1107. Completed batches follow.
 
 ### Completed December 19 pre-release batch
 
@@ -792,8 +824,8 @@ batch review also covers support changes without a new target version.
 
 | Proposal | Deferred target and evidence | Resume condition | Reviewed | Owner |
 | --- | --- | --- | --- | --- |
-| [#193](https://github.com/campfirium/foliole/pull/193) | TypeScript 7; typescript-eslint latest 8.75.0 declares `typescript >=4.8.4 <6.1.0`. | A published typescript-eslint release accepts TypeScript 7. | 2026-12-11 | Dependency batch handler |
-| [#379](https://github.com/campfirium/foliole/pull/379) | Capacitor 9.0.0; `@capacitor-community/sqlite` 9.0.0, its first release for Capacitor 9, was published on 2026-12-14 and is inside the seven-day maturity window. | The release is seven days old (2026-12-21); adoption is then the native migration task S1037. | 2026-12-19 | Dependency batch handler |
+| [#472](https://github.com/campfirium/foliole/pull/472), earlier [#193](https://github.com/campfirium/foliole/pull/193) | TypeScript 7; typescript-eslint latest 8.76.0 declares `typescript >=4.8.4 <6.1.0`. | A published typescript-eslint release accepts TypeScript 7. | 2026-12-26 | Dependency batch handler |
+| [#379](https://github.com/campfirium/foliole/pull/379) | Capacitor 9.0.0; `@capacitor-community/sqlite` 9.0.0, its first release for Capacitor 9, was published on 2026-12-14. | The seven-day window passed on 2026-12-21; adoption is the native migration task S1037. | 2026-12-26 | Dependency batch handler |
 | `tar` alerts #89–98, #114–120, #125–126 (development only) | `tar` 8.x; latest `@capacitor/cli` 9.1.1 (`^7.5.3`) and `app-builder-lib` 26.18.0 (`^7.5.7`) still declare `tar` 7.x (`node-gyp` 13.2.0 moved to `^8.0.2` on 2026-12-09). | Remaining dev toolchains publish releases accepting `tar` 8, or a patched 7.x appears. | 2026-12-11 | Dependency batch handler |
 
 The 2026-11-04 batch also rechecked the earlier deferrals: React-PDF latest
