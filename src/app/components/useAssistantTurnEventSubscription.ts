@@ -4,6 +4,7 @@ import type {
   NativeAssistantFailureCategory,
   NativeAssistantTurnEvent
 } from '../../../lib/platform/nativeAssistantContract';
+import type { NativeAssistantImageDraft } from '../../../lib/platform/nativeAssistantImageContract';
 import { subscribeAssistantTurnEvents } from '../../shared/platform/assistantRuntime';
 
 import {
@@ -14,6 +15,7 @@ import {
 
 export type AssistantActiveTurn = {
   clientTurnId: string;
+  images: NativeAssistantImageDraft[];
   prompt: string;
   provider: NativeAssistantTurnEvent['provider'];
   responseProgress?: string[];
@@ -31,7 +33,7 @@ export function useAssistantTurnEventSubscription(args: {
     category: NativeAssistantFailureCategory
   ) => void;
   onProviderThreadStarted: (providerThreadId: string, previousThreadKey: string) => void;
-  setMessageText: (text: string) => void;
+  restoreDraft: (prompt: string, images: NativeAssistantImageDraft[]) => void;
   setSending: (sending: boolean) => void;
 }) {
   useEffect(
@@ -45,7 +47,7 @@ export function useAssistantTurnEventSubscription(args: {
           outcomeUncertainText: args.outcomeUncertainText,
           onCapabilityFailure: args.onCapabilityFailure,
           onProviderThreadStarted: args.onProviderThreadStarted,
-          setMessageText: args.setMessageText,
+          restoreDraft: args.restoreDraft,
           setSending: args.setSending
         })
       ),
@@ -56,7 +58,7 @@ export function useAssistantTurnEventSubscription(args: {
       args.outcomeUncertainText,
       args.onCapabilityFailure,
       args.onProviderThreadStarted,
-      args.setMessageText,
+      args.restoreDraft,
       args.setSending
     ]
   );
@@ -73,7 +75,7 @@ export function applyAssistantTurnEvent(args: {
     category: NativeAssistantFailureCategory
   ) => void;
   onProviderThreadStarted: (providerThreadId: string, previousThreadKey: string) => void;
-  setMessageText: (text: string) => void;
+  restoreDraft: (prompt: string, images: NativeAssistantImageDraft[]) => void;
   setSending: (sending: boolean) => void;
 }) {
   const activeTurn = args.activeTurnRef.current;
@@ -107,7 +109,7 @@ export function applyAssistantTurnEvent(args: {
       progress
     ));
     args.activeTurnRef.current = null;
-    if (!partialText.trim() && !progress.length && !uncertain) args.setMessageText(activeTurn.prompt);
+    if (!partialText.trim() && !progress.length && !uncertain) args.restoreDraft(activeTurn.prompt, activeTurn.images);
     args.setSending(false);
   }
 }

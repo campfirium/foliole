@@ -33,6 +33,17 @@ test('Aide sends an image and restores it after renderer restart', async ({
   });
 });
 
+test('Aide clears the image draft while the reply is pending', async ({ desktopApp, desktopWindow }) => {
+  await prepareAidePanel(desktopApp, desktopWindow);
+  await attachImage(desktopWindow);
+  await desktopWindow.getByLabel(/^(Foliole Aide message|Foliole Aide 消息)$/).fill('Hold image turn');
+  await desktopWindow.getByRole('button', { name: /^(Send|发送)$/ }).click();
+
+  await expect(desktopWindow.getByTestId('assistant-message-scroll').getByText('Hold image turn')).toBeVisible();
+  await expect(desktopWindow.locator('form').getByRole('img', { name: 'diagram.png' })).toHaveCount(0);
+  await expect(desktopWindow.getByRole('img', { name: 'diagram.png' })).toBeVisible();
+});
+
 test('Aide keeps the image draft after a failed send', async ({ desktopApp, desktopWindow }) => {
   await prepareAidePanel(desktopApp, desktopWindow);
   await attachImage(desktopWindow);
@@ -85,7 +96,10 @@ async function installImageIpcMock(electronApp: ElectronApplication) {
     let imageContent = '';
     let messages: unknown[] = [];
     let thread: typeof values.thread | null = null;
-    const handle = async (_event: unknown, request: ImageInvokeRequest) => {
+    // Commands the fixture does not fake go to the real handler, so the rest of the app keeps loading.
+    const require = process.getBuiltinModule('module')!.createRequire(`${process.cwd()}/package.json`);
+    const { handleInvokeRequest } = require(`${process.cwd()}/dist/electron/ipc/commands.js`);
+    const handle = async (event: Electron.IpcMainInvokeEvent, request: ImageInvokeRequest) => {
       if (request.command === 'assistant_get_status') return values.status;
       if (request.command === 'assistant_list_thread_index') return thread ? [thread] : [];
       if (request.command === 'assistant_list_thread_messages') return messages;
@@ -95,7 +109,8 @@ async function installImageIpcMock(electronApp: ElectronApplication) {
         mimeType: 'image/png',
         status: 'ready'
       };
-      if (request.command !== 'assistant_send_message') return null;
+      if (request.command !== 'assistant_send_message') return handleInvokeRequest(request, { sender: event.sender });
+      if (request.args?.message === 'Hold image turn') return new Promise(() => undefined);
       if (request.args?.message === 'Fail image turn')
         return { failure: { category: 'protocol_error' }, provider: 'codex-app-server', state: 'failed' };
       const draft = request.args?.images?.[0];

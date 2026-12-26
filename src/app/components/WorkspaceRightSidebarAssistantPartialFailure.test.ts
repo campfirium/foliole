@@ -9,6 +9,7 @@ it('keeps a partial reply and does not restore the sent prompt when the turn lat
   const activeTurnRef: { current: AssistantActiveTurn | null } = {
     current: {
       clientTurnId: 'client-1',
+      images: [],
       prompt: 'Continue our discussion',
       provider: 'codex-app-server',
       responseText: '',
@@ -16,7 +17,7 @@ it('keeps a partial reply and does not restore the sent prompt when the turn lat
     }
   };
   const dispatchCache = vi.fn();
-  const setMessageText = vi.fn();
+  const restoreDraft = vi.fn();
   const setSending = vi.fn();
   const common = {
     activeTurnRef,
@@ -25,7 +26,7 @@ it('keeps a partial reply and does not restore the sent prompt when the turn lat
     outcomeUncertainText: 'Foliole may have changed. Check first.',
     onCapabilityFailure: vi.fn(),
     onProviderThreadStarted: vi.fn(),
-    setMessageText,
+    restoreDraft,
     setSending
   };
   const emit = (event: NativeAssistantTurnEvent) => applyAssistantTurnEvent({ ...common, event });
@@ -59,19 +60,19 @@ it('keeps a partial reply and does not restore the sent prompt when the turn lat
     })
   }));
   expect(common.onProviderThreadStarted).toHaveBeenCalledWith('thread-1', PENDING_THREAD_KEY);
-  expect(setMessageText).not.toHaveBeenCalled();
+  expect(restoreDraft).not.toHaveBeenCalled();
   expect(setSending).toHaveBeenCalledWith(false);
 });
 
 it('shows the outcome warning and does not invite a blind retry after a write interruption', () => {
   const activeTurnRef: { current: AssistantActiveTurn | null } = {
     current: {
-      clientTurnId: 'client-2', prompt: 'Rename the topic', provider: 'openai-compatible',
+      clientTurnId: 'client-2', images: [], prompt: 'Rename the topic', provider: 'openai-compatible',
       responseText: '', threadKey: 'thread-2'
     }
   };
   const dispatchCache = vi.fn();
-  const setMessageText = vi.fn();
+  const restoreDraft = vi.fn();
 
   applyAssistantTurnEvent({
     activeTurnRef,
@@ -84,29 +85,29 @@ it('shows the outcome warning and does not invite a blind retry after a write in
     outcomeUncertainText: 'Foliole may have changed. Check first.',
     onCapabilityFailure: vi.fn(),
     onProviderThreadStarted: vi.fn(),
-    setMessageText,
+    restoreDraft,
     setSending: vi.fn()
   });
 
   expect(dispatchCache).toHaveBeenLastCalledWith(expect.objectContaining({
     message: expect.objectContaining({ text: 'Foliole may have changed. Check first.' })
   }));
-  expect(setMessageText).not.toHaveBeenCalled();
+  expect(restoreDraft).not.toHaveBeenCalled();
 });
 
 it('keeps process messages and does not restore the prompt when a turn fails before any reply', () => {
   const activeTurnRef: { current: AssistantActiveTurn | null } = {
     current: {
-      clientTurnId: 'client-3', prompt: 'Write a report', provider: 'codex-app-server',
+      clientTurnId: 'client-3', images: [], prompt: 'Write a report', provider: 'codex-app-server',
       responseText: '', threadKey: 'thread-3'
     }
   };
   const dispatchCache = vi.fn();
-  const setMessageText = vi.fn();
+  const restoreDraft = vi.fn();
   const emit = (event: NativeAssistantTurnEvent) => applyAssistantTurnEvent({
     activeTurnRef, dispatchCache, event,
     failedText: 'Generic failure', outcomeUncertainText: 'Check first.',
-    onCapabilityFailure: vi.fn(), onProviderThreadStarted: vi.fn(), setMessageText, setSending: vi.fn()
+    onCapabilityFailure: vi.fn(), onProviderThreadStarted: vi.fn(), restoreDraft, setSending: vi.fn()
   });
 
   emit({ clientTurnId: 'client-3', kind: 'delta', progress: ['Looking.'], provider: 'codex-app-server', text: '' });
@@ -115,5 +116,5 @@ it('keeps process messages and does not restore the prompt when a turn fails bef
   expect(dispatchCache).toHaveBeenLastCalledWith(expect.objectContaining({
     message: expect.objectContaining({ progress: ['Looking.'], state: 'failed', text: 'Generic failure' })
   }));
-  expect(setMessageText).not.toHaveBeenCalled();
+  expect(restoreDraft).not.toHaveBeenCalled();
 });
