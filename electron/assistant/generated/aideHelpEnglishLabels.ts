@@ -266,6 +266,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Clean formatting",
     "english": "Clean formatting"
   },
+  "ui:desktop.command.copyLink": {
+    "current": "Copy Foliole Link",
+    "english": "Copy Foliole Link"
+  },
   "ui:desktop.command.createItem": {
     "current": "Create Item",
     "english": "Create Item"
