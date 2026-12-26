@@ -990,13 +990,13 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Sync and backup rules",
     "id": "rule.sync-webdav",
-    "keywords": "only WebDAV, reading schedule not synced, dismissed still shows on other device, reading position away from home, manual order not synced",
+    "keywords": "only WebDAV, reading schedule over WebDAV, dismissed still shows on other device, reading position away from home, manual order over WebDAV",
     "kind": "rule",
     "platforms": "all",
     "related": [
       "rule.sync-timing"
     ],
-    "text": "WebDAV relays part of what local network sync carries. The rest waits until the devices meet on the same network.\n\n- Carried: topics, items, and folders with their text, title, location, shelving, and deletion; item review grades; alternative versions; Feed; and attachments as your limits allow.\n- Not carried: a topic's reading schedule (Read, Later, postponed), Dismiss, reading position, the manual order you set by dragging, and settings.",
+    "text": "WebDAV carries the same library content and state as local network sync.\n\n- Carried: topics, items, and folders with their text, title, location, shelving, and deletion; item review grades; alternative versions; Feed; reading schedules (Read, Later, postponed), Dismiss, and reading position; the manual order you set by dragging; the settings that follow you (see Which settings follow you); and attachments as your limits allow.",
     "title": "What WebDAV carries"
   },
   {

@@ -28,6 +28,27 @@ export function isFramedSyncSharedStateObject(type: string, objectId: string) {
     && (type !== 'setting' || isWorkspaceSettingObject(objectId));
 }
 
+/**
+ * Which `sync_object_state` rows sync exchanges as objects of their own; the other node child states travel inside
+ * their node. The unary plus leaves the index to the caller's key.
+ */
+export function framedSyncStandaloneStateSql() {
+  return `
+    +object_type IN (${sharedTypes.map((type) => `'${type}'`).join(',')})
+      AND (object_type != 'daily_flow' OR EXISTS(SELECT 1 FROM daily_flow_sync_facts f
+        WHERE f.id=object_id AND f.kind!='create'))
+      AND (object_type != 'setting' OR object_id LIKE '${sharedSettingPrefix}%')
+      AND (object_type NOT IN (${NODE_CHILD_STATE_TYPES_SQL})
+        OR (object_type = 'parent_child_order' AND object_id = '${ROOT_CHILD_ORDER_ID}')
+        OR (deleted_at IS NOT NULL AND NOT EXISTS
+          (SELECT 1 FROM framed_sync_inventory owner WHERE owner.object_type = 'node'
+            AND owner.object_id = ${nodeChildOwnerSql('sync_object_state')})))
+      AND (object_type NOT IN ('import_source', 'topic_daily_count') OR ${nodeChildPayloadExistsSql('sync_object_state')})
+      AND (object_type != 'external_folder' OR ${externalFolderVisibleSql('object_id')})
+      AND (object_type != 'external_document' OR ${externalFolderVisibleSql(
+    '(SELECT folder_id FROM external_documents WHERE document_id = object_id)')})`;
+}
+
 interface StateRow extends DbRow {
   content_hash: string;
   current_version_id: string | null;
@@ -45,8 +66,7 @@ export async function readFramedSyncObjectStateInventory(
   port: DbPort, key?: Readonly<{ globalId: string; objectType: string }>
 ): Promise<FramedSyncInventoryEntry[]> {
   // octet_length reads the size from the record header, so no document text is loaded.
-  // The unary plus leaves the index to the key: each page then continues after the last object.
-  const types = sharedTypes.map((type) => `'${type}'`).join(',');
+  // Each page continues after the last object.
   const sql = `SELECT object_type, object_id, content_hash, current_version_id,
     CASE WHEN object_type = 'external_document' AND deleted_at IS NULL THEN
       (SELECT body_blob_hash FROM external_documents WHERE document_id = object_id
@@ -57,19 +77,7 @@ export async function readFramedSyncObjectStateInventory(
     , 0 AS daily_flow_complete, 0 AS daily_flow_current, 0 AS daily_flow_unready
     , CASE WHEN object_type='daily_flow' THEN (SELECT json_extract(payload_json,'$.nodeId')
       FROM daily_flow_sync_facts WHERE id=object_id) END AS daily_flow_node_id
-    FROM sync_object_state WHERE +object_type IN (${types})
-      AND (object_type != 'daily_flow' OR EXISTS(SELECT 1 FROM daily_flow_sync_facts f
-        WHERE f.id=object_id AND f.kind!='create'))
-      AND (object_type != 'setting' OR object_id LIKE '${sharedSettingPrefix}%')
-      AND (object_type NOT IN (${NODE_CHILD_STATE_TYPES_SQL})
-        OR (object_type = 'parent_child_order' AND object_id = '${ROOT_CHILD_ORDER_ID}')
-        OR (deleted_at IS NOT NULL AND NOT EXISTS
-          (SELECT 1 FROM framed_sync_inventory owner WHERE owner.object_type = 'node'
-            AND owner.object_id = ${nodeChildOwnerSql('sync_object_state')})))
-      AND (object_type NOT IN ('import_source', 'topic_daily_count') OR ${nodeChildPayloadExistsSql('sync_object_state')})
-      AND (object_type != 'external_folder' OR ${externalFolderVisibleSql('object_id')})
-      AND (object_type != 'external_document' OR ${externalFolderVisibleSql(
-    '(SELECT folder_id FROM external_documents WHERE document_id = object_id)')})
+    FROM sync_object_state WHERE ${framedSyncStandaloneStateSql()}
       ${key ? 'AND object_type = ? AND object_id = ?' :
     'AND (object_type, object_id) > (?, ?)'}
     ORDER BY object_type, object_id ${key ? '' : 'LIMIT ?'}`;

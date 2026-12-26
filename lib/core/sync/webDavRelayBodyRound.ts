@@ -4,7 +4,7 @@ import type { RequestSyncDatabaseHost } from './requestSyncObjectEndpoint.js';
 import { WebDavAuthenticationError, withWebDavAuthenticationPause, type WebDavAuthenticationPause } from './webDavAuthenticationPause.js';
 import { enqueueWebDavRelayAttachments, hasWebDavRelayAttachmentsToSend, publishWebDavRelayAttachments,
   resumeWebDavRelayAttachment } from './webDavRelayAttachments.js';
-import { freezeWebDavRelayBodyPacket, readWebDavRelayBodyOutbox, webDavRelayPacketBytes,
+import { freezeWebDavRelayBodyPacket, publishedWebDavRelayOutbox, readWebDavRelayBodyOutbox, webDavRelayPacketBytes,
   webDavRelayPacketDirectory, writeWebDavRelayBodyOutbox } from './webDavRelayBodyOutbox.js';
 import { receiveWebDavRelayBodyPackets } from './webDavRelayBodyReceive.js';
 import type { WebDavRelayBodyScope } from './webDavRelayBodyScope.js';
@@ -110,9 +110,10 @@ async function publishChanges(input: Input) {
     if (input.lanConnected()) return;
     await input.assertScope();
     const state = await host.readSnapshot(db => readWebDavRelayBodyOutbox(db, scope), signal);
-    const packet = state.packet ?? await freezeWebDavRelayBodyPacket({ ...input, sequence: state.sequence, upper, includeAttachments: Boolean(input.attachments) });
+    const packet = state.packet ?? await freezeWebDavRelayBodyPacket({ ...input, sequence: state.sequence, stateSequence: state.stateSequence, upper, includeAttachments: Boolean(input.attachments) });
     if (!packet) return true;
-    if (!state.packet) await host.write(db => writeWebDavRelayBodyOutbox(db, scope, { sequence: state.sequence, packet }));
+    if (!state.packet) await host.write(db => writeWebDavRelayBodyOutbox(db, scope,
+      { sequence: state.sequence, stateSequence: state.stateSequence, packet }));
     if (input.lanConnected()) return;
     if (!collectionReady) {
       await ensureWebDavCollection(request, scope.outgoing);
@@ -123,7 +124,7 @@ async function publishChanges(input: Input) {
     if (state.packet) input.progress.retries++;
     await publishWebDavRelayFile(request, new URL(packet.name, scope.outgoing), webDavRelayPacketBytes(files, scope, packet));
     await host.write(db => db.transaction(async tx => {
-      await writeWebDavRelayBodyOutbox(tx, scope, { sequence: packet.through, packet: null });
+      await writeWebDavRelayBodyOutbox(tx, scope, publishedWebDavRelayOutbox(state, packet));
       await enqueueWebDavRelayAttachments(tx, scope, packet.attachments ?? []);
     }));
     input.progress.published++;

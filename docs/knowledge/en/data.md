@@ -13,13 +13,12 @@ Syncing runs while the apps are running. It is not a permanent live connection.
 
 ## [rule.sync-webdav] What WebDAV carries
 <!-- platforms: all -->
-<!-- keywords: only WebDAV, reading schedule not synced, dismissed still shows on other device, reading position away from home, manual order not synced -->
+<!-- keywords: only WebDAV, reading schedule over WebDAV, dismissed still shows on other device, reading position away from home, manual order over WebDAV -->
 <!-- related: rule.sync-timing -->
 
-WebDAV relays part of what local network sync carries. The rest waits until the devices meet on the same network.
+WebDAV carries the same library content and state as local network sync.
 
-- Carried: topics, items, and folders with their text, title, location, shelving, and deletion; item review grades; alternative versions; Feed; and attachments as your limits allow.
-- Not carried: a topic's reading schedule (Read, Later, postponed), Dismiss, reading position, the manual order you set by dragging, and settings.
+- Carried: topics, items, and folders with their text, title, location, shelving, and deletion; item review grades; alternative versions; Feed; reading schedules (Read, Later, postponed), Dismiss, and reading position; the manual order you set by dragging; the settings that follow you (see Which settings follow you); and attachments as your limits allow.
 
 ## [rule.sync-conflict] Edits to the same material on two devices
 <!-- platforms: all -->

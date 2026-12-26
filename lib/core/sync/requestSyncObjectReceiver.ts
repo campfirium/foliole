@@ -76,7 +76,7 @@ export async function receiveRequestSyncObjectMessages(messages: AsyncIterable<R
   let fragment: FramedSyncFactFragmentDecoder | undefined;
   let sequence = 0n;
   let ended = false;
-  let reviewsOnly = true;
+  let versionless = true;
   for await (const { message, encoded } of messages) {
     if (ended) throw new Error('request_sync_object_trailing_data');
     if (!header) {
@@ -109,7 +109,8 @@ export async function receiveRequestSyncObjectMessages(messages: AsyncIterable<R
         if (fact.objectType !== header.objectType || fact.globalId !== header.globalId) {
           throw new Error('request_sync_object_identity_mismatch');
         }
-        reviewsOnly &&= fact.kind === 4;
+        // Node child states (1) and reviews (4) carry no body version.
+        versionless &&= fact.kind === 1 || fact.kind === 4;
         const identity = `${fact.kind}:${fact.factId}`;
         if (facts.has(identity)) throw new Error('request_sync_fact_duplicate');
         facts.add(identity);
@@ -124,15 +125,15 @@ export async function receiveRequestSyncObjectMessages(messages: AsyncIterable<R
     sequence++;
   }
   if (!header || !ended || (header.objectType === 'daily_flow' && !files.dailyFlow.complete)) throw new Error('request_sync_object_incomplete');
-  return receivedHeader(header, bodies, receiveReviewsIndependently && facts.size > 0 && reviewsOnly);
+  return receivedHeader(header, bodies, receiveReviewsIndependently && facts.size > 0 && versionless);
 }
 
-function receivedHeader(header: RequestSyncObjectHeader, bodies: RequestBodies, reviewsOnly: boolean) {
+function receivedHeader(header: RequestSyncObjectHeader, bodies: RequestBodies, versionless: boolean) {
   if (bodies.omitted.length !== bodies.omittedKeys.size) throw new Error('request_sync_body_omission_invalid');
   const received: RequestSyncObjectHeader & { omittedBodies?: readonly CanonicalBlob[] } =
     bodies.omitted.length ? { ...header, omittedBodies: bodies.omitted } : header;
-  // DAV has no live peer inventory. A review-only object needs the node, but does not need this body version.
-  return reviewsOnly && header.objectType === 'node' ? { ...received, currentVersionId: '' } : received;
+  // DAV has no live peer inventory. States and reviews need the node, but not the body version the sender holds.
+  return versionless && header.objectType === 'node' ? { ...received, currentVersionId: '' } : received;
 }
 
 function readOmittedKeys(message: ValidatedProtocolMessage, objectType: string) {
