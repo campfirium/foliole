@@ -1,10 +1,11 @@
 import { parsePdfMultiPageAnchorLocator, type PdfMultiPageAnchorLocator } from '../anchors/pdfAnchorLocator.js';
 
 import { parseFormulaLocator, type FormulaStoredAnchorLocator } from './anchorLinkFormulaCodec.js';
+import { readAnchorImportMarkers, type AnchorImportMarkers } from './anchorLinkImportMarkers.js';
 
 class InvalidStoredPdfAnchorError extends Error {}
 
-export interface StoredAnchorLink {
+export interface StoredAnchorLink extends AnchorImportMarkers {
   id: string;
   kind: 'highlight' | 'cloze' | 'image-excerpt';
   locator?: PdfMultiPageAnchorLocator | {
@@ -179,6 +180,8 @@ export function parseStoredAnchorLink(value: string | null): StoredAnchorLink | 
     const parsed = JSON.parse(value) as {
       id?: unknown;
       kind?: unknown;
+      origin?: unknown;
+      pdfMatchText?: unknown;
       locator?: {
         attachmentId?: unknown;
         from?: unknown;
@@ -201,7 +204,7 @@ export function parseStoredAnchorLink(value: string | null): StoredAnchorLink | 
     if (parsed.kind !== 'highlight' && parsed.kind !== 'cloze' && parsed.kind !== 'image-excerpt') {
       return null;
     }
-    const base: StoredAnchorLink = { id: parsed.id, kind: parsed.kind };
+    const base: StoredAnchorLink = { id: parsed.id, kind: parsed.kind, ...readAnchorImportMarkers(parsed) };
     const locator = parsed.locator;
     if (locator && 'pages' in locator) {
       const multiPage = parsePdfMultiPageAnchorLocator(locator);

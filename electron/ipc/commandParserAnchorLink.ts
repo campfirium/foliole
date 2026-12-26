@@ -1,9 +1,10 @@
 import { parsePdfMultiPageAnchorLocator, type PdfMultiPageAnchorLocator } from '../../lib/core/anchors/pdfAnchorLocator.js';
 import { parseFormulaLocator, type FormulaStoredAnchorLocator } from '../../lib/core/database/anchorLinkFormulaCodec.js';
+import { readAnchorImportMarkers, type AnchorImportMarkers } from '../../lib/core/database/anchorLinkImportMarkers.js';
 
 import { parseAnchorLinkLocatorRects } from './anchorLinkLocatorRects.js';
 
-interface AnchorLinkPayload {
+interface AnchorLinkPayload extends AnchorImportMarkers {
   id: string;
   kind: 'highlight' | 'cloze' | 'image-excerpt';
   locator?: PdfMultiPageAnchorLocator | {
@@ -123,12 +124,12 @@ function parseFormulaAnchorLocator(locator: RawAnchorLocator, field: string) {
 export function asAnchorLink(value: unknown, field: string): AnchorLinkPayload | null {
   if (value === null || value === undefined) return null;
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`invalid argument: ${field}`);
-  const payload = value as { id?: unknown; kind?: unknown; locator?: RawAnchorLocator };
+  const payload = value as { id?: unknown; kind?: unknown; locator?: RawAnchorLocator; origin?: unknown; pdfMatchText?: unknown };
   if (typeof payload.id !== 'string') throw new Error(`invalid argument: ${field}.id`);
   if (payload.kind !== 'highlight' && payload.kind !== 'cloze' && payload.kind !== 'image-excerpt') {
     throw new Error(`invalid argument: ${field}.kind`);
   }
-  const anchorLink: AnchorLinkPayload = { id: payload.id, kind: payload.kind };
+  const anchorLink: AnchorLinkPayload = { id: payload.id, kind: payload.kind, ...readAnchorImportMarkers(payload) };
   if (payload.locator === undefined) return anchorLink;
   const locator = payload.locator;
   if (!locator || typeof locator !== 'object' || Array.isArray(locator)) throw new Error(`invalid argument: ${field}.locator`);

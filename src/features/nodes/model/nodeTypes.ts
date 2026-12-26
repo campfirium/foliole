@@ -1,4 +1,5 @@
 import type { PdfAnchorLocator, PdfMultiPageAnchorLocator } from '../../../../lib/core/anchors/pdfAnchorLocator';
+import type { AnchorImportMarkers } from '../../../../lib/core/database/anchorLinkImportMarkers';
 export { getPdfAnchorLocators } from '../../../../lib/core/anchors/pdfAnchorLocator';
 export type { PdfAnchorLocator, PdfSelectionLocator } from '../../../../lib/core/anchors/pdfAnchorLocator';
 import type { NodeResourceReference } from '../../../../lib/core/database/nodeResourceReferences';
@@ -90,7 +91,7 @@ export interface NodeImageRegionGroup {
   regions: NodeImageRegion[];
 }
 
-export interface NodeAnchorLink {
+export interface NodeAnchorLink extends AnchorImportMarkers {
   id: string;
   kind: 'highlight' | 'cloze' | 'image-excerpt';
   locator?: PdfMultiPageAnchorLocator | PdfAnchorLocator | ImageAnchorLocator | FormulaAnchorLocator | TextAnchorLocator | TextAnchorLocatorGroup;
