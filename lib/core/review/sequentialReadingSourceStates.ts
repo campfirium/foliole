@@ -1,5 +1,5 @@
 import { isTrashedSequentialNode, isUnavailableSequentialTopic, unavailableFolderTopicOccupiesSlot } from './sequentialReadingSlotOccupancy.js';
-import { collectSequentialDerivedTopicIds } from './sequentialReadingSourceOrder.js';
+import { collectSequentialDerivedTopicIds, isSequentialSourceExcerpt } from './sequentialReadingSourceOrder.js';
 import { isSequentialReadingSourceNode } from './sequentialReadingSources.js';
 import { sequentialReadingState, type SequentialReadingStateNodes } from './sequentialReadingState.js';
 
@@ -23,6 +23,11 @@ export function planSequentialReadingSourceStates(args: {
   for (const nodeId of collectSequentialDerivedTopicIds(args)) {
     const node = args.nodesById[nodeId];
     if (isTrashedSequentialNode(node, trashed)) continue;
+    if (isSequentialSourceExcerpt({ nodeId, nodesById: args.nodesById, sourceNodeId: args.sourceNodeId })) {
+      // Earlier versions ordered excerpts too; one they locked has no turn to wait for.
+      if (sequentialReadingState(node) === 'locked') changes.push({ nodeId, before: 'locked', after: 'active' });
+      continue;
+    }
     if (isUnavailableSequentialTopic(node)) {
       released ||= args.enabled && unavailableFolderTopicOccupiesSlot({ ...args, nodeId, sourceNode });
       continue;

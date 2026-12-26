@@ -153,7 +153,7 @@ Soon puts the current topic off within the same day. It is for topics only.
 
 ## [rule.sequential-release] When sequential reading releases the next topic
 <!-- platforms: all -->
-<!-- keywords: next chapter, released, locked, waiting chapter, read in order, folder order, unfinished excerpts, list stays the same length -->
+<!-- keywords: next chapter, released, locked, waiting chapter, excerpts in a book, read in order, folder order, unfinished excerpts, list stays the same length -->
 <!-- related: rule.queue, rule.due, rule.reading-interval -->
 
 With sequential reading on, one topic of a book or folder is available and the ones after it wait. Waiting topics do not appear in Flow.
@@ -167,6 +167,7 @@ With sequential reading on, one topic of a book or folder is available and the o
 **Order**
 
 - A book follows its own order, including its nested sections. A folder follows its manual order.
+- In a book or another topic, only chapters take turns: sections of an imported book, parts of a split topic, and topics added by hand. Excerpts, and anything under them, are available at once and follow their own schedule. They neither hold back the next chapter nor release it.
 - Topics that are dismissed, shelved, or in Trash are skipped.
 - With sequential reading on a folder, a topic dismissed while excerpts under it are still unfinished keeps its place, and the next one waits until those are dismissed too. Read at the end is not held back by excerpts.
 

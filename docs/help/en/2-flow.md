@@ -153,6 +153,7 @@ Presents a book or folder one topic at a time in order, for material meant to be
 - Only the first topic appears at the start. Read to the end and choose Read, and the next one appears later in Flow. Dismiss works too.
 - To stay with the same book or folder, use [[ui:companion.reading.readNextTopic]] or [[ui:companion.reading.dismissNextTopic]] at the end of the topic. The next one opens right away.
 - Topics still waiting do not appear in Flow. They return when sequential reading is turned off.
+- Excerpts you make in a book do not wait for their turn. They appear in Flow on their own schedule.
 
 **Questions**
 
