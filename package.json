@@ -226,10 +226,10 @@
     "node": ">=26.15.1 <27"
   },
   "dependencies": {
-    "@capacitor-community/sqlite": "8.1.1",
-    "@capacitor/app": "8.1.2",
-    "@capacitor/core": "8.7.1",
-    "@capacitor/local-notifications": "8.3.2",
+    "@capacitor-community/sqlite": "9.0.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/local-notifications": "9.0.1",
     "@codemirror/commands": "6.11.2",
     "@codemirror/lang-markdown": "6.5.3",
     "@codemirror/language": "6.13.1",
@@ -278,9 +278,9 @@
     "@foliole/windows-clipboard": "file:electron/native/foliole-windows-clipboard"
   },
   "devDependencies": {
-    "@capacitor/android": "8.7.1",
-    "@capacitor/cli": "8.7.1",
-    "@capacitor/ios": "8.7.1",
+    "@capacitor/android": "9.2.0",
+    "@capacitor/cli": "9.2.0",
+    "@capacitor/ios": "9.2.0",
     "@electron/asar": "4.3.4",
     "@electron/get": "5.1.1",
     "@electron/osx-sign": "2.7.2",
