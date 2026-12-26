@@ -48,5 +48,21 @@
   "companion.webLink.largePdf.keepLink": "Mantieni solo il link",
   "companion.webLink.largePdf.download": "Scarica e importa",
   "companion.webLink.largePdf.downloading": "Download del PDF…",
-  "companion.webLink.largePdf.unfinished": "Il download del PDF non è andato a termine. Il link resta nella tua libreria e puoi riprovare più tardi."
+  "companion.webLink.largePdf.unfinished": "Il download del PDF non è andato a termine. Il link resta nella tua libreria e puoi riprovare più tardi.",
+  "companion.webLink.no_transcript": "Questo video non ha una trascrizione da importare. Sono stati salvati il link e la descrizione.",
+  "companion.link.copied": "Link di Foliole copiato.",
+  "companion.app.restoreUnfinished.title": "Ripristino del backup incompleto",
+  "companion.app.restoreUnfinished.message": "Verifica che il telefono abbia spazio libero sufficiente e riprova. Per evitare di perdere dati, non disinstallare Foliole e non cancellare i dati dell’app.",
+  "companion.app.libraryFailed.title": "Impossibile aprire la libreria",
+  "companion.app.libraryFailed.message": "La libreria su questo telefono non è stata eliminata. Verifica che il telefono abbia spazio libero sufficiente e riprova.",
+  "companion.app.libraryFailed.emptyHint": "Se ancora non si apre, puoi iniziare con una libreria vuota e sincronizzarla con il computer. La libreria attuale resterà sul telefono.",
+  "companion.app.libraryFailed.keepApp": "Non disinstallare Foliole e non cancellare i dati dell’app, altrimenti perderai la libreria su questo telefono.",
+  "companion.app.libraryNewer.title": "Aggiorna Foliole",
+  "companion.app.libraryNewer.message": "La libreria su questo telefono proviene da una versione più recente di Foliole. Aggiorna Foliole per aprirla. La libreria non è stata modificata.",
+  "companion.app.emptyLibrary.open": "Usa una libreria vuota…",
+  "companion.app.emptyLibrary.title": "Usare una libreria vuota?",
+  "companion.app.emptyLibrary.kept": "La libreria attuale resterà su questo telefono e non verrà eliminata. Tutto ciò che non hai ancora sincronizzato con il computer si trova solo in quella libreria.",
+  "companion.app.emptyLibrary.rejoin": "Al termine Foliole si riaprirà. Per recuperare la libreria dal computer, dovrai aggiungere di nuovo il telefono al gruppo di sincronizzazione.",
+  "companion.app.emptyLibrary.putBack": "In seguito potrai ripristinare la libreria originale nelle Impostazioni dopo aver lasciato il gruppo di sincronizzazione.",
+  "companion.app.emptyLibrary.confirm": "Usa una libreria vuota"
 }

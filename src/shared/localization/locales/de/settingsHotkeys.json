@@ -21,5 +21,6 @@
   "settings.hotkeys.empty": "Keine passenden Hotkeys.",
   "settings.hotkeys.sectionAria": "Abschnitt „Hotkeys-Einstellungen“.",
   "settings.hotkeys.unavailable": "Die Verknüpfung wird bereits verwendet und ist noch nicht aktiv.",
-  "settings.hotkeys.invalidShortcut": "Verknüpfung ist ungültig."
+  "settings.hotkeys.invalidShortcut": "Verknüpfung ist ungültig.",
+  "settings.hotkeys.sharedWith": "Gleiches Tastenkürzel wie „{title}“."
 }

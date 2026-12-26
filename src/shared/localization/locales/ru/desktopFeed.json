@@ -178,5 +178,9 @@
   "desktop.feed.webList.option": "Список {index} · публикаций: {count}",
   "desktop.feed.webList.cancel": "Отмена",
   "desktop.feed.webList.subscribe": "Подписаться на этот список",
-  "desktop.feed.fullText.ruleMissed": "Пользовательское правило для этого сайта ничего не нашло на странице, поэтому использован стандартный способ."
+  "desktop.feed.fullText.ruleMissed": "Пользовательское правило для этого сайта ничего не нашло на странице, поэтому использован стандартный способ.",
+  "desktop.feed.allFeeds": "Все ленты",
+  "desktop.feed.shortcuts.nextSource": "Следующая лента или папка",
+  "desktop.feed.shortcuts.previousSource": "Предыдущая лента или папка",
+  "desktop.feed.shortcuts.markBelowRead": "Отметить записи ниже как прочитанные"
 }

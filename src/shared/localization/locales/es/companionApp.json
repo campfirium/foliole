@@ -48,5 +48,21 @@
   "companion.webLink.largePdf.keepLink": "Conservar solo el enlace",
   "companion.webLink.largePdf.download": "Descargar e importar",
   "companion.webLink.largePdf.downloading": "Descargando PDF…",
-  "companion.webLink.largePdf.unfinished": "La descarga del PDF no se completó. El enlace sigue en tu biblioteca para que puedas intentarlo más tarde."
+  "companion.webLink.largePdf.unfinished": "La descarga del PDF no se completó. El enlace sigue en tu biblioteca para que puedas intentarlo más tarde.",
+  "companion.webLink.no_transcript": "Este vídeo no tiene una transcripción que se pueda importar. Se han guardado el enlace y la descripción.",
+  "companion.link.copied": "Enlace de Foliole copiado.",
+  "companion.app.restoreUnfinished.title": "La restauración de la copia de seguridad no se ha completado",
+  "companion.app.restoreUnfinished.message": "Comprueba que el teléfono tenga suficiente espacio libre y vuelve a intentarlo. Para evitar perder datos, no desinstales Foliole ni borres los datos de la aplicación.",
+  "companion.app.libraryFailed.title": "No se puede abrir tu biblioteca",
+  "companion.app.libraryFailed.message": "La biblioteca de este teléfono no se ha eliminado. Comprueba que el teléfono tenga suficiente espacio libre y vuelve a intentarlo.",
+  "companion.app.libraryFailed.emptyHint": "Si sigues sin poder abrirla, puedes empezar con una biblioteca vacía y sincronizarla con tu ordenador. La biblioteca actual se conservará en este teléfono.",
+  "companion.app.libraryFailed.keepApp": "No desinstales Foliole ni borres los datos de la aplicación, o perderás la biblioteca de este teléfono.",
+  "companion.app.libraryNewer.title": "Actualizar Foliole",
+  "companion.app.libraryNewer.message": "La biblioteca de este teléfono procede de una versión más reciente de Foliole. Actualiza Foliole para abrirla. Tu biblioteca sigue intacta.",
+  "companion.app.emptyLibrary.open": "Usar una biblioteca vacía…",
+  "companion.app.emptyLibrary.title": "¿Usar una biblioteca vacía?",
+  "companion.app.emptyLibrary.kept": "La biblioteca actual se conservará en este teléfono y no se eliminará. Todo lo que aún no hayas sincronizado con el ordenador solo está en esa biblioteca.",
+  "companion.app.emptyLibrary.rejoin": "Al terminar, Foliole volverá a abrirse. Este teléfono deberá volver a unirse al grupo de sincronización para recuperar la biblioteca del ordenador.",
+  "companion.app.emptyLibrary.putBack": "Más adelante podrás restaurar la biblioteca original en Configuración tras salir del grupo de sincronización.",
+  "companion.app.emptyLibrary.confirm": "Usar una biblioteca vacía"
 }

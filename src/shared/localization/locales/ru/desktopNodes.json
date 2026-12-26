@@ -140,7 +140,7 @@
   "desktop.removed.collapseAll": "Свернуть все темы",
   "desktop.removed.refresh": "Обновить удалено",
   "desktop.removed.empty.title": "Нет удаленных тем",
-  "desktop.removed.empty.description": "Удаленные темы Keep или Readwise будут появляться здесь, пока их источник еще существует.",
+  "desktop.removed.empty.description": "Темы, импортированные из отслеживаемой папки, появляются здесь после безвозвратного удаления, пока их файлы существуют.",
   "desktop.removed.tree": "Удаленные темы",
   "desktop.removed.updated": "Обновлено",
   "desktop.removed.reimport": "Повторный импорт в Foliole",

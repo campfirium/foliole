@@ -32,9 +32,9 @@
   "desktop.documentRestore.action": "Восстановить",
   "desktop.workspaceActivity.openImportedTopic": "Открыть импортированную тему",
   "desktop.workspaceActivity.openTopic": "Открыть тему",
-  "desktop.workspaceActivity.import.clipboard.loading": "Импорт буфера обмена...",
-  "desktop.workspaceActivity.import.clipboard.imported": "Буфер обмена импортирован",
-  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Буфер обмена импортирован в {inbox}",
+  "desktop.workspaceActivity.import.clipboard.loading": "Импорт из буфера обмена…",
+  "desktop.workspaceActivity.import.clipboard.imported": "Импортировано из буфера обмена",
+  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Импортировано из буфера обмена в {inbox}",
   "desktop.workspaceActivity.import.clipboard.empty": "Не найдено поддерживаемое содержимое буфера обмена.",
   "desktop.workspaceActivity.import.file.loading": "Импорт файла...",
   "desktop.workspaceActivity.import.file.imported": "Файл импортирован",
@@ -223,5 +223,6 @@
   "desktop.workspaceActivity.import.webLink.largePdf.download": "Скачать и импортировать",
   "desktop.workspaceActivity.import.webLink.largePdf.downloading": "Загрузка PDF…",
   "desktop.workspaceActivity.import.webLink.largePdf.unfinished": "Загрузка PDF не завершилась. Ссылка остаётся в библиотеке — можно повторить попытку позже.",
-  "desktop.workspaceActivity.import.webLink.not_web_page": "Эта ссылка не ведёт на веб-страницу, поэтому сохранена только ссылка. Скачайте файл и импортируйте его вручную."
+  "desktop.workspaceActivity.import.webLink.not_web_page": "Эта ссылка не ведёт на веб-страницу, поэтому сохранена только ссылка. Скачайте файл и импортируйте его вручную.",
+  "desktop.workspaceActivity.import.webLink.no_transcript": "У этого видео нет расшифровки для импорта, поэтому сохранены ссылка и описание."
 }

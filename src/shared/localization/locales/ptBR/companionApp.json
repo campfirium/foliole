@@ -48,5 +48,21 @@
   "companion.webLink.largePdf.keepLink": "Manter apenas o link",
   "companion.webLink.largePdf.download": "Baixar e importar",
   "companion.webLink.largePdf.downloading": "Baixando PDF…",
-  "companion.webLink.largePdf.unfinished": "O download do PDF não terminou. O link continua na sua biblioteca para você tentar de novo mais tarde."
+  "companion.webLink.largePdf.unfinished": "O download do PDF não terminou. O link continua na sua biblioteca para você tentar de novo mais tarde.",
+  "companion.webLink.no_transcript": "Este vídeo não tem transcrição para importar. O link e a descrição foram salvos.",
+  "companion.link.copied": "Link do Foliole copiado.",
+  "companion.app.restoreUnfinished.title": "A restauração do backup não foi concluída",
+  "companion.app.restoreUnfinished.message": "Verifique se há espaço livre suficiente no celular e tente novamente. Para evitar a perda de dados, não desinstale o Foliole nem limpe os dados do aplicativo.",
+  "companion.app.libraryFailed.title": "Não foi possível abrir sua biblioteca",
+  "companion.app.libraryFailed.message": "A biblioteca deste celular não foi excluída. Verifique se há espaço livre suficiente no celular e tente novamente.",
+  "companion.app.libraryFailed.emptyHint": "Se ainda não conseguir abrir a biblioteca, você pode começar com uma biblioteca vazia e sincronizar os dados do computador. A biblioteca atual ficará neste celular.",
+  "companion.app.libraryFailed.keepApp": "Não desinstale o Foliole nem limpe os dados do aplicativo, ou você perderá a biblioteca deste celular.",
+  "companion.app.libraryNewer.title": "Atualizar o Foliole",
+  "companion.app.libraryNewer.message": "A biblioteca deste celular é de uma versão mais recente do Foliole. Atualize o Foliole para abri-la. Sua biblioteca não foi alterada.",
+  "companion.app.emptyLibrary.open": "Usar uma biblioteca vazia…",
+  "companion.app.emptyLibrary.title": "Usar uma biblioteca vazia?",
+  "companion.app.emptyLibrary.kept": "A biblioteca atual ficará neste celular e não será excluída. Tudo o que ainda não foi sincronizado com o computador está apenas nessa biblioteca.",
+  "companion.app.emptyLibrary.rejoin": "Ao terminar, o Foliole será aberto novamente. Este celular precisará entrar de novo no grupo de sincronização para recuperar a biblioteca do computador.",
+  "companion.app.emptyLibrary.putBack": "Você poderá restaurar a biblioteca original mais tarde nas Configurações, depois de sair do grupo de sincronização.",
+  "companion.app.emptyLibrary.confirm": "Usar uma biblioteca vazia"
 }

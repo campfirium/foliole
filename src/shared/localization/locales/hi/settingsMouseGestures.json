@@ -31,7 +31,7 @@
   "settings.mouseGestures.action.scrollTop": "ऊपर तक स्क्रोल करें",
   "settings.mouseGestures.action.scrollBottom": "नीचे तक स्क्रोल करें",
   "settings.mouseGestures.enabled.title": "माउस जेस्चर",
-  "settings.mouseGestures.enabled.description": "मुख्य दस्तावेज़ में माउस का दायाँ बटन दबाकर खींचें।",
+  "settings.mouseGestures.enabled.description": "मुख्य विंडो में कहीं भी माउस का दायाँ बटन दबाकर खींचें।",
   "settings.mouseGestures.display.title": "जेस्चर की दिखावट",
   "settings.mouseGestures.display.trail": "जेस्चर का निशान दिखाएँ",
   "settings.mouseGestures.display.hint": "दिशा का संकेत दिखाएँ",
@@ -53,5 +53,6 @@
   "settings.mouseGestures.direction.up": "ऊपर",
   "settings.mouseGestures.direction.down": "नीचे",
   "settings.mouseGestures.direction.left": "बाएँ",
-  "settings.mouseGestures.direction.right": "दाएँ"
+  "settings.mouseGestures.direction.right": "दाएँ",
+  "settings.mouseGestures.bindings.remove": "जेस्चर हटाएँ"
 }

@@ -205,5 +205,6 @@
   "companion.settings.navigation.searchBars.title": "पेज खोज बार",
   "companion.settings.navigation.searchBars.directory": "डायरेक्टरी",
   "companion.settings.navigation.searchBars.browse": "ब्राउज़ करें",
-  "companion.settings.navigation.searchBars.keepOneHint": "जब तक निचली बार में Feed है, लाइब्रेरी में कम से कम एक खोज बार चालू रखें।"
+  "companion.settings.navigation.searchBars.keepOneHint": "जब तक निचली बार में Feed है, लाइब्रेरी में कम से कम एक खोज बार चालू रखें।",
+  "companion.settings.storage.restoreErrorDesktopBackup": "डेस्कटॉप के बैकअप मोबाइल पर बहाल नहीं किए जा सकते। अपनी लाइब्रेरी इस डिवाइस पर लाने के लिए सिंक समूह का इस्तेमाल करें।"
 }

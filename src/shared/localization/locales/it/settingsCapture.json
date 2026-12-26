@@ -19,5 +19,7 @@
   "settings.capture.position.description": "Scegli dove visualizzare le conferme di acquisizione su questo Mac.",
   "settings.capture.position.topRight": "In alto a destra",
   "settings.capture.position.bottomRight": "In basso a destra",
-  "settings.capture.permission.checking": "Verifica dell’accesso…"
+  "settings.capture.permission.checking": "Verifica dell’accesso…",
+  "settings.category.intake.label": "Importa",
+  "settings.category.intake.description": "Importa materiale in Foliole."
 }

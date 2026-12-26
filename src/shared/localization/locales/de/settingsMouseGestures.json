@@ -31,7 +31,7 @@
   "settings.mouseGestures.action.scrollTop": "Nach oben scrollen",
   "settings.mouseGestures.action.scrollBottom": "Nach unten scrollen",
   "settings.mouseGestures.enabled.title": "Mausgesten",
-  "settings.mouseGestures.enabled.description": "Durch Ziehen mit der rechten Maustaste im Hauptdokument verwenden.",
+  "settings.mouseGestures.enabled.description": "An jeder Stelle im Hauptfenster mit gedrückter rechter Maustaste ziehen.",
   "settings.mouseGestures.display.title": "Gestendarstellung",
   "settings.mouseGestures.display.trail": "Gestenspur anzeigen",
   "settings.mouseGestures.display.hint": "Richtungshinweis anzeigen",
@@ -53,5 +53,6 @@
   "settings.mouseGestures.direction.up": "Nach oben",
   "settings.mouseGestures.direction.down": "Nach unten",
   "settings.mouseGestures.direction.left": "Nach links",
-  "settings.mouseGestures.direction.right": "Nach rechts"
+  "settings.mouseGestures.direction.right": "Nach rechts",
+  "settings.mouseGestures.bindings.remove": "Geste entfernen"
 }

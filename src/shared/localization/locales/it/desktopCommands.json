@@ -152,5 +152,11 @@
   "desktop.command.openMaterialHistory": "Cronologia",
   "desktop.command.goToFlow": "Vai a Flow",
   "desktop.command.goToFeed": "Vai a Feed",
-  "desktop.command.goToMain": "Vai a Main"
+  "desktop.command.goToMain": "Vai a Main",
+  "desktop.command.copyLink": "Copia link di Foliole",
+  "desktop.copyLink.copied": "Link di Foliole copiato. Incollalo nella chat con un agente per consentirgli di leggere questo contenuto.",
+  "desktop.copyLink.failed": "Impossibile copiare il link di Foliole.",
+  "desktop.nodeLink.missing": "Il contenuto a cui rimanda questo link di Foliole non si trova in questa libreria.",
+  "desktop.command.toggleBold": "Grassetto",
+  "desktop.command.toggleItalic": "Corsivo"
 }

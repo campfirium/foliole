@@ -21,5 +21,6 @@
   "settings.hotkeys.empty": "Brak pasujących skrótów klawiszowych.",
   "settings.hotkeys.sectionAria": "Sekcja ustawień skrótów klawiszowych",
   "settings.hotkeys.unavailable": "Skrót jest już używany i nie jest jeszcze aktywny.",
-  "settings.hotkeys.invalidShortcut": "Skrót jest nieprawidłowy."
+  "settings.hotkeys.invalidShortcut": "Skrót jest nieprawidłowy.",
+  "settings.hotkeys.sharedWith": "Ten sam skrót co „{title}”."
 }

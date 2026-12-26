@@ -140,7 +140,7 @@
   "desktop.removed.collapseAll": "Recolher todos os tópicos",
   "desktop.removed.refresh": "Atualização removida",
   "desktop.removed.empty.title": "Nenhum tópico removido",
-  "desktop.removed.empty.description": "Os tópicos keep ou Readwise removidos aparecerão aqui enquanto sua fonte ainda existir.",
+  "desktop.removed.empty.description": "Os tópicos importados de uma pasta monitorada aparecem aqui após a exclusão permanente enquanto os arquivos ainda existirem.",
   "desktop.removed.tree": "Tópicos removidos",
   "desktop.removed.updated": "Atualizado",
   "desktop.removed.reimport": "Reimportar para Foliole",

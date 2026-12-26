@@ -1,0 +1,10 @@
+{
+  "settings.backups.restore.success.title": "Copia de seguridad restaurada",
+  "settings.backups.restore.success.description": "Se ha restaurado la copia de seguridad {fileName}.",
+  "settings.backups.restore.success.done": "Hecho",
+  "settings.backups.restore.success.otherComputer": "Esta copia de seguridad se creó en otro ordenador. Las copias de seguridad no incluyen los archivos adjuntos. Copia el contenido de la carpeta de archivos adjuntos de ese ordenador a la misma carpeta de este.",
+  "settings.backups.restore.success.emptyAttachments": "La carpeta de archivos adjuntos está vacía. Las copias de seguridad no incluyen los archivos adjuntos, así que debes restaurarlos por separado.",
+  "settings.backups.restore.success.openAttachments": "Abrir carpeta de archivos adjuntos",
+  "settings.backups.list.collapse": "Contraer",
+  "settings.backups.list.showAll": "Ver todas las copias de seguridad"
+}

@@ -48,5 +48,21 @@
   "companion.webLink.largePdf.keepLink": "Zachowaj tylko link",
   "companion.webLink.largePdf.download": "Pobierz i zaimportuj",
   "companion.webLink.largePdf.downloading": "Pobieranie pliku PDF…",
-  "companion.webLink.largePdf.unfinished": "Pobieranie pliku PDF nie zostało ukończone. Link nadal znajduje się w Twojej bibliotece, więc możesz spróbować ponownie później."
+  "companion.webLink.largePdf.unfinished": "Pobieranie pliku PDF nie zostało ukończone. Link nadal znajduje się w Twojej bibliotece, więc możesz spróbować ponownie później.",
+  "companion.webLink.no_transcript": "Ten film nie ma transkrypcji do zaimportowania, więc zapisano link i opis.",
+  "companion.link.copied": "Skopiowano link Foliole.",
+  "companion.app.restoreUnfinished.title": "Nie ukończono przywracania kopii zapasowej",
+  "companion.app.restoreUnfinished.message": "Sprawdź, czy na telefonie jest wystarczająco dużo wolnego miejsca, i spróbuj ponownie. Aby uniknąć utraty danych, nie odinstalowuj Foliole ani nie czyść danych aplikacji.",
+  "companion.app.libraryFailed.title": "Nie można otworzyć biblioteki",
+  "companion.app.libraryFailed.message": "Biblioteka na tym telefonie nie została usunięta. Sprawdź, czy na telefonie jest wystarczająco dużo wolnego miejsca, i spróbuj ponownie.",
+  "companion.app.libraryFailed.emptyHint": "Jeśli nadal nie możesz jej otworzyć, możesz zacząć od pustej biblioteki i zsynchronizować dane z komputerem. Obecna biblioteka pozostanie na tym telefonie.",
+  "companion.app.libraryFailed.keepApp": "Nie odinstalowuj Foliole ani nie czyść danych aplikacji, bo utracisz bibliotekę na tym telefonie.",
+  "companion.app.libraryNewer.title": "Zaktualizuj Foliole",
+  "companion.app.libraryNewer.message": "Biblioteka na tym telefonie pochodzi z nowszej wersji Foliole. Zaktualizuj Foliole, aby ją otworzyć. Biblioteka nie została zmieniona.",
+  "companion.app.emptyLibrary.open": "Użyj pustej biblioteki…",
+  "companion.app.emptyLibrary.title": "Użyć pustej biblioteki?",
+  "companion.app.emptyLibrary.kept": "Obecna biblioteka pozostanie na tym telefonie i nie zostanie usunięta. Tylko w niej znajdują się dane, których jeszcze nie zsynchronizowano z komputerem.",
+  "companion.app.emptyLibrary.rejoin": "Po zakończeniu Foliole otworzy się ponownie. Aby pobrać bibliotekę z komputera, musisz ponownie dołączyć z tego telefonu do grupy synchronizacji.",
+  "companion.app.emptyLibrary.putBack": "Później możesz przywrócić pierwotną bibliotekę w ustawieniach po opuszczeniu grupy synchronizacji.",
+  "companion.app.emptyLibrary.confirm": "Użyj pustej biblioteki"
 }

@@ -178,5 +178,9 @@
   "desktop.feed.webList.option": "목록 {index} · 글 {count}개",
   "desktop.feed.webList.cancel": "취소",
   "desktop.feed.webList.subscribe": "이 목록 구독",
-  "desktop.feed.fullText.ruleMissed": "이 웹사이트의 사용자 지정 규칙으로 찾은 내용이 없어 기본 방식을 사용했습니다."
+  "desktop.feed.fullText.ruleMissed": "이 웹사이트의 사용자 지정 규칙으로 찾은 내용이 없어 기본 방식을 사용했습니다.",
+  "desktop.feed.allFeeds": "모든 피드",
+  "desktop.feed.shortcuts.nextSource": "다음 피드 또는 폴더",
+  "desktop.feed.shortcuts.previousSource": "이전 피드 또는 폴더",
+  "desktop.feed.shortcuts.markBelowRead": "아래 글을 읽음으로 표시"
 }

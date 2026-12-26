@@ -104,5 +104,6 @@
   "desktop.reviewDelay.enterHint": "適用する",
   "desktop.reviewDelay.mode.weeks": "週ごと",
   "desktop.reviewDelay.mode.days": "日によって",
-  "desktop.reviewDelay.daysInput": "次回登場までの日数"
+  "desktop.reviewDelay.daysInput": "次回登場までの日数",
+  "desktop.immersiveShortcuts.toggleAide": "Aide の表示を切り替える"
 }

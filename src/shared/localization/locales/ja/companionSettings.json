@@ -205,5 +205,6 @@
   "companion.settings.navigation.searchBars.title": "ページの検索バー",
   "companion.settings.navigation.searchBars.directory": "ディレクトリ",
   "companion.settings.navigation.searchBars.browse": "閲覧",
-  "companion.settings.navigation.searchBars.keepOneHint": "下部バーに Feed が表示されている間は、ライブラリの検索バーを少なくとも 1 つオンにしておいてください。"
+  "companion.settings.navigation.searchBars.keepOneHint": "下部バーに Feed が表示されている間は、ライブラリの検索バーを少なくとも 1 つオンにしておいてください。",
+  "companion.settings.storage.restoreErrorDesktopBackup": "デスクトップ版のバックアップはモバイル版では復元できません。この端末にライブラリを移すには、同期グループを使ってください。"
 }

@@ -178,5 +178,9 @@
   "desktop.feed.webList.option": "列表 {index} · {count} 篇",
   "desktop.feed.webList.cancel": "取消",
   "desktop.feed.webList.subscribe": "訂閱此列表",
-  "desktop.feed.fullText.ruleMissed": "此網站的自訂規則未在本頁找到內容，已改用預設方式抓取。"
+  "desktop.feed.fullText.ruleMissed": "此網站的自訂規則未在本頁找到內容，已改用預設方式抓取。",
+  "desktop.feed.allFeeds": "所有訂閱來源",
+  "desktop.feed.shortcuts.nextSource": "下一個訂閱來源或資料夾",
+  "desktop.feed.shortcuts.previousSource": "上一個訂閱來源或資料夾",
+  "desktop.feed.shortcuts.markBelowRead": "將下方文章標為已讀"
 }

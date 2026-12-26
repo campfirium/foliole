@@ -1,0 +1,10 @@
+{
+  "settings.backups.restore.success.title": "Резервная копия восстановлена",
+  "settings.backups.restore.success.description": "Резервная копия {fileName} восстановлена.",
+  "settings.backups.restore.success.done": "Готово",
+  "settings.backups.restore.success.otherComputer": "Эта резервная копия создана на другом компьютере. Вложения не входят в резервную копию. Скопируйте содержимое папки вложений с того компьютера в папку вложений на этом компьютере.",
+  "settings.backups.restore.success.emptyAttachments": "Папка вложений пуста. Вложения не входят в резервную копию, поэтому эти файлы нужно восстановить отдельно.",
+  "settings.backups.restore.success.openAttachments": "Открыть папку вложений",
+  "settings.backups.list.collapse": "Свернуть",
+  "settings.backups.list.showAll": "Показать все резервные копии"
+}

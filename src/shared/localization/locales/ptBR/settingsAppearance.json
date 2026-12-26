@@ -210,5 +210,9 @@
   "settings.appearance.surface.grid.feedTopArticle": "Postagem superior",
   "settings.appearance.surface.grid.feedMainSubscriptions": "Assinaturas principais",
   "settings.appearance.surface.grid.feedMainPosts": "Lista principal de postagens",
-  "settings.appearance.surface.grid.feedMainArticle": "Postagem principal"
+  "settings.appearance.surface.grid.feedMainArticle": "Postagem principal",
+  "settings.appearance.topicList.titleLines.title": "Linhas do título",
+  "settings.appearance.topicList.titleLines.description": "Defina quantas linhas cada título pode ocupar na lista de tópicos.",
+  "settings.appearance.topicList.titleLines.one": "Uma linha",
+  "settings.appearance.topicList.titleLines.upToTwo": "Até duas linhas"
 }

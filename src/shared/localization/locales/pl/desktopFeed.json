@@ -178,5 +178,9 @@
   "desktop.feed.webList.option": "Lista {index} · wpisy: {count}",
   "desktop.feed.webList.cancel": "Anuluj",
   "desktop.feed.webList.subscribe": "Subskrybuj tę listę",
-  "desktop.feed.fullText.ruleMissed": "Własna reguła dla tej witryny niczego nie znalazła na tej stronie, więc użyto sposobu domyślnego."
+  "desktop.feed.fullText.ruleMissed": "Własna reguła dla tej witryny niczego nie znalazła na tej stronie, więc użyto sposobu domyślnego.",
+  "desktop.feed.allFeeds": "Wszystkie kanały",
+  "desktop.feed.shortcuts.nextSource": "Następny kanał lub folder",
+  "desktop.feed.shortcuts.previousSource": "Poprzedni kanał lub folder",
+  "desktop.feed.shortcuts.markBelowRead": "Oznacz poniższe wpisy jako przeczytane"
 }

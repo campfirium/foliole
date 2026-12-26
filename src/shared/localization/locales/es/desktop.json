@@ -189,5 +189,20 @@
   "desktop.reviewActions.reading.laterOneDay": "Ya has leído una parte y quieres seguir en 1 día (intervalo personalizado).",
   "desktop.reviewActions.reading.laterCustomBody": "Aparece nuevamente después del intervalo especificado.",
   "desktop.palette.command.actionTips": "Consejos de acciones",
-  "desktop.annotation.itemCreated": "Elemento creado."
+  "desktop.annotation.itemCreated": "Elemento creado.",
+  "desktop.webLookup.dontShowAgain": "No volver a mostrar",
+  "desktop.linkPanels.readerView": "Vista de lectura",
+  "desktop.linkPanels.originalView": "Vista original",
+  "desktop.linkPanels.save": "Guardar en {inbox}",
+  "desktop.linkPanels.saved": "Guardado",
+  "desktop.linkPanels.inLibrary": "Esta página ya está en tu biblioteca.",
+  "desktop.linkPanels.saveNoText": "No se ha encontrado texto legible en esta página, por lo que no se ha guardado.",
+  "desktop.linkPanels.saveFailed": "No se ha podido guardar la página.",
+  "desktop.linkPanels.zoomOut": "Alejar",
+  "desktop.linkPanels.zoomIn": "Acercar",
+  "desktop.linkPanels.copyAddress": "Copiar dirección",
+  "desktop.linkPanels.addressCopied": "Dirección copiada.",
+  "desktop.linkPanels.addressCopyFailed": "No se ha podido copiar la dirección.",
+  "desktop.linkPanels.compact": "Modo compacto",
+  "desktop.linkPanels.more": "Más"
 }

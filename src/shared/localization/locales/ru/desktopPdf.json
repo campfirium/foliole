@@ -107,5 +107,7 @@
   "desktop.pdf.replace.action": "Заменить PDF…",
   "desktop.pdf.replace.done": "PDF заменён",
   "desktop.pdf.replace.invalid": "Выбранный файл не является PDF.",
-  "desktop.pdf.replace.failed": "Не удалось заменить этот PDF."
+  "desktop.pdf.replace.failed": "Не удалось заменить этот PDF.",
+  "desktop.pdf.fileMissing.title": "Файл PDF не найден",
+  "desktop.pdf.fileMissing.description": "Этого файла PDF нет в папке вложений на этом компьютере."
 }

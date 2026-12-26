@@ -30,7 +30,7 @@
   "desktop.readwise.sync.completed": "Synchronizacja Readwise zakończona.",
   "desktop.readwise.source.title": "Źródło",
   "desktop.readwise.source.mode.title": "Tryb źródła",
-  "desktop.readwise.source.mode.description": "Importuj z folderu eksportu Reader for Obsidian lub połącz się bezpośrednio z Readwise.",
+  "desktop.readwise.source.mode.description": "Importuj bezpośrednio z Readwise.",
   "desktop.readwise.source.mode.aria": "Tryb źródła Readwise",
   "desktop.readwise.source.mode.off": "Wyłączone",
   "desktop.readwise.source.mode.api": "Tryb API",
@@ -38,7 +38,7 @@
   "desktop.readwise.api.setup.description": "Sprawdź każdą regułę importu poniżej i połącz Readwise. Ustawienia domyślne obejmują pliki PDF i EPUB; dostosuj je według potrzeb.",
   "desktop.readwise.api.setup.effect": "Gdy wszystko się zgadza, wybierz „Włącz tryb API” na dole strony. Foliole rozpocznie wtedy synchronizację Readwise.",
   "desktop.readwise.api.setup.continue": "Kontynuuj konfigurację",
-  "desktop.readwise.api.setup.pending": "Jeszcze nie włączono · Import przez pośrednika Obsidian jest nadal aktywny",
+  "desktop.readwise.api.setup.pending": "Jeszcze nie włączono",
   "desktop.readwise.api.connection.title": "Połączenie API",
   "desktop.readwise.api.connection.description": ", a następnie skopiuj go do schowka. Token jest bezpiecznie przechowywany na tym urządzeniu i nigdy nie jest synchronizowany.",
   "desktop.readwise.api.connection.getToken": "Pobierz token Readwise",
@@ -62,8 +62,8 @@
   "desktop.readwise.api.activate.connectionRequired": "Najpierw połącz Readwise.",
   "desktop.readwise.api.activate.action": "Włącz tryb API…",
   "desktop.readwise.cutover.title": "Włącz tryb API",
-  "desktop.readwise.cutover.count": "Liczba tematów zaimportowanych przez bieżące foldery pośrednika Obsidian na tym urządzeniu: {count}.",
-  "desktop.readwise.cutover.effect": "Foliole zachowa istniejące tematy i połączy je z API tam, gdzie tożsamość dokładnie się zgadza. Najpierw utwórz kopię zapasową ważnych danych. W tej wersji po włączeniu trybu API nie można wrócić.",
+  "desktop.readwise.cutover.count": "Na tym urządzeniu zaimportowano wcześniej przez folder Obsidian następującą liczbę tematów: {count}.",
+  "desktop.readwise.cutover.effect": "Wszystkie zostaną zachowane. Tematy pasujące do treści w Readwise będą nadal aktualizowane z Readwise, a pozostałe zostaną jako treści lokalne. Najpierw wykonaj kopię zapasową ważnych danych.",
   "desktop.readwise.cutover.confirm": "Włącz i synchronizuj",
   "desktop.readwise.cutover.actionTitle": "Włącz tryb API",
   "desktop.readwise.cutover.description": "Sprawdź istniejące tematy Readwise na tym urządzeniu, a następnie włącz tryb API.",
@@ -98,5 +98,7 @@
   "desktop.readwise.cutover.result.completed": "Zsynchronizowane tematy: {count}; niedopasowane tematy pozostawione jako treść lokalna: {unmatched}.",
   "desktop.readwise.cutover.result.already_completed": "Ta biblioteka już używa trybu API.",
   "desktop.readwise.cutover.result.connection_required": "Najpierw połącz Readwise.",
-  "desktop.readwise.cutover.result.not_active_host": "Najpierw ustaw to urządzenie jako odpowiedzialne za importy z Readwise."
+  "desktop.readwise.cutover.result.not_active_host": "Najpierw ustaw to urządzenie jako odpowiedzialne za importy z Readwise.",
+  "desktop.readwise.cutover.unrecognized": "W przypadku co najmniej {count} wcześniejszych tematów to urządzenie nie może ustalić, którym treściom w Readwise odpowiadają. Po włączeniu trybu API mogą zostać ponownie zaimportowane, a usunięte tematy mogą wrócić.",
+  "desktop.readwise.cutover.unrecognizedOtherComputer": "Jeśli import odbył się na innym komputerze, włącz tryb API na tamtym komputerze."
 }

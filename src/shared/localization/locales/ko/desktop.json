@@ -189,5 +189,20 @@
   "desktop.reviewActions.reading.laterOneDay": "일부를 읽었으며 1일 후에 이어 읽고 싶어요(사용자 지정).",
   "desktop.reviewActions.reading.laterCustomBody": "지정된 간격 후에 다시 나타납니다.",
   "desktop.palette.command.actionTips": "동작 팁",
-  "desktop.annotation.itemCreated": "항목이 생성되었습니다."
+  "desktop.annotation.itemCreated": "항목이 생성되었습니다.",
+  "desktop.webLookup.dontShowAgain": "다시 표시하지 않기",
+  "desktop.linkPanels.readerView": "읽기 보기",
+  "desktop.linkPanels.originalView": "원본 보기",
+  "desktop.linkPanels.save": "{inbox}에 저장",
+  "desktop.linkPanels.saved": "저장됨",
+  "desktop.linkPanels.inLibrary": "이미 라이브러리에 있는 페이지입니다.",
+  "desktop.linkPanels.saveNoText": "이 페이지에서 읽을 수 있는 본문을 찾지 못해 저장하지 않았습니다.",
+  "desktop.linkPanels.saveFailed": "이 페이지를 저장하지 못했습니다.",
+  "desktop.linkPanels.zoomOut": "축소",
+  "desktop.linkPanels.zoomIn": "확대",
+  "desktop.linkPanels.copyAddress": "주소 복사",
+  "desktop.linkPanels.addressCopied": "주소를 복사했습니다.",
+  "desktop.linkPanels.addressCopyFailed": "주소를 복사하지 못했습니다.",
+  "desktop.linkPanels.compact": "간결 모드",
+  "desktop.linkPanels.more": "더 보기"
 }

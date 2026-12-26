@@ -205,5 +205,6 @@
   "companion.settings.navigation.searchBars.title": "Barre di ricerca delle pagine",
   "companion.settings.navigation.searchBars.directory": "Indice",
   "companion.settings.navigation.searchBars.browse": "Sfoglia",
-  "companion.settings.navigation.searchBars.keepOneHint": "Mantieni attiva almeno una barra di ricerca della libreria finché Feed è nella barra inferiore."
+  "companion.settings.navigation.searchBars.keepOneHint": "Mantieni attiva almeno una barra di ricerca della libreria finché Feed è nella barra inferiore.",
+  "companion.settings.storage.restoreErrorDesktopBackup": "I backup della versione desktop non possono essere ripristinati su dispositivi mobili. Per trasferire la libreria su questo dispositivo, usa un gruppo di sincronizzazione."
 }

@@ -32,9 +32,9 @@
   "desktop.documentRestore.action": "復元",
   "desktop.workspaceActivity.openImportedTopic": "インポートされたトピックを開く",
   "desktop.workspaceActivity.openTopic": "トピックを開く",
-  "desktop.workspaceActivity.import.clipboard.loading": "クリップボードをインポートしています...",
-  "desktop.workspaceActivity.import.clipboard.imported": "クリップボードがインポートされました",
-  "desktop.workspaceActivity.import.clipboard.importedToInbox": "クリップボードが{inbox}にインポートされました",
+  "desktop.workspaceActivity.import.clipboard.loading": "クリップボードからインポート中…",
+  "desktop.workspaceActivity.import.clipboard.imported": "クリップボードからインポートしました",
+  "desktop.workspaceActivity.import.clipboard.importedToInbox": "クリップボードから {inbox} にインポートしました",
   "desktop.workspaceActivity.import.clipboard.empty": "サポートされているクリップボードのコンテンツが見つかりません",
   "desktop.workspaceActivity.import.file.loading": "ファイルをインポートしています...",
   "desktop.workspaceActivity.import.file.imported": "ファイルがインポートされました",
@@ -223,5 +223,6 @@
   "desktop.workspaceActivity.import.webLink.largePdf.download": "ダウンロードしてインポート",
   "desktop.workspaceActivity.import.webLink.largePdf.downloading": "PDF をダウンロード中…",
   "desktop.workspaceActivity.import.webLink.largePdf.unfinished": "PDF のダウンロードが完了しませんでした。リンクはライブラリに残っているため、あとでもう一度お試しいただけます。",
-  "desktop.workspaceActivity.import.webLink.not_web_page": "このリンクは Web ページではないため、リンクのみ保存しました。ファイルをダウンロードしてからインポートしてください。"
+  "desktop.workspaceActivity.import.webLink.not_web_page": "このリンクは Web ページではないため、リンクのみ保存しました。ファイルをダウンロードしてからインポートしてください。",
+  "desktop.workspaceActivity.import.webLink.no_transcript": "この動画にはインポートできる字幕がないため、リンクと説明を保存しました。"
 }

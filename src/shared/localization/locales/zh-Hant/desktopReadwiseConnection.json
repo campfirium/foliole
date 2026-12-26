@@ -30,7 +30,7 @@
   "desktop.readwise.sync.completed": "Readwise 同步已完成。",
   "desktop.readwise.source.title": "來源",
   "desktop.readwise.source.mode.title": "來源模式",
-  "desktop.readwise.source.mode.description": "從 Reader for Obsidian 匯出資料夾匯入，或直接連接 Readwise。",
+  "desktop.readwise.source.mode.description": "直接從 Readwise 匯入。",
   "desktop.readwise.source.mode.aria": "Readwise 來源模式",
   "desktop.readwise.source.mode.off": "關閉",
   "desktop.readwise.source.mode.api": "API 模式",
@@ -38,7 +38,7 @@
   "desktop.readwise.api.setup.description": "請逐項檢查下方的匯入規則，並連接 Readwise。預設規則包含 PDF 和 EPUB，請依需要調整。",
   "desktop.readwise.api.setup.effect": "確認無誤後，在頁面底部點選「啟用 API 模式」。啟用後，Foliole 將開始同步 Readwise。",
   "desktop.readwise.api.setup.continue": "繼續設定",
-  "desktop.readwise.api.setup.pending": "尚未啟用 · 目前仍使用 Obsidian 中轉匯入",
+  "desktop.readwise.api.setup.pending": "尚未啟用",
   "desktop.readwise.api.connection.title": "API 連線",
   "desktop.readwise.api.connection.description": "，複製後放入剪貼簿。Token 安全儲存在這台裝置，不會同步。",
   "desktop.readwise.api.connection.getToken": "取得 Readwise Token",
@@ -62,8 +62,8 @@
   "desktop.readwise.api.activate.connectionRequired": "請先連接 Readwise。",
   "desktop.readwise.api.activate.action": "啟用 API 模式…",
   "desktop.readwise.cutover.title": "啟用 API 模式",
-  "desktop.readwise.cutover.count": "偵測到這台裝置目前透過 Obsidian 中轉匯入的 {count} 個主題。",
-  "desktop.readwise.cutover.effect": "Foliole 會保留現有主題，並只在來源身分完全一致時接續 API。請先備份重要資料；目前版本啟用 API 模式後無法切回。",
+  "desktop.readwise.cutover.count": "這台裝置先前曾透過 Obsidian 資料夾匯入 {count} 個主題。",
+  "desktop.readwise.cutover.effect": "所有主題都會保留。能與 Readwise 內容配對的主題會繼續從 Readwise 更新，其餘則保留為本機內容。請先備份重要資料。",
   "desktop.readwise.cutover.confirm": "啟用並同步",
   "desktop.readwise.cutover.actionTitle": "啟用 API 模式",
   "desktop.readwise.cutover.description": "核對這台裝置現有的 Readwise 主題後，啟用 API 模式。",
@@ -98,5 +98,7 @@
   "desktop.readwise.cutover.result.completed": "已同步 {count} 個主題；{unmatched} 個未比對成功的主題保留為本機內容。",
   "desktop.readwise.cutover.result.already_completed": "目前資料庫已使用 API 模式。",
   "desktop.readwise.cutover.result.connection_required": "請先連接 Readwise。",
-  "desktop.readwise.cutover.result.not_active_host": "請先讓這台裝置負責 Readwise 匯入。"
+  "desktop.readwise.cutover.result.not_active_host": "請先讓這台裝置負責 Readwise 匯入。",
+  "desktop.readwise.cutover.unrecognized": "這台裝置無法確認至少 {count} 個舊主題對應到 Readwise 的哪些內容。啟用 API 模式後，這些主題可能會重複匯入，已刪除的主題也可能再次出現。",
+  "desktop.readwise.cutover.unrecognizedOtherComputer": "如果當初是在另一台電腦上匯入，請改在那台電腦上啟用 API 模式。"
 }

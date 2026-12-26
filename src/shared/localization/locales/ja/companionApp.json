@@ -48,5 +48,21 @@
   "companion.webLink.largePdf.keepLink": "リンクのみ残す",
   "companion.webLink.largePdf.download": "ダウンロードしてインポート",
   "companion.webLink.largePdf.downloading": "PDF をダウンロード中…",
-  "companion.webLink.largePdf.unfinished": "PDF のダウンロードが完了しませんでした。リンクはライブラリに残っているため、あとでもう一度お試しいただけます。"
+  "companion.webLink.largePdf.unfinished": "PDF のダウンロードが完了しませんでした。リンクはライブラリに残っているため、あとでもう一度お試しいただけます。",
+  "companion.webLink.no_transcript": "この動画にはインポートできる字幕がないため、リンクと説明を保存しました。",
+  "companion.link.copied": "Foliole リンクをコピーしました。",
+  "companion.app.restoreUnfinished.title": "バックアップの復元が完了していません",
+  "companion.app.restoreUnfinished.message": "このスマートフォンに十分な空き容量があることを確認して、もう一度お試しください。データを失わないよう、Foliole のアンインストールやアプリデータの消去はしないでください。",
+  "companion.app.libraryFailed.title": "ライブラリを開けません",
+  "companion.app.libraryFailed.message": "このスマートフォンのライブラリは削除されていません。十分な空き容量があることを確認して、もう一度お試しください。",
+  "companion.app.libraryFailed.emptyHint": "それでも開けない場合は、空のライブラリで開始し、パソコンからデータを同期できます。現在のライブラリはこのスマートフォンに残ります。",
+  "companion.app.libraryFailed.keepApp": "Foliole をアンインストールしたり、アプリデータを消去したりしないでください。このスマートフォンのライブラリが失われます。",
+  "companion.app.libraryNewer.title": "Foliole を更新",
+  "companion.app.libraryNewer.message": "このスマートフォンのライブラリは、新しいバージョンの Foliole で作成されています。開くには Foliole を更新してください。ライブラリは変更されていません。",
+  "companion.app.emptyLibrary.open": "空のライブラリを使う…",
+  "companion.app.emptyLibrary.title": "空のライブラリを使いますか？",
+  "companion.app.emptyLibrary.kept": "現在のライブラリは削除されず、このスマートフォンに残ります。パソコンにまだ同期していないデータは、そのライブラリにしかありません。",
+  "companion.app.emptyLibrary.rejoin": "完了すると Foliole が再び開きます。パソコンからライブラリを取得するには、このスマートフォンで同期グループに再参加する必要があります。",
+  "companion.app.emptyLibrary.putBack": "後で同期グループを退出してから、設定で元のライブラリに戻せます。",
+  "companion.app.emptyLibrary.confirm": "空のライブラリを使う"
 }

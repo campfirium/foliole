@@ -1,0 +1,10 @@
+{
+  "settings.backups.restore.success.title": "備份已還原",
+  "settings.backups.restore.success.description": "已還原備份 {fileName}。",
+  "settings.backups.restore.success.done": "完成",
+  "settings.backups.restore.success.otherComputer": "這份備份來自另一台電腦。備份不含附件檔案，請將那台電腦附件資料夾中的內容複製到這台電腦的附件資料夾。",
+  "settings.backups.restore.success.emptyAttachments": "附件資料夾是空的。備份不含附件檔案，這些檔案需要另外還原。",
+  "settings.backups.restore.success.openAttachments": "開啟附件資料夾",
+  "settings.backups.list.collapse": "收起",
+  "settings.backups.list.showAll": "查看全部備份"
+}

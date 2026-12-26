@@ -32,9 +32,9 @@
   "desktop.documentRestore.action": "Restaurar",
   "desktop.workspaceActivity.openImportedTopic": "Abrir tema importado",
   "desktop.workspaceActivity.openTopic": "Tema abierto",
-  "desktop.workspaceActivity.import.clipboard.loading": "Importando portapapeles...",
-  "desktop.workspaceActivity.import.clipboard.imported": "Portapapeles importado",
-  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Portapapeles importado a {inbox}",
+  "desktop.workspaceActivity.import.clipboard.loading": "Importando desde el portapapeles…",
+  "desktop.workspaceActivity.import.clipboard.imported": "Se ha importado desde el portapapeles",
+  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Se ha importado desde el portapapeles a {inbox}",
   "desktop.workspaceActivity.import.clipboard.empty": "No se encontró contenido del portapapeles compatible",
   "desktop.workspaceActivity.import.file.loading": "Importando archivo...",
   "desktop.workspaceActivity.import.file.imported": "Archivo importado",
@@ -223,5 +223,6 @@
   "desktop.workspaceActivity.import.webLink.largePdf.download": "Descargar e importar",
   "desktop.workspaceActivity.import.webLink.largePdf.downloading": "Descargando PDF…",
   "desktop.workspaceActivity.import.webLink.largePdf.unfinished": "La descarga del PDF no se completó. El enlace sigue en tu biblioteca para que puedas intentarlo más tarde.",
-  "desktop.workspaceActivity.import.webLink.not_web_page": "Este enlace no es una página web, así que solo se guardó el enlace. Descarga el archivo e impórtalo en su lugar."
+  "desktop.workspaceActivity.import.webLink.not_web_page": "Este enlace no es una página web, así que solo se guardó el enlace. Descarga el archivo e impórtalo en su lugar.",
+  "desktop.workspaceActivity.import.webLink.no_transcript": "Este vídeo no tiene una transcripción que se pueda importar. Se han guardado el enlace y la descripción."
 }

@@ -48,5 +48,21 @@
   "companion.webLink.largePdf.keepLink": "僅保留連結",
   "companion.webLink.largePdf.download": "下載並匯入",
   "companion.webLink.largePdf.downloading": "正在下載 PDF…",
-  "companion.webLink.largePdf.unfinished": "PDF 未下載完成。連結仍保留在資料庫中，可稍後再試。"
+  "companion.webLink.largePdf.unfinished": "PDF 未下載完成。連結仍保留在資料庫中，可稍後再試。",
+  "companion.webLink.no_transcript": "這部影片沒有可匯入的字幕，已儲存連結和簡介。",
+  "companion.link.copied": "已複製 Foliole 連結。",
+  "companion.app.restoreUnfinished.title": "尚未完成備份還原",
+  "companion.app.restoreUnfinished.message": "請確認這台手機有足夠的可用儲存空間，然後再試一次。為避免資料遺失，請勿解除安裝 Foliole 或清除應用程式資料。",
+  "companion.app.libraryFailed.title": "無法開啟資料庫",
+  "companion.app.libraryFailed.message": "這台手機上的資料庫並未遭到刪除。請確認手機有足夠的可用儲存空間，然後再試一次。",
+  "companion.app.libraryFailed.emptyHint": "如果仍然無法開啟，可以先使用空白資料庫，再從電腦同步資料。目前的資料庫會保留在這台手機上。",
+  "companion.app.libraryFailed.keepApp": "請勿解除安裝 Foliole 或清除應用程式資料，否則會失去這台手機上的資料庫。",
+  "companion.app.libraryNewer.title": "更新 Foliole",
+  "companion.app.libraryNewer.message": "這台手機上的資料庫來自較新版本的 Foliole。請更新 Foliole 以開啟資料庫。資料庫內容未變更。",
+  "companion.app.emptyLibrary.open": "使用空白資料庫…",
+  "companion.app.emptyLibrary.title": "要使用空白資料庫嗎？",
+  "companion.app.emptyLibrary.kept": "目前的資料庫會保留在這台手機上，不會刪除。尚未同步到電腦的內容只存在這份資料庫中。",
+  "companion.app.emptyLibrary.rejoin": "完成後，Foliole 會重新開啟。這台手機需要重新加入同步群組，才能從電腦取回資料庫。",
+  "companion.app.emptyLibrary.putBack": "日後離開同步群組後，你可以在設定中還原原本的資料庫。",
+  "companion.app.emptyLibrary.confirm": "使用空白資料庫"
 }

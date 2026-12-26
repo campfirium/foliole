@@ -226,5 +226,7 @@
   "desktop.rightPanel.assistant.settings": "Impostazioni di Aide",
   "desktop.rightPanel.assistant.skillsUsed": "Abilità usate: {names}",
   "desktop.links.targetDeleted": "Questo argomento non esiste più.",
-  "desktop.links.targetNotFound": "Impossibile trovare questo argomento."
+  "desktop.links.targetNotFound": "Impossibile trovare questo argomento.",
+  "desktop.document.unsaved.message": "Le ultime modifiche non sono ancora state salvate. Nuovo tentativo automatico in corso.",
+  "desktop.document.unsaved.retry": "Riprova ora"
 }

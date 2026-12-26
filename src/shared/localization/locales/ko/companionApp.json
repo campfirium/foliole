@@ -48,5 +48,21 @@
   "companion.webLink.largePdf.keepLink": "링크만 유지",
   "companion.webLink.largePdf.download": "다운로드 후 가져오기",
   "companion.webLink.largePdf.downloading": "PDF 다운로드 중…",
-  "companion.webLink.largePdf.unfinished": "PDF 다운로드를 마치지 못했습니다. 링크는 라이브러리에 남아 있으니 나중에 다시 시도할 수 있습니다."
+  "companion.webLink.largePdf.unfinished": "PDF 다운로드를 마치지 못했습니다. 링크는 라이브러리에 남아 있으니 나중에 다시 시도할 수 있습니다.",
+  "companion.webLink.no_transcript": "이 동영상에는 가져올 수 있는 스크립트가 없어 링크와 설명을 저장했습니다.",
+  "companion.link.copied": "Foliole 링크를 복사했습니다.",
+  "companion.app.restoreUnfinished.title": "백업 복원 미완료",
+  "companion.app.restoreUnfinished.message": "휴대폰에 저장 공간이 충분한지 확인한 후 다시 시도하세요. 데이터가 손실되지 않도록 Foliole을 삭제하거나 앱 데이터를 지우지 마세요.",
+  "companion.app.libraryFailed.title": "라이브러리를 열 수 없습니다",
+  "companion.app.libraryFailed.message": "이 휴대폰의 라이브러리는 삭제되지 않았습니다. 휴대폰에 저장 공간이 충분한지 확인한 후 다시 시도하세요.",
+  "companion.app.libraryFailed.emptyHint": "그래도 열리지 않으면 빈 라이브러리로 시작한 뒤 컴퓨터에서 데이터를 동기화할 수 있습니다. 기존 라이브러리는 이 휴대폰에 남습니다.",
+  "companion.app.libraryFailed.keepApp": "Foliole을 삭제하거나 앱 데이터를 지우지 마세요. 이 휴대폰의 라이브러리가 사라집니다.",
+  "companion.app.libraryNewer.title": "Foliole 업데이트",
+  "companion.app.libraryNewer.message": "이 휴대폰의 라이브러리는 더 최신 버전의 Foliole에서 만든 것입니다. 열려면 Foliole을 업데이트하세요. 라이브러리는 변경되지 않았습니다.",
+  "companion.app.emptyLibrary.open": "빈 라이브러리 사용…",
+  "companion.app.emptyLibrary.title": "빈 라이브러리를 사용하시겠습니까?",
+  "companion.app.emptyLibrary.kept": "기존 라이브러리는 삭제되지 않고 이 휴대폰에 남습니다. 아직 컴퓨터와 동기화하지 않은 내용은 기존 라이브러리에만 있습니다.",
+  "companion.app.emptyLibrary.rejoin": "완료되면 Foliole이 다시 열립니다. 컴퓨터에서 라이브러리를 가져오려면 이 휴대폰으로 동기화 그룹에 다시 참여해야 합니다.",
+  "companion.app.emptyLibrary.putBack": "나중에 동기화 그룹에서 나간 뒤 설정에서 원래 라이브러리를 복원할 수 있습니다.",
+  "companion.app.emptyLibrary.confirm": "빈 라이브러리 사용"
 }

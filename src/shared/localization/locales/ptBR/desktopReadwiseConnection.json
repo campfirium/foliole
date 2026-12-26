@@ -30,7 +30,7 @@
   "desktop.readwise.sync.completed": "Sincronização do Readwise concluída.",
   "desktop.readwise.source.title": "Fonte",
   "desktop.readwise.source.mode.title": "Modo de origem",
-  "desktop.readwise.source.mode.description": "Importe de uma pasta de exportação do Reader for Obsidian ou conecte-se diretamente ao Readwise.",
+  "desktop.readwise.source.mode.description": "Importe diretamente do Readwise.",
   "desktop.readwise.source.mode.aria": "Modo de origem do Readwise",
   "desktop.readwise.source.mode.off": "Desativado",
   "desktop.readwise.source.mode.api": "Modo API",
@@ -38,7 +38,7 @@
   "desktop.readwise.api.setup.description": "Revise cada regra de importação abaixo e conecte o Readwise. Os padrões incluem arquivos PDF e EPUB; ajuste-os conforme necessário.",
   "desktop.readwise.api.setup.effect": "Quando tudo estiver certo, selecione “Ativar o modo API” no fim da página. O Foliole começará então a sincronizar o Readwise.",
   "desktop.readwise.api.setup.continue": "Continuar a configuração",
-  "desktop.readwise.api.setup.pending": "Ainda não ativado · A importação via relay do Obsidian continua ativa",
+  "desktop.readwise.api.setup.pending": "Ainda não ativado",
   "desktop.readwise.api.connection.title": "Conexão de API",
   "desktop.readwise.api.connection.description": " e copie-o para a área de transferência. O token é armazenado com segurança neste dispositivo e nunca é sincronizado.",
   "desktop.readwise.api.connection.getToken": "Obtenha o token do Readwise",
@@ -62,8 +62,8 @@
   "desktop.readwise.api.activate.connectionRequired": "Conecte o Readwise primeiro.",
   "desktop.readwise.api.activate.action": "Ativar o modo API…",
   "desktop.readwise.cutover.title": "Ativar o modo API",
-  "desktop.readwise.cutover.count": "{count} tópicos foram importados pelas pastas de relay do Obsidian atuais neste dispositivo.",
-  "desktop.readwise.cutover.effect": "O Foliole manterá seus tópicos existentes e os conectará à API quando a identidade corresponder exatamente. Faça primeiro um backup dos dados importantes. Esta versão não permite voltar depois de ativar o modo API.",
+  "desktop.readwise.cutover.count": "Neste dispositivo, {count} tópicos foram importados anteriormente por meio de uma pasta do Obsidian.",
+  "desktop.readwise.cutover.effect": "Todos serão mantidos. Os tópicos que correspondem ao conteúdo do Readwise continuarão recebendo atualizações do Readwise. Os demais ficarão como conteúdo local. Primeiro, faça backup dos dados importantes.",
   "desktop.readwise.cutover.confirm": "Ativar e sincronizar",
   "desktop.readwise.cutover.actionTitle": "Ativar o modo API",
   "desktop.readwise.cutover.description": "Verifique os tópicos do Readwise existentes neste dispositivo e ative o modo API.",
@@ -98,5 +98,7 @@
   "desktop.readwise.cutover.result.completed": "{count} tópicos foram sincronizados; {unmatched} tópicos sem correspondência permanecem como conteúdo local.",
   "desktop.readwise.cutover.result.already_completed": "Esta biblioteca já usa o modo API.",
   "desktop.readwise.cutover.result.connection_required": "Conecte o Readwise primeiro.",
-  "desktop.readwise.cutover.result.not_active_host": "Primeiro torne este dispositivo responsável pelas importações do Readwise."
+  "desktop.readwise.cutover.result.not_active_host": "Primeiro torne este dispositivo responsável pelas importações do Readwise.",
+  "desktop.readwise.cutover.unrecognized": "Este dispositivo não consegue identificar a qual conteúdo do Readwise correspondem pelo menos {count} tópicos anteriores. Ao ativar o modo API, eles podem ser importados novamente e tópicos excluídos podem reaparecer.",
+  "desktop.readwise.cutover.unrecognizedOtherComputer": "Se você os importou em outro computador, ative o modo API nesse computador."
 }

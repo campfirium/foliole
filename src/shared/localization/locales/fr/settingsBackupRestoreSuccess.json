@@ -1,0 +1,10 @@
+{
+  "settings.backups.restore.success.title": "Sauvegarde restaurée",
+  "settings.backups.restore.success.description": "La sauvegarde {fileName} a été restaurée.",
+  "settings.backups.restore.success.done": "Terminé",
+  "settings.backups.restore.success.otherComputer": "Cette sauvegarde a été créée sur un autre ordinateur. Les sauvegardes ne contiennent pas les pièces jointes. Copiez le contenu du dossier de pièces jointes de l’autre ordinateur dans celui de cet ordinateur.",
+  "settings.backups.restore.success.emptyAttachments": "Le dossier de pièces jointes est vide. Les sauvegardes ne contiennent pas les pièces jointes. Ces fichiers doivent donc être restaurés séparément.",
+  "settings.backups.restore.success.openAttachments": "Ouvrir le dossier de pièces jointes",
+  "settings.backups.list.collapse": "Réduire",
+  "settings.backups.list.showAll": "Afficher toutes les sauvegardes"
+}

@@ -19,5 +19,7 @@
   "settings.capture.position.description": "Elija dónde aparecen las confirmaciones de captura en esta Mac.",
   "settings.capture.position.topRight": "Arriba a la derecha",
   "settings.capture.position.bottomRight": "Abajo a la derecha",
-  "settings.capture.permission.checking": "Comprobando el acceso…"
+  "settings.capture.permission.checking": "Comprobando el acceso…",
+  "settings.category.intake.label": "Importar",
+  "settings.category.intake.description": "Importa material a Foliole."
 }

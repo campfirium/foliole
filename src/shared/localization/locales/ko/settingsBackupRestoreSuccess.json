@@ -1,0 +1,10 @@
+{
+  "settings.backups.restore.success.title": "백업이 복원되었습니다.",
+  "settings.backups.restore.success.description": "{fileName} 백업이 복원되었습니다.",
+  "settings.backups.restore.success.done": "완료",
+  "settings.backups.restore.success.otherComputer": "다른 컴퓨터에서 만든 백업입니다. 백업에는 첨부파일이 포함되지 않습니다. 해당 컴퓨터의 첨부파일 폴더 내용을 이 컴퓨터의 첨부파일 폴더로 복사하세요.",
+  "settings.backups.restore.success.emptyAttachments": "첨부파일 폴더가 비어 있습니다. 백업에는 첨부파일이 포함되지 않으므로 별도로 복원해야 합니다.",
+  "settings.backups.restore.success.openAttachments": "첨부파일 폴더 열기",
+  "settings.backups.list.collapse": "접기",
+  "settings.backups.list.showAll": "모든 백업 보기"
+}

@@ -226,5 +226,7 @@
   "desktop.rightPanel.assistant.settings": "Aide の設定",
   "desktop.rightPanel.assistant.skillsUsed": "使用したスキル：{names}",
   "desktop.links.targetDeleted": "このトピックはすでに存在しません。",
-  "desktop.links.targetNotFound": "このトピックが見つかりませんでした。"
+  "desktop.links.targetNotFound": "このトピックが見つかりませんでした。",
+  "desktop.document.unsaved.message": "最新の変更はまだ保存されていません。自動で再試行しています。",
+  "desktop.document.unsaved.retry": "今すぐ再試行"
 }

@@ -32,9 +32,9 @@
   "desktop.documentRestore.action": "Restaurer",
   "desktop.workspaceActivity.openImportedTopic": "Ouvrir le sujet importé",
   "desktop.workspaceActivity.openTopic": "Ouvrir le sujet",
-  "desktop.workspaceActivity.import.clipboard.loading": "Importation du presse-papiers...",
-  "desktop.workspaceActivity.import.clipboard.imported": "Presse-papiers importé",
-  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Presse-papiers importé dans {inbox}",
+  "desktop.workspaceActivity.import.clipboard.loading": "Importation depuis le presse-papiers…",
+  "desktop.workspaceActivity.import.clipboard.imported": "Importation depuis le presse-papiers terminée",
+  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Contenu du presse-papiers importé dans {inbox}",
   "desktop.workspaceActivity.import.clipboard.empty": "Aucun contenu de presse-papiers pris en charge trouvé",
   "desktop.workspaceActivity.import.file.loading": "Importation du fichier...",
   "desktop.workspaceActivity.import.file.imported": "Fichier importé",
@@ -223,5 +223,6 @@
   "desktop.workspaceActivity.import.webLink.largePdf.download": "Télécharger et importer",
   "desktop.workspaceActivity.import.webLink.largePdf.downloading": "Téléchargement du PDF…",
   "desktop.workspaceActivity.import.webLink.largePdf.unfinished": "Le téléchargement du PDF ne s’est pas terminé. Le lien reste dans votre bibliothèque pour réessayer plus tard.",
-  "desktop.workspaceActivity.import.webLink.not_web_page": "Ce lien ne mène pas à une page web ; seul le lien a été enregistré. Téléchargez plutôt le fichier et importez-le."
+  "desktop.workspaceActivity.import.webLink.not_web_page": "Ce lien ne mène pas à une page web ; seul le lien a été enregistré. Téléchargez plutôt le fichier et importez-le.",
+  "desktop.workspaceActivity.import.webLink.no_transcript": "Cette vidéo n’a pas de transcription à importer. Son lien et sa description ont donc été enregistrés."
 }

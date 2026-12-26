@@ -205,5 +205,6 @@
   "companion.settings.navigation.searchBars.title": "페이지 검색창",
   "companion.settings.navigation.searchBars.directory": "디렉토리",
   "companion.settings.navigation.searchBars.browse": "탐색",
-  "companion.settings.navigation.searchBars.keepOneHint": "하단 바에 Feed가 표시되는 동안 라이브러리 검색창을 하나 이상 켜 두세요."
+  "companion.settings.navigation.searchBars.keepOneHint": "하단 바에 Feed가 표시되는 동안 라이브러리 검색창을 하나 이상 켜 두세요.",
+  "companion.settings.storage.restoreErrorDesktopBackup": "모바일에서는 데스크톱 백업을 복원할 수 없습니다. 이 기기로 라이브러리를 옮기려면 동기화 그룹을 사용하세요."
 }

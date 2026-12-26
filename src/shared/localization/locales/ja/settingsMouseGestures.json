@@ -31,7 +31,7 @@
   "settings.mouseGestures.action.scrollTop": "一番上までスクロール",
   "settings.mouseGestures.action.scrollBottom": "一番下までスクロールします",
   "settings.mouseGestures.enabled.title": "マウスジェスチャー",
-  "settings.mouseGestures.enabled.description": "メイン文書内で右ボタンを押しながらドラッグします。",
+  "settings.mouseGestures.enabled.description": "メインウィンドウ内のどこでもマウスの右ボタンを押したままドラッグできます。",
   "settings.mouseGestures.display.title": "ジェスチャーの表示",
   "settings.mouseGestures.display.trail": "ジェスチャーの軌跡を表示",
   "settings.mouseGestures.display.hint": "方向のヒントを表示",
@@ -53,5 +53,6 @@
   "settings.mouseGestures.direction.up": "上",
   "settings.mouseGestures.direction.down": "下",
   "settings.mouseGestures.direction.left": "左",
-  "settings.mouseGestures.direction.right": "右"
+  "settings.mouseGestures.direction.right": "右",
+  "settings.mouseGestures.bindings.remove": "ジェスチャーを削除"
 }

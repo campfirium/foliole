@@ -32,9 +32,9 @@
   "desktop.documentRestore.action": "Wiederherstellen",
   "desktop.workspaceActivity.openImportedTopic": "Importiertes Thema öffnen",
   "desktop.workspaceActivity.openTopic": "Thema öffnen",
-  "desktop.workspaceActivity.import.clipboard.loading": "Zwischenablage wird importiert...",
-  "desktop.workspaceActivity.import.clipboard.imported": "Zwischenablage importiert",
-  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Zwischenablage in {inbox} importiert",
+  "desktop.workspaceActivity.import.clipboard.loading": "Import aus der Zwischenablage läuft…",
+  "desktop.workspaceActivity.import.clipboard.imported": "Aus der Zwischenablage importiert",
+  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Aus der Zwischenablage in {inbox} importiert",
   "desktop.workspaceActivity.import.clipboard.empty": "Kein unterstützter Inhalt der Zwischenablage gefunden",
   "desktop.workspaceActivity.import.file.loading": "Datei wird importiert...",
   "desktop.workspaceActivity.import.file.imported": "Datei importiert",
@@ -223,5 +223,6 @@
   "desktop.workspaceActivity.import.webLink.largePdf.download": "Herunterladen und importieren",
   "desktop.workspaceActivity.import.webLink.largePdf.downloading": "PDF wird heruntergeladen…",
   "desktop.workspaceActivity.import.webLink.largePdf.unfinished": "Das PDF wurde nicht vollständig heruntergeladen. Der Link bleibt in Ihrer Bibliothek, sodass Sie es später erneut versuchen können.",
-  "desktop.workspaceActivity.import.webLink.not_web_page": "Dieser Link ist keine Webseite, daher wurde nur der Link gespeichert. Laden Sie stattdessen die Datei herunter und importieren Sie sie."
+  "desktop.workspaceActivity.import.webLink.not_web_page": "Dieser Link ist keine Webseite, daher wurde nur der Link gespeichert. Laden Sie stattdessen die Datei herunter und importieren Sie sie.",
+  "desktop.workspaceActivity.import.webLink.no_transcript": "Für dieses Video gibt es kein Transkript zum Importieren. Link und Beschreibung wurden gespeichert."
 }

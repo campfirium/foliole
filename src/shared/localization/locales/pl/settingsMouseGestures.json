@@ -31,7 +31,7 @@
   "settings.mouseGestures.action.scrollTop": "Przewiń do góry",
   "settings.mouseGestures.action.scrollBottom": "Przewiń w dół",
   "settings.mouseGestures.enabled.title": "Gesty myszy",
-  "settings.mouseGestures.enabled.description": "Przeciągaj prawym przyciskiem myszy w głównym dokumencie.",
+  "settings.mouseGestures.enabled.description": "Przeciągaj z wciśniętym prawym przyciskiem myszy w dowolnym miejscu głównego okna.",
   "settings.mouseGestures.display.title": "Wygląd gestów",
   "settings.mouseGestures.display.trail": "Pokaż ślad gestu",
   "settings.mouseGestures.display.hint": "Pokaż wskazówkę kierunku",
@@ -53,5 +53,6 @@
   "settings.mouseGestures.direction.up": "W górę",
   "settings.mouseGestures.direction.down": "W dół",
   "settings.mouseGestures.direction.left": "W lewo",
-  "settings.mouseGestures.direction.right": "W prawo"
+  "settings.mouseGestures.direction.right": "W prawo",
+  "settings.mouseGestures.bindings.remove": "Usuń gest"
 }

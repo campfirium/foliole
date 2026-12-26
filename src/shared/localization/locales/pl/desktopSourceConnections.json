@@ -37,7 +37,7 @@
   "desktop.readwise.host.pathUnavailable": "Ścieżka jest niedostępna",
   "desktop.readwise.host.switch": "Przełącz na to urządzenie",
   "desktop.readwise.host.switching": "Przełączanie…",
-  "desktop.readwise.host.switchingDescription": "Bieżące urządzenie kontynuuje import do czasu zakończenia przełączenia.",
+  "desktop.readwise.host.switchingDescription": "To urządzenie rozpocznie import dopiero po zakończeniu przełączania.",
   "desktop.readwise.host.notSelected": "Nie wybrano urządzenia",
   "desktop.readwise.host.useThisDevice": "Użyj tego urządzenia",
   "desktop.readwise.host.waitForDevices": "Readwise jest wstrzymany. Aby wybrać urządzenie, oba komputery muszą być dostępne.",
@@ -50,5 +50,12 @@
   "desktop.readwise.join.title": "Urządzenie importu Readwise",
   "desktop.readwise.join.choose": "Wybierz, które urządzenie importuje z Readwise.",
   "desktop.readwise.join.waiting": "Readwise czeka, aż urządzenia zakończą łączenie.",
-  "desktop.readwise.join.later": "Nie teraz"
+  "desktop.readwise.join.later": "Nie teraz",
+  "desktop.readwise.host.enableWaiting": "Oczekiwanie na zatrzymanie importu na drugim komputerze. Otwórz Foliole na tamtym komputerze.",
+  "desktop.readwise.host.enableReady": "Import obsługuje teraz to urządzenie. Możesz włączyć tryb API.",
+  "desktop.readwise.host.enableSettling": "Ustawienia grupy synchronizacji jeszcze nie dotarły na to urządzenie. Włącz tryb API po zakończeniu synchronizacji.",
+  "desktop.readwise.folderRetired.title": "Import z Readwise nie odbywa się już przez folder Obsidian",
+  "desktop.readwise.folderRetired.description": "Zaimportowane tematy nadal tu są, ale nowe treści nie będą pobierane. Aby kontynuować import, połącz się z Readwise w ustawieniach i włącz tryb API.",
+  "desktop.readwise.folderRetired.dismiss": "Rozumiem",
+  "desktop.readwise.folderRetired.openSettings": "Otwórz ustawienia Readwise"
 }

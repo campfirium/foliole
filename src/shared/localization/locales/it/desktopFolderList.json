@@ -32,9 +32,9 @@
   "desktop.documentRestore.action": "Ripristina",
   "desktop.workspaceActivity.openImportedTopic": "Apri argomento importato",
   "desktop.workspaceActivity.openTopic": "Apri argomento",
-  "desktop.workspaceActivity.import.clipboard.loading": "Importazione degli appunti...",
-  "desktop.workspaceActivity.import.clipboard.imported": "Appunti importati",
-  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Appunti importati in {inbox}",
+  "desktop.workspaceActivity.import.clipboard.loading": "Importazione dagli appunti…",
+  "desktop.workspaceActivity.import.clipboard.imported": "Importazione dagli appunti completata",
+  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Contenuto degli appunti importato in {inbox}",
   "desktop.workspaceActivity.import.clipboard.empty": "Nessun contenuto degli appunti supportato trovato",
   "desktop.workspaceActivity.import.file.loading": "Importazione file...",
   "desktop.workspaceActivity.import.file.imported": "File importato",
@@ -223,5 +223,6 @@
   "desktop.workspaceActivity.import.webLink.largePdf.download": "Scarica e importa",
   "desktop.workspaceActivity.import.webLink.largePdf.downloading": "Download del PDF…",
   "desktop.workspaceActivity.import.webLink.largePdf.unfinished": "Il download del PDF non è andato a termine. Il link resta nella tua libreria e puoi riprovare più tardi.",
-  "desktop.workspaceActivity.import.webLink.not_web_page": "Questo link non è una pagina web, quindi è stato salvato solo il link. Scarica invece il file e importalo."
+  "desktop.workspaceActivity.import.webLink.not_web_page": "Questo link non è una pagina web, quindi è stato salvato solo il link. Scarica invece il file e importalo.",
+  "desktop.workspaceActivity.import.webLink.no_transcript": "Questo video non ha una trascrizione da importare. Sono stati salvati il link e la descrizione."
 }

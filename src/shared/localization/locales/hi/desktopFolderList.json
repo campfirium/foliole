@@ -32,9 +32,9 @@
   "desktop.documentRestore.action": "वापस लाएँ",
   "desktop.workspaceActivity.openImportedTopic": "इंपोर्ट किया गया विषय खोलें",
   "desktop.workspaceActivity.openTopic": "विषय खोलें",
-  "desktop.workspaceActivity.import.clipboard.loading": "क्लिपबोर्ड से इंपोर्ट हो रहा है...",
-  "desktop.workspaceActivity.import.clipboard.imported": "क्लिपबोर्ड की सामग्री इंपोर्ट हो गई",
-  "desktop.workspaceActivity.import.clipboard.importedToInbox": "क्लिपबोर्ड की सामग्री {inbox} में इंपोर्ट हो गई",
+  "desktop.workspaceActivity.import.clipboard.loading": "क्लिपबोर्ड से इंपोर्ट हो रहा है…",
+  "desktop.workspaceActivity.import.clipboard.imported": "क्लिपबोर्ड से इंपोर्ट हो गया",
+  "desktop.workspaceActivity.import.clipboard.importedToInbox": "क्लिपबोर्ड से {inbox} में इंपोर्ट हो गया",
   "desktop.workspaceActivity.import.clipboard.empty": "क्लिपबोर्ड में इंपोर्ट करने लायक सामग्री नहीं मिली",
   "desktop.workspaceActivity.import.file.loading": "फ़ाइल इंपोर्ट हो रही है...",
   "desktop.workspaceActivity.import.file.imported": "फ़ाइल इंपोर्ट हो गई",
@@ -223,5 +223,6 @@
   "desktop.workspaceActivity.import.webLink.largePdf.download": "डाउनलोड करके इंपोर्ट करें",
   "desktop.workspaceActivity.import.webLink.largePdf.downloading": "PDF डाउनलोड हो रहा है…",
   "desktop.workspaceActivity.import.webLink.largePdf.unfinished": "PDF पूरा डाउनलोड नहीं हो सका। लिंक अब भी आपकी लाइब्रेरी में है, आप बाद में फिर कोशिश कर सकते हैं।",
-  "desktop.workspaceActivity.import.webLink.not_web_page": "यह लिंक कोई वेब पेज नहीं है, इसलिए केवल लिंक सहेजा गया। इसके बजाय फ़ाइल डाउनलोड करके इंपोर्ट करें।"
+  "desktop.workspaceActivity.import.webLink.not_web_page": "यह लिंक कोई वेब पेज नहीं है, इसलिए केवल लिंक सहेजा गया। इसके बजाय फ़ाइल डाउनलोड करके इंपोर्ट करें।",
+  "desktop.workspaceActivity.import.webLink.no_transcript": "इस वीडियो की कोई ट्रांसक्रिप्ट इंपोर्ट करने के लिए उपलब्ध नहीं है, इसलिए इसका लिंक और विवरण सेव कर लिए गए हैं।"
 }

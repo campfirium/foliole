@@ -107,5 +107,7 @@
   "desktop.pdf.replace.action": "取代 PDF…",
   "desktop.pdf.replace.done": "已取代 PDF",
   "desktop.pdf.replace.invalid": "所選檔案不是 PDF。",
-  "desktop.pdf.replace.failed": "無法取代這份 PDF。"
+  "desktop.pdf.replace.failed": "無法取代這份 PDF。",
+  "desktop.pdf.fileMissing.title": "找不到 PDF 檔案",
+  "desktop.pdf.fileMissing.description": "這台電腦的附件資料夾中沒有這份 PDF。"
 }

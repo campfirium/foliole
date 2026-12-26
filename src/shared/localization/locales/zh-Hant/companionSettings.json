@@ -205,5 +205,6 @@
   "companion.settings.navigation.searchBars.title": "頁面搜尋列",
   "companion.settings.navigation.searchBars.directory": "目錄",
   "companion.settings.navigation.searchBars.browse": "瀏覽",
-  "companion.settings.navigation.searchBars.keepOneHint": "底部列顯示 Feed 時，目錄與瀏覽中須至少保留一處搜尋列。"
+  "companion.settings.navigation.searchBars.keepOneHint": "底部列顯示 Feed 時，目錄與瀏覽中須至少保留一處搜尋列。",
+  "companion.settings.storage.restoreErrorDesktopBackup": "行動版無法還原桌面版的備份。要將資料庫移到這台裝置，請使用同步群組。"
 }

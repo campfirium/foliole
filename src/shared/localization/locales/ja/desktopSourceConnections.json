@@ -37,7 +37,7 @@
   "desktop.readwise.host.pathUnavailable": "パスを利用できません",
   "desktop.readwise.host.switch": "このデバイスに切り替え",
   "desktop.readwise.host.switching": "切り替え中…",
-  "desktop.readwise.host.switchingDescription": "切り替えが完了するまで、現在のデバイスがインポートを続けます。",
+  "desktop.readwise.host.switchingDescription": "切り替えが完了するまで、この端末ではインポートを開始しません。",
   "desktop.readwise.host.notSelected": "デバイスが選択されていません",
   "desktop.readwise.host.useThisDevice": "このデバイスを使用",
   "desktop.readwise.host.waitForDevices": "Readwise は一時停止中です。デバイスを選択するには、両方のデスクトップが利用可能である必要があります。",
@@ -50,5 +50,12 @@
   "desktop.readwise.join.title": "Readwise のインポート用デバイス",
   "desktop.readwise.join.choose": "Readwise からインポートするデバイスを選択してください。",
   "desktop.readwise.join.waiting": "Readwise はデバイスの接続完了を待っています。",
-  "desktop.readwise.join.later": "今はしない"
+  "desktop.readwise.join.later": "今はしない",
+  "desktop.readwise.host.enableWaiting": "もう一方のパソコンでインポートが停止するのを待っています。そのパソコンで Foliole を開いてください。",
+  "desktop.readwise.host.enableReady": "この端末がインポートを担当するようになりました。API モードを有効にできます。",
+  "desktop.readwise.host.enableSettling": "同期グループの設定がまだこの端末に届いていません。同期が完了してから API モードを有効にしてください。",
+  "desktop.readwise.folderRetired.title": "Readwise からのインポートに Obsidian フォルダーは使われなくなりました",
+  "desktop.readwise.folderRetired.description": "インポート済みのトピックは残りますが、新しい内容は取り込まれません。引き続きインポートするには、設定で Readwise に接続して API モードを有効にしてください。",
+  "desktop.readwise.folderRetired.dismiss": "了解",
+  "desktop.readwise.folderRetired.openSettings": "Readwise の設定を開く"
 }

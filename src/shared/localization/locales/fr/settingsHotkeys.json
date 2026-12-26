@@ -21,5 +21,6 @@
   "settings.hotkeys.empty": "Aucun raccourci clavier correspondant.",
   "settings.hotkeys.sectionAria": "Section des paramètres des raccourcis clavier",
   "settings.hotkeys.unavailable": "Le raccourci est déjà utilisé et n'est pas encore actif.",
-  "settings.hotkeys.invalidShortcut": "Le raccourci n'est pas valide."
+  "settings.hotkeys.invalidShortcut": "Le raccourci n'est pas valide.",
+  "settings.hotkeys.sharedWith": "Même raccourci que « {title} »."
 }

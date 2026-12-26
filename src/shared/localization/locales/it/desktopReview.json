@@ -104,5 +104,6 @@
   "desktop.reviewDelay.enterHint": "fare domanda a",
   "desktop.reviewDelay.mode.weeks": "Entro settimana",
   "desktop.reviewDelay.mode.days": "Di giorno",
-  "desktop.reviewDelay.daysInput": "Giorni alla prossima apparizione"
+  "desktop.reviewDelay.daysInput": "Giorni alla prossima apparizione",
+  "desktop.immersiveShortcuts.toggleAide": "Mostra o nascondi Aide"
 }

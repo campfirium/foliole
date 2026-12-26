@@ -30,7 +30,7 @@
   "desktop.readwise.sync.completed": "Sincronizzazione di Readwise completata.",
   "desktop.readwise.source.title": "Fonte",
   "desktop.readwise.source.mode.title": "Modalità di origine",
-  "desktop.readwise.source.mode.description": "Importa da una cartella di esportazione di Reader for Obsidian o connettiti direttamente a Readwise.",
+  "desktop.readwise.source.mode.description": "Importa direttamente da Readwise.",
   "desktop.readwise.source.mode.aria": "Modalità di origine di Readwise",
   "desktop.readwise.source.mode.off": "Disattivato",
   "desktop.readwise.source.mode.api": "Modalità API",
@@ -38,7 +38,7 @@
   "desktop.readwise.api.setup.description": "Controlla ogni regola di importazione qui sotto e collega Readwise. Le impostazioni predefinite includono file PDF ed EPUB; modificale secondo necessità.",
   "desktop.readwise.api.setup.effect": "Quando tutto è corretto, seleziona «Attiva la modalità API» in fondo alla pagina. Foliole inizierà quindi a sincronizzare Readwise.",
   "desktop.readwise.api.setup.continue": "Continua la configurazione",
-  "desktop.readwise.api.setup.pending": "Non ancora attivata · L’importazione tramite relay Obsidian è ancora attiva",
+  "desktop.readwise.api.setup.pending": "Non ancora attivata",
   "desktop.readwise.api.connection.title": "Connessione API",
   "desktop.readwise.api.connection.description": ", quindi copialo negli appunti. Il token viene archiviato in modo sicuro su questo dispositivo e non viene mai sincronizzato.",
   "desktop.readwise.api.connection.getToken": "Ottieni il token di Readwise",
@@ -62,8 +62,8 @@
   "desktop.readwise.api.activate.connectionRequired": "Collega prima Readwise.",
   "desktop.readwise.api.activate.action": "Attiva la modalità API…",
   "desktop.readwise.cutover.title": "Attiva la modalità API",
-  "desktop.readwise.cutover.count": "{count} argomenti sono stati importati tramite le cartelle relay Obsidian attuali su questo dispositivo.",
-  "desktop.readwise.cutover.effect": "Foliole manterrà i tuoi argomenti esistenti collegandoli all’API dove l’identità corrisponde esattamente. Esegui prima il backup dei dati importanti. Questa versione non consente di tornare indietro dopo aver attivato la modalità API.",
+  "desktop.readwise.cutover.count": "Su questo dispositivo sono stati importati in precedenza {count} argomenti tramite una cartella di Obsidian.",
+  "desktop.readwise.cutover.effect": "Saranno conservati tutti. Gli argomenti che corrispondono ai tuoi contenuti Readwise continueranno ad aggiornarsi da Readwise. Gli altri resteranno come contenuti locali. Prima di procedere, esegui il backup dei dati importanti.",
   "desktop.readwise.cutover.confirm": "Attiva e sincronizza",
   "desktop.readwise.cutover.actionTitle": "Attiva la modalità API",
   "desktop.readwise.cutover.description": "Controlla gli argomenti Readwise esistenti su questo dispositivo, quindi attiva la modalità API.",
@@ -98,5 +98,7 @@
   "desktop.readwise.cutover.result.completed": "{count} argomenti sono stati sincronizzati; {unmatched} argomenti senza corrispondenza restano come contenuto locale.",
   "desktop.readwise.cutover.result.already_completed": "Questa libreria usa già la modalità API.",
   "desktop.readwise.cutover.result.connection_required": "Collega prima Readwise.",
-  "desktop.readwise.cutover.result.not_active_host": "Rendi prima questo dispositivo responsabile delle importazioni di Readwise."
+  "desktop.readwise.cutover.result.not_active_host": "Rendi prima questo dispositivo responsabile delle importazioni di Readwise.",
+  "desktop.readwise.cutover.unrecognized": "Per almeno {count} argomenti precedenti, questo dispositivo non riesce a identificare il contenuto Readwise corrispondente. Se attivi la modalità API, potrebbero essere importati di nuovo e potrebbero riapparire argomenti che avevi eliminato.",
+  "desktop.readwise.cutover.unrecognizedOtherComputer": "Se li hai importati su un altro computer, attiva invece la modalità API su quel computer."
 }

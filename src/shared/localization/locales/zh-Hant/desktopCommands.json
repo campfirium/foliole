@@ -152,5 +152,11 @@
   "desktop.command.openMaterialHistory": "歷史記錄",
   "desktop.command.goToFlow": "前往 Flow",
   "desktop.command.goToFeed": "前往 Feed",
-  "desktop.command.goToMain": "前往 Main"
+  "desktop.command.goToMain": "前往 Main",
+  "desktop.command.copyLink": "複製 Foliole 連結",
+  "desktop.copyLink.copied": "已複製 Foliole 連結。貼到與代理程式的對話中，代理程式就能讀取這份內容。",
+  "desktop.copyLink.failed": "無法複製 Foliole 連結。",
+  "desktop.nodeLink.missing": "在這個資料庫中找不到此 Foliole 連結指向的內容。",
+  "desktop.command.toggleBold": "粗體",
+  "desktop.command.toggleItalic": "斜體"
 }

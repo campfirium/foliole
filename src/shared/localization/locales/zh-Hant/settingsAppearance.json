@@ -210,5 +210,9 @@
   "settings.appearance.surface.grid.feedTopArticle": "頂部文章閱讀區",
   "settings.appearance.surface.grid.feedMainSubscriptions": "主訂閱欄",
   "settings.appearance.surface.grid.feedMainPosts": "主文章列表",
-  "settings.appearance.surface.grid.feedMainArticle": "主文章閱讀區"
+  "settings.appearance.surface.grid.feedMainArticle": "主文章閱讀區",
+  "settings.appearance.topicList.titleLines.title": "標題行數",
+  "settings.appearance.topicList.titleLines.description": "設定主題清單中每個標題可顯示的行數。",
+  "settings.appearance.topicList.titleLines.one": "單行",
+  "settings.appearance.topicList.titleLines.upToTwo": "最多兩行"
 }

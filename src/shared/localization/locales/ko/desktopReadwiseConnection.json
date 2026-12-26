@@ -30,7 +30,7 @@
   "desktop.readwise.sync.completed": "Readwise 동기화를 완료했습니다.",
   "desktop.readwise.source.title": "소스",
   "desktop.readwise.source.mode.title": "소스 모드",
-  "desktop.readwise.source.mode.description": "Reader for Obsidian 내보내기 폴더에서 가져오거나 Readwise에 직접 연결합니다.",
+  "desktop.readwise.source.mode.description": "Readwise에서 직접 가져옵니다.",
   "desktop.readwise.source.mode.aria": "Readwise 소스 모드",
   "desktop.readwise.source.mode.off": "끄기",
   "desktop.readwise.source.mode.api": "API 모드",
@@ -38,7 +38,7 @@
   "desktop.readwise.api.setup.description": "아래의 각 가져오기 규칙을 확인하고 Readwise를 연결하세요. 기본 규칙에는 PDF와 EPUB이 포함되어 있으니 필요에 따라 조정하세요.",
   "desktop.readwise.api.setup.effect": "모두 올바르면 페이지 하단에서 'API 모드 사용'을 선택하세요. 그러면 Foliole이 Readwise 동기화를 시작합니다.",
   "desktop.readwise.api.setup.continue": "설정 계속하기",
-  "desktop.readwise.api.setup.pending": "아직 사용하지 않음 · Obsidian 중계 가져오기가 계속 활성 상태",
+  "desktop.readwise.api.setup.pending": "아직 활성화되지 않음",
   "desktop.readwise.api.connection.title": "API 연결",
   "desktop.readwise.api.connection.description": " 후 클립보드에 복사하세요. 토큰은 이 기기에 안전하게 저장되며 동기화되지 않습니다.",
   "desktop.readwise.api.connection.getToken": "Readwise 토큰 받기",
@@ -62,8 +62,8 @@
   "desktop.readwise.api.activate.connectionRequired": "먼저 Readwise를 연결하세요.",
   "desktop.readwise.api.activate.action": "API 모드 사용…",
   "desktop.readwise.cutover.title": "API 모드 사용",
-  "desktop.readwise.cutover.count": "이 기기의 현재 Obsidian 중계 폴더를 통해 {count}개의 주제를 가져왔습니다.",
-  "desktop.readwise.cutover.effect": "Foliole은 기존 주제를 유지하면서 출처가 정확히 일치하는 경우에만 API에 연결합니다. 먼저 중요한 데이터를 백업하세요. 이 버전에서는 API 모드를 사용한 후 되돌릴 수 없습니다.",
+  "desktop.readwise.cutover.count": "이 기기에서 이전에 Obsidian 폴더를 통해 주제 {count}개를 가져왔습니다.",
+  "desktop.readwise.cutover.effect": "모두 보존됩니다. Readwise 콘텐츠와 일치하는 주제는 계속 Readwise에서 업데이트되며 나머지는 로컬 콘텐츠로 남습니다. 중요한 데이터는 먼저 백업하세요.",
   "desktop.readwise.cutover.confirm": "사용하고 동기화",
   "desktop.readwise.cutover.actionTitle": "API 모드 사용",
   "desktop.readwise.cutover.description": "이 기기의 기존 Readwise 주제를 확인한 후 API 모드를 사용하세요.",
@@ -98,5 +98,7 @@
   "desktop.readwise.cutover.result.completed": "{count}개의 주제를 동기화했습니다. 일치하지 않은 {unmatched}개의 주제는 로컬 콘텐츠로 남습니다.",
   "desktop.readwise.cutover.result.already_completed": "이 라이브러리는 이미 API 모드를 사용합니다.",
   "desktop.readwise.cutover.result.connection_required": "먼저 Readwise를 연결하세요.",
-  "desktop.readwise.cutover.result.not_active_host": "먼저 이 기기가 Readwise 가져오기를 담당하도록 설정하세요."
+  "desktop.readwise.cutover.result.not_active_host": "먼저 이 기기가 Readwise 가져오기를 담당하도록 설정하세요.",
+  "desktop.readwise.cutover.unrecognized": "이 기기에서는 기존 주제 중 최소 {count}개가 Readwise의 어떤 콘텐츠와 일치하는지 확인할 수 없습니다. API 모드를 사용하면 해당 주제를 다시 가져오거나 삭제했던 주제가 다시 나타날 수 있습니다.",
+  "desktop.readwise.cutover.unrecognizedOtherComputer": "다른 컴퓨터에서 가져왔다면 그 컴퓨터에서 API 모드를 사용하세요."
 }

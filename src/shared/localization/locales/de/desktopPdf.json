@@ -107,5 +107,7 @@
   "desktop.pdf.replace.action": "PDF ersetzen…",
   "desktop.pdf.replace.done": "PDF ersetzt",
   "desktop.pdf.replace.invalid": "Die ausgewählte Datei ist kein PDF.",
-  "desktop.pdf.replace.failed": "Dieses PDF konnte nicht ersetzt werden."
+  "desktop.pdf.replace.failed": "Dieses PDF konnte nicht ersetzt werden.",
+  "desktop.pdf.fileMissing.title": "PDF-Datei nicht gefunden",
+  "desktop.pdf.fileMissing.description": "Diese PDF-Datei fehlt im Anhangsordner auf diesem Computer."
 }

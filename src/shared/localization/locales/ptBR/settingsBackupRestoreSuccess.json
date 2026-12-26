@@ -1,0 +1,10 @@
+{
+  "settings.backups.restore.success.title": "Backup restaurado",
+  "settings.backups.restore.success.description": "O backup {fileName} foi restaurado.",
+  "settings.backups.restore.success.done": "Concluído",
+  "settings.backups.restore.success.otherComputer": "Este backup foi criado em outro computador. Os backups não incluem anexos. Copie o conteúdo da pasta de anexos daquele computador para a pasta de anexos deste computador.",
+  "settings.backups.restore.success.emptyAttachments": "A pasta de anexos está vazia. Os backups não incluem anexos, por isso esses arquivos precisam ser restaurados separadamente.",
+  "settings.backups.restore.success.openAttachments": "Abrir pasta de anexos",
+  "settings.backups.list.collapse": "Recolher",
+  "settings.backups.list.showAll": "Ver todos os backups"
+}

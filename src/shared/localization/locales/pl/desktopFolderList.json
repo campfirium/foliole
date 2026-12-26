@@ -32,9 +32,9 @@
   "desktop.documentRestore.action": "Przywróć",
   "desktop.workspaceActivity.openImportedTopic": "Otwórz zaimportowany temat",
   "desktop.workspaceActivity.openTopic": "Otwórz temat",
-  "desktop.workspaceActivity.import.clipboard.loading": "Importowanie schowka...",
-  "desktop.workspaceActivity.import.clipboard.imported": "Zaimportowano schowek",
-  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Schowek zaimportowany do {inbox}",
+  "desktop.workspaceActivity.import.clipboard.loading": "Importowanie ze schowka…",
+  "desktop.workspaceActivity.import.clipboard.imported": "Zaimportowano ze schowka",
+  "desktop.workspaceActivity.import.clipboard.importedToInbox": "Zaimportowano ze schowka do {inbox}",
   "desktop.workspaceActivity.import.clipboard.empty": "Nie znaleziono obsługiwanej zawartości schowka",
   "desktop.workspaceActivity.import.file.loading": "Importowanie pliku...",
   "desktop.workspaceActivity.import.file.imported": "Plik zaimportowany",
@@ -223,5 +223,6 @@
   "desktop.workspaceActivity.import.webLink.largePdf.download": "Pobierz i zaimportuj",
   "desktop.workspaceActivity.import.webLink.largePdf.downloading": "Pobieranie pliku PDF…",
   "desktop.workspaceActivity.import.webLink.largePdf.unfinished": "Pobieranie pliku PDF nie zostało ukończone. Link nadal znajduje się w Twojej bibliotece, więc możesz spróbować ponownie później.",
-  "desktop.workspaceActivity.import.webLink.not_web_page": "Ten link nie prowadzi do strony internetowej, więc zapisano tylko link. Zamiast tego pobierz plik i zaimportuj go."
+  "desktop.workspaceActivity.import.webLink.not_web_page": "Ten link nie prowadzi do strony internetowej, więc zapisano tylko link. Zamiast tego pobierz plik i zaimportuj go.",
+  "desktop.workspaceActivity.import.webLink.no_transcript": "Ten film nie ma transkrypcji do zaimportowania, więc zapisano link i opis."
 }

@@ -37,7 +37,7 @@
   "desktop.readwise.host.pathUnavailable": "Percorso non disponibile",
   "desktop.readwise.host.switch": "Passa a questo dispositivo",
   "desktop.readwise.host.switching": "Cambio in corso…",
-  "desktop.readwise.host.switchingDescription": "Il dispositivo attuale continua a importare finché il passaggio non è completato.",
+  "desktop.readwise.host.switchingDescription": "Questo dispositivo inizierà a importare solo al termine del passaggio.",
   "desktop.readwise.host.notSelected": "Nessun dispositivo selezionato",
   "desktop.readwise.host.useThisDevice": "Usa questo dispositivo",
   "desktop.readwise.host.waitForDevices": "Readwise è in pausa. Entrambi i desktop devono essere disponibili per scegliere un dispositivo.",
@@ -50,5 +50,12 @@
   "desktop.readwise.join.title": "Dispositivo di importazione di Readwise",
   "desktop.readwise.join.choose": "Scegli quale dispositivo importa da Readwise.",
   "desktop.readwise.join.waiting": "Readwise è in attesa che i dispositivi completino la connessione.",
-  "desktop.readwise.join.later": "Non ora"
+  "desktop.readwise.join.later": "Non ora",
+  "desktop.readwise.host.enableWaiting": "In attesa che l’altro computer interrompa l’importazione. Apri Foliole su quel computer.",
+  "desktop.readwise.host.enableReady": "Ora questo dispositivo gestisce l’importazione. Puoi attivare la modalità API.",
+  "desktop.readwise.host.enableSettling": "Le impostazioni del gruppo di sincronizzazione non sono ancora arrivate su questo dispositivo. Attiva la modalità API al termine della sincronizzazione.",
+  "desktop.readwise.folderRetired.title": "Readwise non importa più tramite una cartella di Obsidian",
+  "desktop.readwise.folderRetired.description": "Gli argomenti già importati sono ancora qui, ma non arriveranno nuovi contenuti. Per continuare a importare, collega Readwise nelle Impostazioni e attiva la modalità API.",
+  "desktop.readwise.folderRetired.dismiss": "Ho capito",
+  "desktop.readwise.folderRetired.openSettings": "Apri le impostazioni di Readwise"
 }

@@ -48,5 +48,21 @@
   "companion.webLink.largePdf.keepLink": "Оставить только ссылку",
   "companion.webLink.largePdf.download": "Скачать и импортировать",
   "companion.webLink.largePdf.downloading": "Загрузка PDF…",
-  "companion.webLink.largePdf.unfinished": "Загрузка PDF не завершилась. Ссылка остаётся в библиотеке — можно повторить попытку позже."
+  "companion.webLink.largePdf.unfinished": "Загрузка PDF не завершилась. Ссылка остаётся в библиотеке — можно повторить попытку позже.",
+  "companion.webLink.no_transcript": "У этого видео нет расшифровки для импорта, поэтому сохранены ссылка и описание.",
+  "companion.link.copied": "Ссылка Foliole скопирована.",
+  "companion.app.restoreUnfinished.title": "Восстановление из резервной копии не завершено",
+  "companion.app.restoreUnfinished.message": "Убедитесь, что на телефоне достаточно свободного места, и повторите попытку. Чтобы не потерять данные, не удаляйте Foliole и не очищайте данные приложения.",
+  "companion.app.libraryFailed.title": "Не удаётся открыть библиотеку",
+  "companion.app.libraryFailed.message": "Библиотека на этом телефоне не удалена. Убедитесь, что на телефоне достаточно свободного места, и повторите попытку.",
+  "companion.app.libraryFailed.emptyHint": "Если открыть библиотеку по-прежнему не удаётся, можно начать с пустой библиотеки и синхронизировать данные с компьютером. Текущая библиотека останется на телефоне.",
+  "companion.app.libraryFailed.keepApp": "Не удаляйте Foliole и не очищайте данные приложения, иначе вы потеряете библиотеку на этом телефоне.",
+  "companion.app.libraryNewer.title": "Обновите Foliole",
+  "companion.app.libraryNewer.message": "Библиотека на этом телефоне создана в более новой версии Foliole. Обновите Foliole, чтобы открыть её. Библиотека не изменилась.",
+  "companion.app.emptyLibrary.open": "Использовать пустую библиотеку…",
+  "companion.app.emptyLibrary.title": "Использовать пустую библиотеку?",
+  "companion.app.emptyLibrary.kept": "Текущая библиотека останется на этом телефоне и не будет удалена. Все данные, которые ещё не синхронизированы с компьютером, есть только в этой библиотеке.",
+  "companion.app.emptyLibrary.rejoin": "По завершении Foliole снова откроется. Чтобы получить библиотеку с компьютера, этому телефону нужно заново присоединиться к группе синхронизации.",
+  "companion.app.emptyLibrary.putBack": "Позже вы сможете восстановить исходную библиотеку в настройках, предварительно выйдя из группы синхронизации.",
+  "companion.app.emptyLibrary.confirm": "Использовать пустую библиотеку"
 }

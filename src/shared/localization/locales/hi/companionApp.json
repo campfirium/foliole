@@ -48,5 +48,21 @@
   "companion.webLink.largePdf.keepLink": "केवल लिंक रखें",
   "companion.webLink.largePdf.download": "डाउनलोड करके इंपोर्ट करें",
   "companion.webLink.largePdf.downloading": "PDF डाउनलोड हो रहा है…",
-  "companion.webLink.largePdf.unfinished": "PDF पूरा डाउनलोड नहीं हो सका। लिंक अब भी आपकी लाइब्रेरी में है, आप बाद में फिर कोशिश कर सकते हैं।"
+  "companion.webLink.largePdf.unfinished": "PDF पूरा डाउनलोड नहीं हो सका। लिंक अब भी आपकी लाइब्रेरी में है, आप बाद में फिर कोशिश कर सकते हैं।",
+  "companion.webLink.no_transcript": "इस वीडियो की कोई ट्रांसक्रिप्ट इंपोर्ट करने के लिए उपलब्ध नहीं है, इसलिए इसका लिंक और विवरण सेव कर लिए गए हैं।",
+  "companion.link.copied": "Foliole लिंक कॉपी हो गया।",
+  "companion.app.restoreUnfinished.title": "बैकअप पूरी तरह बहाल नहीं हुआ",
+  "companion.app.restoreUnfinished.message": "पक्का करें कि इस फ़ोन में पर्याप्त जगह खाली है, फिर दोबारा कोशिश करें। डेटा खोने से बचने के लिए Foliole को अनइंस्टॉल न करें और ऐप का डेटा न मिटाएँ।",
+  "companion.app.libraryFailed.title": "आपकी लाइब्रेरी नहीं खुल रही है",
+  "companion.app.libraryFailed.message": "इस फ़ोन की लाइब्रेरी मिटाई नहीं गई है। पक्का करें कि फ़ोन में पर्याप्त जगह खाली है, फिर दोबारा कोशिश करें।",
+  "companion.app.libraryFailed.emptyHint": "अगर लाइब्रेरी फिर भी नहीं खुलती है, तो आप खाली लाइब्रेरी से शुरुआत करके कंप्यूटर से सिंक कर सकते हैं। मौजूदा लाइब्रेरी इस फ़ोन पर बनी रहेगी।",
+  "companion.app.libraryFailed.keepApp": "Foliole को अनइंस्टॉल न करें और ऐप का डेटा न मिटाएँ, वरना इस फ़ोन की लाइब्रेरी खो जाएगी।",
+  "companion.app.libraryNewer.title": "Foliole अपडेट करें",
+  "companion.app.libraryNewer.message": "इस फ़ोन की लाइब्रेरी Foliole के नए संस्करण में बनाई गई है। इसे खोलने के लिए Foliole अपडेट करें। आपकी लाइब्रेरी में कोई बदलाव नहीं हुआ है।",
+  "companion.app.emptyLibrary.open": "खाली लाइब्रेरी इस्तेमाल करें…",
+  "companion.app.emptyLibrary.title": "खाली लाइब्रेरी इस्तेमाल करें?",
+  "companion.app.emptyLibrary.kept": "मौजूदा लाइब्रेरी इस फ़ोन पर रहेगी और मिटाई नहीं जाएगी। जो सामग्री अभी तक कंप्यूटर से सिंक नहीं हुई है, वह सिर्फ़ इसी लाइब्रेरी में है।",
+  "companion.app.emptyLibrary.rejoin": "काम पूरा होने पर Foliole फिर से खुलेगा। कंप्यूटर से लाइब्रेरी पाने के लिए इस फ़ोन को फिर से आपके सिंक समूह में शामिल होना होगा।",
+  "companion.app.emptyLibrary.putBack": "बाद में सिंक समूह छोड़ने के बाद आप सेटिंग में जाकर मूल लाइब्रेरी वापस ला सकते हैं।",
+  "companion.app.emptyLibrary.confirm": "खाली लाइब्रेरी इस्तेमाल करें"
 }
