@@ -34,6 +34,14 @@ export async function appendAssistantImageFiles(
   return { error: null, images };
 }
 
+export function restoreAssistantImageDrafts(
+  sent: NativeAssistantImageDraft[],
+  current: NativeAssistantImageDraft[]
+) {
+  const added = current.filter((image) => !sent.some((item) => item.contentBase64 === image.contentBase64));
+  return [...sent, ...added].slice(0, NATIVE_ASSISTANT_IMAGE_LIMITS.count);
+}
+
 export function assistantImageDataUrl(image: NativeAssistantImageDraft) {
   return `data:${image.mimeType};base64,${image.contentBase64}`;
 }

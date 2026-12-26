@@ -1,5 +1,6 @@
 import { parse, parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
 
+import { readCodeText, renderCodeFence } from './htmlToMarkdownCompatibleCode.js';
 import { renderEquationLayoutTable } from './htmlToMarkdownCompatibleEquationTables.js';
 import {
   collectHtmlFootnoteDefinitions,
@@ -7,7 +8,9 @@ import {
   renderInlineFootnoteReference,
   type HtmlFootnoteDefinitions
 } from './htmlToMarkdownCompatibleFootnotes.js';
+import { isListElement, renderList, renderListItem } from './htmlToMarkdownCompatibleLists.js';
 import { isMathElement, renderMathElement } from './htmlToMarkdownCompatibleMath.js';
+import { liftBlocksOutOfInline } from './htmlToMarkdownCompatibleStructure.js';
 import { renderSuperscriptNumber } from './htmlToMarkdownCompatibleSuperscripts.js';
 import { renderTable } from './htmlToMarkdownCompatibleTables.js';
 import {
@@ -17,7 +20,6 @@ import {
   EMBEDDED_TAGS,
   findElement,
   getAttribute,
-  indentLines,
   isBlockNode,
   normalizeInline,
   normalizeMarkdown,
@@ -68,7 +70,7 @@ let activeMathConverter: PresentationMathConverter | undefined;
 export function convertHtmlToMarkdownCompatible(html: string, options: HtmlToMarkdownCompatibleOptions = {}): HtmlToMarkdownCompatibleResult {
   const warnings = new Set<HtmlConversionWarning>();
   const root = selectRootNodes(html.replace(/\r\n?/g, '\n'));
-  const rootNodes = pruneNonContentNodes(root.nodes, Boolean(options.pageImport) && root.wholeDocument);
+  const rootNodes = liftBlocksOutOfInline(pruneNonContentNodes(root.nodes, Boolean(options.pageImport) && root.wholeDocument));
   const footnoteDefinitions = collectHtmlFootnoteDefinitions(rootNodes);
   const previousConverter = activeMathConverter;
   activeMathConverter = options.mathConverter;
@@ -128,47 +130,27 @@ function renderBlockNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, f
   if (node.tagName === 'hr') return ['---'];
   if (node.tagName === 'pre') return [renderCodeFence(node)];
   if (node.tagName === 'blockquote') return [prefixLines(joinBlocks(node.childNodes, warnings, footnoteDefinitions), '> ')];
-  if (node.tagName === 'table') return renderEquationLayoutTable(node, activeMathConverter) ?? [renderTable(node, warnings, footnoteDefinitions, renderInlineNodes)];
-  if (node.tagName === 'ul' || node.tagName === 'ol') return renderList(node, warnings, footnoteDefinitions);
+  if (node.tagName === 'table') return renderEquationLayoutTable(node, activeMathConverter) ?? renderTable(node, warnings, {
+    blocks: (nodes) => renderBlockNodes(nodes, warnings, footnoteDefinitions),
+    inline: (nodes) => renderInlineNodes(nodes, warnings, footnoteDefinitions)
+  });
+  if (isListElement(node)) return renderList(node, (nodes) => renderBlockNodes(nodes, warnings, footnoteDefinitions));
   const footnoteDefinition = renderFootnoteDefinitionBlock(node, footnoteDefinitions.linkedIds);
   if (footnoteDefinition) return [footnoteDefinition.markdown, ...renderBlockNodes(footnoteDefinition.media, warnings, footnoteDefinitions)];
   if (/^h[1-6]$/.test(node.tagName)) {
     const level = Number.parseInt(node.tagName.slice(1), 10);
-    const heading = normalizeInline(renderInlineNodes(node.childNodes, warnings, footnoteDefinitions));
+    // A heading is one line, whatever breaks or blocks the page puts inside it.
+    const heading = renderInlineNodes(node.childNodes, warnings, footnoteDefinitions).replace(/\s+/g, ' ').trim();
     return heading ? [`${'#'.repeat(level)} ${heading}`] : [];
   }
-  if (node.tagName === 'p') {
+  // An item outside any list still reads as one.
+  if (node.tagName === 'li') return [renderListItem(renderBlockNodes(node.childNodes, warnings, footnoteDefinitions), '- ')];
+  if (node.tagName === 'p' && !node.childNodes.some(isBlockNode)) {
     const paragraph = normalizeInline(renderInlineNodes(node.childNodes, warnings, footnoteDefinitions));
     return paragraph ? [paragraph] : [];
   }
   return renderBlockNodes(node.childNodes, warnings, footnoteDefinitions);
 }
-
-function renderList(list: HtmlElement, warnings: Set<HtmlConversionWarning>, footnoteDefinitions: HtmlFootnoteDefinitions) {
-  const items = list.childNodes.filter((node): node is HtmlElement => 'tagName' in node && node.tagName === 'li');
-  return items.map((item, index) => renderListItem(item, list.tagName === 'ol', index, warnings, footnoteDefinitions)).filter(Boolean);
-}
-
-function renderListItem(
-  item: HtmlElement,
-  ordered: boolean,
-  index: number,
-  warnings: Set<HtmlConversionWarning>,
-  footnoteDefinitions: HtmlFootnoteDefinitions
-) {
-  const prefix = ordered ? `${index + 1}. ` : '- ';
-  const blocks = renderBlockNodes(item.childNodes, warnings, footnoteDefinitions);
-  if (blocks.length === 0) return prefix.trimEnd();
-  const continuation = ' '.repeat(prefix.length);
-  const [firstBlock, ...restBlocks] = blocks;
-  // Paragraphs inside one item need a blank line or they merge into a single paragraph; a sublist follows directly.
-  return restBlocks.reduce(
-    (markdown, block) => `${markdown}${LIST_MARKER_START.test(block) ? '\n' : '\n\n'}${indentLines(block, continuation)}`,
-    `${prefix}${firstBlock}`
-  );
-}
-
-const LIST_MARKER_START = /^(?:[-*+]|\d+[.)])(?: |$)/;
 
 function renderInlineNodes(nodes: HtmlNode[], warnings: Set<HtmlConversionWarning>, footnoteDefinitions: HtmlFootnoteDefinitions) {
   return nodes.map((node) => renderInlineNode(node, warnings, footnoteDefinitions)).join('');
@@ -182,7 +164,7 @@ function renderInlineNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, 
     return '';
   }
   if (node.tagName === 'br') return '  \n';
-  if (node.tagName === 'code') return wrapCode(normalizeInline(getTextContent(node, true)));
+  if (node.tagName === 'code' || node.tagName === 'pre') return wrapCode(normalizeInline(readCodeText(node)));
   if (node.tagName === 'img') return buildImageMarkdown(node);
   if (isMathElement(node)) {
     const math = renderMathElement(node, activeMathConverter);
@@ -195,6 +177,8 @@ function renderInlineNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, 
   }
 
   const inline = renderInlineNodes(node.childNodes, warnings, footnoteDefinitions);
+  // Blocks on a single line, in a heading or a table cell, stay apart.
+  if (isBlockNode(node)) return node.tagName === 'li' ? ` • ${inline.trim()} ` : ` ${inline} `;
   if (node.tagName === 'sup') {
     if (/^\^\[[^\]\n]+\](?:\{.*\})?$/.test(inline)) {
       return inline;
@@ -254,11 +238,6 @@ function isHeadingPermalink(node: HtmlElement, label: string, href: string) {
   return marked || isInsideHeading(node) || followsHeading(node);
 }
 
-function renderCodeFence(node: HtmlElement) {
-  const code = getTextContent(node, true).replace(/^\n+|\n+$/g, '');
-  return ['```', code, '```'].join('\n');
-}
-
 function applyInlineFormatting(node: HtmlElement, content: string) {
   const text = content || normalizeInline(getTextContent(node));
   if (!text) return '';
@@ -268,17 +247,16 @@ function applyInlineFormatting(node: HtmlElement, content: string) {
     node.tagName === 'em' || node.tagName === 'i' || /font-style\s*:\s*italic/.test(style) ? '*' : '',
     ['del', 's', 'strike'].includes(node.tagName) || /line-through/.test(style) ? '~~' : ''
   ].filter(Boolean);
-  return formats.reduce((wrapped, marker) => `${marker}${wrapped}${marker}`, text);
+  if (formats.length === 0 || !text.trim()) return text;
+  // Markdown reads a marker next to a space as plain characters.
+  const [, before = '', inner = '', after = ''] = /^(\s*)([\s\S]*?)(\s*)$/.exec(text) ?? [];
+  return `${before}${formats.reduce((wrapped, marker) => `${marker}${wrapped}${marker}`, inner)}${after}`;
 }
 
-function getTextContent(node: HtmlParentNode | HtmlNode, preserveWhitespace = false): string {
-  if (isTextNode(node)) {
-    return preserveWhitespace ? node.value : normalizeTextNode(node.value);
-  }
-  if (!('childNodes' in node) || CONTENT_STRIP_TAGS.has(node.nodeName)) {
-    return '';
-  }
-  return node.childNodes.map((child) => getTextContent(child, preserveWhitespace)).join('');
+function getTextContent(node: HtmlParentNode | HtmlNode): string {
+  if (isTextNode(node)) return normalizeTextNode(node.value);
+  if (!('childNodes' in node) || CONTENT_STRIP_TAGS.has(node.nodeName)) return '';
+  return node.childNodes.map(getTextContent).join('');
 }
 
 function joinBlocks(nodes: HtmlNode[], warnings: Set<HtmlConversionWarning>, footnoteDefinitions: HtmlFootnoteDefinitions) {

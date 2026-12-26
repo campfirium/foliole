@@ -46,7 +46,7 @@ it('lists every change in the batch in plain words and answers once', () => {
 });
 
 it('shows the request for the current reply only and clears it once answered or when the reply ends', () => {
-  const activeTurnRef = { current: { clientTurnId: 'turn-1', prompt: '', provider: 'codex-app-server' as const, responseText: '', threadKey: 'k' } };
+  const activeTurnRef = { current: { clientTurnId: 'turn-1', images: [], prompt: '', provider: 'codex-app-server' as const, responseText: '', threadKey: 'k' } };
   const { rerender, result } = renderHook(({ sending }) => useAssistantWriteApproval(activeTurnRef, sending), { initialProps: { sending: true } });
   const emit = (event: Partial<NativeAssistantTurnEvent>) => act(() => runtime.handlers.forEach((handler) => handler({
     clientTurnId: 'turn-1', kind: 'approval_requested', provider: 'codex-app-server', ...event
@@ -64,7 +64,7 @@ it('shows the request for the current reply only and clears it once answered or 
 });
 
 it('removes only the approval cancelled by a library change while the reply is still active', () => {
-  const activeTurnRef = { current: { clientTurnId: 'turn-1', prompt: '', provider: 'codex-app-server' as const, responseText: '', threadKey: 'k' } };
+  const activeTurnRef = { current: { clientTurnId: 'turn-1', images: [], prompt: '', provider: 'codex-app-server' as const, responseText: '', threadKey: 'k' } };
   const { result } = renderHook(() => useAssistantWriteApproval(activeTurnRef, true));
   const emit = (event: NativeAssistantTurnEvent) => act(() => runtime.handlers.forEach((handler) => handler(event)));
   const turn = { clientTurnId: 'turn-1', provider: 'codex-app-server' } as const;

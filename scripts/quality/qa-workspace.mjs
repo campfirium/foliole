@@ -12,10 +12,12 @@ import { normalizeSpawnCommand } from '../lib/spawn-command.mjs';
 import { integrateQaWorkspace } from './qa-workspace-integration.mjs';
 import { finishQaWorkspace } from './qa-workspace-finish.mjs';
 import { recordLocalRepair } from './qa-local-repair.mjs';
+import { retryQaMissingRunners } from './qa-remote-quality.mjs';
 import {
   assertQaPrivateDirectories, QA_BRANCH, qaGit, qaRecordPath, qaWorkspaceEnvironment,
   readQaWorkspace, verifyMountedQaVolume
 } from './qa-workspace-state.mjs';
+import { requireSuccess } from './remote-quality-monitor.mjs';
 
 export function startQaWorkspace({ repoRoot, volumeRoot, worktreePath, owner, source = 'dev',
   verifyVolume = verifyMountedQaVolume }) {
@@ -118,8 +120,14 @@ async function main(args) {
     return console.log(JSON.stringify(await recordLocalRepair({ repoRoot, baseRunId: value('--base-run'),
       runLocal: command => runQaWorkspaceCommand({ repoRoot, command }) }), null, 2));
   }
+  if (args[0] === 'retry-runners') {
+    const { runProcess } = await import('./remote-quality.mjs');
+    const repo = await requireSuccess(runProcess, 'gh',
+      ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], { cwd: repoRoot });
+    return console.log(JSON.stringify(await retryQaMissingRunners({ repoRoot, repo, runner: runProcess }), null, 2));
+  }
   if (args[0] === 'finish') return console.log(JSON.stringify(await finishQaWorkspace({ repoRoot }), null, 2));
-  throw new Error('Usage: qa-workspace.mjs start|status|run|local-repair|integrate|finish');
+  throw new Error('Usage: qa-workspace.mjs start|status|run|retry-runners|local-repair|integrate|finish');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

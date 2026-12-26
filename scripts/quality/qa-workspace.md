@@ -71,7 +71,16 @@ test file, then lints the changed files, type-checks the desktop and runs the
 changed tests three times under the Electron runner in QA. The recorded
 `local-repair` evidence completes QA and advances `preview`, because the product
 code matches what the base run tested. Any product, dependency, configuration or
-workflow change still needs hosted evidence. Remote cleanup comes
+workflow change still needs hosted evidence.
+
+The waiter requeues jobs that never got a hosted runner until each one has run.
+It returns early when another job really failed, so the repair can start. For a
+test-only repair, keep `npm run quality:qa:workspace -- retry-runners` running in
+the background meanwhile: it requeues only the missing jobs, on the same run and
+without an attempt limit, and never repeats a failure that ran. A repair that
+needs a new full run replaces the old one, and the command then stops.
+
+Remote cleanup comes
 before local worktree cleanup; the owner record stays in
 `finishing` until both succeed. Retry `finish` after resolving a cleanup failure.
 Terminal wait logs and the candidate/integration record are retained under the

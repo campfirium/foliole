@@ -19,6 +19,7 @@ import type { WorkspaceLayoutDocumentProps } from './workspaceLayoutPropGroups';
 import { resetPendingAssistantConversation } from './workspaceRightSidebarAssistantConversationReset';
 import {
   appendAssistantImageFiles,
+  restoreAssistantImageDrafts,
   type AssistantImageDraftError
 } from './workspaceRightSidebarAssistantImages';
 import type { AssistantMessage } from './workspaceRightSidebarAssistantMessageModel';
@@ -85,7 +86,7 @@ export function useWorkspaceRightSidebarAssistantPanelController(args: Assistant
     onProviderThreadStarted: (id, previousKey) => threads.selectThreadId((current) =>
       (current ?? PENDING_THREAD_KEY) === previousKey ? id : current
     ),
-    setMessageText,
+    restoreDraft: imageState.restoreDraft,
     setSending
   });
   const writeApproval = useAssistantWriteApproval(activeTurnRef, sending);
@@ -135,7 +136,10 @@ function useAssistantImageDraftState(setMessageText: (text: string) => void) {
       setImageDrafts([]);
       setImageError(null);
     },
-    setImageDrafts
+    restoreDraft: (prompt: string, images: NativeAssistantImageDraft[]) => {
+      setMessageText(prompt);
+      setImageDrafts((current) => restoreAssistantImageDrafts(images, current));
+    }
   };
 }
 
@@ -233,7 +237,8 @@ function createControllerSubmitHandler(input: ControllerResultInput) {
     refreshModelCatalog: input.modelControls.refresh,
     selectedRecord: input.selectedRecord,
     sending: input.sending,
-    setImageDrafts: imageState.setImageDrafts,
+    clearImageDrafts: imageState.reset,
+    restoreDraft: imageState.restoreDraft,
     setMessageText: input.setMessageText,
     setSending: input.setSending,
     threads: input.threads

@@ -18,6 +18,10 @@ vi.mock('../ipc/paths.js', () => ({
 import { youtubePanelAnswer, youtubePlayerAnswer } from '../../lib/core/import/youtubeTranscriptFixture.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
+import { upsertNodeSnapshot } from '../database/nodeMutations.js';
+import { saveNodeReadingState } from '../database/nodeReadingState.js';
+import { drainDirtyNodeSyncVersions } from '../database/nodeSyncVersionDrain.js';
+import { softDeleteNodesWithParents } from '../database/nodeTrashTransitions.js';
 import { readClippedWebPage, releaseClippedWebPages } from '../import/clippedWebPages.js';
 import { inspectWebLink } from '../import/webLinkInspect.js';
 
@@ -62,6 +66,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
   releaseClippedWebPages();
   await new Promise((resolve) => server.close(resolve));
+  await drainDirtyNodeSyncVersions();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { force: true, recursive: true });
 });
@@ -135,6 +140,55 @@ it('says that a page is in the trash, and brings it back only when asked', async
     .toEqual({ highlight: 'added', node_id: first.body.node_id, status: 'restored' });
   expect((await send({ html: PAGE, url: URL_OF_PAGE })).body.status).toBe('existing');
   expect(savedArticles()).toHaveLength(1);
+});
+
+it('retakes the reading slot of a restored article, and leaves a highlight deleted earlier in the trash', async () => {
+  const selection = { context: '', text: '中文正文也要完整保留。' };
+  const first = await send({ html: PAGE, selection, url: URL_OF_PAGE });
+  const articleId = first.body.node_id as string;
+  const { driver } = openDatabaseConnection();
+  const childIds = () => driver.queryAll<{ id: string }>('SELECT id FROM nodes WHERE parent_id = ? ORDER BY id', [articleId]).map((row) => row.id);
+  const [highlightId, ...extra] = childIds();
+  expect(extra).toEqual([]);
+  // A folder reads its topics in order: the article is the active one and the next waits behind it.
+  const now = '2026-12-01T00:00:00.000Z';
+  const seed = (nodeId: string, parentNodeId: string | null, kind: 'folder' | 'topic', position: number) => upsertNodeSnapshot({
+    nodeId, parentNodeId, kind, title: nodeId, isTitleManual: true, content: kind === 'topic' ? `# ${nodeId}` : '', reveal: null, review: null,
+    reading: null, anchorLink: null, position, createdAt: now, updatedAt: now, ...(kind === 'folder' ? { sequentialReadingEnabled: true } : {}) });
+  seed('source', null, 'folder', 5);
+  seed('next', 'source', 'topic', 1);
+  driver.execute('UPDATE nodes SET parent_id = ? WHERE id = ?', ['source', articleId]);
+  driver.execute('UPDATE nodes SET manual_child_order = ? WHERE id = ?', [JSON.stringify([articleId, 'next']), 'source']);
+  for (const [nodeId, state] of [[articleId, 'active'], ['next', 'locked']] as const) {
+    saveNodeReadingState({ nodeId, updatedAt: now, reading: { intervalDurationMs: 0, intervalGrowthFactor: 1, lastHandledAt: now, nextAt: now,
+      priority: 0, readingPosition: 0, repetitionCount: 0, state } });
+  }
+  const readingState = (id: string) => driver.queryOne<{ state: string }>('SELECT state FROM node_reading WHERE node_id = ?', [id])?.state;
+  const deletedAt = (id: string) => driver.queryOne<{ deleted_at: string | null }>('SELECT deleted_at FROM nodes WHERE id = ?', [id])!.deleted_at;
+  driver.execute("UPDATE nodes SET deleted_at = '2026-11-30T00:00:00.000Z' WHERE id = ?", [highlightId!]);
+  softDeleteNodesWithParents({ nodeIds: [articleId], deletedAt: now });
+  expect(readingState('next')).toBe('active');
+
+  expect((await send({ html: PAGE, restore: true, url: URL_OF_PAGE })).body).toEqual({ node_id: articleId, status: 'restored' });
+
+  expect(deletedAt(articleId)).toBeNull();
+  expect(deletedAt(highlightId!)).toBe('2026-11-30T00:00:00.000Z');
+  expect({ article: readingState(articleId), next: readingState('next') }).toEqual({ article: 'active', next: 'locked' });
+});
+
+it('brings back the highlight deleted together with the article', async () => {
+  const selection = { context: '', text: '中文正文也要完整保留。' };
+  const first = await send({ html: PAGE, selection, url: URL_OF_PAGE });
+  const articleId = first.body.node_id as string;
+  const { driver } = openDatabaseConnection();
+  const highlightIds = driver.queryAll<{ id: string }>('SELECT id FROM nodes WHERE parent_id = ?', [articleId]).map((row) => row.id);
+  expect(highlightIds).toHaveLength(1);
+  softDeleteNodesWithParents({ nodeIds: [articleId, ...highlightIds], deletedAt: '2026-12-01T00:00:00.000Z' });
+
+  expect((await send({ html: PAGE, restore: true, url: URL_OF_PAGE })).body).toEqual({ node_id: articleId, status: 'restored' });
+
+  expect(driver.queryAll('SELECT id FROM nodes WHERE id IN (SELECT value FROM json_each(?)) AND deleted_at IS NOT NULL',
+    [JSON.stringify([articleId, ...highlightIds])])).toEqual([]);
 });
 
 it('opens an article only for an allowed extension', async () => {

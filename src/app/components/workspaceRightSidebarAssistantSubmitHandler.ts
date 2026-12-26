@@ -51,7 +51,8 @@ type AssistantSubmitState = {
   selectedRecord: NativeAssistantThreadIndexRecord | null;
   sending: boolean;
   setMessageText: (text: string) => void;
-  setImageDrafts: (images: NativeAssistantImageDraft[]) => void;
+  clearImageDrafts: () => void;
+  restoreDraft: (prompt: string, images: NativeAssistantImageDraft[]) => void;
   setSending: (sending: boolean) => void;
   threads: ReturnType<typeof useWorkspaceRightSidebarAssistantThreads>;
 };
@@ -76,11 +77,13 @@ function createHandleSubmit(args: SubmitHandlerArgs) {
       ?? (eligible ? args.location : { type: 'workspace' as const });
     if (!args.selectedRecord) args.setPendingLocation(openingLocation);
     args.setMessageText('');
+    args.clearImageDrafts();
     args.setSending(true);
     const threadKey = args.threads.selectedThreadId ?? PENDING_THREAD_KEY;
     const pendingId = `assistant-${Date.now()}`;
     args.activeTurnRef.current = {
       clientTurnId: pendingId,
+      images: args.imageDrafts,
       prompt,
       provider: args.provider,
       responseText: '',
@@ -127,7 +130,6 @@ function applySendResult(result: SendResultArgs) {
     result.threads.selectThreadId((current) =>
       current === result.threads.selectedThreadId || current === threadId ? threadId : current
     );
-    result.setImageDrafts([]);
     return;
   }
   const failureCategory = result.result?.failure?.category;
@@ -139,7 +141,7 @@ function applySendResult(result: SendResultArgs) {
     result.pendingId,
     uncertain ? result.outcomeUncertainText : result.failedText
   ));
-  if (!uncertain) result.setMessageText(result.prompt);
+  if (!uncertain) result.restoreDraft(result.prompt, result.imageDrafts);
 }
 
 function markContinuationPrompt(result: SendResultArgs, threadId: string) {
