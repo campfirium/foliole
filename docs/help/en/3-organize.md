@@ -167,10 +167,11 @@ Splits a long topic into several at a separator you choose.
 ## [organize.trash] Trash
 <!-- platforms: all -->
 <!-- keywords: deleted by mistake, recover, undelete, delete forever, recycle bin -->
+<!-- related: rule.trash-scope, rule.trash-restore, rule.permanent-delete -->
 
 Deleted material goes here first. It can be restored or deleted permanently.
 
 - **Where**: the left sidebar on a computer, the directory on the phone.
-- On a computer, use [[ui:desktop.nodeList.menu.restore]] or [[ui:desktop.nodeList.menu.deletePermanently]] on one piece of material, or [[ui:desktop.nodeList.emptyTrash]]. On the phone, use [[ui:companion.batch.emptyTrash]] or select several.
+- On a computer, use [[ui:desktop.nodeList.menu.restore]] or [[ui:desktop.nodeList.menu.deletePermanently]] on a deleted entry, which also acts on what was deleted with it, or [[ui:desktop.nodeList.emptyTrash]]. On the phone, use [[ui:companion.batch.emptyTrash]] or select several.
 - Permanent deletion cannot be undone. The phone can permanently delete only material that has been synced and is not published.
 - If a deleted topic is published to your website, a computer asks you to unpublish it first. On the phone, go to a computer to unpublish it.

@@ -457,7 +457,12 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "organize.trash",
     "keywords": "deleted by mistake, recover, undelete, delete forever, recycle bin",
     "platforms": "all",
-    "text": "Deleted material goes here first. It can be restored or deleted permanently.\n\n- **Where**: the left sidebar on a computer, the directory on the phone.\n- On a computer, use [[ui:desktop.nodeList.menu.restore]] or [[ui:desktop.nodeList.menu.deletePermanently]] on one piece of material, or [[ui:desktop.nodeList.emptyTrash]]. On the phone, use [[ui:companion.batch.emptyTrash]] or select several.\n- Permanent deletion cannot be undone. The phone can permanently delete only material that has been synced and is not published.\n- If a deleted topic is published to your website, a computer asks you to unpublish it first. On the phone, go to a computer to unpublish it.",
+    "related": [
+      "rule.trash-scope",
+      "rule.trash-restore",
+      "rule.permanent-delete"
+    ],
+    "text": "Deleted material goes here first. It can be restored or deleted permanently.\n\n- **Where**: the left sidebar on a computer, the directory on the phone.\n- On a computer, use [[ui:desktop.nodeList.menu.restore]] or [[ui:desktop.nodeList.menu.deletePermanently]] on a deleted entry, which also acts on what was deleted with it, or [[ui:desktop.nodeList.emptyTrash]]. On the phone, use [[ui:companion.batch.emptyTrash]] or select several.\n- Permanent deletion cannot be undone. The phone can permanently delete only material that has been synced and is not published.\n- If a deleted topic is published to your website, a computer asks you to unpublish it first. On the phone, go to a computer to unpublish it.",
     "title": "Trash"
   },
   {
@@ -1268,5 +1273,68 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     ],
     "text": "Splitting makes new topics from parts of the text. What happens to existing excerpts and items depends on whether the original is kept or replaced.\n\n- If the original is kept, everything stays under it, and the new parts go under it too.\n- If it is replaced, the original goes to Trash. A text highlight or cloze whose passage falls entirely inside one part moves to that part.\n- One that crosses two parts, or whose place cannot be told, and image excerpts, image clozes, formula clozes, and material added by hand under the topic stay with the original.\n- New parts start unread, so they are due at once. They do not take the original topic's own priority, desired retention, or reading progress.",
     "title": "What happens to highlights and clozes when a topic is split"
+  },
+  {
+    "group": "Removal rules",
+    "id": "rule.removal-choices",
+    "keywords": "finished a book but keep cards, difference dismiss shelve delete, stop reading keep reviewing, set aside",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.item-stop",
+      "rule.trash-scope"
+    ],
+    "text": "Dismiss and Shelve stop reading; only deleting stops review.\n\n| | The topic | Excerpts under it | Items under it |\n| --- | --- | --- | --- |\n| Dismiss | stops appearing | keep appearing | keep appearing |\n| Dismiss entire topic | stops appearing | stop appearing | keep appearing |\n| Shelve | stops, keeps progress | stop, keep progress | keep appearing |\n| Delete | goes to Trash | go to Trash | go to Trash |\n\n- To finish a book and keep reviewing its cards, dismiss it. Do not delete it.\n- Dismissed and shelved material stays where it is and can be opened. Excerpts cannot be shelved on their own.",
+    "title": "Dismiss, Shelve, or delete"
+  },
+  {
+    "group": "Removal rules",
+    "id": "rule.trash-scope",
+    "keywords": "delete article what happens to cards, delete a book with excerpts, delete one excerpt, highlight mark removed",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.removal-choices",
+      "rule.trash-restore"
+    ],
+    "text": "Deleting moves the material and everything under it to Trash: sections, excerpts, items, and notes added by hand.\n\n- Nothing in Trash appears in Flow. Its review and reading history is kept while it is there.\n- Deleting an excerpt or a cloze item also removes its mark in the original. Deleting an image cloze or image excerpt removes its area on the picture.\n- Trash is not emptied automatically. It keeps using space, and images used by trashed material are not cleaned up.",
+    "title": "What deleting takes with it"
+  },
+  {
+    "group": "Removal rules",
+    "id": "rule.trash-restore",
+    "keywords": "undelete, recover, restore cards with article, parent folder also deleted",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.trash-scope"
+    ],
+    "text": "Restoring brings back what was deleted together with the chosen entry.\n\n- Trash lists the top of each deleted branch. Restore and permanent delete act on the whole branch.\n- Something under it that was deleted earlier, on its own, stays in Trash.\n- If a folder above it is also in Trash, it can be restored along with that path. Material that can be moved may instead go to the Inbox. Excerpts and cloze items can only return along their path.",
+    "title": "Restoring from Trash"
+  },
+  {
+    "group": "Removal rules",
+    "id": "rule.permanent-delete",
+    "keywords": "delete forever, empty trash, statistics dropped, review history gone, attachments still take space",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.trash-scope"
+    ],
+    "text": "Permanent deletion cannot be undone.\n\n- The material's review history, schedule, and reading progress are deleted with it. Past counts of reviewed items go down as a result. Past counts of topics stay.\n- Images and PDF files are not deleted at once. A file no topic uses can be removed in the attachment settings. Automatic cleanup is off unless you turn it on, and then waits 30 days on which Foliole was opened, unless you set another number.\n- The phone can permanently delete only material that has synced and is not published.",
+    "title": "What permanent deletion removes"
+  },
+  {
+    "group": "Removal rules",
+    "id": "rule.delete-devices",
+    "keywords": "deleted on phone still on computer, edited on one device deleted on another, deleted cards on other device, sync deletion",
+    "kind": "rule",
+    "platforms": "all",
+    "related": [
+      "rule.trash-scope",
+      "rule.permanent-delete"
+    ],
+    "text": "A deletion reaches your other devices when they sync.\n\n- Moving to Trash wins over an edit made on another device at the same time: the material ends up in Trash, with the edit kept.\n- Permanent deletion also wins over an edit elsewhere. Material that another device had put under the deleted entry moves to the Inbox.\n- A deleted folder comes back if another device has since put new material into it.",
+    "title": "Deletion and your other devices"
   }
 ];

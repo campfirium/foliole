@@ -56,7 +56,13 @@ describe('Aide help search', () => {
     ['several boxes on a picture one card or three', 'rule.cloze-count'],
     ['fixed a typo card not updated', 'rule.edit-source'],
     ['drag cloze mark changes answer', 'rule.edit-source'],
-    ['split topic lost highlights', 'rule.split']
+    ['split topic lost highlights', 'rule.split'],
+    ['finished a book but keep cards', 'rule.removal-choices'],
+    ['delete article what happens to cards', 'rule.trash-scope'],
+    ['restore cards with article', 'rule.trash-restore'],
+    ['trash emptied automatically', 'rule.trash-scope'],
+    ['delete forever review statistics', 'rule.permanent-delete'],
+    ['edited on one device deleted on another', 'rule.delete-devices']
   ])('gives the rule behind "%s" as well as the guide', (query, id) => {
     const found = searchAideHelp(AIDE_HELP_ENTRIES, query);
     expect(found.kind === 'matches' && found.matches.map((match) => match.id)).toContain(id);
@@ -89,7 +95,7 @@ describe('Aide help search', () => {
       expect(searchAideHelp(AIDE_HELP_ENTRIES, query).kind, query).toBe('titles');
     }
     const unknown = searchAideHelp(AIDE_HELP_ENTRIES, 'handwriting stylus');
-    expect(unknown.kind === 'titles' && Object.keys(unknown.titles)).toHaveLength(12);
+    expect(unknown.kind === 'titles' && Object.keys(unknown.titles)).toHaveLength(13);
   });
 
   it('says where a feature is available and when it may still change', () => {
