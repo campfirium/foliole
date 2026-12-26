@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.9.1",
+  "version": "0.9.2",
   "publicationMode": "scoped",
   "selectedPlatforms": [
     "macos",
@@ -10,18 +10,18 @@
     "ios"
   ],
   "scopeBasis": {
-    "macos": "v0.9.1 changes the shared sync, database, import, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 41 to 42 (adding node-frontmatter-v1 and held-body-omission-v1), so every active platform ships together and 0.9.0 and 0.9.1 clients cannot synchronize with each other.",
-    "windows": "v0.9.1 changes the shared sync, database, import, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 41 to 42 (adding node-frontmatter-v1 and held-body-omission-v1), so every active platform ships together and 0.9.0 and 0.9.1 clients cannot synchronize with each other.",
-    "linux": "v0.9.1 changes the shared sync, database, import, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 41 to 42 (adding node-frontmatter-v1 and held-body-omission-v1), so every active platform ships together and 0.9.0 and 0.9.1 clients cannot synchronize with each other.",
-    "android": "v0.9.1 changes the shared sync, database, import, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 41 to 42 (adding node-frontmatter-v1 and held-body-omission-v1), so every active platform ships together and 0.9.0 and 0.9.1 clients cannot synchronize with each other.",
-    "ios": "v0.9.1 changes the shared sync, database, import, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 41 to 42 (adding node-frontmatter-v1 and held-body-omission-v1), so every active platform ships together and 0.9.0 and 0.9.1 clients cannot synchronize with each other."
+    "macos": "v0.9.2 changes the shared import, sync, database, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol stays at 42, but devices that sync only through WebDAV now also exchange learning state without a body version, which 0.9.1 cannot apply on its own, so every active platform ships together.",
+    "windows": "v0.9.2 changes the shared import, sync, database, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol stays at 42, but devices that sync only through WebDAV now also exchange learning state without a body version, which 0.9.1 cannot apply on its own, so every active platform ships together.",
+    "linux": "v0.9.2 changes the shared import, sync, database, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol stays at 42, but devices that sync only through WebDAV now also exchange learning state without a body version, which 0.9.1 cannot apply on its own, so every active platform ships together.",
+    "android": "v0.9.2 changes the shared import, sync, database, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol stays at 42, but devices that sync only through WebDAV now also exchange learning state without a body version, which 0.9.1 cannot apply on its own, so every active platform ships together.",
+    "ios": "v0.9.2 changes the shared import, sync, database, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol stays at 42, but devices that sync only through WebDAV now also exchange learning state without a body version, which 0.9.1 cannot apply on its own, so every active platform ships together."
   },
   "syncCompatibility": {
     "mode": "coordinated",
-    "basis": "v0.9.1 changes the shared sync, database, import, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 41 to 42 (adding node-frontmatter-v1 and held-body-omission-v1), so every active platform ships together and 0.9.0 and 0.9.1 clients cannot synchronize with each other."
+    "basis": "v0.9.2 changes the shared import, sync, database, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol stays at 42, but devices that sync only through WebDAV now also exchange learning state without a body version, which 0.9.1 cannot apply on its own, so every active platform ships together."
   },
   "qualityBaseline": {
-    "runId": "50476245422",
-    "sha": "778ff1a2d7aafc1de79052ba27917ffec78916a7"
+    "runId": "51958943306",
+    "sha": "9ead573c6f9ecc4520f4b356d8b192a2928294a9"
   }
 }
