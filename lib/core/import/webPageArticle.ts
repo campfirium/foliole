@@ -3,6 +3,7 @@ import { Readability } from '@mozilla/readability';
 import { decodeFeedBytes } from '../feed/normalizeFeedItem.js';
 import { countFeedWords, feedHtmlToPlainText, sanitizeFeedHtml } from '../feed/sanitizeFeedHtml.js';
 
+import { readConversationPage } from './conversationPage.js';
 import { isPageFooter, readPageFooterText, webPageArticleTitle } from './webPageArticleChecks.js';
 import type { WebPageRule } from './webPageRule.js';
 import { readWebPageRuleContent } from './webPageRuleArticle.js';
@@ -167,8 +168,17 @@ export function extractWebPageArticle(
     const selected = readRuleArticle(document, url, options.rule, pageTitle, pageText);
     if (selected) return selected;
   }
-  const detected = detectArticle(document, url, pageTitle, pageText);
+  const detected = readConversation(document, url, pageTitle) ?? detectArticle(document, url, pageTitle, pageText);
   return options.rule && detected.kind === 'article' ? { ...detected, ruleMissed: true } : detected;
+}
+
+/** An AI conversation, with every message the page holds. */
+function readConversation(document: Document, url: string, pageTitle: string): WebPageArticleResult | null {
+  const conversation = readConversationPage(document, url);
+  if (!conversation) return null;
+  const html = sanitizeFeedHtml(conversation.html, url);
+  const text = feedHtmlToPlainText(html, url);
+  return { html, kind: 'article', title: conversation.title || webPageArticleTitle(pageTitle, text, url), titleInHtml: false, wordCount: countFeedWords(text) };
 }
 
 function detectArticle(document: Document, url: string, pageTitle: string, pageText: string): WebPageArticleResult {
