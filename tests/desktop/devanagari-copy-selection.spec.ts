@@ -10,7 +10,7 @@ const TOPIC_ID = 'devanagari-copy-selection';
 
 async function getParagraphDragPoints(page: Page, startFraction: number) {
   return page.locator('.prompt-editor-host .cm-line').first().evaluate((line, fraction) => {
-    const node = line.firstChild;
+    const node = document.createTreeWalker(line, NodeFilter.SHOW_TEXT).nextNode();
     if (!(node instanceof Text)) throw new Error('Expected plain editor text');
     const firstCluster = new Intl.Segmenter('hi', { granularity: 'grapheme' })
       .segment(node.textContent ?? '')[Symbol.iterator]().next().value?.segment;

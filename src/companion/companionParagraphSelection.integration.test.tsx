@@ -17,6 +17,7 @@ import { loadCompanionWorkspaceSyncState } from '../shared/platform/companionWor
 
 import { CompanionArticleDocument } from './CompanionArticleDocument';
 import { CompanionDraftProvider } from './CompanionDraftProvider';
+import { firstTextNode } from './companionLineText.testSupport';
 import { SelectionAnnotationToolbarLayer } from './CompanionReadableArticleSelectionToolbarLayer';
 import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
 import { createCompanionSelectionAnnotationHandler } from './companionSelectionAnnotationController';
@@ -100,7 +101,8 @@ function Reader({ initial, immersive }: { initial: Awaited<ReturnType<typeof loa
 async function expandParagraph() {
   const { container } = renderWithLocalization(<Reader initial={await loadCompanionWorkspaceSyncState()} />);
   const lines = Array.from(container.querySelectorAll('.cm-line'));
-  const selected = lines.filter(line => line.textContent === 'Repeat this phrase.')[1]!.firstChild!;
+  const line = lines.filter(line => line.textContent === 'Repeat this phrase.')[1]!;
+  const selected = firstTextNode(line);
   const native = window.getSelection()!;
   const original = native.getRangeAt.bind(native);
   vi.spyOn(native, 'getRangeAt').mockImplementation(index => Object.assign(original(index), {
@@ -111,7 +113,7 @@ async function expandParagraph() {
   fireEvent.click(await screen.findByRole('button', { name: 'More' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Select paragraph' }));
   expect(native.anchorNode?.textContent).toBe('Repeat this phrase.');
-  expect(native.anchorNode?.parentElement?.closest('.cm-line')).toBe(selected.parentElement);
+  expect(native.anchorNode?.parentElement?.closest('.cm-line')).toBe(line);
   expect(native.anchorOffset).toBe(0);
   expect(native.focusNode?.textContent).toBe('Finish the paragraph.');
   expect(native.focusOffset).toBe('Finish the paragraph.'.length);
@@ -163,7 +165,7 @@ function touchPointer(target: Element | Document, type: string, x: number, y = 1
 }
 
 async function longPressAndDrag(selected: Element, native: Selection) {
-  const word = selected.firstChild!;
+  const word = firstTextNode(selected);
   fireEvent.touchStart(selected, { touches: [{ clientX: 50, clientY: 100 }] });
   touchPointer(selected, 'pointerdown', 50, 100);
   native.setBaseAndExtent(word, 0, word, 6);

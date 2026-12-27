@@ -24,6 +24,7 @@ import { createFakeCapacitorDatabaseManager } from '../shared/platform/companion
 import { loadCompanionWorkspaceSyncState } from '../shared/platform/companionWorkspaceSync';
 import { getSelectionCommandPayloadForContentRanges } from '../shared/selectionCommandPayload';
 
+import { firstTextNode } from './companionLineText.testSupport';
 import { persistCompanionSelectionAnnotation } from './companionSelectionAnnotationActions';
 import { resolveCompanionSelectionCommandPayload } from './companionSelectionCommandPayload';
 
@@ -109,7 +110,7 @@ it.each(['highlight', 'cloze', 'note'] as const)('saves Android %s with the full
     readOnly: true, readOnlyInteractionMode: 'document' });
   try {
     const view = EditorView.findFromDOM(host.querySelector('.cm-editor')!)!;
-    const text = view.contentDOM.querySelectorAll('.cm-line')[1]!.firstChild!;
+    const text = firstTextNode(view.contentDOM.querySelectorAll('.cm-line')[1]!);
     window.getSelection()!.setBaseAndExtent(text, 5, text, 2);
     const payload = resolveCompanionSelectionCommandPayload(source.id, adapter);
     expect(payload?.selectionText).toBe('क्षत्र');

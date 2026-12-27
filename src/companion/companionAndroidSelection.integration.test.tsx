@@ -7,6 +7,7 @@ import { MouseGestureSettingsProvider } from '../features/settings/context/Mouse
 
 import { CompanionArticleDocument } from './CompanionArticleDocument';
 import { CompanionDevanagariSelectionControl } from './CompanionDevanagariSelectionControl';
+import { firstTextNode } from './companionLineText.testSupport';
 import { CompanionSelectionAnnotationToolbar } from './CompanionSelectionAnnotationToolbar';
 import { resolveCompanionSelectionCommandPayload } from './companionSelectionCommandPayload';
 import { useCompanionSelectionAnnotationToolbar } from './useCompanionSelectionAnnotationToolbar';
@@ -30,7 +31,7 @@ function openDocument(editable = false, content = body) {
   const { container } = render(<MouseGestureSettingsProvider><CompanionArticleDocument content={content} nodeId="source"
     onEditorReady={value => { if (value) ready.adapter = value; }} {...(editable ? { onChange: () => {} } : {})} /></MouseGestureSettingsProvider>);
   const view = EditorView.findFromDOM(container.querySelector('.cm-editor')!)!;
-  return { adapter: ready.adapter!, view, text: view.contentDOM.querySelector('.cm-line')!.firstChild! };
+  return { adapter: ready.adapter!, view, text: firstTextNode(view.contentDOM.querySelector('.cm-line')!) };
 }
 
 it.each([
@@ -111,7 +112,7 @@ it('uses the saved Off setting for the next selection and discards a stale edito
 
 it('maps a multiline selection and leaves English boundaries unchanged', () => {
   const { adapter, view, text } = openDocument(false, 'Start here\nFinish here');
-  const end = view.contentDOM.querySelectorAll('.cm-line')[1]!.firstChild!;
+  const end = firstTextNode(view.contentDOM.querySelectorAll('.cm-line')[1]!);
   window.getSelection()!.setBaseAndExtent(end, 6, text, 6);
   expect(resolveCompanionSelectionCommandPayload('source', adapter)?.entries[0]?.locator)
     .toEqual({ from: 6, to: 17, originalText: 'here\nFinish' });
@@ -131,7 +132,7 @@ it.each([
   surface.setAttribute('data-companion-reading-surface', 'true');
   const chromeText = document.createTextNode('Reader chrome');
   surface.prepend(chromeText);
-  const end = view.contentDOM.querySelectorAll('.cm-line')[2]!.firstChild!;
+  const end = firstTextNode(view.contentDOM.querySelectorAll('.cm-line')[2]!);
   const native = window.getSelection()!;
   const getRangeAt = native.getRangeAt.bind(native);
   vi.spyOn(native, 'getRangeAt').mockImplementation(index => Object.assign(getRangeAt(index), {

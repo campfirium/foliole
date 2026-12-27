@@ -30,7 +30,7 @@ async function restoreClipboard(app: ElectronApplication) {
 
 async function selectMixedParagraph(page: Page) {
   const points = await page.locator('.prompt-editor-host .cm-line').first().evaluate((line) => {
-    const node = line.firstChild!;
+    const node = document.createTreeWalker(line, NodeFilter.SHOW_TEXT).nextNode()!;
     const range = document.createRange();
     range.setStart(node, 0); range.setEnd(node, 1);
     const start = range.getBoundingClientRect();

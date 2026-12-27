@@ -123,7 +123,7 @@ it.each(['touchend after pointercancel', 'pointerup after movement'])(
             nodeId: source.id, persistedNodeViewState: null, pdfAttachmentId: null,
             textAnchorDecorations: [{ from: 0, to: 11, kind: 'highlight', nodeId: 'existing-highlight' }], title: 'Topic' }} />
       </CompanionDraftProvider></MouseGestureSettingsProvider>);
-      const mark = await screen.findByText('Highlighted', { selector: '.cm-md-highlight' });
+      const mark = await screen.findByText('Highlighted', { selector: '.cm-md-highlight, .cm-md-highlight *' });
       touch(mark, 'pointerdown');
       touch(mark, 'pointermove', 140);
       if (release === 'touchend after pointercancel') {

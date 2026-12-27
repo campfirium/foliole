@@ -14,6 +14,7 @@ import {
   createReadOnlyExtensions,
   createLiveMarkdownReconfigureEffect
 } from './codeMirrorEditorAdapterSupport';
+import { lineTextMarks } from './codeMirrorLineText';
 import { createMappedDecorationsExtension } from './codeMirrorMappedDecorations';
 import { createMarkdownFormattingKeyBinding } from './codeMirrorMarkdownFormatting';
 import { syncParagraphMarkerSelectionVisibility } from './codeMirrorParagraphMarkerState';
@@ -164,7 +165,7 @@ export function createCodeMirrorEditorExtensions(args: {
     ...createEditorInputExtensions(args.options),
     args.readOnlyCompartment.of(createReadOnlyExtensions(args.options.readOnly === true)),
     ...createReadOnlyInteractionExtensions(args.options),
-    EditorView.lineWrapping,
+    EditorView.lineWrapping, Prec.highest(lineTextMarks),
     highlightActiveLine(),
     markdownInputAssist,
     args.diffDecorationsCompartment.of(editorDiffDecorationsStateField),
