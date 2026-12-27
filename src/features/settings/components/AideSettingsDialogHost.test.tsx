@@ -147,7 +147,7 @@ it('saves individual AI permission changes without offering a bulk reset', async
   const budget = within(read).getByRole('spinbutton', { name: 'Read limit per reply (tokens)' });
   expect(budget).toHaveValue(20000);
   expect(within(read).getAllByRole('switch').map((node) => node.getAttribute('aria-label'))).toEqual([
-    'Current material', 'Its base topic and derived materials', 'Folders', 'Home', 'Virtual', 'Dives', 'External', 'Trash'
+    'Current material', 'Its base topic and derived materials', 'Folders', 'Materials', 'Virtual', 'Dives', 'External', 'Trash'
   ]);
   expect(within(dialog).queryByRole('button', { name: 'Restore defaults' })).toBeNull();
 

@@ -11,19 +11,19 @@ import {
 } from './translations';
 
 const FRONTMATTER_DESCRIPTIONS = {
-  de: 'Passen Sie an, welche Felder direkt in der Metadatenleiste des Textkörpers angezeigt werden; die übrigen YAML-Metadaten lassen sich über die Schaltfläche meta in der Leiste aufklappen.',
+  de: 'Passen Sie an, welche Felder direkt in der Metadatenleiste des Haupttexts angezeigt werden; die übrigen YAML-Metadaten lassen sich über die Schaltfläche meta in der Leiste aufklappen.',
   en: 'Customize which fields appear directly in the body metadata bar; use the meta button in the bar to expand the remaining YAML metadata.',
-  es: 'Personaliza los campos que se muestran directamente en la barra de metadatos del cuerpo; el resto de los metadatos YAML se puede desplegar con el botón meta de la barra.',
+  es: 'Personaliza los campos que se muestran directamente en la barra de metadatos del texto principal; el resto de los metadatos YAML se puede desplegar con el botón meta de la barra.',
   fr: 'Personnalisez les champs affichés directement dans la barre de métadonnées du corps du texte ; les autres métadonnées YAML peuvent être développées avec le bouton meta de la barre.',
-  hi: 'चुनें कि दस्तावेज़ की मेटाडेटा बार में कौन से फ़ील्ड सीधे दिखें। बाकी YAML मेटाडेटा देखने के लिए बार में meta बटन दबाएँ।',
-  it: 'Personalizza i campi mostrati direttamente nella barra dei metadati del corpo; gli altri metadati YAML possono essere espansi con il pulsante meta nella barra.',
+  hi: 'चुनें कि मुख्य पाठ के मेटाडेटा बार में कौन से फ़ील्ड सीधे दिखें। बाकी YAML मेटाडेटा देखने के लिए बार में meta बटन दबाएँ।',
+  it: 'Personalizza i campi mostrati direttamente nella barra dei metadati del testo principale; gli altri metadati YAML possono essere espansi con il pulsante meta nella barra.',
   ja: '本文のメタデータ欄に直接表示するフィールドをカスタマイズします。その他の YAML メタデータは、欄内の meta ボタンから展開できます。',
   ko: '본문 메타데이터 표시줄에 직접 표시할 필드를 사용자 지정합니다. 나머지 YAML 메타데이터는 표시줄의 meta 버튼으로 펼쳐 볼 수 있습니다.',
   pl: 'Dostosuj pola wyświetlane bezpośrednio na pasku metadanych treści; pozostałe metadane YAML można rozwinąć przyciskiem meta na pasku.',
-  'pt-BR': 'Personalize os campos exibidos diretamente na barra de metadados do corpo; os demais metadados YAML podem ser expandidos pelo botão meta na barra.',
+  'pt-BR': 'Escolha os campos exibidos diretamente na barra de metadados do texto principal. Use o botão meta na barra para exibir os demais metadados YAML.',
   ru: 'Настройте поля, которые отображаются непосредственно на панели метаданных текста; остальные метаданные YAML можно развернуть кнопкой meta на панели.',
   'zh-Hans': '自定义正文元信息栏中直接显示的字段；其余 YAML 元信息可通过栏内的 meta 按钮展开查看。',
-  'zh-Hant': '自訂正文元資訊欄中直接顯示的欄位；其餘 YAML 元資訊可透過欄內的 meta 按鈕展開查看。'
+  'zh-Hant': '自訂正文中繼資料欄中直接顯示的欄位；其餘 YAML 中繼資料可透過欄內的 meta 按鈕展開查看。'
 } satisfies Record<(typeof APP_LOCALES)[number], string>;
 
 describe('translation catalog loading', () => {
@@ -50,12 +50,12 @@ describe('translation catalog loading', () => {
     expect(translate('de', 'desktop.readwise.behavior.importTag.description'))
       .toBe('Auch Inhalte mit diesem Reader-Dokument-Tag importieren.');
     expect(translate('de', 'desktop.watchedFolder.connections.title')).toBe('Andere Geräte');
-    expect(translate('de', 'settings.models.section')).toBe('Modelle');
+    expect(translate('de', 'settings.models.section')).toBe('Modellverbindungen');
     expect(translate('de', 'settings.attachments.daysUnit')).toBe('Tage');
     expect(translate('de', 'settings.backups.search.sectionTitle')).toBe('Sicherungsinhalte durchsuchen');
     expect(translate('de', 'settings.backups.database.sectionTitle')).toBe('Datenbank');
     expect(translate('de', 'settings.search.editorImmersiveDoubleClick.title'))
-      .toBe('Doppelklick auf Text zum Bearbeiten');
+      .toBe('Haupttext zum Bearbeiten doppelt anklicken');
   });
 
   it('keeps a rejected catalog load recoverable', async () => {
@@ -93,7 +93,7 @@ describe('translation catalog loading', () => {
 it('uses the Hindi catalog for the SuperMemo copy in the Hindi interface', async () => {
   expect(await preloadTranslationCatalog('hi')).toBe(true);
   expect(translate('hi', 'settings.title')).toBe('सेटिंग');
-  expect(translate('hi', 'desktop.superMemoDrafts.title')).toBe('SuperMemo इंपोर्ट');
+  expect(translate('hi', 'desktop.superMemoDrafts.title')).toBe('SuperMemo इम्पोर्ट');
 });
 
 it('localizes the repeated Soon notice in every registered interface language', async () => {
