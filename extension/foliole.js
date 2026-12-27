@@ -96,6 +96,8 @@ export async function sendPage(path, page, onWaiting) {
         key = connection.key;
       }
       const { answer, status } = await post(foliole.port, path, page, { key, timeoutMs: SAVE_TIMEOUT_MS });
+      // An older Foliole does not know every request this extension makes.
+      if (status === 404) return { status: 'outdated' };
       if (status !== 401) return status === 200 ? answer : { status: answer.error };
       key = undefined;
       await writeConnection(foliole.instance, {});

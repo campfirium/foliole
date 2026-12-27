@@ -60,7 +60,7 @@
     "message": "先在 Foliole 里允许此扩展，再点一次。"
   },
   "rule_missed": {
-    "message": "已保存到 Foliole，但此网站的自定义规则没有找到内容。"
+    "message": "已保存到 Foliole。自定义规则没有生效，已按默认方式抓取。"
   },
   "saved": {
     "message": "已保存到 Foliole"
@@ -90,7 +90,10 @@
     "message": "已在 Foliole 里打开修复。"
   },
   "not_found": {
-    "message": "没有找到 Foliole。请先安装并打开 Foliole 桌面版。"
+    "message": "没有连上 Foliole。请安装或更新 Foliole 桌面版，并打开它。"
+  },
+  "outdated": {
+    "message": "你的 Foliole 版本太旧，不支持此操作。请更新后再试。"
   },
   "get_foliole": {
     "message": "获取 Foliole"
