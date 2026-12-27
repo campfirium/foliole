@@ -611,6 +611,8 @@ production audit (zero vulnerabilities).
 
 2026-12-02: the post-0.8.6 refresh updated 19 indirect packages (`nwsapi` still held). The refresh script now runs `npm ls --all --json` itself and accepts only the two peer mismatches above. Production audit reports zero vulnerabilities and the web build passes; the desktop type check was blocked by another session's unfinished command palette edit, not by dependencies.
 
+2026-12-27: the post-0.9.2 refresh requested 21 indirect packages, mainly the Babel 7.29, Rollup 4.71, SWC 1.16.31 and stylelint cache families (`nwsapi` still held). `npm ls --all` reports only the two accepted peer mismatches, the production audit reports zero vulnerabilities, and `quality:fast`, the desktop build and the companion web build pass. Electron native health rebuilds all three modules and loads SQLite; its local-network discovery probe is refused by macOS (`-65570`) on this Mac, as it was before the refresh. Hosted dependency hardening is pending the next centralized QA.
+
 2026-11-07: npm 12.2.1 lock-only resolution rejected the unchanged bundled
 `@tailwindcss/oxide-wasm32-wasi` registry tarball ([npm/cli#9800](https://github.com/npm/cli/issues/9800)).
 The maintenance entry now uses ordinary `npm update --no-save --ignore-scripts`
