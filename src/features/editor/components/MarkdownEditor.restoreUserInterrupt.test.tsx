@@ -110,3 +110,39 @@ it('does not pull the editor back when a user scroll interrupts a pending restor
   expect(currentScrollTop).toBe(5_920);
   expect(onCompleteApplyingReadingPosition).toHaveBeenCalledWith('editor-restore-selection-user-interrupted', undefined, 'interrupt-restore-1');
 });
+
+function renderSuppressedRestore(props: { readingTargetViewportMode?: 'center' }) {
+  const onComplete = vi.fn();
+  renderEditor(
+    <MarkdownEditor
+      nodeId="node-1"
+      onChange={vi.fn()}
+      onCompleteApplyingReadingPosition={onComplete}
+      onShouldSuppressSelectionRestore={() => true}
+      readingRestoreCommandId="suppressed-1"
+      readingSelection={{ from: 48_000, to: 48_024 }}
+      value={createLongDocument()}
+      {...props}
+    />
+  );
+  return onComplete;
+}
+
+it('gives up a restore that never started once the reader scrolls', () => {
+  const onComplete = renderSuppressedRestore({ readingTargetViewportMode: 'center' });
+  expect(onComplete).not.toHaveBeenCalled();
+
+  act(() => {
+    for (const listener of scrollListeners) listener({ userInitiated: true });
+  });
+
+  expect(onComplete).toHaveBeenCalledTimes(1);
+  expect(onComplete).toHaveBeenCalledWith('editor-restore-selection-user-interrupted', undefined, 'suppressed-1');
+  expect(mockRestoreSelection).not.toHaveBeenCalled();
+});
+
+it('completes a restore that is dropped because another reveal took over', () => {
+  const onComplete = renderSuppressedRestore({});
+
+  expect(onComplete).toHaveBeenCalledWith('editor-restore-selection-suppressed', undefined, 'suppressed-1');
+});

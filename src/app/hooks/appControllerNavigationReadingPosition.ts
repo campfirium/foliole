@@ -20,6 +20,13 @@ function hasRestorableNodeViewState(viewState: NodeViewState | undefined) {
   return Boolean(viewState?.readingOffset !== undefined || viewState?.selection || (typeof viewState?.scrollTop === 'number' && viewState.scrollTop > 0));
 }
 
+// A position in a body that is now empty has nowhere to go, and a restore waiting for text would hold back reading
+// progress and then move the caret on the first typed character.
+function isEmptyDocument(nodeId: string) {
+  const node = useWorkspaceStore.getState().nodesById[nodeId];
+  return Boolean(node && node.content.length === 0 && isNodeDocumentLoaded(node));
+}
+
 function toCollapsedSelection(viewState: NodeViewState) {
   return viewState.selection
     ? {
@@ -97,7 +104,7 @@ export function useNavigationReadingPosition(
       if (!focusAnchor && hasWorkspaceRuntimeRepository()) {
         // Restore the locally saved position in the same step as the switch so the first frame is already there;
         // the shared position is still looked up afterwards and only corrects it when it differs.
-        if (hasRestorableNodeViewState(savedView)) {
+        if (hasRestorableNodeViewState(savedView) && !isEmptyDocument(result.nodeId)) {
           requestReadingPositionApply({
             nodeId: result.nodeId, reason: 'node-navigation', runtime, ...resolveViewRestore(savedView!)
           });
@@ -167,7 +174,7 @@ export function useActiveNodeReadingPositionRestore(
     function restore(viewState: NodeViewState | undefined, nodeId: string) {
       const currentCommand = refs.readingPositionRestoreCommandRef.current;
       if (currentCommand.nodeId === nodeId && currentCommand.command) return;
-      if (!viewState || !hasRestorableNodeViewState(viewState)) return;
+      if (!viewState || !hasRestorableNodeViewState(viewState) || isEmptyDocument(nodeId)) return;
       requestReadingPositionApply({
         nodeId, reason: 'active-node-restore', runtime: refs, ...resolveViewRestore(viewState)
       });

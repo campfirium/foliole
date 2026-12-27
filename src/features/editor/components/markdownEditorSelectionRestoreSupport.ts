@@ -41,6 +41,7 @@ export function handleSelectionRestore(args: {
   }
   if (args.shouldSuppressSelectionRestore?.()) {
     markSuppressedRestore({
+      completeApplyingReadingPosition: args.completeApplyingReadingPosition,
       lastRestoredSelectionKeyRef: args.lastRestoredSelectionKeyRef,
       pendingRestoreSelectionKeyRef: args.pendingRestoreSelectionKeyRef,
       restoreTarget: args.restoreTarget
@@ -98,6 +99,7 @@ function clearRestoreTrackingWhenEmpty(args: {
 }
 
 function markSuppressedRestore(args: {
+  completeApplyingReadingPosition: ((reason: string, selection?: NonNullable<EditorViewState['selection']>, commandId?: string) => void) | undefined;
   lastRestoredSelectionKeyRef: MutableRefObject<string | null>;
   pendingRestoreSelectionKeyRef: MutableRefObject<string | null>;
   restoreTarget: NonNullable<ReturnType<typeof resolveRestoreTarget>>;
@@ -105,6 +107,11 @@ function markSuppressedRestore(args: {
   if (args.restoreTarget.targetViewportMode == null && typeof args.restoreTarget.targetViewportRatio !== 'number') {
     args.lastRestoredSelectionKeyRef.current = args.restoreTarget.selectionKey;
     args.pendingRestoreSelectionKeyRef.current = null;
+    args.completeApplyingReadingPosition?.(
+      'editor-restore-selection-suppressed',
+      undefined,
+      args.restoreTarget.restoreCommandId ?? undefined
+    );
   }
   pushDebugTrace('editor.restore-selection.suppressed', {
     nodeId: args.restoreTarget.nodeId,
@@ -213,13 +220,22 @@ function createRestoreSelectionKey(
     : createEditorRestoreTargetKey(stateTarget, args.readingTargetViewportMode);
 }
 
+// The body can be shorter than when the position was saved. An empty value is a body that has not loaded yet, so its
+// target stays out of range and keeps waiting.
+function clampToDocument(selection: NonNullable<EditorViewState['selection']>, valueLength: number) {
+  if (valueLength === 0 || Math.max(selection.from, selection.to) <= valueLength) return selection;
+  return { from: Math.min(selection.from, valueLength), to: Math.min(selection.to, valueLength) };
+}
+
 function createRestoreTargetContext(args: {
   nodeId: string | null;
   readingRestoreScrollTop: number | undefined;
   readingSelection: EditorViewState['selection'] | null | undefined;
   readingSelectionMode: EditorRestoreSelectionMode | undefined;
+  value: string;
 }) {
-  const selection = args.readingSelection ? normalizeRestoreSelection(args.readingSelection, args.readingSelectionMode) : null;
+  const savedSelection = args.readingSelection ? normalizeRestoreSelection(args.readingSelection, args.readingSelectionMode) : null;
+  const selection = savedSelection ? clampToDocument(savedSelection, args.value.length) : null;
   const stateTarget = createEditorRestoreTarget({
     nodeId: args.nodeId,
     scrollTop: args.readingRestoreScrollTop,

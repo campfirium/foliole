@@ -79,6 +79,20 @@ it('restores the latest saved position through a callback held from an earlier r
   expect(runtime.readingPositionRef.current).toEqual({ nodeId: 'node-2', selection: { from: 977, to: 977 } });
 });
 
+it('does not wait for a saved position in a document that is now empty', () => {
+  runtimeRepository.hasWorkspaceRuntimeRepository.mockReturnValue(true);
+  const runtime = createRuntime();
+  const views = { 'node-2': { readingOffset: 977, scrollTop: 0, selection: null } };
+  useWorkspaceStore.setState({
+    nodesById: { 'node-2': { bodyStatus: 'empty', content: '', hasContent: false, hasReveal: false, id: 'node-2', reveal: null } } as never
+  });
+  const view = renderHook(() => useNavigationReadingPosition(runtime as never, views, vi.fn()));
+
+  view.result.current.applyNavigationReadingPosition({ focusAnchor: null, nodeId: 'node-2' });
+
+  expect(runtime.readingPositionSyncRef.current.state).toBeNull();
+});
+
 it('creates a one-shot centered restore command for text anchor navigation', () => {
   const runtime = createRuntime();
   const view = renderHook(() => useNavigationReadingPosition(runtime as never, {}, vi.fn()));

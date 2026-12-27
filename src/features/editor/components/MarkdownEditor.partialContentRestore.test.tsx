@@ -90,7 +90,7 @@ beforeEach(() => {
   currentScrollTop = 0;
 });
 
-it('waits for a short placeholder body to expand before restoring a saved mid-document position', async () => {
+it('waits for the body to load before restoring a saved mid-document position', async () => {
   const longDocument = createLongDocument();
   const nodeViewState = createMidDocumentViewState();
   const view = renderEditor(<MarkdownEditor nodeId="node-1" onChange={vi.fn()} value="Initial body" />);
@@ -101,7 +101,7 @@ it('waits for a short placeholder body to expand before restoring a saved mid-do
       nodeId="node-1"
       nodeViewState={nodeViewState}
       onChange={vi.fn()}
-      value="Preview body"
+      value=""
       {...createRestoreCommandProps('partial-selection-1', nodeViewState)}
     />
   );
@@ -166,4 +166,24 @@ it('retries a saved scroll-only restore after a short placeholder body fails to 
     expect(mockSetScrollTop).toHaveBeenLastCalledWith(nodeViewState.scrollTop);
   });
   expect(currentScrollTop).toBe(nodeViewState.scrollTop);
+});
+
+it('restores to the end of a body that is now shorter than the saved position', async () => {
+  const nodeViewState = createMidDocumentViewState();
+  const onComplete = vi.fn();
+  renderEditor(
+    <MarkdownEditor
+      nodeId="node-1"
+      nodeViewState={nodeViewState}
+      onChange={vi.fn()}
+      onCompleteApplyingReadingPosition={onComplete}
+      value="Shortened body"
+      {...createRestoreCommandProps('shortened-1', nodeViewState)}
+    />
+  );
+
+  expect(mockRestoreSelection).toHaveBeenLastCalledWith({ from: 14, to: 14 });
+  await waitFor(() => {
+    expect(onComplete).toHaveBeenCalledWith(expect.any(String), { from: 14, to: 14 }, 'shortened-1');
+  });
 });

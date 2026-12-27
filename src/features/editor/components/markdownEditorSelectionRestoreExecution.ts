@@ -89,6 +89,10 @@ function useRestoreUserScrollCancellation(
       return;
     }
     return adapter.onScroll((event) => {
+      if (event.userInitiated && !args.isRestoreApplyingActiveRef.current) {
+        abandonUnstartedRestoreForUserScroll(args);
+        return;
+      }
       const activeKey = args.activeRestoreSelectionKeyRef.current;
       const activeStartedAt = activeRestoreStartedAtRef.current;
       if (
@@ -103,6 +107,23 @@ function useRestoreUserScrollCancellation(
       cancelActiveRestoreForUserScroll(args, activeKey);
     });
   }, [activeRestoreStartedAtRef, args]);
+}
+
+// A restore that never started has no completion of its own, and until it completes the reading marker and progress
+// saving stay paused. Scrolling the loaded body means the reader has taken over.
+function abandonUnstartedRestoreForUserScroll(args: SelectionRestoreExecutionArgs) {
+  const pendingKey = args.pendingRestoreSelectionKeyRef.current;
+  if (
+    !args.readingRestoreCommandId ||
+    !pendingKey ||
+    pendingKey === args.lastRestoredSelectionKeyRef.current ||
+    args.value.length === 0
+  ) {
+    return;
+  }
+  args.lastRestoredSelectionKeyRef.current = pendingKey;
+  args.pendingRestoreSelectionKeyRef.current = null;
+  args.completeApplyingReadingPosition?.('editor-restore-selection-user-interrupted', undefined, args.readingRestoreCommandId);
 }
 
 function cancelActiveRestoreForUserScroll(args: SelectionRestoreExecutionArgs, activeKey: string) {
