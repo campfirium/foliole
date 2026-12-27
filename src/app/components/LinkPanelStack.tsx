@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
@@ -24,6 +24,8 @@ function LinkPanelCard(props: Omit<LinkPanelStackProps, 'panels'> & { index: num
     top: props.anchorRootRef.current?.getBoundingClientRect().top
   });
   const webviewRef = useRef<LinkPanelWebviewTag | null>(null);
+  // Setting `src` loads the page again, so the address the page reports later is never written back to it.
+  const [initialUrl] = useState(props.panel.currentUrl);
   useDismissibleSurface({ onDismiss: () => props.onClose(props.panel.id) });
   useLinkPanelLifecycle({ onStateChange: props.onStateChange, panelId: props.panel.id, webviewRef });
 
@@ -31,13 +33,6 @@ function LinkPanelCard(props: Omit<LinkPanelStackProps, 'panels'> & { index: num
   const actions = useLinkPanelActions({ article, onClose: props.onClose, panel: props.panel, webviewRef });
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   useLinkPanelPageZoom(webviewRef, useLinkPanelView().pageZoom);
-
-  useEffect(() => {
-    const webview = webviewRef.current;
-    if (webview && webview.src !== props.panel.currentUrl) {
-      webview.src = props.panel.currentUrl;
-    }
-  }, [props.panel.currentUrl]);
 
   return (
     <FloatingWindow label={props.panel.title || props.panel.currentUrl} onResizeStart={startResize} rect={rect} role="dialog">
@@ -50,7 +45,7 @@ function LinkPanelCard(props: Omit<LinkPanelStackProps, 'panels'> & { index: num
           {...LINK_PANEL_WEBVIEW_PROPS}
           className="h-full w-full bg-canvas"
           ref={webviewRef}
-          src={props.panel.currentUrl}
+          src={initialUrl}
         />
         <LinkPanelArticle article={article} title={props.panel.title} url={props.panel.currentUrl} />
         {/* A click on the web page never reaches the app, so an open menu would not close on it. */}
