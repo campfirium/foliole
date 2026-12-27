@@ -1,6 +1,7 @@
 /* global process */
 
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 
 import { sign as signMacosApp } from '@electron/osx-sign';
@@ -8,6 +9,7 @@ import { sign as signMacosApp } from '@electron/osx-sign';
 const DEV_BUNDLE_ID = 'com.campfirium.foliole.dev';
 const DEV_BUNDLE_NAME = 'Foliole DEV';
 const DEV_SIGNING_IDENTITY = 'Developer ID Application: CAMPFIRIUM LTD (V589TQH334)';
+const LSREGISTER = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister';
 
 function runChecked(command, args) {
   const result = spawnSync(command, args, { encoding: 'utf8', stdio: 'pipe' });
@@ -26,11 +28,21 @@ function readSignature(appBundle, run) {
   return run('/usr/bin/codesign', ['-dv', '--verbose=4', appBundle]).stderr;
 }
 
+// The npm Electron bundle carries a fixed 1980 modification date, so macOS keeps indexing it as
+// com.github.Electron after the rename and applies that app's local network permission to DEV.
+function refreshBundleRegistration(appBundle, run) {
+  const now = new Date();
+  fs.utimesSync(appBundle, now, now);
+  run(LSREGISTER, ['-f', appBundle]);
+  run('/usr/bin/mdimport', [appBundle]);
+}
+
 export async function prepareMacosElectronDevSignature({
   appRoot,
   platform = process.platform,
   run = runChecked,
-  sign = signMacosApp
+  sign = signMacosApp,
+  refreshRegistration = refreshBundleRegistration
 }) {
   if (platform !== 'darwin') return { changed: false, reason: 'not-macos' };
   const appBundle = path.join(appRoot, 'node_modules', 'electron', 'dist', 'Electron.app');
@@ -69,6 +81,7 @@ export async function prepareMacosElectronDevSignature({
     || readPlistValue(infoPlist, 'CFBundleName', run) !== DEV_BUNDLE_NAME) {
     throw new Error('macOS Electron DEV signature identity verification failed');
   }
+  refreshRegistration(appBundle, run);
   return { changed: true, reason: 'signed' };
 }
 

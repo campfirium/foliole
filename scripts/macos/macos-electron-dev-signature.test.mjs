@@ -51,9 +51,13 @@ it('signs the DEV Electron bundle with one stable product identity', async () =>
     return { stdout: '', stderr: '' };
   });
   const sign = vi.fn(async () => { signed = true; });
+  const refreshRegistration = vi.fn(() => { expect(signed).toBe(true); });
 
-  await expect(prepareMacosElectronDevSignature({ appRoot: '/repo', platform: 'darwin', run, sign }))
+  await expect(prepareMacosElectronDevSignature({ appRoot: '/repo', platform: 'darwin', run, sign, refreshRegistration }))
     .resolves.toEqual({ changed: true, reason: 'signed' });
+  expect(refreshRegistration).toHaveBeenCalledWith(
+    path.join('/repo', 'node_modules', 'electron', 'dist', 'Electron.app'), run
+  );
   expect(plist.get('CFBundleIdentifier')).toBe(MACOS_ELECTRON_DEV_BUNDLE_ID);
   expect(plist.get('CFBundleName')).toBe(MACOS_ELECTRON_DEV_BUNDLE_NAME);
   expect(plist.get('CFBundleDisplayName')).toBe(MACOS_ELECTRON_DEV_BUNDLE_NAME);
