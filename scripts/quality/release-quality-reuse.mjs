@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import { RELEASE_LANE, fullChainStages } from './chain-verdict.mjs';
+import { QA_BASELINE_REUSE, RELEASE_LANE, RELEASE_OWN_STAGES, fullChainStages } from './chain-verdict.mjs';
 import { consumeChainVerdict, readChainEvidence } from './chain-verdict-read.mjs';
 import { isTestOnlyFile } from './test-only-files.mjs';
 
@@ -14,12 +14,16 @@ const RUN_ID = /^\d+$/u;
 const INTENT_PATH = '.github/release-intent.json';
 const RELEASE_WORKFLOW = '.github/workflows/t7-release.yml';
 const FULL_RELEASE_TITLE = 'Release (full) @ ';
-// Non-release full chains run the same stage set; the release lane adds only the stages
-// in DEV_FULL_OMITTED_STAGES, of which only Windows acceptance is not already covered.
+// Non-release full chains run the same stages except RELEASE_OWN_STAGES, which the release reruns.
 export const REUSABLE_QUALITY_SOURCES = [
   { path: '.github/workflows/remote-quality.yml', lanes: ['dev-remote', 'qa-mobile-beta'] },
   { path: '.github/workflows/t7-hosted-quality.yml', lanes: ['dev-t7'] }
 ];
+// The one line shape through which each native project carries the release version.
+const NATIVE_VERSION_LINES = {
+  'android/app/build.gradle': /^( *versionName providers\.gradleProperty\("folioleVersionName"\)\.getOrElse\(")\d+\.\d+\.\d+("\))$/gmu,
+  'ios/App/App.xcodeproj/project.pbxproj': /^(\t*MARKETING_VERSION = )\d+\.\d+\.\d+(;)$/gmu
+};
 const LOCALE_ROOT = 'src/shared/localization/locales/';
 // English and Simplified Chinese sources are TypeScript; only generated JSON catalogs qualify.
 const SOURCE_LOCALE_DIRECTORIES = new Set(['en', 'zh-Hans', 'zhHans']);
@@ -28,8 +32,10 @@ export function classifyReleasePath(file) {
   if (file === INTENT_PATH) return 'release';
   // Electron ships this Worker as an executable resource alongside the app.
   if (file === 'docs/cloud-fetching/worker.js') return 'other';
+  // The help shipped in the app is generated from these, and only a reused stage checks that they match.
+  if (file.startsWith('docs/help/') || file.startsWith('docs/knowledge/')) return 'other';
   if (file.startsWith('docs/') || file.startsWith('releases/')) return 'release';
-  if (file === 'package.json' || file === 'package-lock.json') return 'version';
+  if (file === 'package.json' || file === 'package-lock.json' || Object.hasOwn(NATIVE_VERSION_LINES, file)) return 'version';
   if (file.startsWith(LOCALE_ROOT) && file.endsWith('.json')) {
     const parts = file.slice(LOCALE_ROOT.length).split('/');
     if (parts.length === 2 && !SOURCE_LOCALE_DIRECTORIES.has(parts[0])) return 'localization';
@@ -44,8 +50,13 @@ function withoutVersion(file, text) {
   return JSON.stringify(value);
 }
 
-export function versionOnlyChange(file, before, after) {
+/** Native files must equal the baseline text with only its version lines set to the package version. */
+export function versionOnlyChange(file, before, after, version) {
   if (before === null || after === null) return false;
+  if (Object.hasOwn(NATIVE_VERSION_LINES, file)) {
+    return /^\d+\.\d+\.\d+$/u.test(version ?? '')
+      && before.replace(NATIVE_VERSION_LINES[file], (_, head, tail) => `${head}${version}${tail}`) === after;
+  }
   try {
     return withoutVersion(file, before) === withoutVersion(file, after);
   } catch {
@@ -76,46 +87,35 @@ export function evaluateBaselineEvidence({ evidence, baseline, repository }) {
   return null;
 }
 
-export function readReleaseScope(text) {
-  let scope;
-  try {
-    scope = JSON.parse(text ?? '');
-  } catch {
-    scope = null;
-  }
-  if (!Array.isArray(scope) || !scope.length || scope.some(platform => typeof platform !== 'string' || !platform)) {
-    throw new Error('RELEASE_SCOPE_JSON must list the release platforms');
-  }
-  return scope;
-}
-
 /** Decide whether the release candidate may reuse a passed QA full chain. */
-export function decideQualityReuse({ baseline, releaseScope = [], isAncestor, changes, readAt, evidence, repository }) {
+export function decideQualityReuse({ baseline, isAncestor, changes, readAt, evidence, repository }) {
   const no = reason => ({ reuse: false, reason, localizationChanged: false });
   if (!baseline) return no('release intent names no quality baseline');
-  // Play registration accepts only this run's own passed full release-t7 receipt and its
-  // quality admission job. A reused QA baseline leaves this run with a Windows replay
-  // receipt only, and its stages come from a non-release lane, so carrying them as reused
-  // release stages would widen what Play accepts. Android releases run the full chain.
-  if (releaseScope.includes('android')) {
-    return no('release scope includes android, whose Play registration needs this run\'s own full release chain');
-  }
   if (!isAncestor) return no('quality baseline is not an ancestor of the release candidate');
   let localizationChanged = false;
   const blocked = [];
+  const version = changes.some(({ file }) => Object.hasOwn(NATIVE_VERSION_LINES, file))
+    ? JSON.parse(readAt('target', 'package.json') ?? '{}').version : undefined;
   for (const { status, file } of changes) {
     const kind = classifyReleasePath(file);
     if (kind === 'localization') localizationChanged = true;
     else if (kind === 'version') {
-      if (status !== 'M' || !versionOnlyChange(file, readAt('base', file), readAt('target', file))) blocked.push(file);
+      if (status !== 'M' || !versionOnlyChange(file, readAt('base', file), readAt('target', file), version)) blocked.push(file);
     } else if (kind !== 'release') blocked.push(file);
   }
   if (blocked.length) {
     return no(`candidate changes more than release content: ${blocked.slice(0, 5).join(', ')}${blocked.length > 5 ? ', …' : ''}`);
   }
-  const evidenceProblem = evaluateBaselineEvidence({ evidence: evidence(), baseline, repository });
+  const found = evidence();
+  const evidenceProblem = evaluateBaselineEvidence({ evidence: found, baseline, repository });
   if (evidenceProblem) return no(evidenceProblem);
-  return { reuse: true, reason: `reuses QA run ${baseline.runId} at ${baseline.sha}`, localizationChanged };
+  const reused = fullChainStages(RELEASE_LANE).filter(stage => !RELEASE_OWN_STAGES.includes(stage));
+  return {
+    reuse: true, localizationChanged, stages: [...RELEASE_OWN_STAGES],
+    record: { source: QA_BASELINE_REUSE, run_id: baseline.runId, run_attempt: found.run.run_attempt, sha: baseline.sha,
+      changed_files: changes.map(({ file }) => file), stages: Object.fromEntries(reused.map(stage => [stage, baseline.sha])) },
+    reason: `reuses QA run ${baseline.runId} at ${baseline.sha}; reruns ${RELEASE_OWN_STAGES.join(', ')}`
+  };
 }
 
 /**
@@ -223,7 +223,6 @@ export function runReleaseQualityReuse({ cwd = process.cwd(), env = process.env,
   if (!FULL_SHA.test(targetSha)) throw new Error('TARGET_SHA must be a full commit SHA');
   const baseline = readQualityBaseline(git(cwd, 'show', `${targetSha}:${INTENT_PATH}`));
   if (!baseline) return decideQualityReuse({ baseline });
-  const releaseScope = readReleaseScope(env.RELEASE_SCOPE_JSON);
   let isAncestor = false;
   try {
     git(cwd, 'merge-base', '--is-ancestor', baseline.sha, targetSha);
@@ -234,7 +233,7 @@ export function runReleaseQualityReuse({ cwd = process.cwd(), env = process.env,
       .map(line => { const [status, file] = line.split('\t'); return { status, file }; })
     : [];
   return decideQualityReuse({
-    baseline, releaseScope, isAncestor, changes, repository: env.GITHUB_REPOSITORY,
+    baseline, isAncestor, changes, repository: env.GITHUB_REPOSITORY,
     readAt: (side, file) => readAtRevision(cwd, side === 'base' ? baseline.sha : targetSha, file),
     evidence: () => readEvidence({ repository: env.GITHUB_REPOSITORY, runId: baseline.runId })
   });
@@ -269,7 +268,8 @@ function main() {
     }
   }
   const lines = [`reuse=${decision.reuse}`, `localization_changed=${decision.localizationChanged}`,
-    `accepted_sha=${decision.reuse ? process.env.TARGET_SHA : ''}`, `reason=${decision.reason.replaceAll('\n', ' ')}`,
+    `reuse_stages=${decision.reuse ? decision.stages.join(',') : ''}`,
+    `reuse_record=${decision.reuse ? JSON.stringify(decision.record) : ''}`, `reason=${decision.reason.replaceAll('\n', ' ')}`,
     `repair=${repair.repair}`, `repair_stages=${repair.repair ? repair.stages.join(',') : ''}`,
     `repair_reuse=${repair.repair ? JSON.stringify(repair.reuse) : ''}`,
     `repair_reason=${repair.reason.replaceAll('\n', ' ')}`];

@@ -92,13 +92,14 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { actions: read, contents: read }
     outputs:
-      accepted_sha: ${{ steps.decide.outputs.accepted_sha }}
       localization_changed: ${{ steps.decide.outputs.localization_changed }}
       reason: ${{ steps.decide.outputs.reason }}
       repair: ${{ steps.decide.outputs.repair }}
       repair_reuse: ${{ steps.decide.outputs.repair_reuse }}
       repair_stages: ${{ steps.decide.outputs.repair_stages }}
       reuse: ${{ steps.decide.outputs.reuse }}
+      reuse_record: ${{ steps.decide.outputs.reuse_record }}
+      reuse_stages: ${{ steps.decide.outputs.reuse_stages }}
     steps:
       - name: Check out release candidate history
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -114,22 +115,23 @@ jobs:
         id: decide
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_SCOPE_JSON: ${{ needs.release_context.outputs.release_scope_json }}
           TARGET_SHA: ${{ needs.release_context.outputs.target_sha }}
         run: node scripts/quality/release-quality-reuse.mjs
       - name: Check skipped tests on the release candidate
         if: ${{ steps.decide.outputs.reuse == 'true' }}
         run: node scripts/quality/quality-skip-lint.mjs
 
-  reuse_windows_acceptance:
-    name: Windows acceptance for reused QA
+  # Runs what the QA baseline cannot vouch for and writes this run's full release verdict over both.
+  reuse_release_checks:
+    name: Release checks for reused QA
     if: ${{ !cancelled() && needs.quality_reuse.result == 'success' && needs.quality_reuse.outputs.reuse == 'true' }}
     needs: [release_context, quality_reuse]
     permissions: { contents: read, actions: read }
     uses: ./.github/workflows/t6-hosted-quality.yml
     with:
-      execution_lane: release-t7-recheck
-      stages: t6-windows-acceptance
+      execution_lane: release-t7
+      stages: ${{ needs.quality_reuse.outputs.reuse_stages }}
+      reuse: ${{ needs.quality_reuse.outputs.reuse_record }}
       target_sha: ${{ needs.release_context.outputs.target_sha }}
       trigger_ref: ${{ needs.release_context.outputs.trigger_ref }}
 
@@ -174,16 +176,16 @@ jobs:
     name: Release candidate quality
     if: >-
       ${{ always() && needs.release_context.result == 'success' && (((github.event_name == 'push' || inputs.stage == 'full' || (inputs.stage == 'assembly' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android'))) && (needs.t6_quality.result == 'success'
-        || (needs.quality_reuse.result == 'success' && needs.quality_reuse.outputs.reuse == 'true' && needs.reuse_windows_acceptance.result == 'success'
+        || (needs.quality_reuse.result == 'success' && needs.quality_reuse.outputs.reuse == 'true' && needs.reuse_release_checks.result == 'success'
           && (needs.reuse_localization.result == 'success' || (needs.quality_reuse.outputs.localization_changed != 'true' && needs.reuse_localization.result == 'skipped')))))
         || inputs.stage == 'release-candidate') }}
-    needs: [release_context, quality_reuse, t6_quality, reuse_windows_acceptance, reuse_localization]
+    needs: [release_context, quality_reuse, t6_quality, reuse_release_checks, reuse_localization]
     permissions:
       contents: read
     uses: ./.github/workflows/release-candidate-quality.yml
     with:
       execution_lane: release-t7
-      target_sha: ${{ inputs.stage == 'release-candidate' && needs.release_context.outputs.target_sha || needs.t6_quality.outputs.accepted_sha || needs.quality_reuse.outputs.accepted_sha }}
+      target_sha: ${{ inputs.stage == 'release-candidate' && needs.release_context.outputs.target_sha || needs.t6_quality.outputs.accepted_sha || needs.reuse_release_checks.outputs.accepted_sha }}
       target_version: ${{ needs.release_context.outputs.target_version }}
       trigger_ref: ${{ needs.release_context.outputs.trigger_ref }}
 
@@ -338,7 +340,7 @@ jobs:
 
   timing_summary:
     if: ${{ always() && (github.event_name == 'push' || inputs.stage == 'full') }}
-    needs: [release_context, quality_reuse, t6_quality, reuse_windows_acceptance, reuse_localization, release_candidate, macos_package, windows_package, linux_package, ios_package, android_package, assemble_draft]
+    needs: [release_context, quality_reuse, t6_quality, reuse_release_checks, reuse_localization, release_candidate, macos_package, windows_package, linux_package, ios_package, android_package, assemble_draft]
     permissions: { actions: read, contents: read }
     uses: ./.github/workflows/hosted-quality-timing-summary.yml
     with:

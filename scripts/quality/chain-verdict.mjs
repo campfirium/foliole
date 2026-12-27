@@ -17,6 +17,10 @@ export const CHAIN_STAGES = [...BASELINE_STAGES, ...TAIL_STAGES];
 // buckets count in dev full so every platform's result gates dev.
 export const DEV_FULL_OMITTED_STAGES = ['t5-desktop-static', 't6-windows-acceptance'];
 export const RELEASE_LANE = 'release-t7';
+// What a QA baseline cannot vouch for: the omitted stages, and the responsiveness stage whose
+// speed thresholds only warn in dev lanes. A release reusing a baseline always runs these itself.
+export const RELEASE_OWN_STAGES = [...DEV_FULL_OMITTED_STAGES, 't6-linux-responsiveness'];
+export const QA_BASELINE_REUSE = 'qa-baseline';
 
 export function fullChainStages(lane) {
   if (!lane || lane === RELEASE_LANE) return [...CHAIN_STAGES];
@@ -44,19 +48,26 @@ export function stagesVerdict(stages, needs, targetSha, reusedShas = {}) {
 const FULL_SHA = /^[0-9a-f]{40}$/u;
 
 /**
- * Validates a release test-repair reuse record: stages a failed release chain already passed at
- * an ancestor that differs from the target only in test files. Only the release lane may carry it,
- * and the reused and rerun stages must partition the full release chain.
+ * Validates a release reuse record. A test repair carries stages a failed release chain already
+ * passed at an ancestor that differs from the target only in test files; a QA baseline record
+ * carries stages a passed QA full chain accepted at an ancestor that differs only in release
+ * content. Only the release lane may carry either, and the reused and rerun stages must partition
+ * the full release chain.
  */
 export function validateChainReuse(reuse, { lane, targetSha, rerunStages }) {
   if (lane !== RELEASE_LANE) throw new Error('Only the release lane may reuse stages');
   if (!/^\d+$/u.test(String(reuse?.run_id ?? '')) || !Number.isSafeInteger(reuse?.run_attempt)
     || !FULL_SHA.test(reuse?.sha ?? '') || reuse.sha === targetSha || !Array.isArray(reuse.changed_files)) {
-    throw new Error('Reuse must name the failed release run, its attempt and its exact SHA');
+    throw new Error('Reuse must name its source run, the attempt and the exact SHA');
   }
+  if (reuse.source !== undefined && reuse.source !== QA_BASELINE_REUSE) throw new Error('Unknown reuse source');
   const reused = Object.entries(reuse.stages ?? {});
   if (!reused.length || reused.some(([stage, sha]) => !CHAIN_STAGES.includes(stage) || !FULL_SHA.test(sha) || sha === targetSha)) {
     throw new Error('Reused stages must be chain stages accepted at an exact ancestor SHA');
+  }
+  if (reuse.source === QA_BASELINE_REUSE
+    && reused.some(([stage, sha]) => RELEASE_OWN_STAGES.includes(stage) || sha !== reuse.sha)) {
+    throw new Error('A QA baseline covers only its own commit and never the stages a release must run itself');
   }
   if (rerunStages) {
     const full = fullChainStages(lane);

@@ -22,7 +22,7 @@ const TOPOLOGIES = {
     nodes: [
       ['release_context', ['Resolve release identity']],
       ['quality_reuse', ['quality_reuse', 'Reuse passed QA full chain']],
-      ['reuse_windows_acceptance', ['reuse_windows_acceptance', 'Windows acceptance for reused QA']],
+      ['reuse_release_checks', ['reuse_release_checks', 'Release checks for reused QA']],
       ['t6_quality', ['t6_quality', 'Full chain']],
       ['release_candidate', ['release_candidate', 'Release candidate quality']],
       ['macos_package', ['macos_package', 'macOS package']],
@@ -32,7 +32,7 @@ const TOPOLOGIES = {
     ],
     edges: [
       ['release_context', 'quality_reuse'], ['quality_reuse', 't6_quality'],
-      ['quality_reuse', 'reuse_windows_acceptance'], ['reuse_windows_acceptance', 'release_candidate'],
+      ['quality_reuse', 'reuse_release_checks'], ['reuse_release_checks', 'release_candidate'],
       ['t6_quality', 'release_candidate'],
       ['release_candidate', 'macos_package'], ['release_candidate', 'windows_package'],
       ['release_candidate', 'linux_package'], ['macos_package', 'assemble_draft'],

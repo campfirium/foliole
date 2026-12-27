@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { createChainVerdict, fullChainStages } from './chain-verdict.mjs';
+import { createChainVerdict, fullChainStages, QA_BASELINE_REUSE, RELEASE_LANE, RELEASE_OWN_STAGES } from './chain-verdict.mjs';
 import { classifyReleasePath, evaluateBaselineEvidence, runReleaseQualityReuse } from './release-quality-reuse.mjs';
 
 const repository = 'campfirium/foliole';
@@ -24,6 +24,13 @@ function write(cwd, file, content) {
 const lock = version => ({ name: 'foliole', version, lockfileVersion: 3,
   packages: { '': { name: 'foliole', version, dependencies: { a: '1.0.0' } }, 'node_modules/a': { version: '1.0.0' } } });
 
+const GRADLE = 'android/app/build.gradle';
+const PROJECT = 'ios/App/App.xcodeproj/project.pbxproj';
+const gradle = (version, code = '1') => `        versionCode providers.gradleProperty("folioleVersionCode").getOrElse("${code}").toInteger()
+        versionName providers.gradleProperty("folioleVersionName").getOrElse("${version}")\n`;
+const project = (app, share = app, target = '18.0') => `\t\t\t\tMARKETING_VERSION = ${app};
+\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = ${target};\n\t\t\t\tMARKETING_VERSION = ${share};\n`;
+
 function repo() {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'release-quality-reuse-'));
   roots.push(cwd);
@@ -34,6 +41,8 @@ function repo() {
   write(cwd, 'package-lock.json', lock('0.8.2'));
   write(cwd, '.github/release-intent.json', { schemaVersion: 1, version: '0.8.2' });
   write(cwd, 'docs/cloud-fetching/worker.js', 'export default { version: 1 };\n');
+  write(cwd, GRADLE, gradle('0.8.2'));
+  write(cwd, PROJECT, project('0.8.2'));
   write(cwd, 'src/app/main.ts', 'export const a = 1;\n');
   write(cwd, 'src/shared/localization/locales/en.ts', 'export const en = { hi: "Hi" };\n');
   write(cwd, 'src/shared/localization/locales/de/settings.json', { hi: 'Hallo' });
@@ -47,6 +56,8 @@ function release(cwd, base, edit = () => {}, baseline = { runId: '77', sha: base
   write(cwd, 'package-lock.json', lock('0.8.3'));
   write(cwd, '.github/release-intent.json', { schemaVersion: 1, version: '0.8.3',
     ...(baseline ? { qualityBaseline: baseline } : {}) });
+  write(cwd, GRADLE, gradle('0.8.3'));
+  write(cwd, PROJECT, project('0.8.3'));
   edit(cwd);
   git(cwd, 'add', '-A');
   git(cwd, 'commit', '-qm', 'release');
@@ -67,9 +78,8 @@ function evidence(sha, { lane = 'dev-remote', selection = 'all', path: workflowP
   };
 }
 
-function decide(cwd, target, readEvidence, scope = '["macos","windows","linux","ios"]') {
-  return runReleaseQualityReuse({ cwd, env: { TARGET_SHA: target, GITHUB_REPOSITORY: repository,
-    ...(scope === null ? {} : { RELEASE_SCOPE_JSON: scope }) }, readEvidence });
+function decide(cwd, target, readEvidence) {
+  return runReleaseQualityReuse({ cwd, env: { TARGET_SHA: target, GITHUB_REPOSITORY: repository }, readEvidence });
 }
 
 describe('release quality reuse', () => {
@@ -78,6 +88,31 @@ describe('release quality reuse', () => {
     const target = release(cwd, base);
     const result = decide(cwd, target, ({ runId }) => { expect(runId).toBe('77'); return evidence(base); });
     expect(result).toMatchObject({ reuse: true, localizationChanged: false });
+    expect(result.stages).toEqual(['t5-desktop-static', 't6-windows-acceptance', 't6-linux-responsiveness']);
+    expect(result.record).toMatchObject({ source: QA_BASELINE_REUSE, run_id: '77', run_attempt: 1, sha: base });
+    expect(result.record.changed_files).toEqual(expect.arrayContaining([GRADLE, PROJECT, 'package.json']));
+  });
+
+  it('turns the baseline and the stages this release ran into one full release verdict', () => {
+    const { cwd, base } = repo();
+    const target = release(cwd, base);
+    const { stages, record } = decide(cwd, target, () => evidence(base));
+    const needs = Object.fromEntries(stages.map(stage => [stage, { result: 'success', outputs: { accepted_sha: target } }]));
+    const create = (overrides = {}) => createChainVerdict({ selection: stages.join(','), targetSha: target, needs, runId: 88,
+      runAttempt: 1, lane: RELEASE_LANE, reuse: record, ...overrides });
+    const receipt = create();
+    expect(receipt).toMatchObject({ kind: 'full', verdict: 'passed', accepted_sha: target });
+    expect(Object.keys(receipt.stages).sort()).toEqual(fullChainStages(RELEASE_LANE).sort());
+    for (const stage of RELEASE_OWN_STAGES) {
+      expect(create({ needs: { ...needs, [stage]: { result: 'failure', outputs: {} } } }).verdict).toBe('failed');
+      expect(create({ needs: { ...needs, [stage]: { result: 'cancelled', outputs: {} } } }).verdict).toBe('incomplete');
+      const rerun = stages.filter(item => item !== stage);
+      expect(() => create({ selection: rerun.join(',') })).toThrow('partition');
+      expect(() => create({ selection: rerun.join(','), reuse: { ...record, stages: { ...record.stages, [stage]: base } } }))
+        .toThrow('must run itself');
+    }
+    expect(() => create({ reuse: { ...record, stages: { ...record.stages, 't5-static': 'c'.repeat(40) } } })).toThrow('own commit');
+    expect(() => create({ reuse: { ...record, source: 'other' } })).toThrow('Unknown reuse source');
   });
 
   it('allows cloud fetching instructions but rejects changes to the bundled Worker', () => {
@@ -111,6 +146,15 @@ describe('release quality reuse', () => {
     ['a workflow', root => write(root, '.github/workflows/t7-release.yml', 'name: x\n')],
     ['a package script', root => write(root, 'package.json', { name: 'foliole', version: '0.8.3', scripts: { test: 'jest' } })],
     ['a dependency', root => write(root, 'package-lock.json', { ...lock('0.8.3'), packages: { ...lock('0.8.3').packages, 'node_modules/a': { version: '1.0.1' } } })],
+    ['an Android build setting', root => write(root, GRADLE, gradle('0.8.3').replace('versionCode', 'minSdkVersion'))],
+    ['the Android version code', root => write(root, GRADLE, gradle('0.8.3', '2'))],
+    ['Android to another version', root => write(root, GRADLE, gradle('0.8.4'))],
+    ['an iPhone build setting', root => write(root, PROJECT, project('0.8.3', '0.8.3', '19.0'))],
+    ['only one iPhone version', root => write(root, PROJECT, project('0.8.3', '0.8.2'))],
+    ['the source of the bundled help', root => write(root, 'docs/help/en/7-sources.md', '# Sources\n')],
+    ['the source of the bundled knowledge', root => write(root, 'docs/knowledge/en/a.md', '# A\n')],
+    ['another native file', root => write(root, 'android/app/src/main/AndroidManifest.xml', '<manifest/>\n')],
+    ['a removed native file', root => fs.rmSync(path.join(root, GRADLE))],
     ['a nested locale path', root => write(root, 'src/shared/localization/locales/de/nested/settings.json', {})]
   ])('falls back to the full chain when the candidate changes %s', (_, edit) => {
     const { cwd, base } = repo();
@@ -129,22 +173,6 @@ describe('release quality reuse', () => {
     git(cwd, 'commit', '-qam', 'bad baseline');
     expect(decide(cwd, git(cwd, 'rev-parse', 'HEAD'), () => evidence(orphan)).reason).toContain('not an ancestor');
   });
-
-  it('runs the full chain for an Android release, which Play registers only from its own full chain', () => {
-    const { cwd, base } = repo();
-    const target = release(cwd, base);
-    const result = decide(cwd, target, () => { throw new Error('evidence must not be read'); },
-      '["macos","windows","linux","android","ios"]');
-    expect(result).toMatchObject({ reuse: false, localizationChanged: false });
-    expect(result.reason).toContain('release scope includes android');
-  });
-
-  it.each([null, '', 'android', '[]', '[""]', '{"android":true}'])(
-    'refuses to decide without a readable release scope (%s)', scope => {
-      const { cwd, base } = repo();
-      const target = release(cwd, base);
-      expect(() => decide(cwd, target, () => evidence(base), scope)).toThrow('RELEASE_SCOPE_JSON');
-    });
 
   it('rejects a malformed baseline instead of guessing', () => {
     const { cwd, base } = repo();

@@ -1,4 +1,4 @@
-import { RELEASE_LANE, fullChainStages, stagesVerdict, validateChainReuse } from '../quality/chain-verdict.mjs';
+import { QA_BASELINE_REUSE, RELEASE_LANE, fullChainStages, stagesVerdict, validateChainReuse } from '../quality/chain-verdict.mjs';
 import { verifyPlayCandidate } from '../android/play-distribution.mjs';
 import { parseRemoteQualityRun } from '../quality/remote-quality-run-title.mjs';
 import { verifyPlayDexIdentity } from '../android/play-dex-identity.mjs';
@@ -6,6 +6,9 @@ import { verifyPlayDexIdentity } from '../android/play-dex-identity.mjs';
 export const MOBILE_REPOSITORY = 'campfirium/foliole';
 export const MOBILE_TASK = 'foliole-mobile-candidate';
 export const PLAY_CANDIDATE_ENVIRONMENT = 'foliole-play-beta';
+// The release chain that wrote the receipt: every stage in this run, or only the stages a reused QA baseline leaves to it.
+const RELEASE_CHAIN_ADMISSION = 'Full chain / quality-admission / verdict';
+export const BASELINE_CHAIN_ADMISSION = 'Release checks for reused QA / quality-admission / verdict';
 const fail = message => { throw new Error(`Mobile candidate registration refused: ${message}`); };
 const UPLOAD_CERTIFICATE = '3A:63:39:38:11:29:26:8C:65:1A:97:3F:A4:FF:A2:4F:F2:E3:E6:B3:32:F2:28:E4:E1:E0:AB:02:AF:BE:18:0B';
 
@@ -65,8 +68,9 @@ export function verifyPlayQuality({ run, qualityArtifact, quality, jobs }) {
   const needs = Object.fromEntries(stages.map(stage => [stage, {
     result: quality.stages?.[stage], outputs: { accepted_sha: quality.stage_shas?.[stage] }
   }]));
-  // A release test repair admits the same run and SHA, carrying stages its failed predecessor
-  // passed on an ancestor that differs only in test files; other lanes never carry reuse.
+  // A release may carry stages accepted on an ancestor: by its failed predecessor when only test
+  // files changed since, or by a passed QA full chain when only release content did. The release
+  // workflow decides which applies and records it; other lanes never carry reuse.
   let reusedShas = {};
   if (quality.reused !== undefined) {
     if (lane !== RELEASE_LANE) fail('only release quality may reuse stages');
@@ -78,7 +82,8 @@ export function verifyPlayQuality({ run, qualityArtifact, quality, jobs }) {
     }
   }
   if (stagesVerdict(stages, needs, run.head_sha, reusedShas) !== 'passed') fail('full quality did not accept the source');
-  const admission = lane === 'release-t7' ? 'Full chain / quality-admission / verdict' : 'full-quality / quality-admission / verdict';
+  const releaseAdmission = quality.reused?.source === QA_BASELINE_REUSE ? BASELINE_CHAIN_ADMISSION : RELEASE_CHAIN_ADMISSION;
+  const admission = lane === RELEASE_LANE ? releaseAdmission : 'full-quality / quality-admission / verdict';
   if (!jobs.some(job => job.name === admission && job.conclusion === 'success')) fail('quality admission did not succeed');
   if (lane === 'release-t7' && !jobs.some(job =>
     job.name === 'Release candidate quality / Release candidate quality' && job.conclusion === 'success')) {

@@ -8,6 +8,7 @@ import process from 'node:process';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
+import { BASELINE_CHAIN_ADMISSION } from './mobile/mobile-candidate-provenance.mjs';
 import { RELEASE_ACCEPTANCE_JOB } from './quality/release-quality-evidence.mjs';
 import { RELEASE_METADATA_PATHS } from './release-tip-contract.mjs';
 
@@ -91,7 +92,7 @@ describe('T7 release workflow contract', () => {
     expect(jobs.t6_quality.uses).toBe('./.github/workflows/t6-hosted-quality.yml');
     expect(jobs.t6_quality.with.execution_lane).toBe('release-t7');
     expect(jobs.release_candidate.needs).toEqual(
-      ['release_context', 'quality_reuse', 't6_quality', 'reuse_windows_acceptance', 'reuse_localization']);
+      ['release_context', 'quality_reuse', 't6_quality', 'reuse_release_checks', 'reuse_localization']);
     expect(jobs.release_candidate.if).toContain("needs.t6_quality.result == 'success'");
     expect(jobs.release_candidate.with.target_sha).toContain('needs.t6_quality.outputs.accepted_sha');
     expect(jobs.release_candidate.with.target_sha).toContain('needs.release_context.outputs.target_sha');
@@ -139,7 +140,6 @@ describe('T7 release workflow contract', () => {
     expect(reuse.steps.indexOf(scan)).toBeGreaterThan(reuse.steps.indexOf(decide));
     expect(jobs.release_candidate.if).toContain("needs.quality_reuse.result == 'success' && needs.quality_reuse.outputs.reuse");
     expect(decide.env.TARGET_SHA).toBe('${{ needs.release_context.outputs.target_sha }}');
-    expect(decide.env.RELEASE_SCOPE_JSON).toBe('${{ needs.release_context.outputs.release_scope_json }}');
     // The full chain is the fallback for every outcome except an explicit reuse decision.
     expect(jobs.t6_quality.needs).toEqual(['release_context', 'quality_reuse']);
     expect(jobs.t6_quality.if).toContain('!cancelled()');
@@ -161,22 +161,27 @@ describe('T7 release workflow contract', () => {
     expect(chain.jobs['quality-admission'].with.reuse).toBe('${{ inputs.reuse }}');
     const verdict = parse(fs.readFileSync('.github/workflows/hosted-quality-chain-verdict.yml', 'utf8'));
     expect(verdict.jobs.verdict.steps.find(step => step.id === 'verdict').env.CHAIN_REUSE).toBe('${{ inputs.reuse }}');
-    // The release lane runs the one non-duplicated stage the QA full chain omits.
-    const windows = jobs.reuse_windows_acceptance;
-    expect(windows.uses).toBe('./.github/workflows/t6-hosted-quality.yml');
-    expect(windows.with.stages).toBe('t6-windows-acceptance');
-    expect(windows.with.target_sha).toBe('${{ needs.release_context.outputs.target_sha }}');
-    expect(windows.if).toContain("needs.quality_reuse.outputs.reuse == 'true'");
+    // The release lane runs what the QA baseline cannot vouch for and writes one full verdict over both.
+    const checks = jobs.reuse_release_checks;
+    expect(`${checks.name} / quality-admission / verdict`).toBe(BASELINE_CHAIN_ADMISSION);
+    expect(checks.uses).toBe('./.github/workflows/t6-hosted-quality.yml');
+    expect(checks.with.execution_lane).toBe('release-t7');
+    expect(checks.with.stages).toBe('${{ needs.quality_reuse.outputs.reuse_stages }}');
+    expect(checks.with.reuse).toBe('${{ needs.quality_reuse.outputs.reuse_record }}');
+    expect(reuse.outputs).toMatchObject({ reuse_record: '${{ steps.decide.outputs.reuse_record }}',
+      reuse_stages: '${{ steps.decide.outputs.reuse_stages }}' });
+    expect(checks.with.target_sha).toBe('${{ needs.release_context.outputs.target_sha }}');
+    expect(checks.if).toContain("needs.quality_reuse.outputs.reuse == 'true'");
     const localization = jobs.reuse_localization;
     expect(localization.if).toContain("needs.quality_reuse.outputs.localization_changed == 'true'");
     expect(localization.steps.at(-1).run).toBe('node scripts/localization/check-locales.mjs');
     const candidate = jobs.release_candidate.if;
-    expect(candidate).toContain("needs.quality_reuse.outputs.reuse == 'true' && needs.reuse_windows_acceptance.result == 'success'");
+    expect(candidate).toContain("needs.quality_reuse.outputs.reuse == 'true' && needs.reuse_release_checks.result == 'success'");
     expect(candidate).toContain("needs.reuse_localization.result == 'success'");
     expect(candidate).toContain("needs.quality_reuse.outputs.localization_changed != 'true' && needs.reuse_localization.result == 'skipped'");
-    expect(jobs.release_candidate.with.target_sha).toContain('needs.quality_reuse.outputs.accepted_sha');
+    expect(jobs.release_candidate.with.target_sha).toContain('needs.reuse_release_checks.outputs.accepted_sha');
     expect(jobs.timing_summary.needs).toEqual(expect.arrayContaining(
-      ['quality_reuse', 'reuse_windows_acceptance', 'reuse_localization']));
+      ['quality_reuse', 'reuse_release_checks', 'reuse_localization']));
   });
 
   it('checks earlier quality evidence for the exact commit before a resume packages anything', () => {
