@@ -26,8 +26,8 @@ Vous pouvez aussi découvrir Foliole grâce à la [démo web](https://foliole.ap
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/hero-dark.png">
-    <img src="../../../assets/readme/hero-light.png" alt="Application de bureau Foliole avec la bibliothèque de documents, le volet de lecture et le panneau de planification." width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/hero-dark.png">
+    <img src="https://foliole.app/assets/readme/hero-light.png" alt="Application de bureau Foliole avec la bibliothèque de documents, le volet de lecture et le panneau de planification." width="900">
   </picture>
 </p>
 
@@ -43,7 +43,7 @@ Une démo interactive locale dans le navigateur pour essayer Foliole sans instal
 
 ## Notre approche de la lecture incrémentale
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s11-dark.webp"><img align="right" width="420" src="../../../assets/readme/s11-light.webp" alt="L’inscrire dans votre quotidien"></picture>L’inscrire dans votre quotidien
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s11-dark.webp"><img align="right" width="420" src="https://foliole.app/assets/readme/s11-light.webp" alt="L’inscrire dans votre quotidien"></picture>L’inscrire dans votre quotidien
 
 L’intégrer à vos lectures quotidiennes
 
@@ -55,7 +55,7 @@ Basculer directement entre les sources et leurs extraits
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s12-dark.svg"><img align="right" width="420" src="../../../assets/readme/s12-light.svg" alt="En faciliter l’usage"></picture>En faciliter l’usage
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s12-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s12-light.svg" alt="En faciliter l’usage"></picture>En faciliter l’usage
 
 Équilibrer votre file de lecture grâce aux priorités pondérées
 
@@ -65,7 +65,7 @@ Activer la lecture séquentielle sans tri manuel
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s13-dark.svg"><img align="right" width="420" src="../../../assets/readme/s13-light.svg" alt="L’adapter aux besoins réels"></picture>L’adapter aux besoins réels
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s13-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s13-light.svg" alt="L’adapter aux besoins réels"></picture>L’adapter aux besoins réels
 
 Se concentrer sur des sujets précis au besoin
 
@@ -79,7 +79,7 @@ Mettre de côté des supports de lecture tout en conservant leur état
 
 ## Un espace de travail moderne
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s21-dark.svg"><img align="right" width="420" src="../../../assets/readme/s21-light.svg" alt="Rassembler toutes vos lectures"></picture>Rassembler toutes vos lectures
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s21-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s21-light.svg" alt="Rassembler toutes vos lectures"></picture>Rassembler toutes vos lectures
 
 Importer des fichiers locaux ou relier des dossiers sans déplacer les fichiers
 
@@ -93,7 +93,7 @@ Migrer depuis SuperMemo ou synchroniser depuis Readwise Reader
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s22-dark.svg"><img align="right" width="420" src="../../../assets/readme/s22-light.svg" alt="Travailler avec des supports de lecture complexes"></picture>Travailler avec des supports de lecture complexes
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s22-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s22-light.svg" alt="Travailler avec des supports de lecture complexes"></picture>Travailler avec des supports de lecture complexes
 
 Lire des fichiers PDF, EPUB, HTML et Markdown avec formules, tableaux et code
 
@@ -105,7 +105,7 @@ Nettoyer une mise en forme désordonnée, découper les longs documents et compa
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s23-dark.svg"><img align="right" width="420" src="../../../assets/readme/s23-light.svg" alt="Garder un flux de travail rapide et flexible"></picture>Garder un flux de travail rapide et flexible
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s23-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s23-light.svg" alt="Garder un flux de travail rapide et flexible"></picture>Garder un flux de travail rapide et flexible
 
 Naviguer et déclencher des actions par palette de commandes, raccourcis et gestes de la souris
 
@@ -119,7 +119,7 @@ Rechercher en plein texte dans votre bibliothèque, vos dossiers externes et vos
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s24-dark.svg"><img align="right" width="420" src="../../../assets/readme/s24-light.svg" alt="Prolonger votre flux de travail au-delà de Foliole"></picture>Prolonger votre flux de travail au-delà de Foliole
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s24-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s24-light.svg" alt="Prolonger votre flux de travail au-delà de Foliole"></picture>Prolonger votre flux de travail au-delà de Foliole
 
 Réutiliser vos contenus dans d’autres applications grâce au miroir Markdown
 
@@ -131,7 +131,7 @@ Publier des contenus en évolution que vous pouvez continuer à mettre à jour
 
 ## Pensé pour le long terme
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s31-dark.svg"><img align="right" width="420" src="../../../assets/readme/s31-light.svg" alt="Garder la maîtrise de vos données"></picture>Garder la maîtrise de vos données
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s31-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s31-light.svg" alt="Garder la maîtrise de vos données"></picture>Garder la maîtrise de vos données
 
 Tout stocker sur vos propres appareils, sans compte ni cloud central
 
@@ -141,7 +141,7 @@ En option, [Cloud Fetching](../../cloud-fetching/README.md) envoie les URL d’a
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s32-dark.svg"><img align="right" width="420" src="../../../assets/readme/s32-light.svg" alt="Open source, fait pour durer"></picture>Open source, fait pour durer
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s32-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s32-light.svg" alt="Open source, fait pour durer"></picture>Open source, fait pour durer
 
 Consulter le code source pour voir comment fonctionne l’application
 
@@ -149,7 +149,7 @@ Compiler et maintenir l’application depuis le code source dans la durée
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s33-dark.svg"><img align="right" width="420" src="../../../assets/readme/s33-light.svg" alt="Entretenir votre bibliothèque à mesure qu’elle grandit"></picture>Entretenir votre bibliothèque à mesure qu’elle grandit
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s33-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s33-light.svg" alt="Entretenir votre bibliothèque à mesure qu’elle grandit"></picture>Entretenir votre bibliothèque à mesure qu’elle grandit
 
 Restaurer de manière fiable depuis les sauvegardes automatiques
 

@@ -26,8 +26,8 @@ Foliole은 베타 버전으로, macOS, Windows, Linux(실험 버전), iOS 및 An
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/hero-dark.png">
-    <img src="../../../assets/readme/hero-light.png" alt="문서 라이브러리, 읽기 창, 복습 일정 패널이 표시된 Foliole 데스크톱 앱." width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/hero-dark.png">
+    <img src="https://foliole.app/assets/readme/hero-light.png" alt="문서 라이브러리, 읽기 창, 복습 일정 패널이 표시된 Foliole 데스크톱 앱." width="900">
   </picture>
 </p>
 
@@ -43,7 +43,7 @@ Foliole은 베타 버전으로, macOS, Windows, Linux(실험 버전), iOS 및 An
 
 ## 우리의 점진적 읽기 방식
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s11-dark.webp"><img align="right" width="420" src="../../../assets/readme/s11-light.webp" alt="일상의 일부로 만들기"></picture>일상의 일부로 만들기
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s11-dark.webp"><img align="right" width="420" src="https://foliole.app/assets/readme/s11-light.webp" alt="일상의 일부로 만들기"></picture>일상의 일부로 만들기
 
 일상적인 읽기에 녹여내기
 
@@ -55,7 +55,7 @@ Foliole은 베타 버전으로, macOS, Windows, Linux(실험 버전), iOS 및 An
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s12-dark.svg"><img align="right" width="420" src="../../../assets/readme/s12-light.svg" alt="더 쓰기 쉽게 만들기"></picture>더 쓰기 쉽게 만들기
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s12-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s12-light.svg" alt="더 쓰기 쉽게 만들기"></picture>더 쓰기 쉽게 만들기
 
 가중치 기반 우선순위로 읽기 대기열 균형 맞추기
 
@@ -65,7 +65,7 @@ Foliole은 베타 버전으로, macOS, Windows, Linux(실험 버전), iOS 및 An
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s13-dark.svg"><img align="right" width="420" src="../../../assets/readme/s13-light.svg" alt="실제 학습 요구에 맞추기"></picture>실제 학습 요구에 맞추기
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s13-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s13-light.svg" alt="실제 학습 요구에 맞추기"></picture>실제 학습 요구에 맞추기
 
 필요할 때 특정 분야에 집중하기
 
@@ -79,7 +79,7 @@ Foliole은 베타 버전으로, macOS, Windows, Linux(실험 버전), iOS 및 An
 
 ## 현대적인 작업 공간
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s21-dark.svg"><img align="right" width="420" src="../../../assets/readme/s21-light.svg" alt="모든 읽기 자료를 한곳에 모으기"></picture>모든 읽기 자료를 한곳에 모으기
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s21-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s21-light.svg" alt="모든 읽기 자료를 한곳에 모으기"></picture>모든 읽기 자료를 한곳에 모으기
 
 로컬 파일을 가져오거나 이동 없이 폴더 연결하기
 
@@ -93,7 +93,7 @@ SuperMemo에서 이전하거나 Readwise Reader에서 동기화하기
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s22-dark.svg"><img align="right" width="420" src="../../../assets/readme/s22-light.svg" alt="복잡한 읽기 자료 다루기"></picture>복잡한 읽기 자료 다루기
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s22-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s22-light.svg" alt="복잡한 읽기 자료 다루기"></picture>복잡한 읽기 자료 다루기
 
 수식, 표, 코드가 담긴 PDF, EPUB, HTML, Markdown 읽기
 
@@ -105,7 +105,7 @@ PDF 영역, 이미지, 표, 수식으로 발췌와 빈칸 문제 만들기
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s23-dark.svg"><img align="right" width="420" src="../../../assets/readme/s23-light.svg" alt="빠르고 유연한 작업 흐름 유지하기"></picture>빠르고 유연한 작업 흐름 유지하기
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s23-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s23-light.svg" alt="빠르고 유연한 작업 흐름 유지하기"></picture>빠르고 유연한 작업 흐름 유지하기
 
 명령 팔레트, 단축키, 마우스 제스처로 이동하고 동작 실행하기
 
@@ -119,7 +119,7 @@ PDF 영역, 이미지, 표, 수식으로 발췌와 빈칸 문제 만들기
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s24-dark.svg"><img align="right" width="420" src="../../../assets/readme/s24-light.svg" alt="Foliole 밖으로 작업 흐름 확장하기"></picture>Foliole 밖으로 작업 흐름 확장하기
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s24-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s24-light.svg" alt="Foliole 밖으로 작업 흐름 확장하기"></picture>Foliole 밖으로 작업 흐름 확장하기
 
 Markdown 미러로 다른 앱에서도 자료 재사용하기
 
@@ -131,7 +131,7 @@ Markdown 미러로 다른 앱에서도 자료 재사용하기
 
 ## 오래 쓰도록 만든 설계
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s31-dark.svg"><img align="right" width="420" src="../../../assets/readme/s31-light.svg" alt="내 데이터의 주도권 지키기"></picture>내 데이터의 주도권 지키기
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s31-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s31-light.svg" alt="내 데이터의 주도권 지키기"></picture>내 데이터의 주도권 지키기
 
 계정이나 중앙 클라우드 없이 모든 자료를 내 기기에 저장하기
 
@@ -141,7 +141,7 @@ Markdown 미러로 다른 앱에서도 자료 재사용하기
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s32-dark.svg"><img align="right" width="420" src="../../../assets/readme/s32-light.svg" alt="오픈소스, 오래 쓸 수 있는 소프트웨어"></picture>오픈소스, 오래 쓸 수 있는 소프트웨어
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s32-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s32-light.svg" alt="오픈소스, 오래 쓸 수 있는 소프트웨어"></picture>오픈소스, 오래 쓸 수 있는 소프트웨어
 
 소스 코드를 직접 살펴보며 앱의 작동 방식 확인하기
 
@@ -149,7 +149,7 @@ Markdown 미러로 다른 앱에서도 자료 재사용하기
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s33-dark.svg"><img align="right" width="420" src="../../../assets/readme/s33-light.svg" alt="커지는 라이브러리 관리하기"></picture>커지는 라이브러리 관리하기
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s33-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s33-light.svg" alt="커지는 라이브러리 관리하기"></picture>커지는 라이브러리 관리하기
 
 자동 백업에서 안정적으로 복구하기
 

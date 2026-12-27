@@ -26,8 +26,8 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/hero-dark.png">
-    <img src="../../../assets/readme/hero-light.png" alt="Foliole 桌面應用程式，顯示文件庫、閱讀區和複習調度面板。" width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/hero-dark.png">
+    <img src="https://foliole.app/assets/readme/hero-light.png" alt="Foliole 桌面應用程式，顯示文件庫、閱讀區和複習調度面板。" width="900">
   </picture>
 </p>
 
@@ -43,7 +43,7 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 ## 我們的漸進閱讀實現
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s11-dark.webp"><img align="right" width="420" src="../../../assets/readme/s11-light.webp" alt="讓它融入日常"></picture>讓它融入日常
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s11-dark.webp"><img align="right" width="420" src="https://foliole.app/assets/readme/s11-light.webp" alt="讓它融入日常"></picture>讓它融入日常
 
 將它納入日常閱讀
 
@@ -55,7 +55,7 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s12-dark.svg"><img align="right" width="420" src="../../../assets/readme/s12-light.svg" alt="讓它更易於使用"></picture>讓它更易於使用
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s12-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s12-light.svg" alt="讓它更易於使用"></picture>讓它更易於使用
 
 用加權優先度平衡閱讀佇列
 
@@ -65,7 +65,7 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s13-dark.svg"><img align="right" width="420" src="../../../assets/readme/s13-light.svg" alt="因應實際的學習需求"></picture>因應實際的學習需求
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s13-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s13-light.svg" alt="因應實際的學習需求"></picture>因應實際的學習需求
 
 需要時聚焦特定領域
 
@@ -79,7 +79,7 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 ## 現代工作空間
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s21-dark.svg"><img align="right" width="420" src="../../../assets/readme/s21-light.svg" alt="將所有閱讀材料匯集一處"></picture>將所有閱讀材料匯集一處
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s21-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s21-light.svg" alt="將所有閱讀材料匯集一處"></picture>將所有閱讀材料匯集一處
 
 匯入本機檔案，或直接連接資料夾而不移動原檔
 
@@ -93,7 +93,7 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s22-dark.svg"><img align="right" width="420" src="../../../assets/readme/s22-light.svg" alt="處理複雜的閱讀材料"></picture>處理複雜的閱讀材料
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s22-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s22-light.svg" alt="處理複雜的閱讀材料"></picture>處理複雜的閱讀材料
 
 閱讀包含公式、表格與程式碼的 PDF、EPUB、HTML 與 Markdown
 
@@ -105,7 +105,7 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s23-dark.svg"><img align="right" width="420" src="../../../assets/readme/s23-light.svg" alt="讓工作流程高效且靈活"></picture>讓工作流程高效且靈活
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s23-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s23-light.svg" alt="讓工作流程高效且靈活"></picture>讓工作流程高效且靈活
 
 透過命令面板、快速鍵與滑鼠手勢導覽並觸發操作
 
@@ -119,7 +119,7 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s24-dark.svg"><img align="right" width="420" src="../../../assets/readme/s24-light.svg" alt="讓工作流程延伸到 Foliole 之外"></picture>讓工作流程延伸到 Foliole 之外
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s24-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s24-light.svg" alt="讓工作流程延伸到 Foliole 之外"></picture>讓工作流程延伸到 Foliole 之外
 
 透過 Markdown 鏡像在其他應用程式中重複使用資料
 
@@ -131,7 +131,7 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 ## 為長期使用而設計
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s31-dark.svg"><img align="right" width="420" src="../../../assets/readme/s31-light.svg" alt="讓資料始終由你掌控"></picture>讓資料始終由你掌控
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s31-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s31-light.svg" alt="讓資料始終由你掌控"></picture>讓資料始終由你掌控
 
 將所有資料保存在自己的裝置上，無需帳號或中心雲端
 
@@ -141,7 +141,7 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s32-dark.svg"><img align="right" width="420" src="../../../assets/readme/s32-light.svg" alt="開放原始碼，長久可用"></picture>開放原始碼，長久可用
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s32-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s32-light.svg" alt="開放原始碼，長久可用"></picture>開放原始碼，長久可用
 
 檢視原始碼以了解應用程式的運作方式
 
@@ -149,7 +149,7 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s33-dark.svg"><img align="right" width="420" src="../../../assets/readme/s33-light.svg" alt="維護持續成長的資料庫"></picture>維護持續成長的資料庫
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s33-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s33-light.svg" alt="維護持續成長的資料庫"></picture>維護持續成長的資料庫
 
 從自動備份中可靠還原
 

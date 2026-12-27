@@ -26,8 +26,8 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/hero-dark.png">
-    <img src="../../../assets/readme/hero-light.png" alt="Foliole 桌面应用，显示文档库、阅读区和复习调度面板。" width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/hero-dark.png">
+    <img src="https://foliole.app/assets/readme/hero-light.png" alt="Foliole 桌面应用，显示文档库、阅读区和复习调度面板。" width="900">
   </picture>
 </p>
 
@@ -43,7 +43,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 ## 我们的渐进阅读实现
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s11-dark.webp"><img align="right" width="420" src="../../../assets/readme/s11-light.webp" alt="让它融入日常"></picture>让它融入日常
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s11-dark.webp"><img align="right" width="420" src="https://foliole.app/assets/readme/s11-light.webp" alt="让它融入日常"></picture>让它融入日常
 
 无缝衔接日常阅读
 
@@ -55,7 +55,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s12-dark.svg"><img align="right" width="420" src="../../../assets/readme/s12-light.svg" alt="让它更易于使用"></picture>让它更易于使用
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s12-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s12-light.svg" alt="让它更易于使用"></picture>让它更易于使用
 
 用加权优先级平衡阅读队列
 
@@ -65,7 +65,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s13-dark.svg"><img align="right" width="420" src="../../../assets/readme/s13-light.svg" alt="为实际学习需求留出弹性"></picture>为实际学习需求留出弹性
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s13-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s13-light.svg" alt="为实际学习需求留出弹性"></picture>为实际学习需求留出弹性
 
 按需聚焦特定专题
 
@@ -79,7 +79,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 ## 现代工作空间
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s21-dark.svg"><img align="right" width="420" src="../../../assets/readme/s21-light.svg" alt="将阅读材料汇集一处"></picture>将阅读材料汇集一处
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s21-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s21-light.svg" alt="将阅读材料汇集一处"></picture>将阅读材料汇集一处
 
 导入文件内容或镜像文件夹
 
@@ -93,7 +93,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s22-dark.svg"><img align="right" width="420" src="../../../assets/readme/s22-light.svg" alt="处理复杂的阅读材料"></picture>处理复杂的阅读材料
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s22-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s22-light.svg" alt="处理复杂的阅读材料"></picture>处理复杂的阅读材料
 
 支持 PDF、EPUB、HTML、Markdown，以及公式、表格与代码
 
@@ -105,7 +105,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s23-dark.svg"><img align="right" width="420" src="../../../assets/readme/s23-light.svg" alt="让工作流高效而灵活"></picture>让工作流高效而灵活
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s23-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s23-light.svg" alt="让工作流高效而灵活"></picture>让工作流高效而灵活
 
 通过命令面板、快捷键和鼠标手势快速定位与操作
 
@@ -119,7 +119,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s24-dark.svg"><img align="right" width="420" src="../../../assets/readme/s24-light.svg" alt="让工作流延伸到 Foliole 之外"></picture>让工作流延伸到 Foliole 之外
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s24-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s24-light.svg" alt="让工作流延伸到 Foliole 之外"></picture>让工作流延伸到 Foliole 之外
 
 提供 Markdown 镜像方便其他应用使用
 
@@ -131,7 +131,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 ## 为长期使用而设计
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s31-dark.svg"><img align="right" width="420" src="../../../assets/readme/s31-light.svg" alt="让资料始终由你掌控"></picture>让资料始终由你掌控
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s31-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s31-light.svg" alt="让资料始终由你掌控"></picture>让资料始终由你掌控
 
 所有资料保存在你的设备上，没有中心云和账号系统
 
@@ -141,7 +141,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s32-dark.svg"><img align="right" width="420" src="../../../assets/readme/s32-light.svg" alt="开放源码，长久可用"></picture>开放源码，长久可用
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s32-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s32-light.svg" alt="开放源码，长久可用"></picture>开放源码，长久可用
 
 源码完全公开，实现细节透明可查
 
@@ -149,7 +149,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s33-dark.svg"><img align="right" width="420" src="../../../assets/readme/s33-light.svg" alt="维护不断增长的资料库"></picture>维护不断增长的资料库
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s33-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s33-light.svg" alt="维护不断增长的资料库"></picture>维护不断增长的资料库
 
 自动备份，可靠恢复
 

@@ -26,8 +26,8 @@ You can also explore Foliole with the [web demo](https://foliole.app/en/demo/).
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.png">
-    <img src="assets/readme/hero-light.png" alt="Foliole desktop app showing a document library, reading pane, and scheduling panel." width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/hero-dark.png">
+    <img src="https://foliole.app/assets/readme/hero-light.png" alt="Foliole desktop app showing a document library, reading pane, and scheduling panel." width="900">
   </picture>
 </p>
 
@@ -43,7 +43,7 @@ An interactive local browser demo for trying Foliole without installation.
 
 ## Our Approach to Incremental Reading
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s11-dark.webp"><img align="right" width="420" src="assets/readme/s11-light.webp" alt="Make It Part of Your Day"></picture>Make It Part of Your Day
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s11-dark.webp"><img align="right" width="420" src="https://foliole.app/assets/readme/s11-light.webp" alt="Make It Part of Your Day"></picture>Make It Part of Your Day
 
 Fit it into your everyday reading
 
@@ -55,7 +55,7 @@ Jump straight between sources and extracts
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s12-dark.svg"><img align="right" width="420" src="assets/readme/s12-light.svg" alt="Make It Easier to Use"></picture>Make It Easier to Use
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s12-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s12-light.svg" alt="Make It Easier to Use"></picture>Make It Easier to Use
 
 Balance your queue with weighted priorities
 
@@ -65,7 +65,7 @@ Turn on sequential reading without manual sorting
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s13-dark.svg"><img align="right" width="420" src="assets/readme/s13-light.svg" alt="Adapt It to Real-World Needs"></picture>Adapt It to Real-World Needs
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s13-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s13-light.svg" alt="Adapt It to Real-World Needs"></picture>Adapt It to Real-World Needs
 
 Focus on specific subjects when needed
 
@@ -79,7 +79,7 @@ Shelve reading materials while preserving their status
 
 ## A Modern Workspace
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s21-dark.svg"><img align="right" width="420" src="assets/readme/s21-light.svg" alt="Bring All Your Reading Together"></picture>Bring All Your Reading Together
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s21-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s21-light.svg" alt="Bring All Your Reading Together"></picture>Bring All Your Reading Together
 
 Import local files or connect folders without moving them
 
@@ -93,7 +93,7 @@ Migrate from SuperMemo or sync from Readwise Reader
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s22-dark.svg"><img align="right" width="420" src="assets/readme/s22-light.svg" alt="Work with Complex Reading Materials"></picture>Work with Complex Reading Materials
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s22-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s22-light.svg" alt="Work with Complex Reading Materials"></picture>Work with Complex Reading Materials
 
 Read PDFs, EPUBs, HTML, and Markdown with formulas, tables, and code
 
@@ -105,7 +105,7 @@ Clean messy formatting, split long documents, and compare drafts
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s23-dark.svg"><img align="right" width="420" src="assets/readme/s23-light.svg" alt="Keep Your Workflow Fast and Flexible"></picture>Keep Your Workflow Fast and Flexible
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s23-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s23-light.svg" alt="Keep Your Workflow Fast and Flexible"></picture>Keep Your Workflow Fast and Flexible
 
 Navigate and trigger actions with a command palette, shortcuts, and mouse gestures
 
@@ -119,7 +119,7 @@ Search full text across your library, external folders, and feeds
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s24-dark.svg"><img align="right" width="420" src="assets/readme/s24-light.svg" alt="Extend Your Workflow Beyond Foliole"></picture>Extend Your Workflow Beyond Foliole
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s24-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s24-light.svg" alt="Extend Your Workflow Beyond Foliole"></picture>Extend Your Workflow Beyond Foliole
 
 Reuse materials in other apps with a Markdown mirror
 
@@ -131,7 +131,7 @@ Publish evolving content you can continue to update
 
 ## Built for the Long Term
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s31-dark.svg"><img align="right" width="420" src="assets/readme/s31-light.svg" alt="Stay in Control of Your Data"></picture>Stay in Control of Your Data
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s31-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s31-light.svg" alt="Stay in Control of Your Data"></picture>Stay in Control of Your Data
 
 Store everything on your own devices, with no account or central cloud
 
@@ -141,7 +141,7 @@ Optional [Cloud Fetching](docs/cloud-fetching/README.md) sends eligible subscrip
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s32-dark.svg"><img align="right" width="420" src="assets/readme/s32-light.svg" alt="Open Source, Made to Last"></picture>Open Source, Made to Last
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s32-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s32-light.svg" alt="Open Source, Made to Last"></picture>Open Source, Made to Last
 
 Inspect the source code to see how the app works
 
@@ -149,7 +149,7 @@ Build and maintain the app from source over time
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s33-dark.svg"><img align="right" width="420" src="assets/readme/s33-light.svg" alt="Maintain Your Library as It Grows"></picture>Maintain Your Library as It Grows
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s33-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s33-light.svg" alt="Maintain Your Library as It Grows"></picture>Maintain Your Library as It Grows
 
 Recover reliably from automatic backups
 

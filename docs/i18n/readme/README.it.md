@@ -26,8 +26,8 @@ Puoi anche esplorare Foliole con la [demo web](https://foliole.app/it/demo/).
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/hero-dark.png">
-    <img src="../../../assets/readme/hero-light.png" alt="App desktop di Foliole con la libreria dei documenti, il riquadro di lettura e il pannello di pianificazione." width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/hero-dark.png">
+    <img src="https://foliole.app/assets/readme/hero-light.png" alt="App desktop di Foliole con la libreria dei documenti, il riquadro di lettura e il pannello di pianificazione." width="900">
   </picture>
 </p>
 
@@ -43,7 +43,7 @@ Una demo interattiva locale nel browser per provare Foliole senza installazione.
 
 ## Il nostro approccio alla lettura incrementale
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s11-dark.webp"><img align="right" width="420" src="../../../assets/readme/s11-light.webp" alt="Renderla parte della tua giornata"></picture>Renderla parte della tua giornata
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s11-dark.webp"><img align="right" width="420" src="https://foliole.app/assets/readme/s11-light.webp" alt="Renderla parte della tua giornata"></picture>Renderla parte della tua giornata
 
 Integrarla nelle tue letture quotidiane
 
@@ -55,7 +55,7 @@ Passare direttamente tra fonti ed estratti
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s12-dark.svg"><img align="right" width="420" src="../../../assets/readme/s12-light.svg" alt="Renderla più semplice da usare"></picture>Renderla più semplice da usare
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s12-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s12-light.svg" alt="Renderla più semplice da usare"></picture>Renderla più semplice da usare
 
 Bilanciare la coda di lettura con priorità ponderate
 
@@ -65,7 +65,7 @@ Attivare la lettura sequenziale senza ordinamento manuale
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s13-dark.svg"><img align="right" width="420" src="../../../assets/readme/s13-light.svg" alt="Adattarla alle esigenze reali"></picture>Adattarla alle esigenze reali
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s13-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s13-light.svg" alt="Adattarla alle esigenze reali"></picture>Adattarla alle esigenze reali
 
 Concentrarsi su materie specifiche quando serve
 
@@ -79,7 +79,7 @@ Accantonare i materiali di lettura mantenendone lo stato
 
 ## Uno spazio di lavoro moderno
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s21-dark.svg"><img align="right" width="420" src="../../../assets/readme/s21-light.svg" alt="Riunire tutte le tue letture"></picture>Riunire tutte le tue letture
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s21-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s21-light.svg" alt="Riunire tutte le tue letture"></picture>Riunire tutte le tue letture
 
 Importare file locali o collegare cartelle senza spostare i file
 
@@ -93,7 +93,7 @@ Migrare da SuperMemo o sincronizzare da Readwise Reader
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s22-dark.svg"><img align="right" width="420" src="../../../assets/readme/s22-light.svg" alt="Lavorare con materiali di lettura complessi"></picture>Lavorare con materiali di lettura complessi
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s22-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s22-light.svg" alt="Lavorare con materiali di lettura complessi"></picture>Lavorare con materiali di lettura complessi
 
 Leggere PDF, EPUB, HTML e Markdown con formule, tabelle e codice
 
@@ -105,7 +105,7 @@ Ripulire formattazioni disordinate, dividere documenti lunghi e confrontare vers
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s23-dark.svg"><img align="right" width="420" src="../../../assets/readme/s23-light.svg" alt="Mantenere un flusso di lavoro rapido e flessibile"></picture>Mantenere un flusso di lavoro rapido e flessibile
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s23-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s23-light.svg" alt="Mantenere un flusso di lavoro rapido e flessibile"></picture>Mantenere un flusso di lavoro rapido e flessibile
 
 Navigare ed eseguire azioni con tavolozza dei comandi, scorciatoie e gesti del mouse
 
@@ -119,7 +119,7 @@ Cercare a testo intero nella biblioteca, nelle cartelle esterne e negli abboname
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s24-dark.svg"><img align="right" width="420" src="../../../assets/readme/s24-light.svg" alt="Estendere il flusso di lavoro oltre Foliole"></picture>Estendere il flusso di lavoro oltre Foliole
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s24-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s24-light.svg" alt="Estendere il flusso di lavoro oltre Foliole"></picture>Estendere il flusso di lavoro oltre Foliole
 
 Riutilizzare i materiali in altre app con uno specchio Markdown
 
@@ -131,7 +131,7 @@ Pubblicare contenuti in evoluzione che puoi continuare ad aggiornare
 
 ## Progettato per il lungo termine
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s31-dark.svg"><img align="right" width="420" src="../../../assets/readme/s31-light.svg" alt="Mantenere il controllo dei tuoi dati"></picture>Mantenere il controllo dei tuoi dati
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s31-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s31-light.svg" alt="Mantenere il controllo dei tuoi dati"></picture>Mantenere il controllo dei tuoi dati
 
 Conservare tutto sui tuoi dispositivi, senza account né cloud centrale
 
@@ -141,7 +141,7 @@ Facoltativamente, [Cloud Fetching](../../cloud-fetching/README.md) invia gli URL
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s32-dark.svg"><img align="right" width="420" src="../../../assets/readme/s32-light.svg" alt="Open source, fatto per durare"></picture>Open source, fatto per durare
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s32-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s32-light.svg" alt="Open source, fatto per durare"></picture>Open source, fatto per durare
 
 Esaminare il codice sorgente per vedere come funziona l'app
 
@@ -149,7 +149,7 @@ Compilare e mantenere l'app dal codice sorgente nel tempo
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s33-dark.svg"><img align="right" width="420" src="../../../assets/readme/s33-light.svg" alt="Curare la tua biblioteca man mano che cresce"></picture>Curare la tua biblioteca man mano che cresce
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s33-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s33-light.svg" alt="Curare la tua biblioteca man mano che cresce"></picture>Curare la tua biblioteca man mano che cresce
 
 Ripristinare i dati in modo affidabile dai backup automatici
 

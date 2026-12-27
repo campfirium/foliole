@@ -26,8 +26,8 @@ Foliole अभी बीटा में है और macOS, Windows, Linux (�
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/hero-dark.png">
-    <img src="../../../assets/readme/hero-light.png" alt="Foliole डेस्कटॉप ऐप में दस्तावेज़ों की लाइब्रेरी, पठन पैनल और दोहराव की समय-सारणी।" width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/hero-dark.png">
+    <img src="https://foliole.app/assets/readme/hero-light.png" alt="Foliole डेस्कटॉप ऐप में दस्तावेज़ों की लाइब्रेरी, पठन पैनल और दोहराव की समय-सारणी।" width="900">
   </picture>
 </p>
 
@@ -43,7 +43,7 @@ Foliole अभी बीटा में है और macOS, Windows, Linux (�
 
 ## क्रमिक पठन का हमारा तरीका
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s11-dark.webp"><img align="right" width="420" src="../../../assets/readme/s11-light.webp" alt="इसे अपनी दिनचर्या का हिस्सा बनाएँ"></picture>इसे अपनी दिनचर्या का हिस्सा बनाएँ
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s11-dark.webp"><img align="right" width="420" src="https://foliole.app/assets/readme/s11-light.webp" alt="इसे अपनी दिनचर्या का हिस्सा बनाएँ"></picture>इसे अपनी दिनचर्या का हिस्सा बनाएँ
 
 इसे अपने रोज़मर्रा के पढ़ने में शामिल करें
 
@@ -55,7 +55,7 @@ Foliole अभी बीटा में है और macOS, Windows, Linux (�
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s12-dark.svg"><img align="right" width="420" src="../../../assets/readme/s12-light.svg" alt="इसे इस्तेमाल करना आसान बनाएँ"></picture>इसे इस्तेमाल करना आसान बनाएँ
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s12-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s12-light.svg" alt="इसे इस्तेमाल करना आसान बनाएँ"></picture>इसे इस्तेमाल करना आसान बनाएँ
 
 प्राथमिकता के भार से अपनी पठन कतार संतुलित करें
 
@@ -65,7 +65,7 @@ Foliole अभी बीटा में है और macOS, Windows, Linux (�
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s13-dark.svg"><img align="right" width="420" src="../../../assets/readme/s13-light.svg" alt="इसे वास्तविक ज़रूरतों के अनुसार ढालें"></picture>इसे वास्तविक ज़रूरतों के अनुसार ढालें
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s13-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s13-light.svg" alt="इसे वास्तविक ज़रूरतों के अनुसार ढालें"></picture>इसे वास्तविक ज़रूरतों के अनुसार ढालें
 
 ज़रूरत पड़ने पर खास विषयों पर ध्यान केंद्रित करें
 
@@ -79,7 +79,7 @@ Foliole अभी बीटा में है और macOS, Windows, Linux (�
 
 ## एक आधुनिक कार्यक्षेत्र
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s21-dark.svg"><img align="right" width="420" src="../../../assets/readme/s21-light.svg" alt="अपनी सारी पठन सामग्री एक जगह लाएँ"></picture>अपनी सारी पठन सामग्री एक जगह लाएँ
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s21-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s21-light.svg" alt="अपनी सारी पठन सामग्री एक जगह लाएँ"></picture>अपनी सारी पठन सामग्री एक जगह लाएँ
 
 स्थानीय फ़ाइलें आयात करें या फ़ोल्डरों की जगह बदले बिना उन्हें जोड़ें
 
@@ -93,7 +93,7 @@ SuperMemo से माइग्रेट करें या Readwise Reader �
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s22-dark.svg"><img align="right" width="420" src="../../../assets/readme/s22-light.svg" alt="जटिल पठन सामग्री के साथ काम करें"></picture>जटिल पठन सामग्री के साथ काम करें
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s22-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s22-light.svg" alt="जटिल पठन सामग्री के साथ काम करें"></picture>जटिल पठन सामग्री के साथ काम करें
 
 सूत्रों, तालिकाओं और कोड के साथ PDF, EPUB, HTML और Markdown पढ़ें
 
@@ -105,7 +105,7 @@ PDF के हिस्सों, चित्रों, तालिकाओ�
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s23-dark.svg"><img align="right" width="420" src="../../../assets/readme/s23-light.svg" alt="अपने कार्यप्रवाह को तेज़ और लचीला बनाए रखें"></picture>अपने कार्यप्रवाह को तेज़ और लचीला बनाए रखें
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s23-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s23-light.svg" alt="अपने कार्यप्रवाह को तेज़ और लचीला बनाए रखें"></picture>अपने कार्यप्रवाह को तेज़ और लचीला बनाए रखें
 
 कमांड पैलेट, शॉर्टकट और माउस जेस्चर से नेविगेट करें और कार्य चलाएँ
 
@@ -119,7 +119,7 @@ PDF के हिस्सों, चित्रों, तालिकाओ�
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s24-dark.svg"><img align="right" width="420" src="../../../assets/readme/s24-light.svg" alt="अपने कार्यप्रवाह को Foliole से आगे बढ़ाएँ"></picture>अपने कार्यप्रवाह को Foliole से आगे बढ़ाएँ
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s24-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s24-light.svg" alt="अपने कार्यप्रवाह को Foliole से आगे बढ़ाएँ"></picture>अपने कार्यप्रवाह को Foliole से आगे बढ़ाएँ
 
 Markdown प्रति की मदद से दूसरे ऐप में सामग्री फिर से इस्तेमाल करें
 
@@ -131,7 +131,7 @@ Markdown प्रति की मदद से दूसरे ऐप मे�
 
 ## लंबे समय के लिए निर्मित
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s31-dark.svg"><img align="right" width="420" src="../../../assets/readme/s31-light.svg" alt="अपने डेटा पर नियंत्रण बनाए रखें"></picture>अपने डेटा पर नियंत्रण बनाए रखें
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s31-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s31-light.svg" alt="अपने डेटा पर नियंत्रण बनाए रखें"></picture>अपने डेटा पर नियंत्रण बनाए रखें
 
 बिना किसी खाते या केंद्रीय क्लाउड के, सब कुछ अपने डिवाइस पर सहेजें
 
@@ -141,7 +141,7 @@ Markdown प्रति की मदद से दूसरे ऐप मे�
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s32-dark.svg"><img align="right" width="420" src="../../../assets/readme/s32-light.svg" alt="ओपन सोर्स, लंबे समय तक टिकने के लिए बना"></picture>ओपन सोर्स, लंबे समय तक टिकने के लिए बना
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s32-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s32-light.svg" alt="ओपन सोर्स, लंबे समय तक टिकने के लिए बना"></picture>ओपन सोर्स, लंबे समय तक टिकने के लिए बना
 
 ऐप कैसे काम करता है, यह देखने के लिए सोर्स कोड की जाँच करें
 
@@ -149,7 +149,7 @@ Markdown प्रति की मदद से दूसरे ऐप मे�
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s33-dark.svg"><img align="right" width="420" src="../../../assets/readme/s33-light.svg" alt="लाइब्रेरी बढ़ने के साथ उसे सँभाले रखें"></picture>लाइब्रेरी बढ़ने के साथ उसे सँभाले रखें
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s33-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s33-light.svg" alt="लाइब्रेरी बढ़ने के साथ उसे सँभाले रखें"></picture>लाइब्रेरी बढ़ने के साथ उसे सँभाले रखें
 
 स्वचालित बैकअप से भरोसेमंद तरीके से डेटा वापस पाएँ
 

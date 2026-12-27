@@ -26,8 +26,8 @@ Foliole находится в стадии бета-тестирования и 
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/hero-dark.png">
-    <img src="../../../assets/readme/hero-light.png" alt="Приложение Foliole для компьютера с библиотекой документов, областью чтения и панелью планирования." width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/hero-dark.png">
+    <img src="https://foliole.app/assets/readme/hero-light.png" alt="Приложение Foliole для компьютера с библиотекой документов, областью чтения и панелью планирования." width="900">
   </picture>
 </p>
 
@@ -43,7 +43,7 @@ Foliole находится в стадии бета-тестирования и 
 
 ## Наш подход к инкрементальному чтению
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s11-dark.webp"><img align="right" width="420" src="../../../assets/readme/s11-light.webp" alt="Сделайте его частью своего дня"></picture>Сделайте его частью своего дня
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s11-dark.webp"><img align="right" width="420" src="https://foliole.app/assets/readme/s11-light.webp" alt="Сделайте его частью своего дня"></picture>Сделайте его частью своего дня
 
 Встройте его в повседневное чтение
 
@@ -55,7 +55,7 @@ Foliole находится в стадии бета-тестирования и 
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s12-dark.svg"><img align="right" width="420" src="../../../assets/readme/s12-light.svg" alt="Сделайте его проще в использовании"></picture>Сделайте его проще в использовании
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s12-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s12-light.svg" alt="Сделайте его проще в использовании"></picture>Сделайте его проще в использовании
 
 Балансируйте очередь с помощью взвешенных приоритетов
 
@@ -65,7 +65,7 @@ Foliole находится в стадии бета-тестирования и 
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s13-dark.svg"><img align="right" width="420" src="../../../assets/readme/s13-light.svg" alt="Адаптируйте его к реальным потребностям"></picture>Адаптируйте его к реальным потребностям
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s13-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s13-light.svg" alt="Адаптируйте его к реальным потребностям"></picture>Адаптируйте его к реальным потребностям
 
 Фокусируйтесь на конкретных темах, когда это нужно
 
@@ -79,7 +79,7 @@ Foliole находится в стадии бета-тестирования и 
 
 ## Современное рабочее пространство
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s21-dark.svg"><img align="right" width="420" src="../../../assets/readme/s21-light.svg" alt="Соберите всё для чтения в одном месте"></picture>Соберите всё для чтения в одном месте
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s21-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s21-light.svg" alt="Соберите всё для чтения в одном месте"></picture>Соберите всё для чтения в одном месте
 
 Импортируйте локальные файлы или подключайте папки без их перемещения
 
@@ -93,7 +93,7 @@ Foliole находится в стадии бета-тестирования и 
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s22-dark.svg"><img align="right" width="420" src="../../../assets/readme/s22-light.svg" alt="Работайте со сложными материалами для чтения"></picture>Работайте со сложными материалами для чтения
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s22-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s22-light.svg" alt="Работайте со сложными материалами для чтения"></picture>Работайте со сложными материалами для чтения
 
 Читайте PDF, EPUB, HTML и Markdown с формулами, таблицами и кодом
 
@@ -105,7 +105,7 @@ Foliole находится в стадии бета-тестирования и 
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s23-dark.svg"><img align="right" width="420" src="../../../assets/readme/s23-light.svg" alt="Сохраняйте рабочий процесс быстрым и гибким"></picture>Сохраняйте рабочий процесс быстрым и гибким
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s23-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s23-light.svg" alt="Сохраняйте рабочий процесс быстрым и гибким"></picture>Сохраняйте рабочий процесс быстрым и гибким
 
 Перемещайтесь и запускайте действия с помощью палитры команд, горячих клавиш и жестов мыши
 
@@ -119,7 +119,7 @@ Foliole находится в стадии бета-тестирования и 
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s24-dark.svg"><img align="right" width="420" src="../../../assets/readme/s24-light.svg" alt="Расширяйте рабочий процесс за пределы Foliole"></picture>Расширяйте рабочий процесс за пределы Foliole
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s24-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s24-light.svg" alt="Расширяйте рабочий процесс за пределы Foliole"></picture>Расширяйте рабочий процесс за пределы Foliole
 
 Используйте материалы в других приложениях через Markdown-зеркало
 
@@ -131,7 +131,7 @@ Foliole находится в стадии бета-тестирования и 
 
 ## Создано на долгий срок
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s31-dark.svg"><img align="right" width="420" src="../../../assets/readme/s31-light.svg" alt="Сохраняйте контроль над своими данными"></picture>Сохраняйте контроль над своими данными
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s31-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s31-light.svg" alt="Сохраняйте контроль над своими данными"></picture>Сохраняйте контроль над своими данными
 
 Храните всё на собственных устройствах — без аккаунта и центрального облака
 
@@ -141,7 +141,7 @@ Foliole находится в стадии бета-тестирования и 
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s32-dark.svg"><img align="right" width="420" src="../../../assets/readme/s32-light.svg" alt="Открытый код на долгие годы"></picture>Открытый код на долгие годы
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s32-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s32-light.svg" alt="Открытый код на долгие годы"></picture>Открытый код на долгие годы
 
 Изучайте исходный код, чтобы видеть, как работает приложение
 
@@ -149,7 +149,7 @@ Foliole находится в стадии бета-тестирования и 
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s33-dark.svg"><img align="right" width="420" src="../../../assets/readme/s33-light.svg" alt="Поддерживайте библиотеку в порядке по мере её роста"></picture>Поддерживайте библиотеку в порядке по мере её роста
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s33-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s33-light.svg" alt="Поддерживайте библиотеку в порядке по мере её роста"></picture>Поддерживайте библиотеку в порядке по мере её роста
 
 Надёжно восстанавливайте данные из автоматических резервных копий
 

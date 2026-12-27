@@ -26,8 +26,8 @@ Foliole はベータ版として、macOS、Windows、Linux（実験版）、iOS�
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/hero-dark.png">
-    <img src="../../../assets/readme/hero-light.png" alt="ドキュメントライブラリ、読書ペイン、復習スケジュールパネルを表示した Foliole のデスクトップアプリ。" width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/hero-dark.png">
+    <img src="https://foliole.app/assets/readme/hero-light.png" alt="ドキュメントライブラリ、読書ペイン、復習スケジュールパネルを表示した Foliole のデスクトップアプリ。" width="900">
   </picture>
 </p>
 
@@ -43,7 +43,7 @@ Foliole はベータ版として、macOS、Windows、Linux（実験版）、iOS�
 
 ## Foliole のインクリメンタルリーディング
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s11-dark.webp"><img align="right" width="420" src="../../../assets/readme/s11-light.webp" alt="日常の一部にする"></picture>日常の一部にする
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s11-dark.webp"><img align="right" width="420" src="https://foliole.app/assets/readme/s11-light.webp" alt="日常の一部にする"></picture>日常の一部にする
 
 普段の読書に取り入れる
 
@@ -55,7 +55,7 @@ Foliole はベータ版として、macOS、Windows、Linux（実験版）、iOS�
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s12-dark.svg"><img align="right" width="420" src="../../../assets/readme/s12-light.svg" alt="より使いやすくする"></picture>より使いやすくする
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s12-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s12-light.svg" alt="より使いやすくする"></picture>より使いやすくする
 
 重み付けした優先度で読書キューのバランスを取る
 
@@ -65,7 +65,7 @@ Foliole はベータ版として、macOS、Windows、Linux（実験版）、iOS�
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s13-dark.svg"><img align="right" width="420" src="../../../assets/readme/s13-light.svg" alt="実際の学習ニーズに合わせる"></picture>実際の学習ニーズに合わせる
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s13-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s13-light.svg" alt="実際の学習ニーズに合わせる"></picture>実際の学習ニーズに合わせる
 
 必要に応じて特定の分野に集中する
 
@@ -79,7 +79,7 @@ Foliole はベータ版として、macOS、Windows、Linux（実験版）、iOS�
 
 ## モダンなワークスペース
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s21-dark.svg"><img align="right" width="420" src="../../../assets/readme/s21-light.svg" alt="すべての読書素材をひとつに集める"></picture>すべての読書素材をひとつに集める
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s21-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s21-light.svg" alt="すべての読書素材をひとつに集める"></picture>すべての読書素材をひとつに集める
 
 ローカルファイルを取り込むか、移動せずにフォルダーを接続する
 
@@ -93,7 +93,7 @@ SuperMemo から移行するか、Readwise Reader から同期する
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s22-dark.svg"><img align="right" width="420" src="../../../assets/readme/s22-light.svg" alt="複雑な読書素材を扱う"></picture>複雑な読書素材を扱う
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s22-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s22-light.svg" alt="複雑な読書素材を扱う"></picture>複雑な読書素材を扱う
 
 数式・表・コードを含む PDF、EPUB、HTML、Markdown を読む
 
@@ -105,7 +105,7 @@ PDF の領域、画像、表、数式から抜粋や穴埋めを作る
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s23-dark.svg"><img align="right" width="420" src="../../../assets/readme/s23-light.svg" alt="ワークフローを高速で柔軟に保つ"></picture>ワークフローを高速で柔軟に保つ
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s23-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s23-light.svg" alt="ワークフローを高速で柔軟に保つ"></picture>ワークフローを高速で柔軟に保つ
 
 コマンドパレット、ショートカット、マウスジェスチャーで移動と操作を行う
 
@@ -119,7 +119,7 @@ PDF の領域、画像、表、数式から抜粋や穴埋めを作る
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s24-dark.svg"><img align="right" width="420" src="../../../assets/readme/s24-light.svg" alt="ワークフローを Foliole の外へ広げる"></picture>ワークフローを Foliole の外へ広げる
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s24-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s24-light.svg" alt="ワークフローを Foliole の外へ広げる"></picture>ワークフローを Foliole の外へ広げる
 
 Markdown ミラーを使って他のアプリで素材を再利用する
 
@@ -131,7 +131,7 @@ Markdown ミラーを使って他のアプリで素材を再利用する
 
 ## 長く使い続けられる設計
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s31-dark.svg"><img align="right" width="420" src="../../../assets/readme/s31-light.svg" alt="データを常に自分で管理する"></picture>データを常に自分で管理する
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s31-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s31-light.svg" alt="データを常に自分で管理する"></picture>データを常に自分で管理する
 
 アカウントや中央クラウドなしで、すべてのデータを自分のデバイスに保存する
 
@@ -141,7 +141,7 @@ Markdown ミラーを使って他のアプリで素材を再利用する
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s32-dark.svg"><img align="right" width="420" src="../../../assets/readme/s32-light.svg" alt="オープンソースで長く使える"></picture>オープンソースで長く使える
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s32-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s32-light.svg" alt="オープンソースで長く使える"></picture>オープンソースで長く使える
 
 ソースコードを読んでアプリの仕組みを確認する
 
@@ -149,7 +149,7 @@ Markdown ミラーを使って他のアプリで素材を再利用する
 
 <br clear="right">
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/s33-dark.svg"><img align="right" width="420" src="../../../assets/readme/s33-light.svg" alt="増え続けるライブラリを維持・管理する"></picture>増え続けるライブラリを維持・管理する
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://foliole.app/assets/readme/s33-dark.svg"><img align="right" width="420" src="https://foliole.app/assets/readme/s33-light.svg" alt="増え続けるライブラリを維持・管理する"></picture>増え続けるライブラリを維持・管理する
 
 自動バックアップから確実に復元する
 
