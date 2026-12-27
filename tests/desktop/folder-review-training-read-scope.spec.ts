@@ -173,7 +173,7 @@ test('automatically trains after a real threshold grade and retains trained grad
   save('threshold', before);
   expect(before.models).toHaveLength(0);
   expect(before.visibility).toBe('visible');
-  const settings = await openSettingsCategory(page, 'Review');
+  const settings = await openSettingsCategory(page, 'Scheduling');
   const idleStarted = Date.now();
   save('idle-start', { at: idleStarted, visibility: await page.evaluate(() => document.visibilityState) });
   await expect(settings.getByRole('button', { name: 'Optimize now', exact: true })).toHaveCount(0);

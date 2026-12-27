@@ -4,6 +4,7 @@ import type { ElectronApplication, Page } from '@playwright/test';
 
 import { trainingEvents } from '../../lib/core/review/trainingFixture.testSupport';
 
+import { resetDailyFlowGeneration } from './harness/dailyFlowGeneration';
 import { expect, test } from './harness/fixtures';
 import { expectWorkspaceShell, openSettingsCategory } from './harness/settings';
 
@@ -72,7 +73,7 @@ test('explains automatic optimization and shows empty training history without c
   await page.evaluate(() => window.localStorage.setItem('foliole-app-language', 'en'));
   await page.reload();
   await expectWorkspaceShell(page);
-  const settings = await openSettingsCategory(page, 'Review');
+  const settings = await openSettingsCategory(page, 'Scheduling');
   await expect(settings.getByRole('heading', { name: 'Automatic review optimization' })).toBeVisible();
   await expect(settings.getByText('Recent training', { exact: true })).toBeVisible();
   await expect(settings.getByText('None yet', { exact: true })).toBeVisible();
@@ -88,7 +89,7 @@ test('automatically trains folder history, reports it without controls, and uses
   await page.waitForFunction(() => window.__folioleWorkspaceDebug?.isHydrated());
   await seedTrainingWorkspace(page, desktopApp);
   const before = await readTrainingState(desktopApp);
-  const settings = await openSettingsCategory(page, 'Review');
+  const settings = await openSettingsCategory(page, 'Scheduling');
   await expect(settings.getByText('Training folder ·', { exact: true })).toBeVisible({ timeout: 60000 });
   await expect(settings.getByRole('button', { name: 'Optimize now', exact: true })).toHaveCount(0);
   await page.screenshot({ path: path.resolve('.tmp/artifacts/T508/folder-review-idle-training.png') });
@@ -96,10 +97,19 @@ test('automatically trains folder history, reports it without controls, and uses
   expect(optimized.states).toEqual(before.states);
   expect(optimized.models).toHaveLength(1);
   expect(optimized.models.find((model: { folderId: string | null }) => model.folderId === 'folder').enabled).toBe(true);
+  // Initial fixture only: replace the tutorial list before the first learning action.
+  await resetDailyFlowGeneration(desktopApp);
   await page.reload();
   await expectWorkspaceShell(page);
   await page.getByRole('button', { name: /^Enter Flow$/ }).click();
-  await page.getByRole('button', { name: /^(Show Answer|Reveal Answer)$/ }).click();
+  const mode = page.getByRole('button', { name: /^(Change session mode|Session mode:)/ });
+  const answer = page.getByRole('button', { name: /^(Show Answer|Reveal Answer)$/ });
+  await expect(mode.or(answer)).toBeVisible();
+  if (await mode.isVisible()) {
+    await mode.click();
+    await page.getByRole('menuitem', { name: /Review only/ }).click();
+  }
+  await answer.click();
   await page.getByRole('button', { name: /^Good$/ }).click();
   const observed = { grade: null as Awaited<ReturnType<typeof readTrainedGrade>> };
   await expect.poll(async () => {
