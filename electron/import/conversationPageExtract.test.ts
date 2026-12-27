@@ -73,6 +73,28 @@ it('keeps every message of a Gemini conversation, with its formulas', async () =
   expect(markdown).not.toMatch(/You said|Show thinking|junk/);
 });
 
+it('keeps the questions Gemini hides from screen readers', async () => {
+  const question = (label: string, lines: string[]) => `<user-query><user-query-content><div class="query-text gds-body-l">
+    <h5 class="cdk-visually-hidden screen-reader-user-query-label">You said ${label}</h5>
+    ${lines.map((line) => `<p class="query-text-line" aria-hidden="true"><span>${line}</span></p>`).join('')}</div>
+    <button><mat-icon aria-hidden="true">copy</mat-icon></button></user-query-content></user-query>`;
+  const { markdown } = await read(GEMINI, 'Sums - Google Gemini', `${question('A B', ['First line', 'Second line'])}
+    <model-response><p>${LONG}</p></model-response>`);
+  expect(markdown).toMatch(/^# Sums\s+## You\s+First line\s+Second line\s+## Gemini/);
+  expect(markdown).not.toMatch(/You said|copy/);
+});
+
+it.each([
+  ['a later question', 27, 'user', true], ['an answer', 2, 'assistant', true], ['the first question', 1, 'user', false]
+])('marks what is missing before a conversation that starts with %s', async (_name, number, role, isMarked) => {
+  const other = role === 'user' ? 'assistant' : 'user';
+  const turns = [[number, role], [number + 1, other]].map(([at, by]) => (
+    `<section data-testid="conversation-turn-${at}" data-turn="${by}"><p>${LONG}</p></section>`)).join('');
+  const { markdown } = await read(CHATGPT, 'Talk', turns);
+  expect(/^# Talk\s+……\s+## /.test(markdown)).toBe(isMarked);
+  expect(markdown.includes('……')).toBe(isMarked);
+});
+
 it('keeps the whole text of a conversation whose messages are marked in an unknown way', async () => {
   const { markdown } = await read(CHATGPT, 'Talk', `<div><p>Short question</p></div><div><p>${LONG}</p></div><div><p>Short answer</p></div>`);
   expect(markdown).toMatch(/Short question[\s\S]+Incremental[\s\S]+Short answer/);

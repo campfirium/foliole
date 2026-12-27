@@ -34,6 +34,8 @@ const DECORATIONS = [
   'model-thoughts', 'message-actions', '.code-block-decoration', '.table-footer', '.follow-up-container'
 ].join(', ');
 const CITATIONS = '[data-chatgpt-copy-reference], [data-testid*="citation-pill"]';
+/** Gemini hides a question from screen readers, which hear it from a label of its own. */
+const SPOKEN_ELSEWHERE = '.query-text [aria-hidden="true"]:not(mat-icon, svg)';
 const CODE_BLOCKS = 'pre, .cm-editor, [data-markdown-copy="code-block"]';
 const LEAD_TITLE_LENGTH = 60;
 const FALLBACK_MIN_LENGTH = 100;
@@ -119,6 +121,7 @@ function lowerHeadings(root: Element) {
 function cleanCopy(source: Element) {
   const root = source.cloneNode(true) as Element;
   for (const decoration of Array.from(root.querySelectorAll(DECORATIONS))) decoration.remove();
+  for (const words of Array.from(root.querySelectorAll(SPOKEN_ELSEWHERE))) words.removeAttribute('aria-hidden');
   // Pictures open larger and sources open through a button, and buttons are never imported.
   for (const button of Array.from(root.querySelectorAll('button'))) {
     if (button.querySelector('img, a[href]')) button.replaceWith(...Array.from(button.childNodes));
@@ -148,6 +151,13 @@ function readTitle(document: Document, site: ConversationSite, firstQuestion: st
   return shortText(document.querySelector('.conversation-title')?.textContent) || shortText(firstQuestion, LEAD_TITLE_LENGTH);
 }
 
+/** A long conversation loads only its later messages. ChatGPT numbers them, and nobody but the user begins one. */
+function startsLate(turn: Element, role: Role) {
+  const number = Number(/^conversation-turn-(\d+)$/.exec(turn.getAttribute('data-testid') ?? '')?.[1] ?? 1);
+  // A hidden first turn can leave the first question at two.
+  return role === 'assistant' || number > 2;
+}
+
 const hasContent = (element: Element) => Boolean(element.textContent?.trim()) || element.querySelector('img') !== null;
 
 /**
@@ -163,7 +173,7 @@ export function readConversationPage(document: Document, url: string): Conversat
     const role = readRole(turn);
     const copy = cleanCopy(turn);
     // Without a writer it is a progress line, unless it shows a picture made for the user.
-    return hasContent(copy) && (role || copy.querySelector('img')) ? [{ copy, role: role ?? 'assistant' as const }] : [];
+    return hasContent(copy) && (role || copy.querySelector('img')) ? [{ copy, role: role ?? 'assistant' as const, turn }] : [];
   });
   if (turns.length > 0) {
     const html = turns.map(({ copy, role }, index) => {
@@ -171,7 +181,8 @@ export function readConversationPage(document: Document, url: string): Conversat
       const name = role === 'user' ? 'You' : site.assistant;
       return `${turns[index - 1]?.role === role ? '' : `<h2>${name}</h2>`}<div>${copy.innerHTML}</div>`;
     }).join('\n');
-    return { html, title: readTitle(document, site, turns.find(({ role }) => role === 'user')?.copy.textContent ?? '') };
+    const lead = startsLate(turns[0]!.turn, turns[0]!.role) ? '<p>……</p>\n' : '';
+    return { html: lead + html, title: readTitle(document, site, turns.find(({ role }) => role === 'user')?.copy.textContent ?? '') };
   }
   const main = site.path.test(new URL(url).pathname) ? document.querySelector('main') : null;
   if (!main) return null;
