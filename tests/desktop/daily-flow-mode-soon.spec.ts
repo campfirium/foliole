@@ -63,7 +63,7 @@ test('keeps ordered reading Soon through review-only grading and renderer restar
   await page.getByRole('button', { name: 'Soon', exact: true }).click();
   await expect.poll(async () => (await session(page)).currentNodeId).toBe(first);
   await mode(page, /Review and reading/);
-  await mode(page, /Review first/);
+  await mode(page, /Review only/);
   await expect.poll(async () => (await session(page)).currentNodeId).toMatch(/^mode-review-/);
   const graded = (await session(page)).currentNodeId;
   await page.getByRole('button', { name: /^(Show Answer|Reveal Answer)$/ }).click();

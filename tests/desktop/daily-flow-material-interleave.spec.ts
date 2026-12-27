@@ -35,7 +35,7 @@ test('interleaves all daily source cards and keeps that order after grading and 
   });
   await page.getByRole('button', { name: /^Enter Flow$/ }).click();
   await page.getByRole('button', { name: /^(Change session mode|Session mode:)/ }).click();
-  await page.getByRole('menuitem', { name: /Review first/ }).click();
+  await page.getByRole('menuitem', { name: /Review only/ }).click();
   await page.getByRole('button', { name: /^Exit Flow$/ }).click();
   const beforeGeneration = await desktopApp.evaluate(({ app }) => {
     const require = process.getBuiltinModule('module')!.createRequire(`${app.getAppPath()}/main.js`);

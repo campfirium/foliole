@@ -46,7 +46,7 @@ async function createRootFolder(
   title: string
 ) {
   await page.getByRole('treeitem', { name: /^(Virtual|虚拟|索引)$/ }).click({ button: 'right' });
-  return createFolder(page, /^(Create in Virtual|创建索引)$/, title, 'menuitem');
+  return createFolder(page, /^(Create Virtual folder|创建索引)$/, title, 'menuitem');
 }
 
 async function expectNativeNestingRejected(page: Parameters<typeof expectWorkspaceShell>[0]) {
@@ -93,7 +93,7 @@ test('keeps indexes flat and preserves independent Topic references', async ({ d
   await dragFolder(desktopWindow, dragged.locator('..'), parent.locator('..'));
   await parent.click({ button: 'right' });
   await expect(desktopWindow.getByRole('menuitem', { name: /^(Rename|重命名)$/ })).toBeVisible();
-  await expect(desktopWindow.getByRole('menuitem', { name: /^(Create in Virtual|创建索引)$/ })).toHaveCount(0);
+  await expect(desktopWindow.getByRole('menuitem', { name: /^(Create Virtual folder|创建索引)$/ })).toHaveCount(0);
   await desktopWindow.keyboard.press('Escape');
   await expectNativeNestingRejected(desktopWindow);
   await desktopWindow.getByRole('treeitem', { name: LIBRARY_FOLDER_TITLE, exact: true }).click();

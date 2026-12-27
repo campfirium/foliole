@@ -32,7 +32,7 @@ test('continues the saved daily Flow cursor after reloading the desktop renderer
   const reveal = page.getByRole('button', { name: /^(Show Answer|Reveal Answer)$/ });
   if (await reveal.isVisible()) await reveal.click();
   await page.getByRole('button', { name: /^(Change session mode|Session mode:)/ }).click();
-  await page.getByRole('menuitem', { name: /Review first/ }).click();
+  await page.getByRole('menuitem', { name: /Review only/ }).click();
   await expect.poll(() => page.evaluate(() => window.__folioleWorkspaceDebug!.getReviewSession().currentNodeId)).toMatch(/^daily-/);
   await page.getByRole('button', { name: /^(Show Answer|Reveal Answer)$/ }).click();
   await page.getByRole('button', { name: /^Good$/ }).click();

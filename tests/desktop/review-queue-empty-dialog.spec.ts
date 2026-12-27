@@ -70,7 +70,7 @@ test('an unavailable mode stays out of the active Flow session', async ({ deskto
   await expect(desktopWindow.getByRole('button', { name: /^(Change session mode|更改会话模式)$/ })).toBeVisible();
 
   await desktopWindow.getByRole('button', { name: /^(Change session mode|更改会话模式)$/ }).click();
-  const reviewFirst = desktopWindow.getByRole('menuitem', { name: /Review first|优先复习/ });
+  const reviewFirst = desktopWindow.getByRole('menuitem', { name: /Review only|仅复习/ });
   await expect(reviewFirst).toHaveAttribute('data-unavailable', 'true');
   const reviewFirstLabel = reviewFirst.locator('[data-mode-label="true"]');
   const restingColor = await reviewFirstLabel.evaluate((element) => getComputedStyle(element).color);

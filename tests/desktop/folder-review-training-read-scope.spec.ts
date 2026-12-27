@@ -105,7 +105,7 @@ async function enterReview(page: Page) {
   await expect(mode.or(answer)).toBeVisible();
   if (await mode.isVisible()) {
     await mode.click();
-    await page.getByRole('menuitem', { name: /Review first/ }).click();
+    await page.getByRole('menuitem', { name: /Review only/ }).click();
   }
 }
 

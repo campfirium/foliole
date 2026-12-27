@@ -17,7 +17,7 @@ test('creates, recognizes, and persists a manual virtual folder', async ({ deskt
   }, TOPIC_TITLE);
 
   await desktopWindow.getByRole('treeitem', { name: /^(Virtual|索引)$/ }).click({ button: 'right' });
-  await desktopWindow.getByRole('menuitem', { name: /^(Create in Virtual|创建索引)$/ }).click();
+  await desktopWindow.getByRole('menuitem', { name: /^(Create Virtual folder|创建索引)$/ }).click();
   const renameInput = desktopWindow.getByRole('textbox', { name: /^(Rename|重命名) / });
   await expect(renameInput).toBeVisible();
   await renameInput.fill(FOLDER_TITLE);
