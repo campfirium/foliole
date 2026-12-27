@@ -86,6 +86,10 @@ describe('code blocks', () => {
     expect(markdown(html)).toBe('```\na\n  b\n```');
   });
 
+  it('keeps code pieces on one line when spaces separate them', () => {
+    expect(markdown('<pre><code>git</code> <code>clone</code> <code>--bare</code></pre>')).toBe('```\ngit clone --bare\n```');
+  });
+
   it('fences code that contains a fence', () => {
     expect(markdown('<pre>```\nx\n```</pre>')).toBe('````\n```\nx\n```\n````');
   });
