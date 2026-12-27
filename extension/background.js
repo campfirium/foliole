@@ -8,33 +8,35 @@ const OPEN_FOLIOLE = { href: 'foliole://open', label: 'open_foliole' };
 const REPAIR = { label: 'repair', message: 'repair' };
 const RESTORE = { label: 'restore', message: 'restore' };
 const SAVE_COPY = { label: 'save_copy', message: 'save-copy' };
+const UPDATE = { label: 'update', message: 'update' };
 
 /**
- * How each answer looks: whether it is a problem, whether the page's title stands above it, the one thing to do about
+ * How each answer looks: whether it is a problem, whether the page's title stands above it, the things to do about
  * it, and the mark on the extension's button. The words are the message of the same name.
  */
 const NOTICES = {
   blocked: { tone: 'warning' },
   busy: { tone: 'warning' },
-  closed: { action: OPEN_FOLIOLE, tone: 'warning' },
+  closed: { actions: [OPEN_FOLIOLE], tone: 'warning' },
   denied: { tone: 'warning' },
-  existing: { action: OPEN_ARTICLE, titled: true },
-  highlight_added: { action: OPEN_ARTICLE, titled: true },
-  highlight_exists: { action: OPEN_ARTICLE, titled: true },
-  highlight_unlocated: { action: OPEN_ARTICLE, icon: 'done', tone: 'warning' },
-  in_trash: { action: RESTORE, titled: true, tone: 'warning' },
+  existing: { actions: [OPEN_ARTICLE, UPDATE], titled: true },
+  highlight_added: { actions: [OPEN_ARTICLE], titled: true },
+  highlight_exists: { actions: [OPEN_ARTICLE], titled: true },
+  highlight_unlocated: { actions: [OPEN_ARTICLE], icon: 'done', tone: 'warning' },
+  in_trash: { actions: [RESTORE], titled: true, tone: 'warning' },
   interrupted: { tone: 'warning' },
-  no_article: { action: REPAIR, tone: 'warning' },
-  no_transcript: { action: OPEN_ARTICLE, icon: 'done', tone: 'warning' },
-  not_found: { action: GET_FOLIOLE, tone: 'warning' },
+  no_article: { actions: [REPAIR], tone: 'warning' },
+  no_transcript: { actions: [OPEN_ARTICLE], icon: 'done', tone: 'warning' },
+  not_found: { actions: [GET_FOLIOLE], tone: 'warning' },
   page_too_large: { tone: 'warning' },
   pending: { tone: 'warning' },
   permission: { tone: 'warning' },
   repair_opened: { icon: 'idle' },
-  restored: { action: OPEN_ARTICLE, titled: true },
-  rule_missed: { action: REPAIR, icon: 'done', tone: 'warning' },
-  saved: { action: OPEN_ARTICLE, titled: true },
-  saved_highlight: { action: OPEN_ARTICLE, titled: true }
+  restored: { actions: [OPEN_ARTICLE], titled: true },
+  rule_missed: { actions: [REPAIR], icon: 'done', tone: 'warning' },
+  saved: { actions: [OPEN_ARTICLE], titled: true },
+  saved_highlight: { actions: [OPEN_ARTICLE], titled: true },
+  updated: { actions: [OPEN_ARTICLE], titled: true }
 };
 
 /** Selected text matters more than an article that was already there. */
@@ -44,16 +46,16 @@ function noticeName({ highlight, status }) {
 }
 
 /** Shows a notice in the tab, and the matching mark on the extension's button. */
-async function notify(tabId, message, { action, icon, nodeId, title, titled, tone = 'done' } = {}) {
+async function notify(tabId, message, { actions = [], icon, nodeId, title, titled, tone = 'done' } = {}) {
   await showIcon(tabId, icon ?? tone);
-  const button = action
-    ? { ...action, label: chrome.i18n.getMessage(action.label), message: action.message && { nodeId, type: action.message } }
-    : null;
-  const notice = { action: button, leaf: LEAF_PATH, text: chrome.i18n.getMessage(message), title: titled ? title : '', tone };
+  const buttons = actions.map((action) => (
+    { ...action, label: chrome.i18n.getMessage(action.label), message: action.message && { nodeId, type: action.message } }
+  ));
+  const notice = { actions: buttons, leaf: LEAF_PATH, text: chrome.i18n.getMessage(message), title: titled ? title : '', tone };
   await chrome.scripting.executeScript({ args: [notice], func: showNotice, target: { tabId } });
 }
 
-export async function clipTab(tabId, { canReachFoliole = true, repair = false, restore = false, saveCopy = false } = {}) {
+export async function clipTab(tabId, { canReachFoliole = true, repair = false, restore = false, saveCopy = false, update = false } = {}) {
   // The page is read first, so the notice is never part of it.
   const [{ result }] = await chrome.scripting.executeScript({ files: ['collectPage.js'], target: { tabId } });
   const { title, ...page } = result;
@@ -61,15 +63,19 @@ export async function clipTab(tabId, { canReachFoliole = true, repair = false, r
     await notify(tabId, 'permission', NOTICES.permission);
     return 'permission';
   }
-  await (repair ? notify(tabId, 'repair_opening', { tone: 'busy' }) : notify(tabId, 'saving', { title, titled: true, tone: 'busy' }));
+  if (repair) await notify(tabId, 'repair_opening', { tone: 'busy' });
+  else if (update) await notify(tabId, 'updating', { title, titled: true, tone: 'busy' });
+  else await notify(tabId, 'saving', { title, titled: true, tone: 'busy' });
   let asked = false;
-  const answer = await sendPage(repair ? 'repairs' : 'pages', { ...page, restore, save_copy: saveCopy }, async () => {
+  const answer = await sendPage(repair ? 'repairs' : 'pages', { ...page, restore, save_copy: saveCopy, update }, async () => {
     if (asked) return;
     asked = true;
     await notify(tabId, 'asking', { tone: 'busy' });
   });
   const name = noticeName(answer);
-  if (NOTICES[name]) await notify(tabId, name, { ...NOTICES[name], nodeId: answer.node_id, title });
+  // Some articles cannot be updated from the page, such as a PDF.
+  const actions = NOTICES[name]?.actions?.filter((action) => action !== UPDATE || answer.can_update);
+  if (NOTICES[name]) await notify(tabId, name, { ...NOTICES[name], actions, nodeId: answer.node_id, title });
   else {
     console.warn('[clipper] unexpected answer', name);
     await notify(tabId, 'unknown', { tone: 'warning' });
@@ -127,5 +133,6 @@ chrome.runtime.onMessage.addListener(({ nodeId, type }, sender) => {
   if (type === OPEN_ARTICLE.message) void openArticle(tabId, nodeId).catch((error) => console.warn('[clipper]', error));
   if (type === REPAIR.message) run(tabId, { repair: true });
   if (type === RESTORE.message) run(tabId, { restore: true });
+  if (type === UPDATE.message) run(tabId, { update: true });
   if (type === 'page-changed') void showIcon(tabId, 'idle');
 });

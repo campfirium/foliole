@@ -4,13 +4,9 @@ import path from 'node:path';
 
 import { arxivAbsUrl, arxivPdfUrl, parseArxivLink, readArxivCitationTitle, type ArxivPaper } from '../../lib/core/import/arxivLink.js';
 import { buildPdfReaderPlaceholder } from '../../lib/core/import/pdfReaderPlaceholder.js';
-import { readWebLinkArticle } from '../../lib/core/import/webLinkArticleSource.js';
 import { canonicalWebLinkSource } from '../../lib/core/import/webLinkLibraryMatch.js';
-import type { WebPageArticleResult } from '../../lib/core/import/webPageArticle.js';
-import { matchWebPageRule, type WebPageRule } from '../../lib/core/import/webPageRule.js';
 import type { NativeTextImportArgs, NativeTextImportResult } from '../../lib/platform/nativeContract.js';
 import { REMOTE_FILE_DOWNLOAD_PROMPT_BYTES } from '../../lib/platform/remoteImageResourceContract.js';
-import { normalizeRemoteImageSourceOrigin } from '../attachments/remoteImageLearnedSources.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { runPreparedImport } from '../database/importPipeline.js';
 import { registerNodeImageSources } from '../database/nodeImageSources.js';
@@ -19,36 +15,18 @@ import { buildPreparedImportRecord } from '../ipc/importPreparedRecord.js';
 import { importTargetParentNodeProps, resolveImportHighlightPolicy, resolveImportNodeTitleStrategy } from '../ipc/importSourcePipeline.js';
 import { toNativeTextImportResult } from '../ipc/importTextFile.js';
 
-import { ImageLocalizationContext, linkLocalizedImagesToNode } from './imageLocalizationContext.js';
+import { linkLocalizedImagesToNode } from './imageLocalizationContext.js';
 import { withTextImportNodeMutationPatch } from './importNodeMutationPatch.js';
+import { localizeWebLinkArticle, readWebLinkSource, type WebLinkContentDeps } from './webLinkContent.js';
 import { openWebLinkLibraryTopic, type WebLinkExistingTopic } from './webLinkLibrary.js';
-import type { WebPageExtractInput } from './webPageExtract.js';
-import {
-  fetchWebPage, readSavedWebPageRules, readWebPageArticle, webLinkFallback, webPageArticlePayload, type WebLinkFallbackOutcome,
-  type WebPageResponse
-} from './webPageRead.js';
-import { extractWebPageOffMainThread } from './webPageWorkerClient.js';
-import { readYoutubeArticle } from './youtubeVideoRead.js';
+import { fetchWebPage, webLinkFallback, type WebLinkFallbackOutcome } from './webPageRead.js';
 
-const IMAGE_LOCALIZATION_BUDGET_MS = 30_000;
 const PAPER_PDF_TIMEOUT_MS = 120_000;
 /** A PDF the user chose to download past the prompt size; only a download that never ends fails. */
 const LARGE_PAPER_PDF_TIMEOUT_MS = 6 * 60 * 60_000;
 
-export interface WebLinkImportDeps {
-  extract?: (input: WebPageExtractInput) => Promise<WebPageArticleResult>;
-  fetch?: FeedFetch;
-  /** Gives the page the link names in place of fetching it, such as one the user has open in a browser. */
-  fetchPage?: (url: string) => Promise<WebPageResponse>;
-  /** The title a browser shows for the page, which keeps a video whose site does not answer. */
-  knownTitle?: string;
-  listRules?: () => Promise<WebPageRule[]>;
+export interface WebLinkImportDeps extends WebLinkContentDeps {
   findExisting?: (url: string) => Promise<WebLinkExistingTopic | null>;
-  localizeImages?: (markdown: string, sourceOrigin: string | null) => Promise<{
-    imageSources: Record<string, string>;
-    resourceReferences: Parameters<typeof linkLocalizedImagesToNode>[1];
-    text: string;
-  }>;
 }
 
 export type WebLinkImportOutcome =
@@ -139,31 +117,14 @@ export async function runWebLinkImport(url: string, args: NativeTextImportArgs |
   // An arXiv abstract or PDF link opens the paper's web version, whose formulas carry TeX.
   const existing = await (deps.findExisting ?? openWebLinkLibraryTopic)(url);
   if (existing) return { kind: 'imported', result: existingTopicResult(url, existing) };
-  const fetch = deps.fetch ?? globalThis.fetch;
-  const resolveRule = async (finalUrl: string) => matchWebPageRule(await (deps.listRules ?? readSavedWebPageRules)(), finalUrl);
-  // A page whose text cannot be decoded or parsed has no article, so its link is kept.
-  const extract = async (input: WebPageExtractInput): Promise<WebPageArticleResult> => {
-    try {
-      return await (deps.extract ?? extractWebPageOffMainThread)(input);
-    } catch (error) {
-      console.warn('[web-link-import] page could not be read', error);
-      return { kind: 'no-article' };
-    }
-  };
-  const source = await readWebLinkArticle(url, (pageUrl, paperOnly) =>
-    readWebPageArticle({ extract, fetchPage: deps.fetchPage ?? ((address) => fetchWebPage(fetch, address)), resolveRule }, pageUrl, paperOnly),
-  (videoId) => readYoutubeArticle(fetch, videoId, deps.knownTitle));
-  if (source.kind === 'paper-pdf') return importArxivPdf(source.paper, url, args, fetch);
+  const source = await readWebLinkSource(url, deps);
+  if (source.kind === 'paper-pdf') return importArxivPdf(source.paper, url, args, deps.fetch ?? globalThis.fetch);
   if (source.kind === 'failed') return source.outcome;
   const article = source.article;
-
-  const payload = await webPageArticlePayload(article);
-  const localize = deps.localizeImages
-    ?? ((markdown: string, sourceOrigin: string | null) => new ImageLocalizationContext({ deadlineAt: Date.now() + IMAGE_LOCALIZATION_BUDGET_MS, sourceOrigin }).localizeMarkdown(markdown));
-  const localized = await localize(payload.content, normalizeRemoteImageSourceOrigin(article.finalUrl));
+  const { degradedReason, localized } = await localizeWebLinkArticle(article, deps);
   const prepared = buildPreparedImportRecord(
     { filePath: url, kind: 'html', sourceName: article.title },
-    { content: localized.text, degradedReason: payload.degradedReason, ...importOptions(args, url) }
+    { content: localized.text, degradedReason, ...importOptions(args, url) }
   );
   const result = await runWithDatabaseConnectionOwner(() => {
     const native = toNativeTextImportResult(runPreparedImport({ ...prepared, hideTitleHeading: false }));

@@ -129,6 +129,14 @@ it('turns web pages away without asking the user', async () => {
   expect(mocks.confirm).not.toHaveBeenCalled();
 });
 
+it('updates an article only when the extension says so', async () => {
+  await start();
+  const key = await connect();
+  await post('pages', PAGE, { Authorization: `Bearer ${key}` });
+  await post('pages', { ...PAGE, update: true }, { Authorization: `Bearer ${key}` });
+  expect(mocks.importPage.mock.calls.map(([page]) => (page as { update: boolean }).update)).toEqual([false, true]);
+});
+
 it('has the extension look at the ports Foliole takes', () => {
   const extension = readFileSync(path.resolve('extension/foliole.js'), 'utf8');
   expect(JSON.parse(/const PORTS = (\[[^\]]*\])/.exec(extension)![1]!)).toEqual(shippedPorts);

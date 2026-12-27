@@ -107,6 +107,8 @@ Save the web page you are viewing to Foliole with a browser extension.
 - **Where**: the extension's icon in the browser.
 - Select a passage first to save it as a highlight in the article at the same time.
 - Foliole must be open on the computer. Allow the extension in Foliole the first time.
+- If the page is already in your library, the extension offers to open it or update it. Updating replaces the article's text with the page as it is now, including any changes you made to it. Highlights stay with their text.
+- In a ChatGPT or Gemini conversation, every message loaded in the page is saved, in order. Scroll up first if earlier messages have not loaded.
 
 ## [sources.watched-folders] Watched folders
 <!-- platforms: desktop -->

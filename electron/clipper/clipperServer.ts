@@ -66,10 +66,10 @@ function readSelection(value: unknown): PageSelection | null {
 }
 
 function readPage(body: string): ClippedPage | null {
-  const { html, restore, save_copy: saveCopy, selection: sentSelection, url } = readFields(body) ?? {};
+  const { html, restore, save_copy: saveCopy, selection: sentSelection, update, url } = readFields(body) ?? {};
   if (typeof html !== 'string' || !html.trim() || typeof url !== 'string' || !readPublicPageUrl(url)) return null;
   const selection = readSelection(sentSelection);
-  return { html, restore: restore === true, saveCopy: saveCopy === true, url, ...(selection ? { selection } : {}) };
+  return { html, restore: restore === true, saveCopy: saveCopy === true, update: update === true, url, ...(selection ? { selection } : {}) };
 }
 
 /**
@@ -81,7 +81,7 @@ function createImportOnce(importPage: ClipperServerOptions['importPage']) {
   const lastBySource = new Map<string, Promise<ClipOutcome>>();
   return (page: ClippedPage) => {
     const source = canonicalWebLinkSource(page.url);
-    const key = JSON.stringify([source, page.restore, page.saveCopy, page.selection?.text ?? '']);
+    const key = JSON.stringify([source, page.restore, page.saveCopy, page.update, page.selection?.text ?? '']);
     const started = running.get(key);
     if (started) return started;
     const before = lastBySource.get(source)?.catch(() => undefined);

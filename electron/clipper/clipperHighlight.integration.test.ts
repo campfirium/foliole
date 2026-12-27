@@ -98,7 +98,7 @@ it.each([
 
 it.each(['Closing words of the article', '这句话只在评论里出现过，正文没有。'])('does not add "%s" twice', async (text) => {
   const { node_id: id } = await clip(text);
-  expect(await clip(text)).toEqual({ highlight: 'exists', node_id: id, status: 'existing' });
+  expect(await clip(text)).toEqual({ can_update: true, highlight: 'exists', node_id: id, status: 'existing' });
   expect(highlights(id)).toHaveLength(1);
 });
 

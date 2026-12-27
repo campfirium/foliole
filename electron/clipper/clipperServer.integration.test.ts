@@ -104,7 +104,7 @@ it('keeps one article when the page is saved twice at once and again later', asy
   const later = await send(page);
 
   expect(second.body.node_id).toBe(first.body.node_id);
-  expect(later.body).toEqual({ node_id: first.body.node_id, status: 'existing' });
+  expect(later.body).toEqual({ can_update: true, node_id: first.body.node_id, status: 'existing' });
   expect(savedArticles()).toHaveLength(1);
 });
 

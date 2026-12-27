@@ -103,5 +103,14 @@
   },
   "open": {
     "message": "Open"
+  },
+  "update": {
+    "message": "Update"
+  },
+  "updating": {
+    "message": "Updating…"
+  },
+  "updated": {
+    "message": "Updated in Foliole"
   }
 }

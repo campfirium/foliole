@@ -103,5 +103,14 @@
   },
   "open": {
     "message": "打开"
+  },
+  "update": {
+    "message": "更新"
+  },
+  "updating": {
+    "message": "正在更新…"
+  },
+  "updated": {
+    "message": "已更新"
   }
 }

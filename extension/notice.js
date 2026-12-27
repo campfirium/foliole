@@ -1,9 +1,9 @@
 /**
- * Shows a card in the corner of the page, with at most one thing to do: a link to open, or a message to send back to
- * the extension. A click anywhere else on the page puts it away.
+ * Shows a card in the corner of the page, with the things to do about it: each a link to open, or a message to send back
+ * to the extension. A click anywhere else on the page puts it away.
  * Runs in the page, so it must not use anything outside itself.
  */
-export function showNotice({ action, leaf: leafPath, text, title, tone }) {
+export function showNotice({ actions, leaf: leafPath, text, title, tone }) {
   const id = 'foliole-clipper-notice';
   const pageAddress = () => location.href.split('#')[0];
   // Kept between the notices of one page.
@@ -51,8 +51,9 @@ export function showNotice({ action, leaf: leafPath, text, title, tone }) {
       font-size: 14px; font-weight: 600; }
     .row { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
     .title + .row { margin-top: 3px; color: var(--muted); }
-    .action { margin-inline-start: auto; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--accent); font: inherit;
+    .action { padding: 0; border: 0; border-radius: 3px; background: none; color: var(--accent); font: inherit;
       font-weight: 600; text-decoration: none; cursor: pointer; user-select: none; }
+    .row > span { margin-inline-end: auto; }
     .action:hover { text-decoration: underline; text-underline-offset: 3px; }
     .action:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }`;
   const box = document.createElement('div');
@@ -95,7 +96,7 @@ export function showNotice({ action, leaf: leafPath, text, title, tone }) {
     clearTimeout(timer);
     document.removeEventListener('pointerdown', closeOutside, true);
   };
-  if (action) {
+  for (const action of actions) {
     const button = document.createElement(action.href ? 'a' : 'button');
     if (action.href) {
       button.href = action.href;
@@ -115,7 +116,7 @@ export function showNotice({ action, leaf: leafPath, text, title, tone }) {
   host.showPopover();
   document.addEventListener('pointerdown', closeOutside, true);
   // Longer than a save may take, so a notice left behind by a failure still goes away.
-  const shownMs = tone === 'busy' ? 120_000 : tone === 'warning' && action ? 15_000 : 6000;
+  const shownMs = tone === 'busy' ? 120_000 : tone === 'warning' && actions.length > 0 ? 15_000 : 6000;
   const wait = () => {
     clearTimeout(timer);
     timer = setTimeout(close, shownMs);
