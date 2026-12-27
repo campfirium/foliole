@@ -7,6 +7,7 @@ import {
   type EditorDocumentChangeMeta
 } from './codeMirrorEditorAdapterSupport';
 import { remeasureCodeMirrorAfterMountRefresh } from './codeMirrorMountRemeasure';
+import { stabilizeCodeMirrorTextSize } from './codeMirrorStableTextSize';
 
 export function createCodeMirrorEditorView(args: {
   bodyBudgetExtension?: Extension;
@@ -52,6 +53,7 @@ export function createCodeMirrorEditorView(args: {
       })]
     })
   });
+  stabilizeCodeMirrorTextSize(view);
   remeasureCodeMirrorAfterMountRefresh(view);
   return view;
 }
