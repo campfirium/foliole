@@ -18,7 +18,7 @@
   "desktop.rightPanel.assistant.writeApproval.tool.reorder_materials": "Reordenar",
   "desktop.rightPanel.assistant.writeApproval.tool.delete_material": "Mover a la papelera",
   "desktop.rightPanel.assistant.writeApproval.tool.restore_material": "Restaurar desde la papelera",
-  "desktop.rightPanel.assistant.writeApproval.tool.create_virtual_folder": "Crear una carpeta virtual",
+  "desktop.rightPanel.assistant.writeApproval.tool.create_virtual_folder": "Crear carpeta virtual",
   "desktop.rightPanel.assistant.writeApproval.tool.add_virtual_folder_items": "Añadir a la carpeta virtual",
   "desktop.rightPanel.assistant.writeApproval.tool.remove_virtual_folder_items": "Quitar de la carpeta virtual",
   "desktop.rightPanel.assistant.writeApproval.tool.reorder_virtual_folder_items": "Reordenar la carpeta virtual",

@@ -45,7 +45,7 @@
   "desktop.reviewSession.summary.notStarted": "कतार शुरू नहीं हुई है",
   "desktop.reviewSession.summary.label": "कतार का सारांश",
   "desktop.reviewSession.mode.recommended": "दोहराव और पठन",
-  "desktop.reviewSession.mode.reviewFirst": "पहले दोहराएँ",
+  "desktop.reviewSession.mode.reviewFirst": "सिर्फ़ दोहराएँ",
   "desktop.reviewSession.mode.readingOnly": "सिर्फ़ पढ़ें",
   "desktop.reviewSession.mode.change": "सत्र का मोड बदलें",
   "desktop.reviewSession.mode.current": "सत्र का मोड: {mode}",

@@ -6,7 +6,7 @@
   "settings.aideDialog.permissions.read.current.title": "Contenu actuel",
   "settings.aideDialog.permissions.read.baseTopic.title": "Son sujet d’origine et les contenus dérivés",
   "settings.aideDialog.permissions.read.folder.title": "Dossiers",
-  "settings.aideDialog.permissions.read.home.title": "Accueil",
+  "settings.aideDialog.permissions.read.home.title": "Contenus",
   "settings.aideDialog.permissions.read.virtual.title": "Dossiers virtuels",
   "settings.aideDialog.permissions.read.dives.title": "Collections d’étude",
   "settings.aideDialog.permissions.read.external.title": "Externe",

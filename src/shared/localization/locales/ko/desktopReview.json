@@ -43,7 +43,7 @@
   "desktop.reviewSession.summary.notStarted": "대기열이 시작되지 않았습니다.",
   "desktop.reviewSession.summary.label": "대기열 요약",
   "desktop.reviewSession.mode.recommended": "복습 및 읽기",
-  "desktop.reviewSession.mode.reviewFirst": "복습 우선",
+  "desktop.reviewSession.mode.reviewFirst": "복습만",
   "desktop.reviewSession.mode.readingOnly": "읽기만",
   "desktop.reviewSession.mode.change": "세션 모드 변경",
   "desktop.reviewSession.mode.current": "세션 모드: {mode}",

@@ -68,7 +68,7 @@
   "companion.sync.loading.title": "동기화된 작업 공간을 여는 중",
   "companion.sync.loading.description": "시작할 위치를 선택하기 전에 로컬 데이터를 확인합니다.",
   "companion.syncSetup.approval.title": "동기화 그룹 구성원에게 이 기기의 승인을 요청하는 중",
-  "companion.syncSetup.approval.detail": "연결하려는 데스크톱에서 승인을 누르세요. 승인하면 자동으로 계속 진행됩니다.",
+  "companion.syncSetup.approval.detail": "동기화 그룹에서 사용 가능한 기기 중 하나에서 ‘승인’을 누르세요. 승인하면 여기서 자동으로 계속 진행됩니다.",
   "companion.syncSetup.expired": "요청이 만료되었습니다. 취소를 탭하고 다시 시도하세요.",
   "companion.syncSetup.receiving.title": "동기화 그룹 데이터를 받는 중",
   "companion.syncSetup.receiving.failed": "동기화 그룹 데이터를 받지 못했습니다. 다시 동기화해 보세요.",

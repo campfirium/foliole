@@ -43,7 +43,7 @@
   "desktop.reviewSession.summary.notStarted": "Coda non avviata",
   "desktop.reviewSession.summary.label": "Riepilogo della coda",
   "desktop.reviewSession.mode.recommended": "Ripasso e lettura",
-  "desktop.reviewSession.mode.reviewFirst": "Prima il ripasso",
+  "desktop.reviewSession.mode.reviewFirst": "Solo ripasso",
   "desktop.reviewSession.mode.readingOnly": "Solo lettura",
   "desktop.reviewSession.mode.change": "Cambia modalità di sessione",
   "desktop.reviewSession.mode.current": "Modalità di sessione: {mode}",

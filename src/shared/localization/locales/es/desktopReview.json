@@ -43,7 +43,7 @@
   "desktop.reviewSession.summary.notStarted": "Cola no iniciada",
   "desktop.reviewSession.summary.label": "Resumen de la cola",
   "desktop.reviewSession.mode.recommended": "Repaso y lectura",
-  "desktop.reviewSession.mode.reviewFirst": "Repasar primero",
+  "desktop.reviewSession.mode.reviewFirst": "Solo repasar",
   "desktop.reviewSession.mode.readingOnly": "Solo leer",
   "desktop.reviewSession.mode.change": "Cambiar modo de sesión",
   "desktop.reviewSession.mode.current": "Modo de sesión: {mode}",

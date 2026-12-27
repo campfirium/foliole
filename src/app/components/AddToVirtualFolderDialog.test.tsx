@@ -67,7 +67,7 @@ it('offers to create a manual virtual folder when none are available', () => {
   });
 
   renderWithLocalization(<AddToVirtualFolderDialog onClose={vi.fn()} sourceIds={['topic']} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Create in Virtual' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Create Virtual folder' }));
 
   expect(createVirtualNode).toHaveBeenCalledWith({ mode: 'manual' });
 });

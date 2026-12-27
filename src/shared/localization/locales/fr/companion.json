@@ -68,7 +68,7 @@
   "companion.sync.loading.title": "Ouverture de l'espace de travail synchronisé",
   "companion.sync.loading.description": "Vérification des données locales avant de choisir le point de départ.",
   "companion.syncSetup.approval.title": "Demande d’approbation de cet appareil à un membre du groupe de synchronisation",
-  "companion.syncSetup.approval.detail": "Sur l’ordinateur auquel vous vous connectez, sélectionnez Autoriser. La procédure se poursuivra automatiquement.",
+  "companion.syncSetup.approval.detail": "Sur un appareil disponible du groupe de synchronisation, appuyez sur « Autoriser ». La procédure se poursuivra automatiquement.",
   "companion.syncSetup.expired": "Demande expirée. Appuyez sur Annuler et réessayez.",
   "companion.syncSetup.receiving.title": "Réception des données du groupe de synchronisation",
   "companion.syncSetup.receiving.failed": "Impossible de recevoir les données du groupe de synchronisation. Relancez la synchronisation.",

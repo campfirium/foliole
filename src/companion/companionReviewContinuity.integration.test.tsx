@@ -246,7 +246,7 @@ it('defers reading with Soon without writing a reading completion and restores a
   expect(await expectCurrentBody(reopened)).toBe(resumeId);
 });
 
-it('ignores a delayed reading refresh after switching to Review first', async () => {
+it('ignores a delayed reading refresh after switching to Review only', async () => {
   database!.exec("UPDATE node_review SET due = '2099-01-01T00:00:00.000Z'");
   const ui = renderSurface(await loadCompanionWorkspaceSyncState(), false);
   expect(await expectCurrentBody(ui)).toBe('reading');

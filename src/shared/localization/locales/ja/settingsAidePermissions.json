@@ -6,7 +6,7 @@
   "settings.aideDialog.permissions.read.current.title": "現在の学習資料",
   "settings.aideDialog.permissions.read.baseTopic.title": "元のトピックとそこから派生した学習資料",
   "settings.aideDialog.permissions.read.folder.title": "フォルダー",
-  "settings.aideDialog.permissions.read.home.title": "ホーム",
+  "settings.aideDialog.permissions.read.home.title": "学習資料",
   "settings.aideDialog.permissions.read.virtual.title": "仮想フォルダー",
   "settings.aideDialog.permissions.read.dives.title": "学習コレクション",
   "settings.aideDialog.permissions.read.external.title": "外部",

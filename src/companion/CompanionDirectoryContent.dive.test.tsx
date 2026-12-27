@@ -92,7 +92,7 @@ it('opens Dive details and starts Flow or creates a reminder from the top menu',
   fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'More' }));
   let menu = within(screen.getByRole('dialog', { name: 'Probability' }));
   expect(menu.queryByText('Sort', { exact: true })).toBeNull();
-  expect(menu.queryByRole('button', { name: /^(New…|Create Folder|Create Dive|Create in Virtual)$/ })).toBeNull();
+  expect(menu.queryByRole('button', { name: /^(New…|Create Folder|Create Dive|Create Virtual folder)$/ })).toBeNull();
   fireEvent.click(menu.getByRole('button', { name: 'Create reminder…' }));
   expect(openReminders).toHaveBeenCalledOnce();
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -127,11 +127,11 @@ function openBrowseMenu() {
 
 it('keeps creation in the top-right menu on the directory root and inside folders', () => {
   renderWithLocalization(<Directory snapshot={creationSnapshot} start={vi.fn()} openReminders={noop} />);
-  expect(screen.queryByRole('button', { name: /^(Create Folder|Create Dive|Create in Virtual)$/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: /^(Create Folder|Create Dive|Create Virtual folder)$/ })).toBeNull();
   fireEvent.click(openBrowseMenu().getByRole('button', { name: 'New Here…' }));
   const rootSheet = within(screen.getByRole('dialog', { name: 'New Here…' }));
   expect(rootSheet.getByRole('button', { name: 'Create Dive' })).toBeVisible();
-  expect(rootSheet.getByRole('button', { name: 'Create in Virtual' })).toBeVisible();
+  expect(rootSheet.getByRole('button', { name: 'Create Virtual folder' })).toBeVisible();
   fireEvent.click(rootSheet.getByRole('button', { name: 'Create Folder' }));
   expect(screen.getAllByRole('dialog')).toHaveLength(1);
   expect(screen.getByRole('textbox', { name: 'Name' })).toBeVisible();
@@ -155,7 +155,7 @@ it.each([
 ] as const)('omits global creation in the %s menu', (_page, initialSelection, directoryOpen) => {
   renderWithLocalization(<Directory snapshot={creationSnapshot} initialSelection={initialSelection}
     directoryOpen={directoryOpen} start={vi.fn()} openReminders={noop} />);
-  expect(openBrowseMenu().queryByRole('button', { name: /^(New…|Create Folder|Create Dive|Create in Virtual)$/ })).toBeNull();
+  expect(openBrowseMenu().queryByRole('button', { name: /^(New…|Create Folder|Create Dive|Create Virtual folder)$/ })).toBeNull();
 });
 
 it('starts a Dive directly from its directory row menu', () => {

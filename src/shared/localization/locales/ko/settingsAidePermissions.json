@@ -6,7 +6,7 @@
   "settings.aideDialog.permissions.read.current.title": "현재 자료",
   "settings.aideDialog.permissions.read.baseTopic.title": "원본 주제와 파생 자료",
   "settings.aideDialog.permissions.read.folder.title": "폴더",
-  "settings.aideDialog.permissions.read.home.title": "홈",
+  "settings.aideDialog.permissions.read.home.title": "학습 자료",
   "settings.aideDialog.permissions.read.virtual.title": "가상 폴더",
   "settings.aideDialog.permissions.read.dives.title": "학습 모음",
   "settings.aideDialog.permissions.read.external.title": "외부",

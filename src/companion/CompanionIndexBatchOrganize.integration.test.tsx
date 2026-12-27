@@ -40,10 +40,10 @@ async function editSources(operation: 'Add' | 'Remove', titles: string[]) {
 function createIndex() {
   fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'More' }));
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'New Here…' }));
-  fireEvent.click(within(screen.getByRole('dialog', { name: 'New Here…' })).getByRole('button', { name: 'Create in Virtual' }));
-  const sheet = within(screen.getByRole('dialog', { name: 'Create in Virtual' }));
+  fireEvent.click(within(screen.getByRole('dialog', { name: 'New Here…' })).getByRole('button', { name: 'Create Virtual folder' }));
+  const sheet = within(screen.getByRole('dialog', { name: 'Create Virtual folder' }));
   fireEvent.change(sheet.getByRole('textbox', { name: 'Name' }), { target: { value: 'Mobile Index' } });
-  fireEvent.click(sheet.getByRole('button', { name: 'Create in Virtual' }));
+  fireEvent.click(sheet.getByRole('button', { name: 'Create Virtual folder' }));
 }
 
 async function selectAllAndApply(action: string) {

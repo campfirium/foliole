@@ -43,7 +43,7 @@ beforeEach(async () => {
   const manager = createFakeCapacitorDatabaseManager(sqlite, existed, () => { database = null; });
   await initializeIosCompanionDatabase({
     booted_at: past, database_path: null, database_ready: false,
-    host_name: 'Review first refresh fixture', runtime_kind: 'android-capacitor'
+    host_name: 'Review only refresh fixture', runtime_kind: 'android-capacitor'
   }, manager);
 });
 

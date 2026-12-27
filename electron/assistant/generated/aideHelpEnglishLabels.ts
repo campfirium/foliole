@@ -279,8 +279,8 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "english": "Create Topic"
   },
   "ui:desktop.command.createVirtualFolder": {
-    "current": "Create in Virtual",
-    "english": "Create in Virtual"
+    "current": "Create Virtual folder",
+    "english": "Create Virtual folder"
   },
   "ui:desktop.command.decreasePanelContentSize": {
     "current": "Decrease Panel Content Size",
@@ -711,8 +711,8 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "english": "Review and reading"
   },
   "ui:desktop.reviewSession.mode.reviewFirst": {
-    "current": "Review first",
-    "english": "Review first"
+    "current": "Review only",
+    "english": "Review only"
   },
   "ui:desktop.rightPanel.assistant.materialTag.add": {
     "current": "Link current material",

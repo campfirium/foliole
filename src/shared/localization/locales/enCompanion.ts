@@ -109,7 +109,7 @@ export const EN_COMPANION_TRANSLATIONS = {
   'companion.sync.loading.description': 'Checking local data before choosing where to start.',
   'companion.syncSetup.approval.title': 'Asking a Sync Group member to approve this device',
   'companion.syncSetup.approval.detail':
-    "Look at the desktop you're connecting to and tap Approve. We'll continue automatically as soon as you do.",
+    "Tap Approve on an available Sync Group member. We'll continue automatically as soon as you do.",
   'companion.syncSetup.expired': 'Request expired. Tap Cancel and try again.',
   'companion.syncSetup.receiving.title': 'Receiving sync group data',
   'companion.syncSetup.receiving.failed': 'Could not receive the sync group data. Try syncing again.',

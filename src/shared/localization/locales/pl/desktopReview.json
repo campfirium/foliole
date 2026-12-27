@@ -43,7 +43,7 @@
   "desktop.reviewSession.summary.notStarted": "Kolejka nie została uruchomiona",
   "desktop.reviewSession.summary.label": "Podsumowanie kolejki",
   "desktop.reviewSession.mode.recommended": "Powtórki i czytanie",
-  "desktop.reviewSession.mode.reviewFirst": "Najpierw powtórki",
+  "desktop.reviewSession.mode.reviewFirst": "Tylko powtórki",
   "desktop.reviewSession.mode.readingOnly": "Tylko czytanie",
   "desktop.reviewSession.mode.change": "Zmień tryb sesji",
   "desktop.reviewSession.mode.current": "Tryb sesji: {mode}",

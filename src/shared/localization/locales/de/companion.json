@@ -68,7 +68,7 @@
   "companion.sync.loading.title": "Synchronisierter Arbeitsbereich wird geöffnet",
   "companion.sync.loading.description": "Die lokalen Daten werden geprüft, um den Startpunkt zu bestimmen.",
   "companion.syncSetup.approval.title": "Ein Mitglied der Synchronisierungsgruppe wird gebeten, dieses Gerät zuzulassen",
-  "companion.syncSetup.approval.detail": "Tippen Sie auf dem Desktop, mit dem Sie sich verbinden, auf „Zulassen“. Danach geht es automatisch weiter.",
+  "companion.syncSetup.approval.detail": "Tippen Sie auf einem verfügbaren Gerät der Synchronisierungsgruppe auf „Zulassen“. Danach geht es hier automatisch weiter.",
   "companion.syncSetup.expired": "Anforderung abgelaufen. Tippen Sie auf „Abbrechen“ und versuchen Sie es erneut.",
   "companion.syncSetup.receiving.title": "Daten der Synchronisierungsgruppe werden empfangen",
   "companion.syncSetup.receiving.failed": "Die Daten der Synchronisierungsgruppe konnten nicht empfangen werden. Versuchen Sie erneut zu synchronisieren.",

@@ -43,7 +43,7 @@
   "desktop.reviewSession.summary.notStarted": "Warteschlange nicht gestartet",
   "desktop.reviewSession.summary.label": "Zusammenfassung der Warteschlange",
   "desktop.reviewSession.mode.recommended": "Wiederholen und Lesen",
-  "desktop.reviewSession.mode.reviewFirst": "Zuerst wiederholen",
+  "desktop.reviewSession.mode.reviewFirst": "Nur wiederholen",
   "desktop.reviewSession.mode.readingOnly": "Nur lesen",
   "desktop.reviewSession.mode.change": "Sitzungsmodus ändern",
   "desktop.reviewSession.mode.current": "Sitzungsmodus: {mode}",

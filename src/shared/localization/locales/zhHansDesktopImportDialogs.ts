@@ -54,7 +54,7 @@ export const ZH_HANS_DESKTOP_IMPORT_DIALOG_TRANSLATIONS: Partial<Record<Translat
   'desktop.superMemoDrafts.changeSource': '更换 XML',
   'desktop.superMemoDrafts.reloadSource': '重新载入 XML',
   'desktop.superMemoDrafts.selectionReadFailed': 'Foliole 无法读取已保存的选择。',
-  'desktop.superMemoDrafts.exportAllElements': '在 SuperMemo 的 File → Export 中导出 XML 数据。',
+  'desktop.superMemoDrafts.exportAllElements': '在 SuperMemo 中选择 File → Export → XML，导出整个集合。集合有改动后请重新导出。',
   'desktop.superMemoDrafts.keepCollectionNearby': '将 XML 放在原资料库文件夹旁，Foliole 会尝试自动匹配。配对后可读取本地图片和更多学习记录。',
   'desktop.superMemoDrafts.chooseXmlAndCollection': '在此载入 XML。如果 Foliole 无法自动匹配原资料库，可以选择原库文件夹，或仅使用 XML 继续。',
   'desktop.superMemoDrafts.lastLoadedExport': '上次成功载入的 XML',

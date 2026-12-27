@@ -6,7 +6,7 @@ export const EN_SETTINGS_AIDE_PERMISSIONS_TRANSLATIONS = {
   'settings.aideDialog.permissions.read.current.title': 'Current material',
   'settings.aideDialog.permissions.read.baseTopic.title': 'Its base topic and derived materials',
   'settings.aideDialog.permissions.read.folder.title': 'Folders',
-  'settings.aideDialog.permissions.read.home.title': 'Home',
+  'settings.aideDialog.permissions.read.home.title': 'Materials',
   'settings.aideDialog.permissions.read.virtual.title': 'Virtual',
   'settings.aideDialog.permissions.read.dives.title': 'Dives',
   'settings.aideDialog.permissions.read.external.title': 'External',

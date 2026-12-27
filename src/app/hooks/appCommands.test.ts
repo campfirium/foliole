@@ -85,7 +85,7 @@ function expectCorePaletteEntries() {
   expect(items.some((item) => item.id === APP_COMMAND_IDS.createItem)).toBe(true);
   expect(items.find((item) => item.id === APP_COMMAND_IDS.createVirtualFolder)).toMatchObject({
     enabled: true,
-    title: 'Create in Virtual'
+    title: 'Create Virtual folder'
   });
   expect(items.find((item) => item.id === APP_COMMAND_IDS.undo)).toMatchObject({
     enabled: false,

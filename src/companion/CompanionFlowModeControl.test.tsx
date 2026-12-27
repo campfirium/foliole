@@ -11,7 +11,7 @@ it('shows every Flow mode with its name and selected state in the reading action
     <ReadingActionsSheet open onFindInDocument={vi.fn()} onOpenChange={close} onOpenReadingSheet={vi.fn()} />
   </CompanionFlowModeContext.Provider>);
   expect(screen.getByRole('button', { name: 'Review and reading' })).toHaveAttribute('aria-pressed', 'true');
-  const review = screen.getByRole('button', { name: 'Review first' });
+  const review = screen.getByRole('button', { name: 'Review only' });
   expect(review).toHaveAttribute('aria-pressed', 'false');
   const progress = screen.getByText('Item 2/20 · Topic 0/1', { exact: true });
   const modes = screen.getByRole('group', { name: /mode/i });
@@ -32,8 +32,8 @@ it('keeps mode switching available without a current article and respects pendin
   render(<CompanionFlowModeMenu controls={{ mode: 'reading-only', onChange, disabled: true }} />);
   fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
   expect(screen.getByRole('button', { name: 'Reading only' })).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByRole('button', { name: 'Review first' })).toBeDisabled();
-  fireEvent.click(screen.getByRole('button', { name: 'Review first' }));
+  expect(screen.getByRole('button', { name: 'Review only' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Review only' }));
   expect(onChange).not.toHaveBeenCalled();
 });
 

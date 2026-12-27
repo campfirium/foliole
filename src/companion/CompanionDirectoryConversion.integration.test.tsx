@@ -55,10 +55,10 @@ it('creates a manual index directly from mobile, supports undo and syncs the sam
     await peers.exchange();
     renderWithLocalization(<Directory initial={await readSnapshot()} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Create in Virtual' }));
-    const sheet = screen.getByRole('dialog', { name: 'Create in Virtual' });
+    fireEvent.click(screen.getByRole('button', { name: 'Create Virtual folder' }));
+    const sheet = screen.getByRole('dialog', { name: 'Create Virtual folder' });
     fireEvent.change(within(sheet).getByRole('textbox', { name: 'Name' }), { target: { value: 'Mobile Index' } });
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Create in Virtual' }));
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Create Virtual folder' }));
     await screen.findByRole('button', { name: 'Open folder Mobile Index' });
     fireEvent.click(await screen.findByRole('button', { name: 'Undo New' }));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Open folder Mobile Index' })).toBeNull());

@@ -43,7 +43,7 @@
   "desktop.reviewSession.summary.notStarted": "Работа с очередью ещё не начата",
   "desktop.reviewSession.summary.label": "Сводка по очереди",
   "desktop.reviewSession.mode.recommended": "Повторение и чтение",
-  "desktop.reviewSession.mode.reviewFirst": "Сначала повторение",
+  "desktop.reviewSession.mode.reviewFirst": "Только повторение",
   "desktop.reviewSession.mode.readingOnly": "Только чтение",
   "desktop.reviewSession.mode.change": "Изменить режим занятия",
   "desktop.reviewSession.mode.current": "Режим занятия: {mode}",

@@ -198,7 +198,7 @@ it('opens Flow on the guided sample it writes into an untouched library without 
   expect((await loadCompanionDailySession())?.cycle).toMatchObject({ clearedAt: null, remaining: 1 + sample.children.length });
 });
 
-it('keeps Review first clear of reading topics after its last grade', async () => {
+it('keeps Review only clear of reading topics after its last grade', async () => {
   await seed('item');
   await seed('topic');
   render(<Flow initial={await loadCompanionWorkspaceSyncState()} only />);

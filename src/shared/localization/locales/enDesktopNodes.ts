@@ -19,7 +19,7 @@ export const EN_DESKTOP_NODES_TRANSLATIONS = {
   'desktop.nodeList.createTopic': 'Create Topic',
   'desktop.nodeList.createTopicButton': 'Create topic',
   'desktop.nodeList.createItem': 'Create Item',
-  'desktop.nodeList.createVirtualFolder': 'Create in Virtual',
+  'desktop.nodeList.createVirtualFolder': 'Create Virtual folder',
   'desktop.nodeList.createVirtualFolderFailed': 'Could not create a Virtual folder.',
   'desktop.nodeList.emptyTrash': 'Empty trash',
   'desktop.nodeList.emptyTrashDialog.title': 'Empty trash?',

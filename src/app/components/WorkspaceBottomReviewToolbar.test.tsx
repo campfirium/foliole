@@ -133,7 +133,7 @@ it('shows session mode choices and marks temporary mode in the real footer summa
     fireEvent.click(button);
   });
   expect(screen.getByRole('menuitem', { name: /Review and reading/ })).toBeInTheDocument();
-  expect(screen.getByRole('menuitem', { name: /Review first/ })).toBeInTheDocument();
+  expect(screen.getByRole('menuitem', { name: /Review only/ })).toBeInTheDocument();
   expect(screen.getByRole('menuitem', { name: /Reading only/ })).toBeInTheDocument();
   expect(screen.queryByText('Flow mode')).not.toBeInTheDocument();
   expect(screen.queryByText('Handle due review items before reading.')).not.toBeInTheDocument();
@@ -141,7 +141,7 @@ it('shows session mode choices and marks temporary mode in the real footer summa
   expect(screen.getByText('Temporary setting.')).toBeInTheDocument();
 
   await act(async () => {
-    fireEvent.click(screen.getByRole('menuitem', { name: /Review first/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Review only/ }));
   });
   expect(onSetReviewSessionMode).toHaveBeenCalledWith('review-first');
   rerender(
@@ -153,8 +153,8 @@ it('shows session mode choices and marks temporary mode in the real footer summa
       })}
     />
   );
-  expect(screen.getByRole('button', { name: 'Session mode: Review first' })).toBeInTheDocument();
-  expect(screen.queryByText('Review first')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Session mode: Review only' })).toBeInTheDocument();
+  expect(screen.queryByText('Review only')).not.toBeInTheDocument();
   expect(screen.getByLabelText('i 0/2')).toBeInTheDocument();
 });
 

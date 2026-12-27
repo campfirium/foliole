@@ -22,7 +22,7 @@ export const ZH_HANS_COMPANION_READING_TRANSLATIONS: Partial<Record<TranslationK
   'companion.workspace.unshelve': '取消搁置',
   'companion.workspace.failure.createFolder': '未能创建文件夹。',
   'companion.workspace.failure.createTopic': '未能创建主题。',
-  'companion.workspace.failure.createItem': '未能创建复习卡。',
+  'companion.workspace.failure.createItem': '未能创建检测项。',
   'companion.workspace.failure.createDive': '未能创建专题。',
   'companion.workspace.failure.createIndex': '未能创建索引。',
   'companion.workspace.failure.rename': '未能重命名。',

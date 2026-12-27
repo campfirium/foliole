@@ -43,7 +43,7 @@
   "desktop.reviewSession.summary.notStarted": "佇列未啟動",
   "desktop.reviewSession.summary.label": "佇列摘要",
   "desktop.reviewSession.mode.recommended": "複習與閱讀",
-  "desktop.reviewSession.mode.reviewFirst": "優先複習",
+  "desktop.reviewSession.mode.reviewFirst": "只複習",
   "desktop.reviewSession.mode.readingOnly": "只閱讀",
   "desktop.reviewSession.mode.change": "變更學習模式",
   "desktop.reviewSession.mode.current": "學習模式：{mode}",

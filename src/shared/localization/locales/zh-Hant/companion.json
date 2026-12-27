@@ -68,7 +68,7 @@
   "companion.sync.loading.title": "正在開啟已同步的工作區",
   "companion.sync.loading.description": "正在檢查本機資料，以決定從哪裡開始。",
   "companion.syncSetup.approval.title": "正在請求同步群組成員核准這台裝置",
-  "companion.syncSetup.approval.detail": "請在要連線的桌面版上點選「核准」，這裡就會自動繼續。",
+  "companion.syncSetup.approval.detail": "請在同步群組中任一部可用的裝置上點選「核准」。核准後，這裡會自動繼續。",
   "companion.syncSetup.expired": "請求已過期。點擊取消並重試。",
   "companion.syncSetup.receiving.title": "正在接收同步群組資料",
   "companion.syncSetup.receiving.failed": "無法接收同步群組資料，請再試一次同步。",

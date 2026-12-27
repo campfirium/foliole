@@ -47,7 +47,7 @@ export const EN_DESKTOP_REVIEW_TRANSLATIONS = {
   'desktop.reviewSession.summary.notStarted': 'Queue not started',
   'desktop.reviewSession.summary.label': 'Queue summary',
   'desktop.reviewSession.mode.recommended': 'Review and reading',
-  'desktop.reviewSession.mode.reviewFirst': 'Review first',
+  'desktop.reviewSession.mode.reviewFirst': 'Review only',
   'desktop.reviewSession.mode.readingOnly': 'Reading only',
   'desktop.reviewSession.mode.change': 'Change session mode',
   'desktop.reviewSession.mode.current': 'Session mode: {mode}',

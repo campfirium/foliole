@@ -56,10 +56,10 @@ it('manages a manual index from its own detail menu and refreshes the open page'
     await peers.exchange();
     renderWithLocalization(<Page initial={await readSnapshot()} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Create in Virtual' }));
-    const create = screen.getByRole('dialog', { name: 'Create in Virtual' });
+    fireEvent.click(screen.getByRole('button', { name: 'Create Virtual folder' }));
+    const create = screen.getByRole('dialog', { name: 'Create Virtual folder' });
     fireEvent.change(within(create).getByRole('textbox', { name: 'Name' }), { target: { value: 'Mobile Index' } });
-    fireEvent.click(within(create).getByRole('button', { name: 'Create in Virtual' }));
+    fireEvent.click(within(create).getByRole('button', { name: 'Create Virtual folder' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Open folder Mobile Index' }));
     await screen.findByRole('heading', { name: 'Mobile Index' });
     const indexId = Object.values((await readSnapshot()).nodesById).find(entry => entry.title === 'Mobile Index')!.id;

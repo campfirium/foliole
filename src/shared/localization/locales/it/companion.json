@@ -68,7 +68,7 @@
   "companion.sync.loading.title": "Apertura dello spazio di lavoro sincronizzato",
   "companion.sync.loading.description": "Controllo dei dati locali prima di scegliere da dove iniziare.",
   "companion.syncSetup.approval.title": "Richiesta a un membro del gruppo di sincronizzazione di approvare questo dispositivo",
-  "companion.syncSetup.approval.detail": "Guarda il desktop a cui ti stai connettendo e tocca Approva. Continueremo automaticamente non appena lo farai.",
+  "companion.syncSetup.approval.detail": "Tocca «Approva» su un dispositivo disponibile del gruppo di sincronizzazione. La procedura proseguirà automaticamente.",
   "companion.syncSetup.expired": "Richiesta scaduta. Tocca Annulla e riprova.",
   "companion.syncSetup.receiving.title": "Ricezione dei dati del gruppo di sincronizzazione",
   "companion.syncSetup.receiving.failed": "Impossibile ricevere i dati del gruppo di sincronizzazione. Riprova a sincronizzare.",

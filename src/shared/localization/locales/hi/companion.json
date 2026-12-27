@@ -69,7 +69,7 @@
   "companion.sync.loading.title": "सिंक किया गया कार्यस्थान खुल रहा है",
   "companion.sync.loading.description": "कहाँ से शुरू करना है, इसके लिए इस डिवाइस का डेटा जाँचा जा रहा है।",
   "companion.syncSetup.approval.title": "सिंक समूह के किसी सदस्य से इस डिवाइस की मंज़ूरी माँगी जा रही है",
-  "companion.syncSetup.approval.detail": "जिस डेस्कटॉप से कनेक्ट कर रहे हैं, उस पर “मंज़ूर करें” चुनें। मंज़ूरी मिलते ही यहाँ अपने आप आगे बढ़ेंगे।",
+  "companion.syncSetup.approval.detail": "सिंक समूह के किसी उपलब्ध डिवाइस पर “मंज़ूर करें” पर टैप करें। इसके बाद प्रक्रिया अपने आप आगे बढ़ेगी।",
   "companion.syncSetup.expired": "अनुरोध की समय सीमा पूरी हो गई। “रद्द करें” पर टैप करके फिर कोशिश करें।",
   "companion.syncSetup.receiving.title": "सिंक समूह का डेटा मिल रहा है",
   "companion.syncSetup.receiving.failed": "सिंक समूह का डेटा नहीं मिल सका। फिर से सिंक करें।",

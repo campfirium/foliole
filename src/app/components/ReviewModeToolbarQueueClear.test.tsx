@@ -63,9 +63,9 @@ it('keeps an unavailable review mode from replacing the active reading session',
   expect(screen.queryByLabelText('Queue summary')).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByLabelText('Change session mode'));
-  const reviewFirst = screen.getByRole('menuitem', { name: 'Review first' });
+  const reviewFirst = screen.getByRole('menuitem', { name: 'Review only' });
   expect(reviewFirst).toHaveAttribute('data-unavailable', 'true');
-  expect(screen.getByText('Review first')).toHaveClass('text-foreground/32');
+  expect(screen.getByText('Review only')).toHaveClass('text-foreground/32');
   fireEvent.click(reviewFirst);
   expect(onSetReviewSessionMode).not.toHaveBeenCalled();
   expect(noticeMocks.showAppRuntimeNotice).toHaveBeenCalledWith('Nothing is available to review in Flow.');

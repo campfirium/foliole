@@ -68,7 +68,7 @@
   "companion.sync.loading.title": "Otwieram zsynchronizowany obszar roboczy",
   "companion.sync.loading.description": "Sprawdzanie danych lokalnych przed wyborem, od czego zacząć.",
   "companion.syncSetup.approval.title": "Prośba do członka grupy synchronizacji o zatwierdzenie tego urządzenia",
-  "companion.syncSetup.approval.detail": "Na komputerze, z którym się łączysz, wybierz „Zatwierdź”. Proces będzie kontynuowany automatycznie.",
+  "companion.syncSetup.approval.detail": "Na jednym z dostępnych urządzeń w grupie synchronizacji wybierz „Zatwierdź”. Proces będzie kontynuowany automatycznie.",
   "companion.syncSetup.expired": "Żądanie wygasło. Kliknij Anuluj i spróbuj ponownie.",
   "companion.syncSetup.receiving.title": "Odbieranie danych grupy synchronizacji",
   "companion.syncSetup.receiving.failed": "Nie udało się odebrać danych grupy synchronizacji. Spróbuj zsynchronizować ponownie.",

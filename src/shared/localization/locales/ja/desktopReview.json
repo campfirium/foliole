@@ -43,7 +43,7 @@
   "desktop.reviewSession.summary.notStarted": "キューが開始されていません",
   "desktop.reviewSession.summary.label": "キューの概要",
   "desktop.reviewSession.mode.recommended": "復習と読書",
-  "desktop.reviewSession.mode.reviewFirst": "復習を優先",
+  "desktop.reviewSession.mode.reviewFirst": "復習のみ",
   "desktop.reviewSession.mode.readingOnly": "読書のみ",
   "desktop.reviewSession.mode.change": "セッションモードを変更",
   "desktop.reviewSession.mode.current": "セッションモード: {mode}",

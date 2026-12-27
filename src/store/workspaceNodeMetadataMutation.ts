@@ -55,7 +55,7 @@ export function buildWorkspaceMetadataMutation(command: WorkspaceMetadataEdit,
       node.virtualFilter = command.keyword ? createKeywordVirtualNodeFilter(command.keyword) : createManualVirtualNodeFilter();
     }
     else assertWorkspaceMetadataParent(node, node.parentNodeId, nodes);
-    return { nodes: [node], subtreeNodeIds: [node.id], title: isDive ? 'Create Dive' : isIndex ? 'Create in Virtual' : `Create ${node.kind}` };
+    return { nodes: [node], subtreeNodeIds: [node.id], title: isDive ? 'Create Dive' : isIndex ? 'Create Virtual folder' : `Create ${node.kind}` };
   }
   const node = nodes[command.nodeId];
   const trashAction = command.type === 'delete';

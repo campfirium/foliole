@@ -30,7 +30,7 @@ export const EN_ASSISTANT_WRITE_APPROVAL_TRANSLATIONS = {
   'desktop.rightPanel.assistant.writeApproval.tool.reorder_materials': 'Reorder',
   'desktop.rightPanel.assistant.writeApproval.tool.delete_material': 'Move to trash',
   'desktop.rightPanel.assistant.writeApproval.tool.restore_material': 'Restore from trash',
-  'desktop.rightPanel.assistant.writeApproval.tool.create_virtual_folder': 'Create in Virtual',
+  'desktop.rightPanel.assistant.writeApproval.tool.create_virtual_folder': 'Create Virtual folder',
   'desktop.rightPanel.assistant.writeApproval.tool.add_virtual_folder_items': 'Add to Virtual folder',
   'desktop.rightPanel.assistant.writeApproval.tool.remove_virtual_folder_items': 'Remove from Virtual folder',
   'desktop.rightPanel.assistant.writeApproval.tool.reorder_virtual_folder_items': 'Reorder Virtual folder',

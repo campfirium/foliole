@@ -68,7 +68,7 @@
   "companion.sync.loading.title": "同期されたワークスペースを開いています",
   "companion.sync.loading.description": "どこから開始するかを選択する前にローカル データを確認しています。",
   "companion.syncSetup.approval.title": "同期グループのメンバーにこのデバイスの承認を依頼しています",
-  "companion.syncSetup.approval.detail": "接続先のデスクトップで「承認」をタップしてください。承認後、自動的に続行します。",
+  "companion.syncSetup.approval.detail": "同期グループ内の利用可能なデバイスで「承認」をタップしてください。承認後、こちらの手続きが自動的に進みます。",
   "companion.syncSetup.expired": "リクエストの有効期限が切れました。 「キャンセル」をタップして、もう一度試してください。",
   "companion.syncSetup.receiving.title": "同期グループのデータを受信しています",
   "companion.syncSetup.receiving.failed": "同期グループのデータを受信できませんでした。もう一度同期してください。",

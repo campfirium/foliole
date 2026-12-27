@@ -43,7 +43,7 @@
   "desktop.reviewSession.summary.notStarted": "Fila não iniciada",
   "desktop.reviewSession.summary.label": "Resumo da fila",
   "desktop.reviewSession.mode.recommended": "Revisão e leitura",
-  "desktop.reviewSession.mode.reviewFirst": "Revisar primeiro",
+  "desktop.reviewSession.mode.reviewFirst": "Apenas revisão",
   "desktop.reviewSession.mode.readingOnly": "Apenas leitura",
   "desktop.reviewSession.mode.change": "Alterar modo da sessão",
   "desktop.reviewSession.mode.current": "Modo da sessão: {mode}",

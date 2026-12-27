@@ -43,7 +43,7 @@
   "desktop.reviewSession.summary.notStarted": "File d'attente non démarrée",
   "desktop.reviewSession.summary.label": "Bilan de la file d’attente",
   "desktop.reviewSession.mode.recommended": "Révision et lecture",
-  "desktop.reviewSession.mode.reviewFirst": "Réviser en priorité",
+  "desktop.reviewSession.mode.reviewFirst": "Révision uniquement",
   "desktop.reviewSession.mode.readingOnly": "Lecture uniquement",
   "desktop.reviewSession.mode.change": "Changer le mode de session",
   "desktop.reviewSession.mode.current": "Mode de session : {mode}",

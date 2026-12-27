@@ -10,7 +10,7 @@ import { NodeListRows } from './NodeListTreeRows';
 
 it.each([
   [false, '暂无主题', '创建或导入主题后即可开始编辑。'],
-  [true, '暂无虚拟文件夹', '创建虚拟文件夹，保存可重复使用的筛选视图。']
+  [true, '暂无索引', '创建索引，保存可重复使用的筛选视图。']
 ])('localizes the empty list (virtual: %s)', async (isVirtualViewOpen, title, description) => {
   await preloadTranslationCatalog('zh-Hans');
   useWorkspaceStore.setState({ isHydrated: true, workspaceHydrationError: null });

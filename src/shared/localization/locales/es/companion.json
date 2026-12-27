@@ -68,7 +68,7 @@
   "companion.sync.loading.title": "Abriendo espacio de trabajo sincronizado",
   "companion.sync.loading.description": "Comprobación de datos locales antes de elegir por dónde empezar.",
   "companion.syncSetup.approval.title": "Pidiendo a un miembro del grupo de sincronización que apruebe este dispositivo",
-  "companion.syncSetup.approval.detail": "En el equipo al que te conectas, pulsa Aprobar. El proceso continuará automáticamente.",
+  "companion.syncSetup.approval.detail": "En un dispositivo disponible del grupo de sincronización, pulsa «Aprobar». El proceso continuará automáticamente.",
   "companion.syncSetup.expired": "La solicitud expiró. Toca Cancelar e inténtalo de nuevo.",
   "companion.syncSetup.receiving.title": "Recibiendo los datos del grupo de sincronización",
   "companion.syncSetup.receiving.failed": "No se pudieron recibir los datos del grupo de sincronización. Intenta sincronizar de nuevo.",
