@@ -1,6 +1,6 @@
 {
   "settings.backups.extra.status.title": "Последняя подтверждённая копия",
-  "settings.backups.extra.status.confirmed": "{time}. Копируется только самая свежая резервная копия; версии, созданные пока место было недоступно, не копируются.",
+  "settings.backups.extra.status.confirmed": "{time}. Копируется только последняя резервная копия. Промежуточные версии, созданные за время недоступности папки, не копируются.",
   "settings.backups.extra.status.unconfirmed": "Ещё не подтверждено. У Foliole нет записи о том, что копия попала в это расположение.",
   "settings.backups.extra.status.pending": "Более новая резервная копия ожидает копирования.",
   "settings.backups.extra.status.retry": "Повторить сейчас",

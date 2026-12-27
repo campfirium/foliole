@@ -2,7 +2,7 @@
   "desktop.superMemoDrafts.priorityStep": "우선순위 매핑",
   "desktop.superMemoDrafts.priorityScale": "SuperMemo 우선순위(%)",
   "desktop.superMemoDrafts.priorityReset": "기본값으로 재설정",
-  "desktop.superMemoDrafts.priorityBoundary": "P{left}과 P{right} 사이의 경계",
+  "desktop.superMemoDrafts.priorityBoundary": "P{left} 및 P{right} 사이의 경계",
   "desktop.superMemoDrafts.priorityNeedsCollection": "우선순위 값을 사용하려면 ‘데이터 불러오기’에서 SuperMemo 컬렉션을 짝지으세요.",
   "desktop.superMemoDrafts.priorityLearningOrder": "학습 순서",
   "desktop.superMemoDrafts.priorityReadingIntervals": "읽기 간격",

@@ -4,7 +4,7 @@
   "desktop.superMemoDrafts.confirmSavedBlend": "Использовать пропорцию, сохранённую для этой партии",
   "desktop.superMemoDrafts.confirmBlend": "{percent}% в пользу Foliole",
   "desktop.superMemoDrafts.conversionDetails": "Сведения о преобразовании",
-  "desktop.superMemoDrafts.confirmExceptions": "Исключения преобразования",
+  "desktop.superMemoDrafts.confirmExceptions": "Исключения при преобразовании",
   "desktop.superMemoDrafts.confirmTotals": "К импорту: {converted} · к пропуску: {skipped}",
   "desktop.superMemoDrafts.confirmIssue.empty-topic": "Пустые темы к пропуску ({count})",
   "desktop.superMemoDrafts.confirmIssue.empty-item": "Пустые карточки SuperMemo к пропуску ({count})",
@@ -13,7 +13,7 @@
   "desktop.superMemoDrafts.confirmIssue.unsupported-type": "Неподдерживаемые материалы к пропуску ({count})",
   "desktop.superMemoDrafts.confirmHistory": "Материалы, историю повторений которых не удалось воспроизвести ({count})",
   "desktop.superMemoDrafts.confirmAudio": "Аудиокомпоненты к пропуску ({count})",
-  "desktop.superMemoDrafts.confirmNoExceptions": "Исключений преобразования не найдено.",
+  "desktop.superMemoDrafts.confirmNoExceptions": "Исключений при преобразовании не найдено.",
   "desktop.superMemoDrafts.confirmTrash": "Выбрано для перемещения в корзину ({count})",
   "desktop.superMemoDrafts.confirmResult": "Результат миграции"
 }

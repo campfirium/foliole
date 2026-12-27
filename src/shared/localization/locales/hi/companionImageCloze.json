@@ -1,6 +1,6 @@
 {
   "companion.imageCloze.confirm": "पुष्टि करें",
-  "companion.imageCloze.title": "चित्र का हिस्सा छिपाएँ",
+  "companion.imageCloze.title": "चित्र के हिस्से छिपाएँ",
   "companion.imageCloze.saving": "सहेजा जा रहा है…",
   "companion.imageCloze.positionHelp": "दो उँगलियों से ज़ूम करें और चित्र खींचकर सही जगह रखें। फिर मास्क जोड़ें।",
   "companion.imageCloze.drawHelp": "एक मास्क बनाने के लिए चित्र पर उँगली खींचें। उसके बाद आप फिर से चित्र खिसका सकते हैं।",
@@ -19,8 +19,8 @@
   "companion.imageCloze.mode": "चित्र टूल",
   "companion.imageCloze.modeCloze": "हिस्सा छिपाएँ",
   "companion.imageCloze.modeFocus": "फ़ोकस",
-  "companion.imageCloze.modeCrop": "क्रॉप",
-  "companion.imageCloze.focusTitle": "चित्र फ़ोकस",
+  "companion.imageCloze.modeCrop": "क्रॉप करें",
+  "companion.imageCloze.focusTitle": "चित्र का फ़ोकस",
   "companion.imageCloze.cropTitle": "चित्र क्रॉप करें",
   "companion.imageCloze.focusHelp": "फ़ोकस वाला हिस्सा बनाने के लिए चित्र पर खींचें; बाकी हिस्सा गहरा हो जाता है। बदलने के लिए फ़्रेम या उसके कोनों को खींचें।",
   "companion.imageCloze.cropHelp": "दिखाया जाने वाला हिस्सा बनाने के लिए चित्र पर खींचें। मूल चित्र बना रहता है। बदलने के लिए फ़्रेम या उसके कोनों को खींचें।",

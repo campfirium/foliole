@@ -1,5 +1,5 @@
 {
-  "language.system": "系統",
+  "language.system": "跟隨系統",
   "language.en": "英語",
   "language.zhHans": "簡體中文",
   "shared.textLimit.exceeded": "此變更超過單一文字欄位 1 MiB（UTF-8）的上限，未儲存。請縮短內容後再試一次。",

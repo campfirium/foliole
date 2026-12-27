@@ -13,7 +13,7 @@
   "desktop.foliolePublish.remove": "Rimuovi",
   "desktop.foliolePublish.forget": "Dimentica",
   "desktop.foliolePublish.resetHistory": "Reimposta la cronologia del campo",
-  "desktop.foliolePublish.resetHistoryConfirm": "Rimuovere tutti i campi salvati e i suggerimenti sui valori per questo sito? Gli argomenti non vengono cambiati.",
+  "desktop.foliolePublish.resetHistoryConfirm": "Rimuovere tutti i suggerimenti di campi e valori salvati per questo sito? Gli argomenti non verranno modificati.",
   "desktop.foliolePublish.preview": "Anteprima",
   "desktop.foliolePublish.previewing": "Preparazione dell'anteprima...",
   "desktop.foliolePublish.publish": "Pubblica",
@@ -22,7 +22,7 @@
   "desktop.foliolePublish.invalidKey": "Inserisci una chiave YAML univoca.",
   "desktop.foliolePublish.published": "Pubblicato sul sito.",
   "desktop.foliolePublish.openTopic": "Apri argomento",
-  "desktop.foliolePublish.historyWarning": "Pubblicato, ma non è stato possibile salvare i valori dei campi recenti.",
+  "desktop.foliolePublish.historyWarning": "Pubblicazione riuscita, ma non è stato possibile salvare i valori dei campi usati di recente.",
   "desktop.foliolePublish.localStateWarning": "Pubblicato, ma non è stato possibile aggiornare il sito statico locale. L'associazione dell'argomento è stata salvata, quindi puoi riprovare.",
   "desktop.foliolePublish.localSaveError": "Pubblicato, ma Foliole non è riuscito a salvare l'associazione dell'argomento.",
   "desktop.foliolePublish.unpublish": "Annulla pubblicazione",
@@ -32,7 +32,7 @@
   "desktop.foliolePublish.publishedAction": "Pubblicato",
   "desktop.foliolePublish.delete.title": "Questo argomento è pubblicato",
   "desktop.foliolePublish.delete.description": "Per spostarlo nel Cestino, rimuovilo prima dal tuo sito.",
-  "desktop.foliolePublish.delete.descriptionMany": "{count} Gli argomenti selezionati vengono pubblicati. Rimuovili dal tuo sito prima di spostare la selezione nel Cestino.",
+  "desktop.foliolePublish.delete.descriptionMany": "Argomenti selezionati già pubblicati: {count}. Rimuovili dal sito prima di spostare la selezione nel Cestino.",
   "desktop.foliolePublish.delete.confirm": "Annulla la pubblicazione e sposta nel Cestino",
   "desktop.foliolePublish.delete.failed": "L'argomento è rimasto al suo posto perché non è stato possibile rimuoverlo dal sito."
 }

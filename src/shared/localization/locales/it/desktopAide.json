@@ -1,11 +1,11 @@
 {
-  "desktop.rightPanel.assistant.provider.label": "Provider per le nuove conversazioni",
+  "desktop.rightPanel.assistant.provider.label": "Fornitore per le nuove conversazioni",
   "desktop.rightPanel.assistant.provider.byok": "Il tuo modello · {model}",
   "desktop.rightPanel.assistant.provider.historyByok": "Il tuo modello",
   "desktop.rightPanel.assistant.provider.unconfiguredModel": "Non configurato",
   "desktop.rightPanel.assistant.model.settings": "Impostazioni del modello e delle prestazioni",
   "desktop.rightPanel.assistant.model.loading": "Caricamento dei modelli disponibili e delle impostazioni delle prestazioni...",
-  "desktop.rightPanel.assistant.model.unavailable": "Le impostazioni del modello e delle prestazioni non sono disponibili. I messaggi utilizzeranno l'impostazione predefinita del Codex.",
+  "desktop.rightPanel.assistant.model.unavailable": "Le impostazioni del modello e delle prestazioni non sono disponibili. Per i messaggi verranno usate le impostazioni predefinite di Codex.",
   "desktop.rightPanel.assistant.model.tooltip": "Modello: {model} · Ragionamento: {effort} · Velocità: {speed}",
   "desktop.rightPanel.assistant.model.model": "Modello",
   "desktop.rightPanel.assistant.model.reasoning": "Ragionamento",
@@ -18,12 +18,12 @@
   "desktop.rightPanel.assistant.model.effort.max": "Max",
   "desktop.rightPanel.assistant.model.effort.ultra": "Ultra",
   "desktop.rightPanel.assistant.model.speed": "Velocità",
-  "desktop.rightPanel.assistant.model.defaultSpeed": "Default",
+  "desktop.rightPanel.assistant.model.defaultSpeed": "Predefinita",
   "desktop.rightPanel.assistant.materialTag.add": "Collega il materiale corrente",
   "desktop.rightPanel.assistant.materialTag.failed": "Impossibile aggiornare il collegamento al materiale. Riprova.",
   "desktop.rightPanel.assistant.materialTag.remove": "Scollega materiale: {title}",
   "desktop.rightPanel.assistant.materialTag.more": "Altri materiali collegati",
   "desktop.rightPanel.assistant.materialTag.open": "Apri materiale: {title}",
   "desktop.rightPanel.assistant.materialTag.current": "Questo materiale",
-  "desktop.rightPanel.assistant.materialTag.library": "Libreria completa"
+  "desktop.rightPanel.assistant.materialTag.library": "Intera biblioteca"
 }

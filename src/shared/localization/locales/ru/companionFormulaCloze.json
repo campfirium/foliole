@@ -1,6 +1,6 @@
 {
-  "companion.formulaCloze.title": "Пропуск в формуле",
-  "companion.formulaCloze.help": "Проведите по части формулы, которую нужно скрыть. Нарисуйте ещё рамки, чтобы создать ещё пропуски.",
+  "companion.formulaCloze.title": "Формула с пропусками",
+  "companion.formulaCloze.help": "Обведите рамкой часть формулы, которую хотите скрыть. Для каждого нового пропуска нарисуйте ещё одну рамку.",
   "companion.formulaCloze.region": "Пропуск {number}",
   "companion.formulaCloze.remove": "Удалить выбранный пропуск",
   "companion.formulaCloze.confirm": "Создать",

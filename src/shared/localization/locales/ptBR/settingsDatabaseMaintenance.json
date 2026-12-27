@@ -8,5 +8,5 @@
   "settings.backups.database.compacting": "Compactando...",
   "settings.backups.database.success": "Banco de dados compactado.",
   "settings.backups.database.failed": "Falha ao compactar o banco de dados: {message}",
-  "settings.backups.kind.preCompact": "Snapshot de segurança antes da compactação do banco de dados"
+  "settings.backups.kind.preCompact": "Instantâneo de segurança antes da compactação do banco de dados"
 }

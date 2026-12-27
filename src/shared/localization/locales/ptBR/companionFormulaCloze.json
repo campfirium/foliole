@@ -1,5 +1,5 @@
 {
-  "companion.formulaCloze.title": "Lacuna em fórmula",
+  "companion.formulaCloze.title": "Fórmula com lacunas",
   "companion.formulaCloze.help": "Arraste sobre a parte da fórmula que deve ficar oculta. Desenhe mais caixas para criar mais lacunas.",
   "companion.formulaCloze.region": "Lacuna {number}",
   "companion.formulaCloze.remove": "Remover a lacuna selecionada",

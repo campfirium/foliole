@@ -1,6 +1,6 @@
 {
   "feedback.title": "Отправить отзыв",
-  "feedback.description": "Поделитесь, что произошло, что вас смутило или что облегчит использование Foliole.",
+  "feedback.description": "Расскажите, что произошло, что было непонятно или как сделать Foliole удобнее.",
   "feedback.message.label": "Обратная связь",
   "feedback.message.placeholder": "Напишите свой отзыв",
   "feedback.name.label": "Имя",
@@ -19,7 +19,7 @@
   "feedback.done": "Готово",
   "feedback.submit": "Отправить",
   "feedback.sending": "Отправка...",
-  "feedback.updateBeforeSubmit": "Эта версия не последняя. Мы рекомендуем обновить перед отправкой отзыва.",
+  "feedback.updateBeforeSubmit": "Вы используете старую версию. Перед отправкой отзыва рекомендуем обновить приложение.",
   "feedback.success": "Отзыв отправлен.",
   "feedback.success.title": "Отзыв отправлен",
   "feedback.success.attachmentsSkipped": "Ваше сообщение было отправлено. Изображения временно недоступны и не прикрепились.",
@@ -45,5 +45,5 @@
   "supportLog.ready": "Запись завершена.",
   "supportLog.export": "Экспортировать журнал",
   "supportLog.exportFailed": "Не удалось экспортировать журнал. Повторите попытку.",
-  "supportLog.privacy": "Журналы остаются на этом устройстве и никогда не загружаются автоматически."
+  "supportLog.privacy": "Журналы остаются на этом устройстве и никогда не отправляются автоматически."
 }

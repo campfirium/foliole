@@ -3,7 +3,7 @@
   "desktop.formatCleanup.description": "Оставьте поле «Заменить на» пустым, чтобы удалить совпадение.",
   "desktop.formatCleanup.find": "Найти",
   "desktop.formatCleanup.when": "Позиция",
-  "desktop.formatCleanup.follow": "За которым следует",
+  "desktop.formatCleanup.follow": "Далее следует",
   "desktop.formatCleanup.not": "Кроме",
   "desktop.formatCleanup.replace": "Заменить на",
   "desktop.formatCleanup.lineStart": "Начало строки",

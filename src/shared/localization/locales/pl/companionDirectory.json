@@ -1,5 +1,5 @@
 {
-  "companion.directory.empty.folder": "Brak tematów ani folderów",
+  "companion.directory.empty.folder": "Nie ma tematów ani folderów",
   "companion.directory.empty.dive": "Brak tematów",
   "companion.directory.empty.trash": "Brak usuniętych pozycji",
   "companion.directory.empty.published": "Brak opublikowanych tematów",
@@ -17,9 +17,9 @@
   "companion.directory.row.syncing": "Synchronizacja treści tematu",
   "companion.directory.row.topic": "Temat",
   "companion.directory.row.trash": "Usunięte tematy i foldery",
-  "companion.directory.row.virtual": "Inteligentny widok",
+  "companion.directory.row.virtual": "Widok inteligentny",
   "companion.directory.section.external": "Zewnętrzne",
-  "companion.directory.convertMatchingToDive": "Dive zachowa tematy, które pasują teraz. Przyszłe dopasowania nie będą dodawane automatycznie.",
+  "companion.directory.convertMatchingToDive": "W zbiorze do nauki pozostaną tematy spełniające teraz kryteria. Nowe tematy spełniające te kryteria nie będą dodawane automatycznie.",
   "companion.directory.section.virtual": "Foldery wirtualne",
   "companion.directory.section.trash": "Kosz",
   "companion.directory.title": "Katalog"

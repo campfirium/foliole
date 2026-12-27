@@ -8,7 +8,7 @@
   "desktop.superMemoDrafts.confirmTotals": "{converted} para importar · {skipped} para omitir",
   "desktop.superMemoDrafts.confirmIssue.empty-topic": "Temas vacíos que se omitirán ({count})",
   "desktop.superMemoDrafts.confirmIssue.empty-item": "Tarjetas vacías de SuperMemo que se omitirán ({count})",
-  "desktop.superMemoDrafts.confirmIssue.missing-question": "Tarjetas de SuperMemo sin pregunta ({count})",
+  "desktop.superMemoDrafts.confirmIssue.missing-question": "Tarjetas de SuperMemo sin enunciado ({count})",
   "desktop.superMemoDrafts.confirmIssue.missing-answer": "Tarjetas de SuperMemo sin respuesta ({count})",
   "desktop.superMemoDrafts.confirmIssue.unsupported-type": "Materiales no compatibles que se omitirán ({count})",
   "desktop.superMemoDrafts.confirmHistory": "Materiales cuyo historial de repasos no se pudo reproducir ({count})",

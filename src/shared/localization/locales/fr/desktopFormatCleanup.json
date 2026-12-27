@@ -7,7 +7,7 @@
   "desktop.formatCleanup.not": "Sauf",
   "desktop.formatCleanup.replace": "Remplacer par",
   "desktop.formatCleanup.lineStart": "Début de ligne",
-  "desktop.formatCleanup.whitespace": "Espace blanc",
+  "desktop.formatCleanup.whitespace": "Caractère d’espacement",
   "desktop.formatCleanup.removeIndentation": "Supprimer l’indentation",
   "desktop.formatCleanup.collapseBlankLines": "Fusionner les lignes vides répétées",
   "desktop.formatCleanup.customRules": "Règles personnalisées",

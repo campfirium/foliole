@@ -8,5 +8,5 @@
   "settings.backups.database.compacting": "最適化しています...",
   "settings.backups.database.success": "データベースを最適化しました。",
   "settings.backups.database.failed": "データベースの最適化に失敗しました：{message}",
-  "settings.backups.kind.preCompact": "データベース最適化前の安全スナップショット"
+  "settings.backups.kind.preCompact": "データベース最適化前の保護用スナップショット"
 }

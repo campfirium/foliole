@@ -2,7 +2,7 @@
   "desktop.wordpressPublish.dialogTitle": "Publish to WordPress",
   "desktop.wordpressPublish.postTitle": "게시물 제목",
   "desktop.wordpressPublish.target": "대상 사이트",
-  "desktop.wordpressPublish.mode": "액션",
+  "desktop.wordpressPublish.mode": "작업",
   "desktop.wordpressPublish.mode.create": "새 게시물 작성",
   "desktop.wordpressPublish.mode.update": "연결된 게시물 업데이트",
   "desktop.wordpressPublish.status": "게시물 상태",

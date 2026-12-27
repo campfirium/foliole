@@ -16,7 +16,7 @@
   "syncGroup.join.mode.phoneDescription": "La fusion conserve les données des deux côtés. Des éléments supprimés auparavant peuvent réapparaître ; ceux qui sont identifiables sont placés dans le dossier « Conflits de fusion ».",
   "syncGroup.join.mode.merge": "Fusionner les données des deux côtés",
   "syncGroup.join.mode.overwrite": "Utiliser les données de cet appareil pour écraser tout le groupe",
-  "syncGroup.join.mode.useGroup": "Utiliser les données du groupe de synchronisation pour écraser cet appareil",
+  "syncGroup.join.mode.useGroup": "Écraser les données de cet appareil avec celles du groupe de synchronisation",
   "syncGroup.join.mode.more": "Autres options",
   "syncGroup.join.useGroup.desktopConfirm": "Les données de cet appareil seront remplacées. Elles sont d’abord sauvegardées.",
   "syncGroup.join.useGroup.phoneConfirm": "Les données de ce téléphone seront remplacées. Le téléphone n’est pas sauvegardé automatiquement : elles ne pourront pas être récupérées.",
@@ -29,9 +29,9 @@
   "syncGroup.join.overwrite.typeName": "Pour confirmer, saisissez le nom du groupe de synchronisation « {name} ».",
   "syncGroup.join.overwrite.typeNameLabel": "Nom du groupe de synchronisation",
   "settings.companionSync.expired.title": "Cet appareil n’a pas été synchronisé depuis plus de 90 jours",
-  "settings.companionSync.expired.description": "Le groupe de synchronisation ne conserve plus les anciens enregistrements dont cet appareil aurait besoin. Pour synchroniser à nouveau, écrasez cet appareil avec les données du groupe ; les modifications faites ici et jamais synchronisées ne seront pas conservées.",
-  "settings.companionSync.expired.action": "Écraser cet appareil",
-  "settings.companionSync.expired.confirmTitle": "Écraser cet appareil avec les données du groupe de synchronisation ?",
+  "settings.companionSync.expired.description": "Le groupe de synchronisation ne conserve plus les anciens enregistrements dont cet appareil aurait besoin. Pour reprendre la synchronisation, écrasez les données de cet appareil avec celles du groupe. Les modifications locales jamais synchronisées seront perdues.",
+  "settings.companionSync.expired.action": "Écraser les données de cet appareil",
+  "settings.companionSync.expired.confirmTitle": "Écraser les données de cet appareil avec celles du groupe de synchronisation ?",
   "settings.companionSync.expired.confirmDescription": "La bibliothèque de cet appareil sera remplacée par les données du groupe de synchronisation. Les modifications de cet appareil jamais synchronisées seront perdues.",
   "settings.companionSync.expired.unavailable": "Aucun autre appareil du groupe de synchronisation n’est joignable pour le moment. Mettez-en un en ligne et réessayez."
 }

@@ -1,17 +1,17 @@
 {
-  "companion.capture.title": "捕捉",
-  "companion.capture.text": "捕獲文字",
+  "companion.capture.title": "收集",
+  "companion.capture.text": "收集文字",
   "companion.capture.placeholder": "輸入一個新主題",
   "companion.capture.paste": "從剪貼簿貼上",
-  "companion.capture.upload": "上傳文件",
+  "companion.capture.upload": "上傳檔案",
   "companion.capture.close": "關閉",
   "companion.capture.refresh": "重新整理",
   "companion.capture.refreshing": "正在重新整理...",
-  "companion.capture.error.refreshFailed": "主題已儲存，但無法重新整理清單。請再試一次重新整理。",
+  "companion.capture.error.refreshFailed": "主題已儲存，但無法重新整理清單。請再重新整理一次。",
   "companion.capture.save": "儲存",
   "companion.capture.saving": "正在儲存...",
-  "companion.capture.error.inboxUnavailable": "在儲存新主題之前同步此裝置。",
-  "companion.capture.error.saveFailed": "無法保存該主題。再試一次。",
+  "companion.capture.error.inboxUnavailable": "請先同步這台裝置，再儲存新主題。",
+  "companion.capture.error.saveFailed": "無法儲存此主題，請再試一次。",
   "companion.capture.import.readingModeDescription": "選擇章節進入 Flow 的方式。",
   "companion.capture.error.clipboardEmpty": "剪貼簿中沒有文字。",
   "companion.capture.error.clipboardFailed": "無法讀取剪貼簿。請允許存取剪貼簿後重試。",
@@ -19,5 +19,5 @@
   "companion.capture.error.zipUnreadable": "無法讀取壓縮檔，檔案可能已損毀或設有密碼。",
   "companion.capture.import.imagesUnavailable": "文字已匯入。部分本機圖片無法從所選檔案中匯入。",
   "companion.capture.import.conversionIncomplete": "檔案已匯入。部分格式或嵌入內容無法轉換。",
-  "companion.capture.error.targetUnavailable": "這個位置已無法使用。請關閉捕捉並選擇其他位置。"
+  "companion.capture.error.targetUnavailable": "這個位置已無法使用。請關閉「收集」並選擇其他位置。"
 }

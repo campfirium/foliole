@@ -5,7 +5,7 @@
   "companion.sync.group.current": "Gruppo di sincronizzazione attuale",
   "companion.sync.group.details": "Dettagli",
   "companion.sync.group.open": "Visualizza gruppo di sincronizzazione",
-  "companion.sync.leave.button": "Lascia il gruppo di sincronizzazione",
+  "companion.sync.leave.button": "Esci dal gruppo di sincronizzazione",
   "companion.sync.leave.description": "Questo dispositivo interromperà la sincronizzazione con questo gruppo. Gli argomenti e gli allegati rimarranno sul dispositivo.",
   "companion.sync.leave.error": "Foliole non ha potuto confermare l’uscita con un altro dispositivo. Riprova quando è disponibile un altro dispositivo.",
   "companion.sync.leave.progress": "Uscita dal gruppo di sincronizzazione",
@@ -15,6 +15,6 @@
   "companion.sync.participation.pause": "Metti in pausa la sincronizzazione",
   "companion.sync.participation.resume": "Riprendi la sincronizzazione",
   "companion.sync.participation.inactive": "Attiva e riprendi la sincronizzazione prima di connetterti o sincronizzare.",
-  "companion.sync.provider.foregroundHint": "Foliole mantiene lo schermo attivo durante l’invio. Torna a Foliole per continuare dai progressi più recenti.",
+  "companion.sync.provider.foregroundHint": "Foliole mantiene lo schermo acceso durante l’invio. Torna a Foliole per riprendere da dove eri rimasto.",
   "companion.sync.joinRequest.error": "Foliole non ha potuto aggiornare questa richiesta. Riprova."
 }

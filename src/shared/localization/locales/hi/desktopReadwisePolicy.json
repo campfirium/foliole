@@ -1,7 +1,7 @@
 {
-  "desktop.readwise.behavior.importTag.title": "इंपोर्ट टैग",
-  "desktop.readwise.behavior.importTag.description": "इस Reader दस्तावेज़ टैग वाली सामग्री भी इंपोर्ट करें।",
-  "desktop.readwise.behavior.importTag.aria": "Reader दस्तावेज़ों का इंपोर्ट टैग",
+  "desktop.readwise.behavior.importTag.title": "इम्पोर्ट टैग",
+  "desktop.readwise.behavior.importTag.description": "इस Reader दस्तावेज़ टैग वाली सामग्री भी इम्पोर्ट करें।",
+  "desktop.readwise.behavior.importTag.aria": "Reader दस्तावेज़ों का इम्पोर्ट टैग",
   "desktop.readwise.behavior.importTag.placeholder": "दस्तावेज़ टैग (ज़रूरी नहीं)",
   "desktop.readwise.behavior.email.title": "ईमेल",
   "desktop.readwise.behavior.email.withHighlights.aria": "हाइलाइट वाले ईमेल कहाँ जाएँ",

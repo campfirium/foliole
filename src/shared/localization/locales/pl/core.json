@@ -1,5 +1,5 @@
 {
-  "language.system": "Systemu",
+  "language.system": "Jak w systemie",
   "language.en": "Angielski",
   "language.zhHans": "Uproszczony chiński",
   "shared.textLimit.exceeded": "Ta zmiana przekracza limit 1 MiB (UTF-8) dla jednego pola tekstowego i nie została zapisana. Skróć tekst i spróbuj ponownie.",

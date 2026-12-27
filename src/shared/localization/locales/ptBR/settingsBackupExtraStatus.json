@@ -1,6 +1,6 @@
 {
   "settings.backups.extra.status.title": "Última cópia confirmada",
-  "settings.backups.extra.status.confirmed": "{time}. Apenas o backup mais recente é atualizado; versões criadas enquanto o local estava indisponível não são copiadas.",
+  "settings.backups.extra.status.confirmed": "{time}. Só o backup mais recente é copiado quando o local volta a ficar disponível. As versões intermediárias criadas durante a indisponibilidade não são copiadas.",
   "settings.backups.extra.status.unconfirmed": "Ainda não confirmada. O Foliole não tem registro de nenhuma cópia que tenha chegado a este local.",
   "settings.backups.extra.status.pending": "Um backup mais recente está aguardando para ser copiado.",
   "settings.backups.extra.status.retry": "Tentar agora",

@@ -3,7 +3,7 @@
   "desktop.feed.remoteGroupSummaryOne": "{device} · 1 सदस्यता",
   "desktop.feed.takeOverAll": "सभी इस कंप्यूटर पर फ़ेच करें",
   "desktop.feed.takeOverAllTitle": "सभी {count} सदस्यताएँ इस कंप्यूटर पर फ़ेच करें?",
-  "desktop.feed.takeOverAllDescription": "अगली बार सिंक करने पर {device} ये सदस्यताएँ सौंप देगा और इन्हें फ़ेच करना बंद कर देगा। पोस्ट, पढ़ने की स्थिति और स्थान बने रहेंगे। यदि {device} क्लाउड फ़ेचिंग का उपयोग कर रहा था, तो हस्तांतरण के बाद इस कंप्यूटर पर Cloudflare फिर से जोड़ें।",
-  "desktop.feed.takeOverAllRequested": "{count} सदस्यताओं का हस्तांतरण मांगा गया। {device} के सिंक होते ही यह पूरा हो जाएगा।",
+  "desktop.feed.takeOverAllDescription": "अगली बार सिंक करने पर {device} ये सदस्यताएँ सौंप देगा और इन्हें फ़ेच करना बंद कर देगा। पोस्ट, उनके पढ़े या अपठित होने की स्थिति और पाठ में पिछला स्थान बने रहेंगे। यदि {device} पर “क्लाउड पर फ़ेच करना” चालू था, तो हस्तांतरण के बाद इस कंप्यूटर पर Cloudflare फिर से जोड़ें।",
+  "desktop.feed.takeOverAllRequested": "{count} सदस्यताओं के हस्तांतरण का अनुरोध किया गया। {device} के सिंक होते ही यह पूरा हो जाएगा।",
   "desktop.feed.takeOverAllPending": "हस्तांतरण की प्रतीक्षा ({count})"
 }

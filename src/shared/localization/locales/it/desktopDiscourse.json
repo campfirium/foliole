@@ -1,8 +1,8 @@
 {
   "desktop.discoursePublish.title": "Publish to Discourse",
-  "desktop.discoursePublish.description": "Esamina la destinazione prima di inviare questo argomento a Discourse.",
+  "desktop.discoursePublish.description": "Controlla la destinazione prima di inviare questo argomento a Discourse.",
   "desktop.discoursePublish.topic": "Argomento:",
-  "desktop.discoursePublish.target": "Obiettivo:",
+  "desktop.discoursePublish.target": "Destinazione:",
   "desktop.discoursePublish.mode": "Modalità:",
   "desktop.discoursePublish.bound": "Argomento esistente:",
   "desktop.discoursePublish.category": "Categoria",
@@ -19,11 +19,11 @@
   "desktop.discoursePublish.mode.update": "Aggiorna argomento esistente",
   "desktop.discoursePublish.confirm": "Pubblica",
   "desktop.discoursePublish.publishing": "Pubblicazione...",
-  "desktop.discoursePublish.created": "Pubblicato in Discourse.",
-  "desktop.discoursePublish.updated": "Aggiornato il Discourse.",
+  "desktop.discoursePublish.created": "Pubblicato su Discourse.",
+  "desktop.discoursePublish.updated": "Aggiornato su Discourse.",
   "desktop.discoursePublish.openTopic": "Apri argomento",
-  "desktop.discoursePublish.error.publish": "Discourse pubblicazione non riuscita.",
-  "desktop.discoursePublish.error.localSave": "Discourse pubblicazione riuscita, ma Foliole non è riuscito a scrivere l'associazione dell'argomento.",
+  "desktop.discoursePublish.error.publish": "Pubblicazione su Discourse non riuscita.",
+  "desktop.discoursePublish.error.localSave": "Pubblicazione su Discourse riuscita, ma Foliole non ha potuto salvare l’associazione dell’argomento.",
   "desktop.discoursePublish.error.category": "Scegli una categoria prima di pubblicare.",
   "desktop.discoursePublish.error.draftSave": "Impossibile salvare queste scelte di pubblicazione."
 }

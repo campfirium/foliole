@@ -4,7 +4,7 @@
   "desktop.webPageRepair.listPrompt": "Wpisy na tej stronie zostały wybrane błędnie: ",
   "desktop.webPageRepair.noModel": "Aide nie ma dostępnego modelu. Zamiast tego skopiuj zgłoszenie dla innego agenta.",
   "desktop.webPageRepair.copyForAgent": "Kopiuj dla innego agenta",
-  "desktop.webPageRepair.copied": "Skopiowano. Wklej to w innym agencie.",
+  "desktop.webPageRepair.copied": "Skopiowano. Wklej tekst w rozmowie z innym agentem.",
   "desktop.webPageRepair.copyFailed": "Nie udało się skopiować zgłoszenia.",
   "desktop.webPageRepair.agent.task": "Foliole błędnie przechwytuje tę stronę internetową. Porównaj wynik ze stroną, ustal, czego brakuje lub co jest zbędne, i zapisz regułę, która to poprawi:",
   "desktop.webPageRepair.agent.listTask": "Foliole wybiera z tej strony błędne wpisy albo nie znajduje żadnych. Znajdź linki do wpisów i zapisz regułę, która je wybierze:",

@@ -11,7 +11,7 @@
   "companion.capture.save": "Guardar",
   "companion.capture.saving": "Guardando...",
   "companion.capture.error.inboxUnavailable": "Sincroniza este dispositivo antes de guardar un tema nuevo.",
-  "companion.capture.error.saveFailed": "No se pudo guardar este tema. Intentar otra vez.",
+  "companion.capture.error.saveFailed": "No se pudo guardar este tema. Inténtalo de nuevo.",
   "companion.capture.import.readingModeDescription": "Elige cómo entran los capítulos en Flow.",
   "companion.capture.error.clipboardEmpty": "No se encontró texto en el portapapeles.",
   "companion.capture.error.clipboardFailed": "No se pudo leer el portapapeles. Permite el acceso e inténtalo de nuevo.",

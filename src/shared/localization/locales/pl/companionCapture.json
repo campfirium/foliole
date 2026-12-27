@@ -1,5 +1,5 @@
 {
-  "companion.capture.title": "Przechwytywanie",
+  "companion.capture.title": "Przechwyć",
   "companion.capture.text": "Przechwytywanie tekstu",
   "companion.capture.placeholder": "Wpisz nowy temat",
   "companion.capture.paste": "Wklej ze schowka",
@@ -19,5 +19,5 @@
   "companion.capture.error.zipUnreadable": "Nie udało się odczytać archiwum. Może być uszkodzone lub chronione hasłem.",
   "companion.capture.import.imagesUnavailable": "Zaimportowano tekst. Nie udało się zaimportować części lokalnych obrazów z wybranego pliku.",
   "companion.capture.import.conversionIncomplete": "Zaimportowano plik. Nie udało się przekonwertować części formatowania lub osadzonej zawartości.",
-  "companion.capture.error.targetUnavailable": "Ta lokalizacja nie jest już dostępna. Zamknij przechwytywanie i wybierz inną lokalizację."
+  "companion.capture.error.targetUnavailable": "Ta lokalizacja nie jest już dostępna. Zamknij okno „Przechwyć” i wybierz inną lokalizację."
 }

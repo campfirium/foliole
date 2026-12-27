@@ -4,7 +4,7 @@
   "settings.backups.restore.sync.backup": "백업의 동기화 그룹 설정 사용: {group}",
   "settings.backups.restore.sync.current": "현재 동기화 설정 유지: {group}",
   "settings.backups.restore.sync.actionTitle": "복원 후 동기화",
-  "settings.backups.restore.sync.actionDescription": "지금 동기화 그룹 전체를 교체할지, 먼저 이 기기만 복원할지 선택하세요.",
+  "settings.backups.restore.sync.actionDescription": "지금 동기화 그룹 전체를 덮어쓸지, 우선 이 기기만 복원할지 선택하세요.",
   "settings.backups.restore.sync.overwrite": "지금 동기화하고 그룹 전체 덮어쓰기",
   "settings.backups.restore.sync.pause": "동기화를 일시 중지하고 먼저 이 기기만 복원",
   "settings.backups.restore.sync.resumeTitle": "동기화 재개",
@@ -33,5 +33,5 @@
   "settings.companionSync.expired.action": "이 기기 덮어쓰기",
   "settings.companionSync.expired.confirmTitle": "동기화 그룹의 데이터로 이 기기를 덮어쓸까요?",
   "settings.companionSync.expired.confirmDescription": "이 기기의 라이브러리가 동기화 그룹의 데이터로 바뀝니다. 한 번도 동기화되지 않은 이 기기의 변경 사항은 사라집니다.",
-  "settings.companionSync.expired.unavailable": "지금은 동기화 그룹의 다른 기기에 연결할 수 없습니다. 기기 하나를 온라인으로 만든 뒤 다시 시도하세요."
+  "settings.companionSync.expired.unavailable": "지금은 동기화 그룹의 다른 기기에 연결할 수 없습니다. 다른 기기 한 대를 네트워크에 연결한 후 다시 시도하세요."
 }

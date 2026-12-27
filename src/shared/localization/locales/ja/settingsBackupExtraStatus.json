@@ -1,6 +1,6 @@
 {
   "settings.backups.extra.status.title": "最後に確認されたコピー",
-  "settings.backups.extra.status.confirmed": "{time}。最新のバックアップのみ追いついてコピーされます。保存先が利用できなかった間に作られたバージョンはコピーされません。",
+  "settings.backups.extra.status.confirmed": "{time}。コピーするのは最新のバックアップだけです。保存先が使えない間に作成された途中のバージョンはコピーしません。",
   "settings.backups.extra.status.unconfirmed": "まだ確認されていません。この保存先にコピーが届いた記録が Foliole にありません。",
   "settings.backups.extra.status.pending": "新しいバックアップがコピー待ちです。",
   "settings.backups.extra.status.retry": "今すぐ再試行",

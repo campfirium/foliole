@@ -2,7 +2,7 @@
   "desktop.superMemoDrafts.confirmNew": "Importar um novo lote",
   "desktop.superMemoDrafts.confirmExisting": "Atualizar um lote existente",
   "desktop.superMemoDrafts.confirmSavedBlend": "Usar a proporção salva para este lote",
-  "desktop.superMemoDrafts.confirmBlend": "{percent}% em direção ao Foliole",
+  "desktop.superMemoDrafts.confirmBlend": "Peso do Foliole: {percent}%",
   "desktop.superMemoDrafts.conversionDetails": "Detalhes da conversão",
   "desktop.superMemoDrafts.confirmExceptions": "Exceções de conversão",
   "desktop.superMemoDrafts.confirmTotals": "{converted} a importar · {skipped} a ignorar",

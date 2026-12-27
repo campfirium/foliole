@@ -1,8 +1,8 @@
 {
   "desktop.discoursePublish.title": "Publish to Discourse",
-  "desktop.discoursePublish.description": "Просмотрите цель, прежде чем отправлять эту тему на Discourse.",
+  "desktop.discoursePublish.description": "Проверьте место публикации перед отправкой темы в Discourse.",
   "desktop.discoursePublish.topic": "Тема:",
-  "desktop.discoursePublish.target": "Цель:",
+  "desktop.discoursePublish.target": "Место публикации:",
   "desktop.discoursePublish.mode": "Режим:",
   "desktop.discoursePublish.bound": "Существующая тема:",
   "desktop.discoursePublish.category": "Категория",
@@ -20,10 +20,10 @@
   "desktop.discoursePublish.confirm": "Опубликовать",
   "desktop.discoursePublish.publishing": "Публикация...",
   "desktop.discoursePublish.created": "Опубликовано на Discourse.",
-  "desktop.discoursePublish.updated": "Обновлено Discourse.",
+  "desktop.discoursePublish.updated": "Тема обновлена в Discourse.",
   "desktop.discoursePublish.openTopic": "Открыть тему",
-  "desktop.discoursePublish.error.publish": "Не удалось опубликовать Discourse.",
-  "desktop.discoursePublish.error.localSave": "Публикация Discourse прошла успешно, но Foliole не удалось записать привязку темы.",
+  "desktop.discoursePublish.error.publish": "Не удалось опубликовать тему в Discourse.",
+  "desktop.discoursePublish.error.localSave": "Тема опубликована в Discourse, но Foliole не удалось сохранить связь с ней.",
   "desktop.discoursePublish.error.category": "Перед публикацией выберите категорию.",
-  "desktop.discoursePublish.error.draftSave": "Не удалось сохранить эти варианты публикации."
+  "desktop.discoursePublish.error.draftSave": "Не удалось сохранить параметры публикации."
 }

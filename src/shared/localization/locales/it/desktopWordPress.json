@@ -1,11 +1,11 @@
 {
   "desktop.wordpressPublish.dialogTitle": "Publish to WordPress",
-  "desktop.wordpressPublish.postTitle": "Titolo del post",
+  "desktop.wordpressPublish.postTitle": "Titolo dell’articolo",
   "desktop.wordpressPublish.target": "Sito di destinazione",
   "desktop.wordpressPublish.mode": "Azione",
-  "desktop.wordpressPublish.mode.create": "Crea un nuovo post",
-  "desktop.wordpressPublish.mode.update": "Aggiorna il post collegato",
-  "desktop.wordpressPublish.status": "Stato del messaggio",
+  "desktop.wordpressPublish.mode.create": "Crea un nuovo articolo",
+  "desktop.wordpressPublish.mode.update": "Aggiorna l’articolo collegato",
+  "desktop.wordpressPublish.status": "Stato dell’articolo",
   "desktop.wordpressPublish.status.draft": "Bozza",
   "desktop.wordpressPublish.status.publish": "Pubblica",
   "desktop.wordpressPublish.category.placeholder": "Scegli una categoria",
@@ -14,9 +14,9 @@
   "desktop.wordpressPublish.catalog.error": "Impossibile caricare categorie e tag. Prova ad aprire nuovamente il pannello.",
   "desktop.wordpressPublish.confirm": "Pubblica",
   "desktop.wordpressPublish.publishing": "Pubblicazione...",
-  "desktop.wordpressPublish.created": "Pubblicato in WordPress.",
-  "desktop.wordpressPublish.updated": "Aggiornato il WordPress.",
-  "desktop.wordpressPublish.viewPost": "Visualizza il messaggio",
+  "desktop.wordpressPublish.created": "Pubblicato su WordPress.",
+  "desktop.wordpressPublish.updated": "Articolo aggiornato su WordPress.",
+  "desktop.wordpressPublish.viewPost": "Visualizza articolo",
   "desktop.wordpressPublish.error.publish": "Impossibile pubblicare su WordPress.",
-  "desktop.wordpressPublish.error.localSave": "Il post è stato salvato in remoto, ma Foliole non è riuscito a salvare il collegamento al post."
+  "desktop.wordpressPublish.error.localSave": "L’articolo è stato salvato in remoto, ma Foliole non ha potuto salvare il collegamento all’articolo."
 }

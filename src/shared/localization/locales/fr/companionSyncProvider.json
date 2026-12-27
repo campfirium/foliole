@@ -1,6 +1,6 @@
 {
   "companion.sync.joinRequest.description": "Cet appareil souhaite rejoindre votre groupe de synchronisation.",
-  "companion.sync.joinRequest.approve": "Approuver",
+  "companion.sync.joinRequest.approve": "Autoriser",
   "companion.sync.joinRequest.reject": "Refuser",
   "companion.sync.group.current": "Groupe de synchronisation actuel",
   "companion.sync.group.details": "Détails",
@@ -15,6 +15,6 @@
   "companion.sync.participation.pause": "Suspendre la synchronisation",
   "companion.sync.participation.resume": "Reprendre la synchronisation",
   "companion.sync.participation.inactive": "Activez et reprenez la synchronisation avant de vous connecter ou de synchroniser.",
-  "companion.sync.provider.foregroundHint": "Foliole maintient l’écran allumé pendant l’envoi. Revenez dans Foliole pour reprendre à partir de la progression la plus récente.",
+  "companion.sync.provider.foregroundHint": "Foliole maintient l’écran allumé pendant l’envoi. Revenez dans Foliole pour reprendre là où l’envoi s’est arrêté.",
   "companion.sync.joinRequest.error": "Foliole n’a pas pu mettre à jour cette demande. Réessayez."
 }

@@ -1,7 +1,7 @@
 {
   "settings.backups.extra.status.title": "上次確認的複本",
-  "settings.backups.extra.status.confirmed": "{time}。只會補複製最新一份備份；該位置無法使用期間產生的中間版本不會補複製。",
-  "settings.backups.extra.status.unconfirmed": "尚未確認。Foliole 沒有複本已到達此位置的紀錄。",
+  "settings.backups.extra.status.confirmed": "{time}。重新連線後只會複製最新的備份，不會複製此位置無法使用期間產生的中間版本。",
+  "settings.backups.extra.status.unconfirmed": "尚未確認。Foliole 沒有成功複製到此位置的記錄。",
   "settings.backups.extra.status.pending": "有一份較新的備份等待複製。",
   "settings.backups.extra.status.retry": "立即重試",
   "settings.backups.extra.status.retrying": "正在複製…",
@@ -12,5 +12,5 @@
   "settings.backups.extra.problem.source_missing": "等待複製的備份已被移除，下一份備份將會正常複製。",
   "settings.backups.extra.problem.cleanup_failed": "複本已寫入，但未能整理此位置的舊複本。",
   "settings.backups.extra.problem.state_unconfirmed": "這台裝置無法確認複本是否完成。",
-  "settings.backups.extra.problem.failed": "複本沒有複製完成。"
+  "settings.backups.extra.problem.failed": "複製尚未完成。"
 }

@@ -1,4 +1,4 @@
 {
-  "settings.fallback.import": "아직 콘텐츠 가져오기를 사용할 수 없습니다.",
-  "settings.fallback.readwiseReader": "Readwise 리더 콘텐츠는 아직 사용할 수 없습니다."
+  "settings.fallback.import": "가져온 콘텐츠를 아직 사용할 수 없습니다.",
+  "settings.fallback.readwiseReader": "Readwise Reader 콘텐츠는 아직 사용할 수 없습니다."
 }

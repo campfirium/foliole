@@ -7,7 +7,7 @@
   "companion.sync.group.open": "동기화 그룹 보기",
   "companion.sync.leave.button": "동기화 그룹 나가기",
   "companion.sync.leave.description": "이 기기는 이 동기화 그룹과의 동기화를 중지합니다. 주제와 첨부 파일은 이 기기에 남아 있습니다.",
-  "companion.sync.leave.error": "Foliole이 다른 기기에 그룹 나가기를 확인하지 못했습니다. 다른 기기를 사용할 수 있을 때 다시 시도하세요.",
+  "companion.sync.leave.error": "Foliole에서 다른 기기를 통해 그룹 탈퇴를 확인하지 못했습니다. 다른 기기를 사용할 수 있을 때 다시 시도하세요.",
   "companion.sync.leave.progress": "동기화 그룹에서 나가는 중",
   "companion.sync.participation.sync": "동기화",
   "companion.sync.participation.turnOn": "켜기",

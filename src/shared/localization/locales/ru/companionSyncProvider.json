@@ -5,7 +5,7 @@
   "companion.sync.group.current": "Текущая группа синхронизации",
   "companion.sync.group.details": "Подробности",
   "companion.sync.group.open": "Открыть группу синхронизации",
-  "companion.sync.leave.button": "Покинуть группу синхронизации",
+  "companion.sync.leave.button": "Выйти из группы синхронизации",
   "companion.sync.leave.description": "Это устройство перестанет синхронизироваться с этой группой. Темы и вложения останутся на устройстве.",
   "companion.sync.leave.error": "Foliole не удалось подтвердить выход на другом устройстве. Повторите попытку, когда другое устройство будет доступно.",
   "companion.sync.leave.progress": "Выход из группы синхронизации",

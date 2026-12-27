@@ -1,6 +1,6 @@
 {
   "desktop.epubImport.mode.title": "읽기 모드 선택",
-  "desktop.epubImport.mode.description": "나중에 주제의 컨텍스트 메뉴에서 읽기 모드를 변경할 수 있습니다.",
+  "desktop.epubImport.mode.description": "나중에 주제의 상황에 맞는 메뉴에서 읽기 모드를 변경할 수 있습니다.",
   "desktop.epubImport.mode.aria": "EPUB 읽기 모드",
   "desktop.epubImport.mode.sequential.label": "순서대로 읽기",
   "desktop.epubImport.mode.sequential.suitability": "새로운 콘텐츠에 적합",
@@ -13,7 +13,7 @@
   "desktop.epubImport.split.level": "분할 수준",
   "desktop.epubImport.split.default": "기본값",
   "desktop.epubImport.split.levelOne": "1단계",
-  "desktop.epubImport.split.readingMode": "읽기 모드(나중에 주제의 컨텍스트 메뉴에서 변경할 수 있습니다)",
+  "desktop.epubImport.split.readingMode": "읽기 모드(나중에 주제의 상황에 맞는 메뉴에서 변경할 수 있습니다)",
   "desktop.epubImport.split.cancel": "가져오기 취소",
   "desktop.epubImport.split.whole": "책 전체",
   "desktop.epubImport.split.levelTwo": "2단계",

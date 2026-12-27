@@ -4,9 +4,9 @@
   "settings.search.cleanFormatting.path": "편집할 수 있는 주제를 열고 편집기 오른쪽 위 메뉴나 본문의 오른쪽 클릭 메뉴에서 ‘서식 정리...’를 선택하세요.",
   "settings.search.cleanFormatting.terms": "서식 정리|서식 제거|서식 지우기|서식 초기화",
   "settings.search.imageCloze.path": "주제에서 기기에 저장된 이미지의 가릴 부분을 사각형으로 드래그한 다음 확인 표시를 클릭하세요.",
-  "settings.search.imageCloze.terms": "이미지 가리기|이미지 클로즈|이미지 마스킹",
+  "settings.search.imageCloze.terms": "이미지 가리기|이미지 빈칸 채우기|이미지 마스킹",
   "settings.search.formulaCloze.path": "주제에 표시된 수식에서 가릴 부분을 드래그하세요.",
-  "settings.search.formulaCloze.terms": "수식 클로즈|방정식 빈칸|공식 가리기|수식 가리기",
+  "settings.search.formulaCloze.terms": "수식 빈칸 채우기|방정식 빈칸|공식 가리기|수식 가리기",
   "settings.editor.readingMode.section": "읽기 모드",
   "settings.editor.readingMode.aria": "읽기 모드 설정 섹션"
 }

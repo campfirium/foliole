@@ -1,6 +1,6 @@
 {
   "desktop.discoursePublish.title": "Publish to Discourse",
-  "desktop.discoursePublish.description": "Przejrzyj cel przed wysłaniem tego tematu do Discourse.",
+  "desktop.discoursePublish.description": "Sprawdź miejsce docelowe przed wysłaniem tego tematu do Discourse.",
   "desktop.discoursePublish.topic": "Temat:",
   "desktop.discoursePublish.target": "Cel:",
   "desktop.discoursePublish.mode": "Tryb:",
@@ -8,7 +8,7 @@
   "desktop.discoursePublish.category": "Kategoria",
   "desktop.discoursePublish.category.placeholder": "Wybierz kategorię",
   "desktop.discoursePublish.categories": "Kategorie",
-  "desktop.discoursePublish.recent": "Najnowsze",
+  "desktop.discoursePublish.recent": "Ostatnio używane",
   "desktop.discoursePublish.tags": "Tagi",
   "desktop.discoursePublish.tags.all": "Wszystkie tagi",
   "desktop.discoursePublish.tags.showAll": "Pokaż wszystkie tagi",
@@ -17,13 +17,13 @@
   "desktop.discoursePublish.catalog.error": "Nie można załadować kategorii i tagów. Nadal możesz wprowadzić je ręcznie.",
   "desktop.discoursePublish.mode.create": "Utwórz nowy temat",
   "desktop.discoursePublish.mode.update": "Zaktualizuj istniejący temat",
-  "desktop.discoursePublish.confirm": "Publikuj",
+  "desktop.discoursePublish.confirm": "Opublikuj",
   "desktop.discoursePublish.publishing": "Publikowanie...",
-  "desktop.discoursePublish.created": "Opublikowano w: Discourse.",
-  "desktop.discoursePublish.updated": "Zaktualizowano w dniu Discourse.",
+  "desktop.discoursePublish.created": "Opublikowano w Discourse.",
+  "desktop.discoursePublish.updated": "Zaktualizowano w Discourse.",
   "desktop.discoursePublish.openTopic": "Otwórz temat",
-  "desktop.discoursePublish.error.publish": "Publikacja Discourse nie powiodła się.",
-  "desktop.discoursePublish.error.localSave": "Publikacja Discourse powiodła się, ale Foliole nie mógł zapisać powiązania tematu.",
+  "desktop.discoursePublish.error.publish": "Publikacja w Discourse nie powiodła się.",
+  "desktop.discoursePublish.error.localSave": "Publikacja w Discourse powiodła się, ale Foliole nie mogło zapisać powiązania tematu.",
   "desktop.discoursePublish.error.category": "Wybierz kategorię przed publikacją.",
-  "desktop.discoursePublish.error.draftSave": "Nie można zapisać tych wyborów publikowania."
+  "desktop.discoursePublish.error.draftSave": "Nie udało się zapisać wybranych opcji publikacji."
 }

@@ -1,6 +1,6 @@
 {
   "settings.backups.extra.status.title": "Ultima copia confermata",
-  "settings.backups.extra.status.confirmed": "{time}. Viene recuperato solo il backup più recente; le versioni create mentre la posizione non era disponibile non vengono copiate.",
+  "settings.backups.extra.status.confirmed": "{time}. Viene copiato solo il backup più recente. Le versioni intermedie create mentre la posizione non era disponibile non vengono copiate.",
   "settings.backups.extra.status.unconfirmed": "Non ancora confermata. Foliole non ha traccia di una copia arrivata in questa posizione.",
   "settings.backups.extra.status.pending": "Un backup più recente è in attesa di essere copiato.",
   "settings.backups.extra.status.retry": "Riprova ora",

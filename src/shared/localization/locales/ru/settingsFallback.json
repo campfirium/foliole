@@ -1,4 +1,4 @@
 {
-  "settings.fallback.import": "Импорт контента пока недоступен.",
-  "settings.fallback.readwiseReader": "Readwise Содержимое Reader пока недоступно."
+  "settings.fallback.import": "Содержимое раздела импорта пока недоступно.",
+  "settings.fallback.readwiseReader": "Материалы Readwise Reader пока недоступны."
 }

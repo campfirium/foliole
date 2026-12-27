@@ -1,8 +1,8 @@
 {
   "settings.backups.extra.status.title": "마지막으로 확인된 복사본",
-  "settings.backups.extra.status.confirmed": "{time}. 가장 최신 백업만 따라잡아 복사합니다. 위치를 사용할 수 없던 동안 생성된 버전은 복사되지 않습니다.",
-  "settings.backups.extra.status.unconfirmed": "아직 확인되지 않음. Foliole에 이 위치로 복사본이 도달한 기록이 없습니다.",
-  "settings.backups.extra.status.pending": "더 최신 백업이 복사를 기다리고 있습니다.",
+  "settings.backups.extra.status.confirmed": "{time}. 최신 백업만 추가로 복사합니다. 이 위치를 사용할 수 없던 동안 만들어진 중간 버전은 복사하지 않습니다.",
+  "settings.backups.extra.status.unconfirmed": "아직 확인되지 않았습니다. Foliole에 이 위치로 복사한 기록이 없습니다.",
+  "settings.backups.extra.status.pending": "복사 대기 중인 새 백업이 있습니다.",
   "settings.backups.extra.status.retry": "지금 다시 시도",
   "settings.backups.extra.status.retrying": "복사 중…",
   "settings.backups.extra.problem.unavailable": "이 위치에 접근할 수 없습니다. 폴더나 드라이브를 사용할 수 있는지 확인하세요.",

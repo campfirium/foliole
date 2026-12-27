@@ -17,7 +17,7 @@
   "desktop.readwise.api.enabled": "API 有効",
   "desktop.readwise.api.firstSyncPending": "初回同期はまだ完了していません",
   "desktop.readwise.source.conflict": "Readwise の設定がこのライブラリと一致しません。続行するには「オフ」または「API モード」を選択してください。",
-  "desktop.readwise.api.failure.rateLimited": "Readwise のリクエスト上限に達しました",
+  "desktop.readwise.api.failure.rateLimited": "Readwise のリクエスト頻度の上限に達しました",
   "desktop.readwise.api.failure.reconnectRequired": "Readwise を再接続してください",
   "desktop.readwise.api.failure.connectionChanged": "Readwise の接続が変更されました",
   "desktop.readwise.api.failure.notEligible": "このデバイスは同期を続行できなくなりました",
@@ -62,7 +62,7 @@
   "desktop.readwise.api.activate.connectionRequired": "先に Readwise を接続してください。",
   "desktop.readwise.api.activate.action": "API モードを有効にする…",
   "desktop.readwise.cutover.title": "API モードを有効にする",
-  "desktop.readwise.cutover.count": "この端末で以前、Obsidian フォルダー経由で {count} 件のトピックをインポートしました。",
+  "desktop.readwise.cutover.count": "このデバイスで以前、Obsidian フォルダー経由で {count} 件のトピックをインポートしました。",
   "desktop.readwise.cutover.effect": "すべてのトピックが保持されます。Readwise のコンテンツと一致するトピックは引き続き Readwise から更新され、それ以外はローカルのコンテンツとして残ります。先に重要なデータをバックアップしてください。",
   "desktop.readwise.cutover.confirm": "有効にして同期",
   "desktop.readwise.cutover.actionTitle": "API モードを有効にする",
@@ -99,6 +99,6 @@
   "desktop.readwise.cutover.result.already_completed": "このライブラリはすでに API モードを使用しています。",
   "desktop.readwise.cutover.result.connection_required": "先に Readwise を接続してください。",
   "desktop.readwise.cutover.result.not_active_host": "先にこのデバイスを Readwise インポートの担当にしてください。",
-  "desktop.readwise.cutover.unrecognized": "この端末では、以前のトピックのうち少なくとも {count} 件について、対応する Readwise のコンテンツを特定できません。API モードを有効にすると、重複してインポートされたり、削除したトピックが再び表示されたりすることがあります。",
+  "desktop.readwise.cutover.unrecognized": "このデバイスでは、以前のトピックのうち少なくとも {count} 件について、対応する Readwise のコンテンツを特定できません。API モードを有効にすると、重複してインポートされたり、削除したトピックが再び表示されたりすることがあります。",
   "desktop.readwise.cutover.unrecognizedOtherComputer": "別のパソコンでインポートした場合は、そのパソコンで API モードを有効にしてください。"
 }

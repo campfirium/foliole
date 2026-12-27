@@ -33,6 +33,6 @@
   "desktop.foliolePublish.delete.title": "यह विषय प्रकाशित है",
   "desktop.foliolePublish.delete.description": "इसे ट्रैश में ले जाने से पहले अपनी साइट से हटाएँ।",
   "desktop.foliolePublish.delete.descriptionMany": "चुने हुए विषयों में से {count} प्रकाशित हैं। चुने हुए विषयों को ट्रैश में ले जाने से पहले उन्हें अपनी साइट से हटाएँ।",
-  "desktop.foliolePublish.delete.confirm": "साइट से हटाकर ट्रैश में ले जाएँ",
+  "desktop.foliolePublish.delete.confirm": "साइट से हटाकर ट्रैश में भेजें",
   "desktop.foliolePublish.delete.failed": "विषय साइट से हटाया नहीं जा सका, इसलिए वह अपनी जगह पर बना हुआ है।"
 }

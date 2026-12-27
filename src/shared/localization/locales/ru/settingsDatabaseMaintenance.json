@@ -8,5 +8,5 @@
   "settings.backups.database.compacting": "Сжатие...",
   "settings.backups.database.success": "База данных сжата.",
   "settings.backups.database.failed": "Не удалось сжать базу данных: {message}",
-  "settings.backups.kind.preCompact": "Страховой снимок перед сжатием базы данных"
+  "settings.backups.kind.preCompact": "Страховочный снимок перед сжатием базы данных"
 }

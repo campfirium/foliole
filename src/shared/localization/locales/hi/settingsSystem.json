@@ -2,7 +2,7 @@
   "settings.general.system.section": "सिस्टम",
   "settings.general.system.aria": "सिस्टम की सेटिंग",
   "settings.general.openAtLogin.title": "Foliole अपने आप खोलें",
-  "settings.general.openAtLogin.description": "कंप्यूटर शुरू होने के बाद भी स्थानीय सिंक और किसी भी ऐप से क्लिप करने की सुविधा उपलब्ध रखें।",
+  "settings.general.openAtLogin.description": "कंप्यूटर शुरू होने के बाद स्थानीय सिंक और सिस्टम में कहीं से भी कैप्चर करने की सुविधा उपलब्ध रखें।",
   "settings.general.openAtLogin.ineffective": "Windows ने इस स्टार्टअप आइटम को बंद कर दिया है।",
   "settings.general.openAtLogin.requiresApproval": "सिस्टम सेटिंग > सामान्य > लॉगिन आइटम में Foliole को अनुमति दें।",
   "settings.general.openAtLogin.error": "macOS को यह लॉगिन आइटम नहीं मिला। इसे फिर से चालू करके देखें।",
@@ -20,6 +20,6 @@
   "settings.general.systemEntryNames.followsLanguage": "नाम इंटरफ़ेस की भाषा के अनुसार बदलता है।",
   "settings.general.systemEntryNames.inputAria": "{name} के लिए आपका चुना हुआ नाम",
   "settings.general.quitOnClose.title": "विंडो बंद करने पर Foliole बंद करें",
-  "settings.general.quitOnClose.description": "बंद करने पर ग्लोबल कैप्चर, रिमाइंडर और सिंक जैसी बैकग्राउंड सुविधाएँ तब तक रुकी रहती हैं जब तक आप Foliole दोबारा नहीं खोलते।",
+  "settings.general.quitOnClose.description": "Foliole बंद करने पर सिस्टम में कहीं से भी कैप्चर, रिमाइंडर और सिंक जैसी बैकग्राउंड सुविधाएँ ऐप दोबारा खोलने तक रुकी रहेंगी।",
   "settings.general.quitOnClose.saveFailed": "विंडो बंद करने की पसंद सहेजी नहीं जा सकी।"
 }

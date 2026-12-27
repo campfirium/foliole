@@ -4,7 +4,7 @@
   "desktop.webPageRepair.listPrompt": "Публикации на этой странице выбраны неправильно: ",
   "desktop.webPageRepair.noModel": "У Aide нет доступной модели. Скопируйте запрос для другого агента.",
   "desktop.webPageRepair.copyForAgent": "Скопировать для другого агента",
-  "desktop.webPageRepair.copied": "Скопировано. Вставьте запрос в другого агента.",
+  "desktop.webPageRepair.copied": "Скопировано. Вставьте запрос в чат с другим агентом.",
   "desktop.webPageRepair.copyFailed": "Не удалось скопировать запрос.",
   "desktop.webPageRepair.agent.task": "Foliole неправильно захватывает эту веб-страницу. Сравните результат захвата со страницей, определите, чего не хватает или что лишнее, и сохраните правило для исправления:",
   "desktop.webPageRepair.agent.listTask": "Foliole выбирает с этой веб-страницы неверные публикации или не находит их вовсе. Найдите ссылки на публикации и сохраните правило для их отбора:",
