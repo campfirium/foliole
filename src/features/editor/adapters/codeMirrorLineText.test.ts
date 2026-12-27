@@ -1,5 +1,5 @@
 import { EditorState, type Extension } from '@codemirror/state';
-import { EditorView } from '@codemirror/view';
+import { Decoration, EditorView } from '@codemirror/view';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { lineTextMarks } from './codeMirrorLineText';
@@ -34,6 +34,13 @@ function standardLineHeight(view: EditorView) {
 it('keeps CodeMirror from taking its standard line height from a short paragraph that happens to be drawn', () => {
   expect(standardLineHeight(createView('Share', []))).toBe(50);
   expect(standardLineHeight(createView('Share', lineTextMarks))).toBe(28);
+});
+
+it('wraps each line once, outside its formatting', () => {
+  const bold = EditorView.decorations.of(Decoration.set(Decoration.mark({ class: 'bold' }).range(4, 8)));
+  const view = createView('One bold word', [bold, lineTextMarks]);
+  expect(view.contentDOM.querySelectorAll('.cm-line-text')).toHaveLength(1);
+  expect(view.contentDOM.querySelector('.cm-line-text > .bold')?.textContent).toBe('bold');
 });
 
 it('wraps new text as it is typed and leaves empty lines alone', () => {

@@ -51,6 +51,7 @@ vi.mock('@codemirror/view', () => ({
     decorations: { of: vi.fn((value) => value) },
     domEventHandlers: mockDomEventHandlers,
     lineWrapping: 'line-wrapping',
+    outerDecorations: { compute: vi.fn(() => 'line-text-marks') },
     scrollMargins: { of: vi.fn((value) => value) },
     updateListener: { of: vi.fn((value) => value) }
   },

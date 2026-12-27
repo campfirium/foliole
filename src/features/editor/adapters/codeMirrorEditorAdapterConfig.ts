@@ -165,7 +165,7 @@ export function createCodeMirrorEditorExtensions(args: {
     ...createEditorInputExtensions(args.options),
     args.readOnlyCompartment.of(createReadOnlyExtensions(args.options.readOnly === true)),
     ...createReadOnlyInteractionExtensions(args.options),
-    EditorView.lineWrapping, Prec.highest(lineTextMarks),
+    EditorView.lineWrapping, lineTextMarks,
     highlightActiveLine(),
     markdownInputAssist,
     args.diffDecorationsCompartment.of(editorDiffDecorationsStateField),
