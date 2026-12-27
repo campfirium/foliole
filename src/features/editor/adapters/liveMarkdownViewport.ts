@@ -8,7 +8,8 @@ export interface VisibleLineWindow {
 export function resolveVisibleLineWindow(view: EditorView): VisibleLineWindow {
   if (view.viewport.to > view.viewport.from) {
     return {
-      endLineNumber: view.state.doc.lineAt(Math.max(view.viewport.to - 1, view.viewport.from)).number,
+      // The viewport ends where its last line ends; one character earlier would leave out an empty last line.
+      endLineNumber: view.state.doc.lineAt(view.viewport.to).number,
       startLineNumber: view.state.doc.lineAt(view.viewport.from).number
     };
   }
