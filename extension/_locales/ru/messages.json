@@ -1,0 +1,119 @@
+{
+  "name": {
+    "message": "Foliole Web Clipper"
+  },
+  "description": {
+    "message": "Сохраните текущую веб-страницу в Foliole. Требуется настольное приложение Foliole."
+  },
+  "action_title": {
+    "message": "Сохранить в Foliole"
+  },
+  "saving": {
+    "message": "Сохранение в Foliole…"
+  },
+  "asking": {
+    "message": "Разрешите работу этого расширения в Foliole."
+  },
+  "save_copy": {
+    "message": "Сохранить ещё одну копию"
+  },
+  "open_foliole": {
+    "message": "Открыть Foliole"
+  },
+  "page_refused": {
+    "message": "Эту страницу нельзя сохранить."
+  },
+  "unknown": {
+    "message": "Foliole не удалось сохранить эту страницу."
+  },
+  "blocked": {
+    "message": "Страница требует входа в аккаунт или запрещает доступ. Ничего не сохранено."
+  },
+  "busy": {
+    "message": "Foliole ожидает ответа о другом расширении. Ответьте в Foliole и нажмите ещё раз."
+  },
+  "closed": {
+    "message": "Приложение Foliole не запущено. Ничего не сохранено."
+  },
+  "denied": {
+    "message": "Вы не разрешили работу этого расширения в Foliole. Ничего не сохранено."
+  },
+  "existing": {
+    "message": "Уже сохранено"
+  },
+  "in_trash": {
+    "message": "В Корзине Foliole"
+  },
+  "interrupted": {
+    "message": "Связь с Foliole прервалась. Нажмите ещё раз, чтобы проверить, сохранилась ли страница."
+  },
+  "no_article": {
+    "message": "На этой странице не удалось найти статью. Ничего не сохранено."
+  },
+  "no_transcript": {
+    "message": "Расшифровка не найдена, поэтому материал сохранён в Foliole без неё."
+  },
+  "page_too_large": {
+    "message": "Страница слишком большая для сохранения."
+  },
+  "pending": {
+    "message": "Разрешите работу этого расширения в Foliole и нажмите ещё раз."
+  },
+  "rule_missed": {
+    "message": "Сохранено в Foliole. Ваше правило для этого сайта ничего не нашло, поэтому страница захвачена стандартным способом."
+  },
+  "saved": {
+    "message": "Сохранено в Foliole"
+  },
+  "saved_highlight": {
+    "message": "Сохранено с вашим выделением"
+  },
+  "highlight_added": {
+    "message": "Выделение добавлено"
+  },
+  "highlight_exists": {
+    "message": "Уже выделено"
+  },
+  "highlight_unlocated": {
+    "message": "Выделение сохранено под статьёй, но найти его место в тексте не удалось."
+  },
+  "permission": {
+    "message": "Браузер не разрешает расширению подключаться к Foliole на этом компьютере. Нажмите ещё раз и разрешите подключение."
+  },
+  "repair": {
+    "message": "Исправить захват страницы…"
+  },
+  "repair_opening": {
+    "message": "В Foliole открывается окно исправления…"
+  },
+  "repair_opened": {
+    "message": "Окно исправления открыто в Foliole."
+  },
+  "not_found": {
+    "message": "Не удалось подключиться к Foliole. Установите или обновите настольное приложение Foliole, затем запустите его."
+  },
+  "outdated": {
+    "message": "Ваша версия Foliole слишком старая для этого действия. Обновите Foliole и повторите попытку."
+  },
+  "get_foliole": {
+    "message": "Скачать Foliole"
+  },
+  "restored": {
+    "message": "Восстановлено"
+  },
+  "restore": {
+    "message": "Восстановить"
+  },
+  "open": {
+    "message": "Открыть"
+  },
+  "update": {
+    "message": "Обновить"
+  },
+  "updating": {
+    "message": "Обновление…"
+  },
+  "updated": {
+    "message": "Обновлено в Foliole"
+  }
+}

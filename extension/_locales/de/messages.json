@@ -1,0 +1,119 @@
+{
+  "name": {
+    "message": "Foliole Web Clipper"
+  },
+  "description": {
+    "message": "Speichern Sie die aktuelle Webseite in Foliole. Dazu benötigen Sie die Foliole-Desktop-App."
+  },
+  "action_title": {
+    "message": "In Foliole speichern"
+  },
+  "saving": {
+    "message": "Wird in Foliole gespeichert…"
+  },
+  "asking": {
+    "message": "Lassen Sie diese Erweiterung in Foliole zu."
+  },
+  "save_copy": {
+    "message": "Weitere Kopie speichern"
+  },
+  "open_foliole": {
+    "message": "Foliole öffnen"
+  },
+  "page_refused": {
+    "message": "Diese Seite lässt sich nicht speichern."
+  },
+  "unknown": {
+    "message": "Foliole konnte diese Seite nicht speichern."
+  },
+  "blocked": {
+    "message": "Diese Seite erfordert eine Anmeldung oder verweigert den Zugriff. Nichts gespeichert."
+  },
+  "busy": {
+    "message": "Foliole fragt gerade nach einer anderen Erweiterung. Antworten Sie dort und klicken Sie dann erneut."
+  },
+  "closed": {
+    "message": "Foliole ist nicht geöffnet. Nichts gespeichert."
+  },
+  "denied": {
+    "message": "Sie haben diese Erweiterung in Foliole nicht zugelassen. Nichts gespeichert."
+  },
+  "existing": {
+    "message": "Bereits gespeichert"
+  },
+  "in_trash": {
+    "message": "Im Papierkorb von Foliole"
+  },
+  "interrupted": {
+    "message": "Die Verbindung zu Foliole wurde unterbrochen. Klicken Sie erneut, um zu prüfen, ob die Seite gespeichert wurde."
+  },
+  "no_article": {
+    "message": "Auf dieser Seite wurde kein Artikel gefunden. Nichts gespeichert."
+  },
+  "no_transcript": {
+    "message": "Ohne Transkript in Foliole gespeichert, da keines gefunden wurde."
+  },
+  "page_too_large": {
+    "message": "Diese Seite ist zu groß zum Speichern."
+  },
+  "pending": {
+    "message": "Lassen Sie diese Erweiterung in Foliole zu und klicken Sie dann erneut."
+  },
+  "rule_missed": {
+    "message": "In Foliole gespeichert. Die eigene Regel für diese Website fand nichts. Die Seite wurde daher mit der Standardmethode erfasst."
+  },
+  "saved": {
+    "message": "In Foliole gespeichert"
+  },
+  "saved_highlight": {
+    "message": "Mit Ihrer Markierung gespeichert"
+  },
+  "highlight_added": {
+    "message": "Markierung hinzugefügt"
+  },
+  "highlight_exists": {
+    "message": "Bereits markiert"
+  },
+  "highlight_unlocated": {
+    "message": "Die Markierung wurde unter dem Artikel gespeichert. Die Stelle im Text wurde nicht gefunden."
+  },
+  "permission": {
+    "message": "Der Browser blockiert den Zugriff dieser Erweiterung auf Foliole auf diesem Computer. Klicken Sie erneut und erlauben Sie den Zugriff."
+  },
+  "repair": {
+    "message": "Seitenerfassung korrigieren…"
+  },
+  "repair_opening": {
+    "message": "Korrektur wird in Foliole geöffnet…"
+  },
+  "repair_opened": {
+    "message": "Korrektur in Foliole geöffnet."
+  },
+  "not_found": {
+    "message": "Foliole ist nicht erreichbar. Installieren oder aktualisieren Sie die Foliole-Desktop-App und öffnen Sie sie anschließend."
+  },
+  "outdated": {
+    "message": "Ihre Foliole-Version ist dafür zu alt. Aktualisieren Sie Foliole und versuchen Sie es erneut."
+  },
+  "get_foliole": {
+    "message": "Foliole herunterladen"
+  },
+  "restored": {
+    "message": "Wiederhergestellt"
+  },
+  "restore": {
+    "message": "Wiederherstellen"
+  },
+  "open": {
+    "message": "Öffnen"
+  },
+  "update": {
+    "message": "Aktualisieren"
+  },
+  "updating": {
+    "message": "Wird aktualisiert…"
+  },
+  "updated": {
+    "message": "In Foliole aktualisiert"
+  }
+}

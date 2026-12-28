@@ -1,0 +1,119 @@
+{
+  "name": {
+    "message": "Foliole Web Clipper"
+  },
+  "description": {
+    "message": "मौजूदा वेब पेज को Foliole में सेव करें। इसके लिए Foliole डेस्कटॉप ऐप ज़रूरी है।"
+  },
+  "action_title": {
+    "message": "Foliole में सेव करें"
+  },
+  "saving": {
+    "message": "Foliole में सेव हो रहा है…"
+  },
+  "asking": {
+    "message": "Foliole में इस एक्सटेंशन को अनुमति दें।"
+  },
+  "save_copy": {
+    "message": "एक और कॉपी सेव करें"
+  },
+  "open_foliole": {
+    "message": "Foliole खोलें"
+  },
+  "page_refused": {
+    "message": "यह पेज सेव नहीं किया जा सकता।"
+  },
+  "unknown": {
+    "message": "Foliole इस पेज को सेव नहीं कर सका।"
+  },
+  "blocked": {
+    "message": "यह पेज साइन इन करने को कह रहा है या ऐक्सेस नहीं दे रहा है। कुछ भी सेव नहीं हुआ।"
+  },
+  "busy": {
+    "message": "Foliole किसी दूसरे एक्सटेंशन के बारे में पूछ रहा है। पहले वहाँ जवाब दें, फिर दोबारा क्लिक करें।"
+  },
+  "closed": {
+    "message": "Foliole खुला नहीं है। कुछ भी सेव नहीं हुआ।"
+  },
+  "denied": {
+    "message": "आपने Foliole में इस एक्सटेंशन को अनुमति नहीं दी। कुछ भी सेव नहीं हुआ।"
+  },
+  "existing": {
+    "message": "पहले से सेव है"
+  },
+  "in_trash": {
+    "message": "Foliole के ट्रैश में है"
+  },
+  "interrupted": {
+    "message": "Foliole से कनेक्शन टूट गया। पेज सेव हुआ या नहीं, यह जाँचने के लिए दोबारा क्लिक करें।"
+  },
+  "no_article": {
+    "message": "इस पेज पर कोई लेख नहीं मिला। कुछ भी सेव नहीं हुआ।"
+  },
+  "no_transcript": {
+    "message": "ट्रांसक्रिप्ट नहीं मिली, इसलिए उसके बिना ही Foliole में सेव किया गया।"
+  },
+  "page_too_large": {
+    "message": "यह पेज इतना बड़ा है कि इसे सेव नहीं किया जा सकता।"
+  },
+  "pending": {
+    "message": "Foliole में इस एक्सटेंशन को अनुमति दें, फिर दोबारा क्लिक करें।"
+  },
+  "rule_missed": {
+    "message": "Foliole में सेव हो गया। इस साइट के कस्टम नियम से कुछ नहीं मिला, इसलिए पेज को डिफ़ॉल्ट तरीके से कैप्चर किया गया।"
+  },
+  "saved": {
+    "message": "Foliole में सेव हो गया"
+  },
+  "saved_highlight": {
+    "message": "आपके हाइलाइट के साथ सेव हो गया"
+  },
+  "highlight_added": {
+    "message": "हाइलाइट जोड़ दिया गया"
+  },
+  "highlight_exists": {
+    "message": "पहले से हाइलाइट है"
+  },
+  "highlight_unlocated": {
+    "message": "हाइलाइट लेख के नीचे सेव हो गया, लेकिन टेक्स्ट में उसकी जगह नहीं मिली।"
+  },
+  "permission": {
+    "message": "ब्राउज़र इस एक्सटेंशन को इस कंप्यूटर पर Foliole से कनेक्ट नहीं होने दे रहा है। दोबारा क्लिक करके अनुमति दें।"
+  },
+  "repair": {
+    "message": "पेज कैप्चर सुधारें…"
+  },
+  "repair_opening": {
+    "message": "Foliole में पेज कैप्चर सुधारने का विकल्प खुल रहा है…"
+  },
+  "repair_opened": {
+    "message": "Foliole में पेज कैप्चर सुधारने का विकल्प खुल गया।"
+  },
+  "not_found": {
+    "message": "Foliole से कनेक्ट नहीं हो सका। Foliole डेस्कटॉप ऐप इंस्टॉल या अपडेट करें, फिर उसे खोलें।"
+  },
+  "outdated": {
+    "message": "इस काम के लिए आपका Foliole वर्शन बहुत पुराना है। Foliole अपडेट करके फिर से कोशिश करें।"
+  },
+  "get_foliole": {
+    "message": "Foliole पाएँ"
+  },
+  "restored": {
+    "message": "बहाल हो गया"
+  },
+  "restore": {
+    "message": "बहाल करें"
+  },
+  "open": {
+    "message": "खोलें"
+  },
+  "update": {
+    "message": "अपडेट करें"
+  },
+  "updating": {
+    "message": "अपडेट हो रहा है…"
+  },
+  "updated": {
+    "message": "Foliole में अपडेट हो गया"
+  }
+}

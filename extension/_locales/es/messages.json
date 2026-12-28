@@ -1,0 +1,119 @@
+{
+  "name": {
+    "message": "Foliole Web Clipper"
+  },
+  "description": {
+    "message": "Guarda la página web actual en Foliole. Necesitas la aplicación de escritorio de Foliole."
+  },
+  "action_title": {
+    "message": "Guardar en Foliole"
+  },
+  "saving": {
+    "message": "Guardando en Foliole…"
+  },
+  "asking": {
+    "message": "Permite esta extensión en Foliole."
+  },
+  "save_copy": {
+    "message": "Guardar otra copia"
+  },
+  "open_foliole": {
+    "message": "Abrir Foliole"
+  },
+  "page_refused": {
+    "message": "No se puede guardar esta página."
+  },
+  "unknown": {
+    "message": "Foliole no ha podido guardar esta página."
+  },
+  "blocked": {
+    "message": "Esta página requiere que inicies sesión o deniega el acceso. No se ha guardado nada."
+  },
+  "busy": {
+    "message": "Foliole te está preguntando por otra extensión. Responde allí y vuelve a hacer clic."
+  },
+  "closed": {
+    "message": "Foliole no está abierto. No se ha guardado nada."
+  },
+  "denied": {
+    "message": "No has autorizado esta extensión en Foliole. No se ha guardado nada."
+  },
+  "existing": {
+    "message": "Ya se había guardado"
+  },
+  "in_trash": {
+    "message": "En la Papelera de Foliole"
+  },
+  "interrupted": {
+    "message": "Se ha perdido la conexión con Foliole. Vuelve a hacer clic para comprobar si se ha guardado la página."
+  },
+  "no_article": {
+    "message": "No se ha encontrado ningún artículo en esta página. No se ha guardado nada."
+  },
+  "no_transcript": {
+    "message": "Se ha guardado en Foliole sin transcripción porque no se ha encontrado ninguna."
+  },
+  "page_too_large": {
+    "message": "Esta página es demasiado grande para guardarla."
+  },
+  "pending": {
+    "message": "Autoriza esta extensión en Foliole y vuelve a hacer clic."
+  },
+  "rule_missed": {
+    "message": "Se ha guardado en Foliole. La regla personalizada de este sitio no encontró nada, así que se usó el método de captura predeterminado."
+  },
+  "saved": {
+    "message": "Guardado en Foliole"
+  },
+  "saved_highlight": {
+    "message": "Guardado con tu resaltado"
+  },
+  "highlight_added": {
+    "message": "Resaltado añadido"
+  },
+  "highlight_exists": {
+    "message": "Ya estaba resaltado"
+  },
+  "highlight_unlocated": {
+    "message": "El resaltado se ha guardado debajo del artículo, pero no se ha encontrado su ubicación en el texto."
+  },
+  "permission": {
+    "message": "El navegador impide que esta extensión se conecte a Foliole en este equipo. Vuelve a hacer clic y permite la conexión."
+  },
+  "repair": {
+    "message": "Corregir captura de página…"
+  },
+  "repair_opening": {
+    "message": "Abriendo la corrección en Foliole…"
+  },
+  "repair_opened": {
+    "message": "Se ha abierto la corrección en Foliole."
+  },
+  "not_found": {
+    "message": "No se ha podido conectar con Foliole. Instala o actualiza la aplicación de escritorio de Foliole y ábrela."
+  },
+  "outdated": {
+    "message": "Tu versión de Foliole es demasiado antigua para esta acción. Actualiza Foliole y vuelve a intentarlo."
+  },
+  "get_foliole": {
+    "message": "Obtener Foliole"
+  },
+  "restored": {
+    "message": "Restaurado"
+  },
+  "restore": {
+    "message": "Restaurar"
+  },
+  "open": {
+    "message": "Abrir"
+  },
+  "update": {
+    "message": "Actualizar"
+  },
+  "updating": {
+    "message": "Actualizando…"
+  },
+  "updated": {
+    "message": "Actualizado en Foliole"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "name": {
+    "message": "Foliole Web Clipper"
+  },
+  "description": {
+    "message": "Zapisz bieżącą stronę internetową w Foliole. Wymagana jest aplikacja komputerowa Foliole."
+  },
+  "action_title": {
+    "message": "Zapisz w Foliole"
+  },
+  "saving": {
+    "message": "Zapisywanie w Foliole…"
+  },
+  "asking": {
+    "message": "Zezwól na działanie tego rozszerzenia w Foliole."
+  },
+  "save_copy": {
+    "message": "Zapisz kolejną kopię"
+  },
+  "open_foliole": {
+    "message": "Otwórz Foliole"
+  },
+  "page_refused": {
+    "message": "Nie można zapisać tej strony."
+  },
+  "unknown": {
+    "message": "Nie udało się zapisać tej strony w Foliole."
+  },
+  "blocked": {
+    "message": "Ta strona wymaga zalogowania lub odmawia dostępu. Nic nie zapisano."
+  },
+  "busy": {
+    "message": "Foliole pyta o inne rozszerzenie. Odpowiedz w Foliole, a następnie kliknij ponownie."
+  },
+  "closed": {
+    "message": "Aplikacja Foliole nie jest uruchomiona. Nic nie zapisano."
+  },
+  "denied": {
+    "message": "Nie udzielono zgody na działanie tego rozszerzenia w Foliole. Nic nie zapisano."
+  },
+  "existing": {
+    "message": "Już zapisano"
+  },
+  "in_trash": {
+    "message": "W Koszu w Foliole"
+  },
+  "interrupted": {
+    "message": "Utracono połączenie z Foliole. Kliknij ponownie, aby sprawdzić, czy strona została zapisana."
+  },
+  "no_article": {
+    "message": "Na tej stronie nie znaleziono artykułu. Nic nie zapisano."
+  },
+  "no_transcript": {
+    "message": "Zapisano w Foliole bez transkrypcji, ponieważ jej nie znaleziono."
+  },
+  "page_too_large": {
+    "message": "Ta strona jest zbyt duża, by ją zapisać."
+  },
+  "pending": {
+    "message": "Zezwól na działanie tego rozszerzenia w Foliole, a następnie kliknij ponownie."
+  },
+  "rule_missed": {
+    "message": "Zapisano w Foliole. Niestandardowa reguła dla tej witryny niczego nie znalazła, więc stronę przechwycono metodą domyślną."
+  },
+  "saved": {
+    "message": "Zapisano w Foliole"
+  },
+  "saved_highlight": {
+    "message": "Zapisano z twoim wyróżnieniem"
+  },
+  "highlight_added": {
+    "message": "Dodano wyróżnienie"
+  },
+  "highlight_exists": {
+    "message": "Już wyróżniono"
+  },
+  "highlight_unlocated": {
+    "message": "Wyróżnienie zapisano pod artykułem, ale nie znaleziono jego miejsca w tekście."
+  },
+  "permission": {
+    "message": "Przeglądarka blokuje połączenie tego rozszerzenia z Foliole na tym komputerze. Kliknij ponownie i zezwól na połączenie."
+  },
+  "repair": {
+    "message": "Napraw przechwytywanie strony…"
+  },
+  "repair_opening": {
+    "message": "Otwieranie narzędzia naprawy w Foliole…"
+  },
+  "repair_opened": {
+    "message": "Otwarto narzędzie naprawy w Foliole."
+  },
+  "not_found": {
+    "message": "Nie udało się połączyć z Foliole. Zainstaluj lub zaktualizuj aplikację komputerową Foliole, a następnie ją otwórz."
+  },
+  "outdated": {
+    "message": "Twoja wersja Foliole jest zbyt stara, aby wykonać tę czynność. Zaktualizuj Foliole i spróbuj ponownie."
+  },
+  "get_foliole": {
+    "message": "Pobierz Foliole"
+  },
+  "restored": {
+    "message": "Przywrócono"
+  },
+  "restore": {
+    "message": "Przywróć"
+  },
+  "open": {
+    "message": "Otwórz"
+  },
+  "update": {
+    "message": "Aktualizuj"
+  },
+  "updating": {
+    "message": "Aktualizowanie…"
+  },
+  "updated": {
+    "message": "Zaktualizowano w Foliole"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "name": {
+    "message": "Foliole Web Clipper"
+  },
+  "description": {
+    "message": "Salve a página atual no Foliole. É necessário ter o aplicativo Foliole para computador."
+  },
+  "action_title": {
+    "message": "Salvar no Foliole"
+  },
+  "saving": {
+    "message": "Salvando no Foliole…"
+  },
+  "asking": {
+    "message": "Autorize esta extensão no Foliole."
+  },
+  "save_copy": {
+    "message": "Salvar outra cópia"
+  },
+  "open_foliole": {
+    "message": "Abrir o Foliole"
+  },
+  "page_refused": {
+    "message": "Não é possível salvar esta página."
+  },
+  "unknown": {
+    "message": "O Foliole não conseguiu salvar esta página."
+  },
+  "blocked": {
+    "message": "Esta página exige login ou nega o acesso. Nada foi salvo."
+  },
+  "busy": {
+    "message": "O Foliole está perguntando sobre outra extensão. Responda no Foliole e clique de novo."
+  },
+  "closed": {
+    "message": "O Foliole não está aberto. Nada foi salvo."
+  },
+  "denied": {
+    "message": "Você não autorizou esta extensão no Foliole. Nada foi salvo."
+  },
+  "existing": {
+    "message": "Já salvo"
+  },
+  "in_trash": {
+    "message": "Na Lixeira do Foliole"
+  },
+  "interrupted": {
+    "message": "A conexão com o Foliole foi perdida. Clique de novo para verificar se a página foi salva."
+  },
+  "no_article": {
+    "message": "Nenhum artigo foi encontrado nesta página. Nada foi salvo."
+  },
+  "no_transcript": {
+    "message": "Salvo no Foliole sem transcrição, pois nenhuma foi encontrada."
+  },
+  "page_too_large": {
+    "message": "Esta página é grande demais para ser salva."
+  },
+  "pending": {
+    "message": "Autorize esta extensão no Foliole e clique de novo."
+  },
+  "rule_missed": {
+    "message": "Salvo no Foliole. A regra personalizada deste site não encontrou nada, então a página foi capturada pelo método padrão."
+  },
+  "saved": {
+    "message": "Salvo no Foliole"
+  },
+  "saved_highlight": {
+    "message": "Salvo com seu destaque"
+  },
+  "highlight_added": {
+    "message": "Destaque adicionado"
+  },
+  "highlight_exists": {
+    "message": "Já destacado"
+  },
+  "highlight_unlocated": {
+    "message": "O destaque foi salvo abaixo do artigo, mas não foi possível localizar o trecho no texto."
+  },
+  "permission": {
+    "message": "O navegador impede que esta extensão se conecte ao Foliole neste computador. Clique de novo e permita a conexão."
+  },
+  "repair": {
+    "message": "Corrigir captura da página…"
+  },
+  "repair_opening": {
+    "message": "Abrindo a correção no Foliole…"
+  },
+  "repair_opened": {
+    "message": "Correção aberta no Foliole."
+  },
+  "not_found": {
+    "message": "Não foi possível conectar ao Foliole. Instale ou atualize o aplicativo Foliole para computador e depois abra-o."
+  },
+  "outdated": {
+    "message": "Sua versão do Foliole é antiga demais para esta ação. Atualize o Foliole e tente de novo."
+  },
+  "get_foliole": {
+    "message": "Baixar o Foliole"
+  },
+  "restored": {
+    "message": "Restaurado"
+  },
+  "restore": {
+    "message": "Restaurar"
+  },
+  "open": {
+    "message": "Abrir"
+  },
+  "update": {
+    "message": "Atualizar"
+  },
+  "updating": {
+    "message": "Atualizando…"
+  },
+  "updated": {
+    "message": "Atualizado no Foliole"
+  }
+}

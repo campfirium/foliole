@@ -1,0 +1,119 @@
+{
+  "name": {
+    "message": "Foliole Web Clipper"
+  },
+  "description": {
+    "message": "현재 웹페이지를 Foliole에 저장합니다. Foliole 데스크톱 앱이 필요합니다."
+  },
+  "action_title": {
+    "message": "Foliole에 저장"
+  },
+  "saving": {
+    "message": "Foliole에 저장 중…"
+  },
+  "asking": {
+    "message": "Foliole에서 이 확장 프로그램을 허용하세요."
+  },
+  "save_copy": {
+    "message": "사본 하나 더 저장"
+  },
+  "open_foliole": {
+    "message": "Foliole 열기"
+  },
+  "page_refused": {
+    "message": "이 페이지는 저장할 수 없습니다."
+  },
+  "unknown": {
+    "message": "Foliole에서 이 페이지를 저장하지 못했습니다."
+  },
+  "blocked": {
+    "message": "이 페이지는 로그인이 필요하거나 접근을 거부합니다. 아무것도 저장되지 않았습니다."
+  },
+  "busy": {
+    "message": "Foliole에서 다른 확장 프로그램의 허용 여부를 묻고 있습니다. 먼저 답한 후 다시 클릭하세요."
+  },
+  "closed": {
+    "message": "Foliole이 실행 중이 아닙니다. 아무것도 저장되지 않았습니다."
+  },
+  "denied": {
+    "message": "Foliole에서 이 확장 프로그램을 허용하지 않았습니다. 아무것도 저장되지 않았습니다."
+  },
+  "existing": {
+    "message": "이미 저장됨"
+  },
+  "in_trash": {
+    "message": "Foliole 휴지통에 있음"
+  },
+  "interrupted": {
+    "message": "Foliole과의 연결이 끊어졌습니다. 다시 클릭해 페이지가 저장되었는지 확인하세요."
+  },
+  "no_article": {
+    "message": "이 페이지에서 기사를 찾지 못했습니다. 아무것도 저장되지 않았습니다."
+  },
+  "no_transcript": {
+    "message": "스크립트를 찾지 못해 스크립트 없이 Foliole에 저장했습니다."
+  },
+  "page_too_large": {
+    "message": "페이지가 너무 커서 저장할 수 없습니다."
+  },
+  "pending": {
+    "message": "Foliole에서 이 확장 프로그램을 허용한 후 다시 클릭하세요."
+  },
+  "rule_missed": {
+    "message": "Foliole에 저장했습니다. 이 사이트의 사용자 지정 규칙으로 내용을 찾지 못해 기본 방식으로 페이지를 가져왔습니다."
+  },
+  "saved": {
+    "message": "Foliole에 저장됨"
+  },
+  "saved_highlight": {
+    "message": "하이라이트와 함께 저장됨"
+  },
+  "highlight_added": {
+    "message": "하이라이트 추가됨"
+  },
+  "highlight_exists": {
+    "message": "이미 하이라이트가 표시됨"
+  },
+  "highlight_unlocated": {
+    "message": "하이라이트를 기사 아래에 저장했지만 본문에서 해당 위치를 찾지 못했습니다."
+  },
+  "permission": {
+    "message": "브라우저가 이 확장 프로그램과 이 컴퓨터의 Foliole 간 연결을 차단했습니다. 다시 클릭해 연결을 허용하세요."
+  },
+  "repair": {
+    "message": "페이지 가져오기 수정…"
+  },
+  "repair_opening": {
+    "message": "Foliole에서 수정 화면을 여는 중…"
+  },
+  "repair_opened": {
+    "message": "Foliole에서 수정 화면을 열었습니다."
+  },
+  "not_found": {
+    "message": "Foliole에 연결할 수 없습니다. Foliole 데스크톱 앱을 설치하거나 업데이트한 후 실행하세요."
+  },
+  "outdated": {
+    "message": "현재 Foliole 버전이 너무 오래되어 이 작업을 지원하지 않습니다. Foliole을 업데이트한 후 다시 시도하세요."
+  },
+  "get_foliole": {
+    "message": "Foliole 받기"
+  },
+  "restored": {
+    "message": "복원됨"
+  },
+  "restore": {
+    "message": "복원"
+  },
+  "open": {
+    "message": "열기"
+  },
+  "update": {
+    "message": "업데이트"
+  },
+  "updating": {
+    "message": "업데이트 중…"
+  },
+  "updated": {
+    "message": "Foliole에서 업데이트됨"
+  }
+}

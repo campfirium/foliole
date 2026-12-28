@@ -1,0 +1,119 @@
+{
+  "name": {
+    "message": "Foliole 網頁剪藏"
+  },
+  "description": {
+    "message": "將目前的網頁儲存到 Foliole。需要安裝 Foliole 桌面版。"
+  },
+  "action_title": {
+    "message": "儲存到 Foliole"
+  },
+  "saving": {
+    "message": "正在儲存到 Foliole…"
+  },
+  "asking": {
+    "message": "請在 Foliole 中允許此擴充功能。"
+  },
+  "save_copy": {
+    "message": "另存一份"
+  },
+  "open_foliole": {
+    "message": "開啟 Foliole"
+  },
+  "page_refused": {
+    "message": "無法儲存此網頁。"
+  },
+  "unknown": {
+    "message": "Foliole 未能儲存此網頁。"
+  },
+  "blocked": {
+    "message": "此網頁要求登入或拒絕存取。未儲存任何內容。"
+  },
+  "busy": {
+    "message": "Foliole 正在詢問是否允許另一個擴充功能。請先在 Foliole 中回覆，再按一次。"
+  },
+  "closed": {
+    "message": "尚未開啟 Foliole。未儲存任何內容。"
+  },
+  "denied": {
+    "message": "你未在 Foliole 中允許此擴充功能。未儲存任何內容。"
+  },
+  "existing": {
+    "message": "已儲存過"
+  },
+  "in_trash": {
+    "message": "在 Foliole 的垃圾桶中"
+  },
+  "interrupted": {
+    "message": "與 Foliole 的連線已中斷。請再按一次，確認網頁是否已儲存。"
+  },
+  "no_article": {
+    "message": "在此網頁上找不到文章正文。未儲存任何內容。"
+  },
+  "no_transcript": {
+    "message": "已儲存到 Foliole，但找不到字幕。"
+  },
+  "page_too_large": {
+    "message": "此網頁太大，無法儲存。"
+  },
+  "pending": {
+    "message": "請先在 Foliole 中允許此擴充功能，再按一次。"
+  },
+  "rule_missed": {
+    "message": "已儲存到 Foliole。此網站的自訂規則未找到任何內容，已改用預設方式擷取網頁。"
+  },
+  "saved": {
+    "message": "已儲存到 Foliole"
+  },
+  "saved_highlight": {
+    "message": "已儲存並加上螢光標示"
+  },
+  "highlight_added": {
+    "message": "已加上螢光標示"
+  },
+  "highlight_exists": {
+    "message": "已有這筆螢光標示"
+  },
+  "highlight_unlocated": {
+    "message": "螢光標示已儲存在文章下方，但找不到它在正文中的位置。"
+  },
+  "permission": {
+    "message": "瀏覽器不允許此擴充功能連線到這台電腦上的 Foliole。請再按一次並允許連線。"
+  },
+  "repair": {
+    "message": "修復網頁擷取…"
+  },
+  "repair_opening": {
+    "message": "正在 Foliole 中開啟修復功能…"
+  },
+  "repair_opened": {
+    "message": "已在 Foliole 中開啟修復功能。"
+  },
+  "not_found": {
+    "message": "無法連線到 Foliole。請安裝或更新 Foliole 桌面版，然後開啟它。"
+  },
+  "outdated": {
+    "message": "你的 Foliole 版本太舊，不支援此操作。請更新後再試。"
+  },
+  "get_foliole": {
+    "message": "取得 Foliole"
+  },
+  "restored": {
+    "message": "已還原"
+  },
+  "restore": {
+    "message": "還原"
+  },
+  "open": {
+    "message": "開啟"
+  },
+  "update": {
+    "message": "更新"
+  },
+  "updating": {
+    "message": "正在更新…"
+  },
+  "updated": {
+    "message": "已在 Foliole 中更新"
+  }
+}

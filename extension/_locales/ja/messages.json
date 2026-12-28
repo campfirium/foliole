@@ -1,0 +1,119 @@
+{
+  "name": {
+    "message": "Foliole Web Clipper"
+  },
+  "description": {
+    "message": "現在のウェブページを Foliole に保存します。Foliole のデスクトップアプリが必要です。"
+  },
+  "action_title": {
+    "message": "Foliole に保存"
+  },
+  "saving": {
+    "message": "Foliole に保存中…"
+  },
+  "asking": {
+    "message": "Foliole でこの拡張機能を許可してください。"
+  },
+  "save_copy": {
+    "message": "別のコピーを保存"
+  },
+  "open_foliole": {
+    "message": "Foliole を開く"
+  },
+  "page_refused": {
+    "message": "このページは保存できません。"
+  },
+  "unknown": {
+    "message": "Foliole でこのページを保存できませんでした。"
+  },
+  "blocked": {
+    "message": "ログインが必要か、アクセスが拒否されています。何も保存されませんでした。"
+  },
+  "busy": {
+    "message": "Foliole で別の拡張機能について確認中です。そちらに回答してから、もう一度クリックしてください。"
+  },
+  "closed": {
+    "message": "Foliole が起動していません。何も保存されませんでした。"
+  },
+  "denied": {
+    "message": "Foliole でこの拡張機能を許可しなかったため、何も保存されませんでした。"
+  },
+  "existing": {
+    "message": "保存済み"
+  },
+  "in_trash": {
+    "message": "Foliole のゴミ箱にあります"
+  },
+  "interrupted": {
+    "message": "Foliole との接続が切れました。もう一度クリックして、ページが保存されたか確認してください。"
+  },
+  "no_article": {
+    "message": "このページに記事が見つかりませんでした。何も保存されませんでした。"
+  },
+  "no_transcript": {
+    "message": "字幕が見つからなかったため、字幕なしで Foliole に保存しました。"
+  },
+  "page_too_large": {
+    "message": "このページはサイズが大きすぎて保存できません。"
+  },
+  "pending": {
+    "message": "Foliole でこの拡張機能を許可してから、もう一度クリックしてください。"
+  },
+  "rule_missed": {
+    "message": "Foliole に保存しました。このサイトのカスタムルールでは何も見つからなかったため、標準の方法でページを取得しました。"
+  },
+  "saved": {
+    "message": "Foliole に保存しました"
+  },
+  "saved_highlight": {
+    "message": "ハイライト付きで保存しました"
+  },
+  "highlight_added": {
+    "message": "ハイライトを追加しました"
+  },
+  "highlight_exists": {
+    "message": "ハイライト済み"
+  },
+  "highlight_unlocated": {
+    "message": "ハイライトを記事の下に保存しましたが、本文中の該当箇所が見つかりませんでした。"
+  },
+  "permission": {
+    "message": "ブラウザがこの拡張機能からこのパソコンの Foliole への接続をブロックしています。もう一度クリックして接続を許可してください。"
+  },
+  "repair": {
+    "message": "ページ取得を修復…"
+  },
+  "repair_opening": {
+    "message": "Foliole で修復画面を開いています…"
+  },
+  "repair_opened": {
+    "message": "Foliole で修復画面を開きました。"
+  },
+  "not_found": {
+    "message": "Foliole に接続できません。Foliole のデスクトップアプリをインストールまたは更新してから起動してください。"
+  },
+  "outdated": {
+    "message": "お使いの Foliole のバージョンは古いため、この操作には対応していません。更新してからもう一度お試しください。"
+  },
+  "get_foliole": {
+    "message": "Foliole を入手"
+  },
+  "restored": {
+    "message": "復元しました"
+  },
+  "restore": {
+    "message": "復元"
+  },
+  "open": {
+    "message": "開く"
+  },
+  "update": {
+    "message": "更新"
+  },
+  "updating": {
+    "message": "更新中…"
+  },
+  "updated": {
+    "message": "Foliole で更新しました"
+  }
+}

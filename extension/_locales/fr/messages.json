@@ -1,0 +1,119 @@
+{
+  "name": {
+    "message": "Foliole Web Clipper"
+  },
+  "description": {
+    "message": "Enregistrez la page web actuelle dans Foliole. L’application de bureau Foliole est requise."
+  },
+  "action_title": {
+    "message": "Enregistrer dans Foliole"
+  },
+  "saving": {
+    "message": "Enregistrement dans Foliole…"
+  },
+  "asking": {
+    "message": "Autorisez cette extension dans Foliole."
+  },
+  "save_copy": {
+    "message": "Enregistrer une autre copie"
+  },
+  "open_foliole": {
+    "message": "Ouvrir Foliole"
+  },
+  "page_refused": {
+    "message": "Impossible d’enregistrer cette page."
+  },
+  "unknown": {
+    "message": "Foliole n’a pas pu enregistrer cette page."
+  },
+  "blocked": {
+    "message": "Cette page vous demande de vous connecter ou refuse l’accès. Rien n’a été enregistré."
+  },
+  "busy": {
+    "message": "Foliole attend votre réponse au sujet d’une autre extension. Répondez dans Foliole, puis cliquez à nouveau."
+  },
+  "closed": {
+    "message": "Foliole n’est pas ouvert. Rien n’a été enregistré."
+  },
+  "denied": {
+    "message": "Vous n’avez pas autorisé cette extension dans Foliole. Rien n’a été enregistré."
+  },
+  "existing": {
+    "message": "Déjà enregistré"
+  },
+  "in_trash": {
+    "message": "Dans la Corbeille de Foliole"
+  },
+  "interrupted": {
+    "message": "La connexion à Foliole a été interrompue. Cliquez à nouveau pour vérifier si la page a été enregistrée."
+  },
+  "no_article": {
+    "message": "Aucun article trouvé sur cette page. Rien n’a été enregistré."
+  },
+  "no_transcript": {
+    "message": "Enregistré dans Foliole sans transcription, car aucune n’a été trouvée."
+  },
+  "page_too_large": {
+    "message": "Cette page est trop volumineuse pour être enregistrée."
+  },
+  "pending": {
+    "message": "Autorisez cette extension dans Foliole, puis cliquez à nouveau."
+  },
+  "rule_missed": {
+    "message": "Enregistré dans Foliole. La règle personnalisée de ce site n’a rien trouvé. La page a donc été capturée avec la méthode par défaut."
+  },
+  "saved": {
+    "message": "Enregistré dans Foliole"
+  },
+  "saved_highlight": {
+    "message": "Enregistré avec votre surlignage"
+  },
+  "highlight_added": {
+    "message": "Surlignage ajouté"
+  },
+  "highlight_exists": {
+    "message": "Déjà surligné"
+  },
+  "highlight_unlocated": {
+    "message": "Le surlignage a été enregistré sous l’article, mais son emplacement dans le texte est introuvable."
+  },
+  "permission": {
+    "message": "Le navigateur empêche cette extension de se connecter à Foliole sur cet ordinateur. Cliquez à nouveau et autorisez la connexion."
+  },
+  "repair": {
+    "message": "Corriger la capture de la page…"
+  },
+  "repair_opening": {
+    "message": "Ouverture de la correction dans Foliole…"
+  },
+  "repair_opened": {
+    "message": "La correction est ouverte dans Foliole."
+  },
+  "not_found": {
+    "message": "Impossible de joindre Foliole. Installez ou mettez à jour l’application de bureau Foliole, puis ouvrez-la."
+  },
+  "outdated": {
+    "message": "Votre version de Foliole est trop ancienne pour cette action. Mettez Foliole à jour, puis réessayez."
+  },
+  "get_foliole": {
+    "message": "Obtenir Foliole"
+  },
+  "restored": {
+    "message": "Restauré"
+  },
+  "restore": {
+    "message": "Restaurer"
+  },
+  "open": {
+    "message": "Ouvrir"
+  },
+  "update": {
+    "message": "Mettre à jour"
+  },
+  "updating": {
+    "message": "Mise à jour…"
+  },
+  "updated": {
+    "message": "Mis à jour dans Foliole"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "name": {
+    "message": "Foliole Web Clipper"
+  },
+  "description": {
+    "message": "Salva la pagina web corrente in Foliole. È necessaria l’app desktop di Foliole."
+  },
+  "action_title": {
+    "message": "Salva in Foliole"
+  },
+  "saving": {
+    "message": "Salvataggio in Foliole…"
+  },
+  "asking": {
+    "message": "Autorizza questa estensione in Foliole."
+  },
+  "save_copy": {
+    "message": "Salva un’altra copia"
+  },
+  "open_foliole": {
+    "message": "Apri Foliole"
+  },
+  "page_refused": {
+    "message": "Impossibile salvare questa pagina."
+  },
+  "unknown": {
+    "message": "Foliole non è riuscito a salvare questa pagina."
+  },
+  "blocked": {
+    "message": "Questa pagina richiede di effettuare l’accesso o nega l’accesso. Non è stato salvato nulla."
+  },
+  "busy": {
+    "message": "Foliole attende una risposta per un’altra estensione. Rispondi in Foliole, poi fai di nuovo clic."
+  },
+  "closed": {
+    "message": "Foliole non è aperto. Non è stato salvato nulla."
+  },
+  "denied": {
+    "message": "Non hai autorizzato questa estensione in Foliole. Non è stato salvato nulla."
+  },
+  "existing": {
+    "message": "Già salvato"
+  },
+  "in_trash": {
+    "message": "Nel Cestino di Foliole"
+  },
+  "interrupted": {
+    "message": "Connessione a Foliole interrotta. Fai di nuovo clic per verificare se la pagina è stata salvata."
+  },
+  "no_article": {
+    "message": "Nessun articolo trovato in questa pagina. Non è stato salvato nulla."
+  },
+  "no_transcript": {
+    "message": "Salvato in Foliole senza trascrizione perché non ne è stata trovata nessuna."
+  },
+  "page_too_large": {
+    "message": "Questa pagina è troppo grande per essere salvata."
+  },
+  "pending": {
+    "message": "Autorizza questa estensione in Foliole, poi fai di nuovo clic."
+  },
+  "rule_missed": {
+    "message": "Salvato in Foliole. La regola personalizzata per questo sito non ha trovato nulla, quindi la pagina è stata acquisita con il metodo predefinito."
+  },
+  "saved": {
+    "message": "Salvato in Foliole"
+  },
+  "saved_highlight": {
+    "message": "Salvato con la tua evidenziazione"
+  },
+  "highlight_added": {
+    "message": "Evidenziazione aggiunta"
+  },
+  "highlight_exists": {
+    "message": "Già evidenziato"
+  },
+  "highlight_unlocated": {
+    "message": "L’evidenziazione è stata salvata sotto l’articolo, ma non è stato possibile individuare il passaggio nel testo."
+  },
+  "permission": {
+    "message": "Il browser impedisce a questa estensione di connettersi a Foliole su questo computer. Fai di nuovo clic e autorizza la connessione."
+  },
+  "repair": {
+    "message": "Correggi acquisizione pagina…"
+  },
+  "repair_opening": {
+    "message": "Apertura della correzione in Foliole…"
+  },
+  "repair_opened": {
+    "message": "Correzione aperta in Foliole."
+  },
+  "not_found": {
+    "message": "Impossibile connettersi a Foliole. Installa o aggiorna l’app desktop di Foliole, poi aprila."
+  },
+  "outdated": {
+    "message": "La tua versione di Foliole è troppo vecchia per questa operazione. Aggiorna Foliole e riprova."
+  },
+  "get_foliole": {
+    "message": "Scarica Foliole"
+  },
+  "restored": {
+    "message": "Ripristinato"
+  },
+  "restore": {
+    "message": "Ripristina"
+  },
+  "open": {
+    "message": "Apri"
+  },
+  "update": {
+    "message": "Aggiorna"
+  },
+  "updating": {
+    "message": "Aggiornamento…"
+  },
+  "updated": {
+    "message": "Aggiornato in Foliole"
+  }
+}
