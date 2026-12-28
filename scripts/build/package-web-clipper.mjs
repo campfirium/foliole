@@ -22,12 +22,14 @@ export const BROWSER_MANIFESTS = {
     background: { scripts: [background.service_worker], type: background.type },
     browser_specific_settings: {
       gecko: {
-        // The page's content leaves the browser, although only for Foliole on the same computer.
-        data_collection_permissions: { required: ['websiteContent'] },
+        // The page's content and address leave the browser, although only for Foliole on the same computer.
+        data_collection_permissions: { required: ['browsingActivity', 'websiteContent'] },
         id: 'web-clipper@foliole.app',
         strict_min_version: '140.0'
       }
     },
+    // Firefox only lets the user choose a shortcut for a command listed here; none is set in advance.
+    commands: { _execute_action: {} },
     // Firefox's own policy turns http into https, which Foliole does not serve on this computer.
     content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'" }
   })

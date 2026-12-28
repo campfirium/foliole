@@ -23,6 +23,8 @@ it('gives each browser the same files with a manifest it accepts', () => {
   expect(chrome.manifest.background).toEqual({ service_worker: 'background.js', type: 'module' });
   expect(firefox.manifest.background).toEqual({ scripts: ['background.js'], type: 'module' });
   expect(firefox.manifest.browser_specific_settings.gecko.id).toBe('web-clipper@foliole.app');
+  expect(firefox.manifest.browser_specific_settings.gecko.data_collection_permissions).toEqual({ required: ['browsingActivity', 'websiteContent'] });
+  expect(firefox.manifest.commands).toEqual({ _execute_action: {} });
   expect([chrome.manifest, firefox.manifest].map((manifest) => 'key' in manifest)).toEqual([false, false]);
 });
 
