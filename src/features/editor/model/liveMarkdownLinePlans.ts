@@ -46,13 +46,13 @@ export interface SourceLineDecorationPlan {
 }
 
 interface PreviewLineDecorationPlanArgs {
+  /** This line is hidden when it is a level-one heading: the page already shows that title itself. */
   hideTitleHeading: boolean;
   inCodeBlock: boolean;
   codeFenceLineFroms?: ReadonlySet<number>;
   imageMatches?: MarkdownImageMatch[];
   isCursorLine: boolean;
   lineFrom: number;
-  lineNumber: number;
   lineClassByFrom?: ReadonlyMap<number, string>;
   lineText: string;
   linkReferenceLineFroms?: ReadonlySet<number>;
@@ -88,7 +88,6 @@ function resolvePreviewLineClass(args: {
   lineClassByFrom?: ReadonlyMap<number, string>;
   linkReferenceLineFroms?: ReadonlySet<number>;
   lineFrom: number;
-  lineNumber: number;
   showSyntaxOnLine: boolean;
 }) {
   const baseLineClass = args.isCodeFenceLine
@@ -98,7 +97,7 @@ function resolvePreviewLineClass(args: {
       : args.linkReferenceLineFroms?.has(args.lineFrom)
         ? 'cm-line-link-reference-hidden'
       : args.lineClassByFrom?.get(args.lineFrom) ?? null;
-  if (args.hideTitleHeading && args.lineNumber === 1 && baseLineClass === 'cm-line-h1') {
+  if (args.hideTitleHeading && baseLineClass === 'cm-line-h1') {
     return 'cm-line-title-heading-hidden';
   }
   return args.isCodeFenceLine && !args.showSyntaxOnLine
@@ -141,7 +140,6 @@ function buildPreviewLineDecorationPlan(args: PreviewLineDecorationPlanArgs): Pr
     ...(args.lineClassByFrom ? { lineClassByFrom: args.lineClassByFrom } : {}),
     ...(args.linkReferenceLineFroms ? { linkReferenceLineFroms: args.linkReferenceLineFroms } : {}),
     lineFrom: args.lineFrom,
-    lineNumber: args.lineNumber,
     showSyntaxOnLine
   });
   const imageMatches = args.imageMatches ?? collectImageMatches(args.lineFrom, args.lineText, linkReferences, {

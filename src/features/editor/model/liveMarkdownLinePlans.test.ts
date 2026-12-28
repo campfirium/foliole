@@ -17,7 +17,6 @@ describe('liveMarkdown dangling note preview line plans', () => {
       inCodeBlock: false,
       isCursorLine: false,
       lineFrom: 10,
-      lineNumber: 1,
       lineText: '> \\*注：前体意味着多巴胺是用于制造肾上腺素的东西。',
       markdownSyntaxVisible: false
     });
@@ -38,7 +37,6 @@ describe('liveMarkdown preview line plans', () => {
         isCursorLine: false,
         lineFrom: 0,
         lineClassByFrom: new Map([[0, 'cm-line-h1']]),
-        lineNumber: 1,
         lineText: '# Title',
         markdownSyntaxVisible: false
       })
@@ -58,7 +56,6 @@ describe('liveMarkdown preview line plans', () => {
         isCursorLine: false,
         lineFrom: 0,
         lineClassByFrom: new Map([[0, 'cm-line-h1']]),
-        lineNumber: 2,
         lineText: '```ts',
         markdownSyntaxVisible: false
       })
@@ -76,7 +73,6 @@ describe('liveMarkdown preview line plans', () => {
       inCodeBlock: false,
       isCursorLine: false,
       lineFrom: 0,
-      lineNumber: 1,
       lineText: 'See https://example.com',
       markdownSyntaxVisible: false
     });
@@ -100,7 +96,6 @@ describe('liveMarkdown nested list link preview line plans', () => {
       inCodeBlock: false,
       isCursorLine: false,
       lineFrom: 0,
-      lineNumber: 2,
       lineText: '    - [Home 家](https://aquafina-water-bottle.github.io/jp-mining-note/)',
       markdownSyntaxVisible: false
     });
@@ -124,7 +119,6 @@ describe('liveMarkdown nested list link preview line plans', () => {
       inCodeBlock: false,
       isCursorLine: false,
       lineFrom: 0,
-      lineNumber: 1,
       lineText: 'Remember [...] now',
       markdownSyntaxVisible: false
     });
@@ -144,7 +138,6 @@ describe('liveMarkdown reference-style preview line plans', () => {
       inCodeBlock: false,
       isCursorLine: false,
       lineFrom: 0,
-      lineNumber: 1,
       lineText: 'See [docs][ref]',
       linkReferences: new Map([['ref', 'https://example.com']]),
       markdownSyntaxVisible: false
@@ -173,7 +166,6 @@ describe('liveMarkdown reference-style preview line plans', () => {
       inCodeBlock: false,
       isCursorLine: false,
       lineFrom: 0,
-      lineNumber: 1,
       lineText: '[ref]: https://example.com',
       linkReferenceLineFroms: new Set([0]),
       markdownSyntaxVisible: false
@@ -190,7 +182,6 @@ describe('liveMarkdown Obsidian-like preview line plans', () => {
       inCodeBlock: false,
       isCursorLine: false,
       lineFrom: 0,
-      lineNumber: 1,
       lineText: '![[image.png]] [[image.png]]',
       markdownSyntaxVisible: false
     });

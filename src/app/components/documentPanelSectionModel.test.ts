@@ -100,12 +100,11 @@ describe('item image layout', () => {
 
 describe('documentPanelSectionModel', () => {
   it('detects only visible first-level headings as title headings', () => {
-    expect(hasVisibleTitleHeading('# Node title\nBody', false)).toBe(true);
-    expect(hasVisibleTitleHeading('**# Node title**\nBody', false)).toBe(true);
-    expect(hasVisibleTitleHeading('---\nauthor: Jane\n---\n# Node title\nBody', false)).toBe(true);
-    expect(hasVisibleTitleHeading(' **# Node title**\nBody', false)).toBe(false);
-    expect(hasVisibleTitleHeading('Node title\nBody', false)).toBe(false);
-    expect(hasVisibleTitleHeading('# Node title\nBody', true)).toBe(true);
+    expect(hasVisibleTitleHeading('# Node title\nBody')).toBe(true);
+    expect(hasVisibleTitleHeading('**# Node title**\nBody')).toBe(true);
+    expect(hasVisibleTitleHeading('---\nauthor: Jane\n---\n# Node title\nBody')).toBe(true);
+    expect(hasVisibleTitleHeading(' **# Node title**\nBody')).toBe(false);
+    expect(hasVisibleTitleHeading('Node title\nBody')).toBe(false);
   });
 
   it('reserves title space for cards without a visible title heading', () => {
@@ -118,11 +117,11 @@ describe('documentPanelSectionModel', () => {
 
   it('reserves title space for every node without a visible title heading', () => {
     const inboxNode: Node = { ...baseNode, id: 'special-inbox', kind: 'folder', specialKind: 'inbox' };
-    expect(shouldReserveTitleSlot({ ...baseNode, anchorLink: { id: 'a1', kind: 'highlight' } }, {}, 'Body only', false)).toBe(true);
-    expect(shouldReserveTitleSlot({ ...baseNode, parentNodeId: null, kind: 'topic' }, {}, 'Body only', false)).toBe(true);
-    expect(shouldReserveTitleSlot({ ...baseNode, parentNodeId: 'special-inbox', kind: 'topic' }, { 'special-inbox': inboxNode }, 'Body only', false)).toBe(true);
-    expect(shouldReserveTitleSlot({ ...baseNode, parentNodeId: 'book-1', kind: 'topic' }, {}, 'Body only', false)).toBe(true);
-    expect(shouldReserveTitleSlot({ ...baseNode, parentNodeId: 'book-1', kind: 'topic' }, {}, '# Visible title\nBody', false)).toBe(false);
+    expect(shouldReserveTitleSlot({ ...baseNode, anchorLink: { id: 'a1', kind: 'highlight' } }, {}, 'Body only')).toBe(true);
+    expect(shouldReserveTitleSlot({ ...baseNode, parentNodeId: null, kind: 'topic' }, {}, 'Body only')).toBe(true);
+    expect(shouldReserveTitleSlot({ ...baseNode, parentNodeId: 'special-inbox', kind: 'topic' }, { 'special-inbox': inboxNode }, 'Body only')).toBe(true);
+    expect(shouldReserveTitleSlot({ ...baseNode, parentNodeId: 'book-1', kind: 'topic' }, {}, 'Body only')).toBe(true);
+    expect(shouldReserveTitleSlot({ ...baseNode, parentNodeId: 'book-1', kind: 'topic' }, {}, '# Visible title\nBody')).toBe(false);
   });
 
   it('adds a reader end cushion only to single-pane preview documents', () => {

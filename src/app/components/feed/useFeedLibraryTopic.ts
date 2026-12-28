@@ -24,7 +24,6 @@ export type FeedLibraryTopicView =
   | {
     content: string;
     decorations: ReturnType<typeof collectDocumentTextAnchorDecorations>;
-    hideTitleHeading: boolean;
     kind: 'topic';
     nodeId: string;
   };
@@ -67,5 +66,5 @@ export function useFeedLibraryTopic(item: FeedItemWithLibraryMatch | null): Feed
 
   if (!nodeId || (content === null && failedId === nodeId)) return { kind: 'feed' };
   if (content === null) return { kind: 'loading', nodeId };
-  return { content, decorations, hideTitleHeading: Boolean(node?.hideTitleHeading), kind: 'topic', nodeId };
+  return { content, decorations, kind: 'topic', nodeId };
 }

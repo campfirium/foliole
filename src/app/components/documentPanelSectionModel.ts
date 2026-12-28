@@ -126,10 +126,9 @@ function getDocumentPanelState(
 export function shouldReserveTitleSlot(
   node: Node | undefined,
   nodesById: Record<string, Node>,
-  content: string,
-  hideTitleHeading: boolean
+  content: string
 ) {
-  return shouldReserveNodeTitleSlot({ content, hideTitleHeading, node, nodesById });
+  return shouldReserveNodeTitleSlot({ content, node, nodesById });
 }
 
 function getEditorReadingProps(props: DocumentPanelSectionProps) {
@@ -156,17 +155,15 @@ function getDocumentPanelBodyProps(
   documentMaxWidth: number,
   t: Translate
 ) {
-  const editorHideTitleHeading = props.activeNodeId ? Boolean(props.nodesById[props.activeNodeId]?.hideTitleHeading) : false;
   const editorNode = props.activeNodeId ? props.nodesById[props.activeNodeId] : undefined;
   return {
     documentMaxWidth,
     editorAppearanceKey: props.editorAppearanceKey,
     editorContent: props.editorContent,
     editorContentPaddingBottom: panelState.editorContentPaddingBottom,
-    editorContentPaddingTop: shouldReserveTitleSlot(editorNode, props.nodesById, props.editorContent, editorHideTitleHeading)
+    editorContentPaddingTop: shouldReserveTitleSlot(editorNode, props.nodesById, props.editorContent)
       ? NODE_TITLE_SLOT_PADDING_TOP
       : undefined,
-    editorHideTitleHeading,
     immersiveEditing: props.isImmersiveMode && props.isImmersiveEditing,
     reviewCaretLineHighlight: props.reviewCaretLineHighlight,
     reviewEscapeBlurEnabled: props.reviewEscapeBlurEnabled,

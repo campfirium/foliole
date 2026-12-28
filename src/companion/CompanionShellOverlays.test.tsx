@@ -59,7 +59,6 @@ describe('CompanionShellOverlays', () => {
           content: 'Prompt',
           due: '2026-04-22T08:00:00.000Z',
           hasAnswer: true,
-          hideTitleHeading: false,
           itemKind: 'fsrs',
           nodeId: 'item-1',
           queuePosition: 1,

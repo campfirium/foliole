@@ -10,27 +10,27 @@ export interface NodeTitleSlotNode {
   specialKind?: string;
 }
 
-export function hasVisibleTitleHeading(content: string, _hideTitleHeading: boolean) {
-  void _hideTitleHeading;
-  const visibleStart = resolveVisibleContentStart(content);
+export function hasVisibleTitleHeading(content: string) {
+  const visibleStart = content.slice(findOpeningLineFrom(content));
   return visibleStart.startsWith('# ') || visibleStart.startsWith('**# ');
 }
 
-function resolveVisibleContentStart(content: string) {
-  const block = findLeadingFrontmatter(content);
-  return block ? content.slice(block.bodyStart).replace(/\r\n?/g, '\n').trimStart() : content;
+/** Offset of the first line with text, past a leading YAML block and the blank lines that often follow it. */
+export function findOpeningLineFrom(content: string) {
+  const bodyStart = findLeadingFrontmatter(content)?.bodyStart ?? 0;
+  const blankLines = /^(?:[ \t]*\r?\n)*/.exec(content.slice(bodyStart));
+  return bodyStart + (blankLines?.[0].length ?? 0);
 }
 
 export function shouldReserveNodeTitleSlot<T extends NodeTitleSlotNode>(
   args: {
     content: string;
-    hideTitleHeading: boolean;
     node: T | undefined;
     nodesById: Record<string, T>;
     isPrimaryTopic?: (node: T, nodesById: Record<string, T>) => boolean;
   }
 ) {
-  if (!args.node || hasVisibleTitleHeading(args.content, args.hideTitleHeading)) {
+  if (!args.node || hasVisibleTitleHeading(args.content)) {
     return false;
   }
   return true;

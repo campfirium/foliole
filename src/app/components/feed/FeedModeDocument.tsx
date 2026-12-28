@@ -180,7 +180,6 @@ function FeedModeEditor({ item, onReady, topic }: {
             className="h-full"
             contentPaddingBottom={READER_END_CUSHION_PADDING}
             frontmatterMetaFields={feedFrontmatterMetaFields}
-            hideTitleHeading={topic.hideTitleHeading}
             key={`feed-topic-${appearanceKey}-${item.id}-${topic.nodeId}`}
             nodeId={topic.nodeId}
             onChange={() => undefined}

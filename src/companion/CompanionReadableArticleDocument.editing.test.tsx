@@ -121,7 +121,7 @@ describe('ReadableArticleDocument editing', () => {
   });
 
 
-  it('keeps a legacy hidden body H1 available to the shared editor', () => {
+  it('passes a page request to hide the body title on to the shared editor', () => {
     renderReadableArticleDocument({
       readableArticle: createReadableArticle({
         content: '# Article title\n\nBody',

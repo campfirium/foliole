@@ -64,7 +64,6 @@ export function CompanionReviewCard(props: {
         <ReviewSourceEyebrow items={breadcrumbItems} />
         <CompanionArticleDocument
           content={props.card.content}
-          hideTitleHeading={props.card.hideTitleHeading}
           layout="review"
           nodeId={props.card.nodeId}
         />

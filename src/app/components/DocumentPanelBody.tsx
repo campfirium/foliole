@@ -33,7 +33,6 @@ interface DocumentPanelBodyProps {
   textAnchorDecorations?: readonly EditorTextAnchorDecoration[];
   editorDiffDecorations?: EditorDiffDecorations | null;
   editorHideScrollbar?: boolean;
-  editorHideTitleHeading?: boolean;
   editorNodeTitle?: string | undefined;
   reviewCaretLineHighlight?: boolean;
   reviewEscapeBlurEnabled?: boolean;

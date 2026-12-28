@@ -26,6 +26,7 @@ export interface CompanionReadableArticle {
   content: string;
   /** The Topic's YAML block, shown as its properties above the body. */
   frontmatter?: string | null;
+  /** Only a page that shows the title itself, such as the Feed reader, hides the body's own title. */
   hideTitleHeading: boolean;
   isTrashed?: boolean;
   loadedNodeContentById?: Record<string, string>;
@@ -71,7 +72,7 @@ function buildReadableArticle(node: CompanionReadableNode, persistedNodeViewStat
     bodyBlobHash: node.bodyBlobHash ?? null,
     content: node.content,
     ...(node.frontmatter ? { frontmatter: node.frontmatter } : {}),
-    hideTitleHeading: Boolean(node.hideTitleHeading),
+    hideTitleHeading: false,
     nodeId: node.id,
     persistedNodeViewState,
     pdfAttachmentId: resolveReferencePdfAttachmentId(node),

@@ -11,7 +11,7 @@ it('parses one reading paragraph once across its inline display projections', ()
   const text = `Reading paragraph work contract ${Array.from({ length: 400 }, (_, i) => `word${i}`).join(' ')}`;
   const parse = vi.spyOn(folioleMarkdownParser, 'parse');
   const plan = collectPreviewLineDecorationPlan({ hideTitleHeading: false, inCodeBlock: false,
-    isCursorLine: false, lineFrom: 0, lineNumber: 1, lineText: text, markdownSyntaxVisible: false });
+    isCursorLine: false, lineFrom: 0, lineText: text, markdownSyntaxVisible: false });
   expect(plan.imageMatches).toEqual([]);
   expect(plan.footnoteMatches).toEqual([]);
   expect(plan.textDecorationPlans.every(value => !value.markRanges.length && !value.replaceRanges.length)).toBe(true);
@@ -49,7 +49,7 @@ it('releases the shared source tree when reading display planning finishes', () 
   const text = 'The completed reading display projection';
   const parse = vi.spyOn(folioleMarkdownParser, 'parse');
   collectPreviewLineDecorationPlan({ hideTitleHeading: false, inCodeBlock: false,
-    isCursorLine: false, lineFrom: 0, lineNumber: 1, lineText: text, markdownSyntaxVisible: false });
+    isCursorLine: false, lineFrom: 0, lineText: text, markdownSyntaxVisible: false });
   collectMarkdownInlineRanges(text);
   expect(parse.mock.calls.filter(([input]) => input === text)).toHaveLength(2);
 });

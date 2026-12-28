@@ -32,7 +32,6 @@ export interface DocumentPanelBodyLayoutProps {
   editorContentPaddingTop?: string;
   editorDiffDecorations?: EditorDiffDecorations | null;
   editorHideScrollbar?: boolean;
-  editorHideTitleHeading?: boolean;
   editorNodeTitle?: string | undefined;
   immersiveEditing?: boolean;
   reviewCaretLineHighlight?: boolean;
@@ -111,7 +110,6 @@ function renderDocumentBodyContent(props: DocumentPanelBodyLayoutProps) {
           debugId: props.promptEditorDebugId,
           fitBlockImagesToViewport: props.fitBlockImagesToViewport,
           hideScrollbar: props.editorHideScrollbar,
-          hideTitleHeading: props.editorHideTitleHeading,
           immersiveEditing: props.immersiveEditing,
           lineDiffDecorations: props.editorDiffDecorations,
           nodeViewState: props.editorNodeViewState,
@@ -197,7 +195,7 @@ export function renderDocumentPanelBodyLayout(props: DocumentPanelBodyLayoutProp
           answerFollowsQuestion={props.answerFollowsQuestion === true}
           question={renderDocumentBodyContent(props)}
           answer={props.hasAnswerSection && !props.emptyState ? <DocumentPanelAnswerSection {...props} /> : null}
-          questionVersion={`${props.editorAppearanceKey}:${props.editorNodeId}:${props.editorContentPaddingTop}:${props.editorHideTitleHeading}:${props.editorContent}`}
+          questionVersion={`${props.editorAppearanceKey}:${props.editorNodeId}:${props.editorContentPaddingTop}:${props.editorContent}`}
           answerVersion={props.reveal}
         />
       </div>

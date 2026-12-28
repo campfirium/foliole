@@ -32,7 +32,6 @@ function createCard() {
     content: 'Readable topic body',
     due: '2026-04-22T08:00:00.000Z',
     hasAnswer: true,
-    hideTitleHeading: true,
     itemKind: 'reading' as const,
     nodeId: 'topic-1',
     queuePosition: 1,
@@ -64,7 +63,7 @@ describe('CompanionReviewCard', () => {
     expect(screen.queryByText('Due now')).not.toBeInTheDocument();
     expect(screen.getByText('Readable topic body')).toHaveAttribute(
       'data-hide-title-heading',
-      'true'
+      'false'
     );
     expect(screen.getByText('Readable topic body')).toHaveAttribute('data-layout', 'review');
   });

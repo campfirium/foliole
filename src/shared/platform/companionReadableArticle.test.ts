@@ -41,7 +41,7 @@ describe('companionReadableArticle title and reading helpers', () => {
     });
   });
 
-  it('preserves hideTitleHeading for readable articles', () => {
+  it('shows the body title whatever hide flag the import stored', () => {
     const snapshot = createExplicitArticleSnapshot();
     snapshot.nodesById['node-1'] = {
       ...snapshot.nodesById['node-1']!,
@@ -50,7 +50,7 @@ describe('companionReadableArticle title and reading helpers', () => {
 
     const result = resolveReadableCompanionArticleByNodeId(snapshot, 'node-1');
 
-    expect(result?.hideTitleHeading).toBe(true);
+    expect(result?.hideTitleHeading).toBe(false);
   });
 
   it('hydrates one document and its annotation bodies without changing the directory snapshot', () => {

@@ -1,4 +1,5 @@
 import { collectMarkdownImageReferences, parseMarkdownImageTarget } from '../../../../lib/core/import/markdownImageReferences';
+import { findOpeningLineFrom } from '../../../shared/lib/nodeTitleSlot';
 
 import {
   collectPreviewLineDecorationPlan,
@@ -45,11 +46,12 @@ export function collectPreviewViewportPlans(args: {
 }): ViewportPreviewLinePlan[] {
   const plans: ViewportPreviewLinePlan[] = [];
   let inCodeBlock = args.startInCodeBlock;
+  const titleLineFrom = args.hideTitleHeading ? findOpeningLineFrom(args.source) : null;
 
   for (const line of args.lines) {
     const lineInCodeBlock = args.codeLineFroms?.has(line.from) ?? inCodeBlock;
     const plan = collectPreviewLineDecorationPlan({
-      hideTitleHeading: args.hideTitleHeading,
+      hideTitleHeading: line.from === titleLineFrom,
       ...(args.codeFenceLineFroms ? { codeFenceLineFroms: args.codeFenceLineFroms } : {}),
       inCodeBlock: lineInCodeBlock,
       isCursorLine: args.cursorLineNumber !== null && line.lineNumber === args.cursorLineNumber,
@@ -57,7 +59,6 @@ export function collectPreviewViewportPlans(args: {
       ...optionalLineImageMatches(line, args.source, args.documentImageMatches),
       ...(args.lineClassByFrom ? { lineClassByFrom: args.lineClassByFrom } : {}),
       ...(args.linkReferenceLineFroms ? { linkReferenceLineFroms: args.linkReferenceLineFroms } : {}),
-      lineNumber: line.lineNumber,
       lineText: line.text,
       ...(args.linkReferences ? { linkReferences: args.linkReferences } : {}),
       localDocumentPath: args.localDocumentPath ?? null,

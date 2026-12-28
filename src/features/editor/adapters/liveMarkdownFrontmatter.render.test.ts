@@ -236,17 +236,25 @@ describe('live markdown frontmatter interactions', () => {
 });
 
 describe('live markdown block rendering', () => {
-  it('hides the lone level-one heading in live preview to avoid a duplicated page title', () => {
+  it.each([
+    ['on the first line', '# Title\n\nParagraph'],
+    ['below a blank line', '\n# Title\n\nParagraph'],
+    ['below YAML and a blank line', '---\nauthor: Jane\n---\n\n# Title\n\nParagraph']
+  ])('hides the opening title %s when the page shows its own title', (_name, initialContent) => {
     setEditorDisplayMode('preview');
-    const host = document.createElement('div');
-    document.body.append(host);
+    const { adapter, host } = createAdapterHost(initialContent, { hideTitleHeading: true });
 
-    const adapter = new CodeMirrorEditorAdapter(host, {
-      hideTitleHeading: true,
-      initialContent: '# Title\n\nParagraph'
-    });
+    expect(getLineTexts(host, '.cm-line.cm-line-title-heading-hidden')).toEqual(['# Title']);
 
-    expect(host.querySelector('.cm-line.cm-line-title-heading-hidden')).not.toBeNull();
+    adapter.destroy();
+  });
+
+  it('keeps a later level-one heading visible when the page shows its own title', () => {
+    setEditorDisplayMode('preview');
+    const { adapter, host } = createAdapterHost('Paragraph\n\n# Part', { hideTitleHeading: true });
+
+    expect(host.querySelector('.cm-line-title-heading-hidden')).toBeNull();
+    expect(host.querySelector('.cm-line.cm-line-h1')).not.toBeNull();
 
     adapter.destroy();
   });
