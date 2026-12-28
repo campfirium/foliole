@@ -1,7 +1,12 @@
 import { app, dialog, type BrowserWindow, type MessageBoxOptions } from 'electron';
 
-/** The extension published by Foliole. Its ID comes from the `key` in `extension/manifest.json`. */
-const OFFICIAL_EXTENSION_IDS = new Set(['jejhdoffbnpiifbcpjifbnhmogbjegdp']);
+/** The extension published by Foliole. */
+const OFFICIAL_EXTENSION_IDS = new Set([
+  // Given by the Chrome Web Store.
+  'cjkdecachhidpgcdljhnaplpmlhoajce',
+  // Loaded from `extension/` while developing; it comes from the `key` in the manifest.
+  'jejhdoffbnpiifbcpjifbnhmogbjegdp'
+]);
 
 /** Firefox does not say which extension is asking, so the user has to know. */
 function resolveFirefoxDialogOptions(locale: string): MessageBoxOptions {

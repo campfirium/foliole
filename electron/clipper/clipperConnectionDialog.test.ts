@@ -18,6 +18,11 @@ it('asks in the main window, since a question without one stops the app on macOS
   expect(mocks.showMessageBox).toHaveBeenCalledWith(window, expect.objectContaining({ defaultId: 1 }));
 });
 
+it('recognizes the extension from the Chrome Web Store', async () => {
+  await confirmClipperConnection('chrome-extension://cjkdecachhidpgcdljhnaplpmlhoajce', async () => ({}) as never);
+  expect(mocks.showMessageBox.mock.calls[0]?.[1]).toMatchObject({ defaultId: 1, message: expect.stringContaining('official') });
+});
+
 it('names an unknown extension and does not suggest allowing it', async () => {
   mocks.showMessageBox.mockResolvedValue({ response: 0 });
   expect(await confirmClipperConnection('chrome-extension://unknown', async () => ({}) as never)).toBe(false);
