@@ -19,6 +19,8 @@ export type WebPageArticleResult =
     kind: 'article';
     /** True when a custom rule covers the page but found nothing on it, so the automatic detection was used. */
     ruleMissed?: true;
+    /** True for an AI conversation whose page loaded only its later messages. */
+    startsLate?: true;
     title: string;
     /** True when the HTML already opens with the document's own title heading. */
     titleInHtml: boolean;
@@ -178,7 +180,7 @@ function readConversation(document: Document, url: string, pageTitle: string): W
   if (!conversation) return null;
   const html = sanitizeFeedHtml(conversation.html, url);
   const text = feedHtmlToPlainText(html, url);
-  return { html, kind: 'article', title: conversation.title || webPageArticleTitle(pageTitle, text, url), titleInHtml: false, wordCount: countFeedWords(text) };
+  return { html, kind: 'article', title: conversation.title || webPageArticleTitle(pageTitle, text, url), titleInHtml: false, wordCount: countFeedWords(text), ...(conversation.startsLate ? { startsLate: true as const } : {}) };
 }
 
 function detectArticle(document: Document, url: string, pageTitle: string, pageText: string): WebPageArticleResult {

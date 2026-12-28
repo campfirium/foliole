@@ -111,3 +111,20 @@ it('offers no update for a Readwise document or a PDF', async () => {
   }
   expect(articleText(id)).toBe(before);
 });
+
+it('leaves a saved conversation whole when the page loaded only its later messages', async () => {
+  const chat = (first: number) => `<html><head><title>Talk</title></head><body><main>${[0, 1, 2, 3].map((offset) => {
+    const role = offset % 2 === 0 ? 'user' : 'assistant';
+    return `<section data-testid="conversation-turn-${first + offset}" data-turn="${role}"><div data-message-author-role="${role}"><p>${FILLER.repeat(2)}message ${first + offset}</p></div></section>`;
+  }).join('')}</main></body></html>`;
+  const url = 'https://chatgpt.com/c/6b2a0fdb-f4ac';
+  const { node_id: id } = await clip(chat(1), { url, ...select('message 2') });
+  const before = articleText(id);
+  expect(before).toContain('message 1');
+
+  expect(await clip(chat(27), { update: true, url })).toEqual({ node_id: null, status: 'no_article' });
+  expect(articleText(id)).toBe(before);
+  expect(highlightsOf(id)).toHaveLength(1);
+  // A page that starts from the beginning still updates it.
+  expect(await clip(chat(1), { update: true, url })).toEqual({ node_id: id, status: 'updated' });
+});

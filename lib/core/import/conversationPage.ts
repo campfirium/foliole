@@ -12,6 +12,8 @@ type Role = 'assistant' | 'user';
 
 export interface ConversationPageContent {
   html: string;
+  /** True when the page loaded only the later messages of a long conversation, so the text lacks its beginning. */
+  startsLate?: true;
   /** Empty when the page names the conversation nowhere. */
   title: string;
 }
@@ -181,8 +183,8 @@ export function readConversationPage(document: Document, url: string): Conversat
       const name = role === 'user' ? 'You' : site.assistant;
       return `${turns[index - 1]?.role === role ? '' : `<h2>${name}</h2>`}<div>${copy.innerHTML}</div>`;
     }).join('\n');
-    const lead = startsLate(turns[0]!.turn, turns[0]!.role) ? '<p>……</p>\n' : '';
-    return { html: lead + html, title: readTitle(document, site, turns.find(({ role }) => role === 'user')?.copy.textContent ?? '') };
+    const late = startsLate(turns[0]!.turn, turns[0]!.role);
+    return { html: (late ? '<p>……</p>\n' : '') + html, ...(late ? { startsLate: true as const } : {}), title: readTitle(document, site, turns.find(({ role }) => role === 'user')?.copy.textContent ?? '') };
   }
   const main = site.path.test(new URL(url).pathname) ? document.querySelector('main') : null;
   if (!main) return null;

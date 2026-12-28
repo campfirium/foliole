@@ -37,8 +37,8 @@ function nextTitle(title: string, previousContent: string, pageTitle: string) {
 export async function updateFromWebPage(url: string, nodeId: string, deps: WebLinkContentDeps): Promise<WebLinkUpdateOutcome> {
   const source = await readWebLinkSource(url, deps);
   if (source.kind === 'failed') return { kind: 'fallback', reason: source.outcome.fallback.reason };
-  // Without its transcript a video would only empty the saved one.
-  if (source.kind === 'paper-pdf' || source.article.transcriptMissing) return { kind: 'fallback', reason: 'no_article' };
+  // Without its transcript a video would only empty the saved one, and a conversation cut at the start would drop its first messages.
+  if (source.kind === 'paper-pdf' || source.article.transcriptMissing || source.article.startsLate) return { kind: 'fallback', reason: 'no_article' };
   const { degradedReason, localized } = await localizeWebLinkArticle(source.article, deps);
   const prepared = buildPreparedImportRecord(
     { filePath: url, kind: 'html', sourceName: source.article.title },
