@@ -3,7 +3,7 @@
     "message": "Foliole Web Clipper"
   },
   "description": {
-    "message": "Save the web page you are reading to Foliole. Needs the Foliole desktop app."
+    "message": "Save the current web page to Foliole. Requires the Foliole desktop app."
   },
   "action_title": {
     "message": "Save to Foliole"

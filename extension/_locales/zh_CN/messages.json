@@ -3,7 +3,7 @@
     "message": "Foliole 网页剪藏"
   },
   "description": {
-    "message": "把正在看的网页保存到 Foliole。需要安装 Foliole 桌面版。"
+    "message": "将当前网页保存到 Foliole。需要安装 Foliole 桌面版。"
   },
   "action_title": {
     "message": "保存到 Foliole"
