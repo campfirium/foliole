@@ -8,6 +8,7 @@ import type { ExternalLinkOpenRequest } from '../../../shared/platform/externalL
 import { isAndroidSelectionTraceActive, traceAndroidSelection } from '../../../shared/platform/supportLog/androidSelectionTrace';
 import { folioleMarkdownLanguageExtensions } from '../model/folioleMarkdownParser';
 
+import { documentEdgeKeysReachTheEdge } from './codeMirrorDocumentEdgeKeys';
 import { withDocumentStartAtVeryTop } from './codeMirrorDocumentStart';
 import {
   type CodeMirrorEditorAdapterOptions,
@@ -90,6 +91,7 @@ function createEditorInputExtensions(options: CodeMirrorEditorAdapterOptions) {
       ? [] : [preserveDevanagariConjunctPointerSelection]),
     Prec.highest(keymap.of(structuredListKeymap)),
     keymap.of([...escapeBlurKeymap, createMarkdownFormattingKeyBinding(options.getCommandShortcutMap), ...folioleDefaultKeymap]),
+    documentEdgeKeysReachTheEdge,
     ...createApplicationCutExtensions(options.applicationCutEnabled === true)
   ];
 }
