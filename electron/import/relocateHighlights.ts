@@ -5,6 +5,28 @@ import type { UpdateNodeAnchorLinkInput } from '../../lib/core/database/nodeMuta
 import { remapStoredTextAnchorLink } from '../../lib/core/database/storedAnchorLinkRemap.js';
 import { openDatabaseConnection } from '../database/connection.js';
 
+const DISTINCTIVE_LENGTH = 24;
+const MIN_SHARED_CONTEXT = 8;
+const CONTEXT_WINDOW = 120;
+
+function sharedLength(left: string, right: string, fromEnd: boolean) {
+  const max = Math.min(left.length, right.length);
+  let length = 0;
+  while (length < max && (fromEnd
+    ? left[left.length - 1 - length] === right[right.length - 1 - length]
+    : left[length] === right[length])) length += 1;
+  return length;
+}
+
+/** A short passage that turns up again is the same one only if the text around it came along. */
+function keepsSurroundings(found: { from: number; to: number }, locator: { from: number; to: number }, previous: string, next: string) {
+  if (found.to - found.from >= DISTINCTIVE_LENGTH) return true;
+  const before = sharedLength(previous.slice(Math.max(0, locator.from - CONTEXT_WINDOW), locator.from),
+    next.slice(Math.max(0, found.from - CONTEXT_WINDOW), found.from), true);
+  const after = sharedLength(previous.slice(locator.to, locator.to + CONTEXT_WINDOW), next.slice(found.to, found.to + CONTEXT_WINDOW), false);
+  return before >= MIN_SHARED_CONTEXT || after >= MIN_SHARED_CONTEXT;
+}
+
 /**
  * Finds the highlights and clozes of a Topic again in a text that replaces its whole body. One edit leaves the text
  * around it in place; a replaced body may differ in many places, so each passage is looked up by its own words.
@@ -27,8 +49,9 @@ export function relocateHighlights(input: { nextContent: string; nodeId: string;
           locator, nextContent: input.nextContent, originalText: locator.originalText,
           preferredIndex: locator.from, previousContent: input.previousContent
         });
-        isLost ||= !found;
-        return found ?? locator;
+        const kept = found && keepsSurroundings(found, locator, input.previousContent, input.nextContent) ? found : null;
+        isLost ||= !kept;
+        return kept ?? locator;
       }
     });
     if (!relocated) return [];
