@@ -13,7 +13,7 @@ function resolveFirefoxDialogOptions(locale: string): MessageBoxOptions {
   const text = locale.toLowerCase().startsWith('zh')
     ? {
       buttons: ['不允许', '允许'],
-      detail: '如果你刚刚在 Firefox 里点了“Foliole 网页剪藏”，就可以允许。Firefox 不会说明是哪个扩展在请求，不是你点的就不要允许。',
+      detail: '如果你刚刚在 Firefox 里点了“Foliole Web Clipper”，就可以允许。Firefox 不会说明是哪个扩展在请求，不是你点的就不要允许。',
       message: '允许 Firefox 里的扩展保存网页？'
     }
     : {
