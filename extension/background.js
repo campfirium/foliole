@@ -7,7 +7,6 @@ const OPEN_ARTICLE = { label: 'open', message: 'open' };
 const OPEN_FOLIOLE = { href: 'foliole://open', label: 'open_foliole' };
 const REPAIR = { label: 'repair', message: 'repair' };
 const RESTORE = { label: 'restore', message: 'restore' };
-const SAVE_COPY = { label: 'save_copy', message: 'save-copy' };
 const UPDATE = { label: 'update', message: 'update' };
 
 /**
@@ -56,7 +55,7 @@ async function notify(tabId, message, { actions = [], icon, nodeId, title, title
   await chrome.scripting.executeScript({ args: [notice], func: showNotice, target: { tabId } });
 }
 
-export async function clipTab(tabId, { canReachFoliole = true, repair = false, restore = false, saveCopy = false, update = false } = {}) {
+export async function clipTab(tabId, { canReachFoliole = true, repair = false, restore = false, update = false } = {}) {
   // The page is read first, so the notice is never part of it.
   const [{ result }] = await chrome.scripting.executeScript({ files: ['collectPage.js'], target: { tabId } });
   const { title, ...page } = result;
@@ -68,7 +67,7 @@ export async function clipTab(tabId, { canReachFoliole = true, repair = false, r
   else if (update) await notify(tabId, 'updating', { title, titled: true, tone: 'busy' });
   else await notify(tabId, 'saving', { title, titled: true, tone: 'busy' });
   let asked = false;
-  const answer = await sendPage(repair ? 'repairs' : 'pages', { ...page, restore, save_copy: saveCopy, update }, async () => {
+  const answer = await sendPage(repair ? 'repairs' : 'pages', { ...page, restore, update }, async () => {
     if (asked) return;
     asked = true;
     await notify(tabId, 'asking', { tone: 'busy' });
@@ -113,18 +112,14 @@ function runFromClick(tab, options) {
 
 chrome.action.onClicked.addListener((tab) => runFromClick(tab));
 
-// In the menu of the extension's own button, for an article that turns out wrong only after it was saved: have its
-// capture fixed, then save the page again beside the first article.
-const MENU = { [REPAIR.message]: { repair: true }, [SAVE_COPY.message]: { saveCopy: true } };
+// In the menu of the extension's own button, for an article that turns out wrong only after it was saved.
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
-    for (const { label, message } of [REPAIR, SAVE_COPY]) {
-      chrome.contextMenus.create({ contexts: ['action'], id: message, title: chrome.i18n.getMessage(label) });
-    }
+    chrome.contextMenus.create({ contexts: ['action'], id: REPAIR.message, title: chrome.i18n.getMessage(REPAIR.label) });
   });
 });
 chrome.contextMenus.onClicked.addListener(({ menuItemId }, tab) => {
-  if (MENU[menuItemId] && tab) runFromClick(tab, MENU[menuItemId]);
+  if (menuItemId === REPAIR.message && tab) runFromClick(tab, { repair: true });
 });
 
 // Only this extension's own notice can send this; web pages have no way to.
