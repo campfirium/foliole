@@ -8,6 +8,7 @@ import type { ExternalLinkOpenRequest } from '../../../shared/platform/externalL
 import { isAndroidSelectionTraceActive, traceAndroidSelection } from '../../../shared/platform/supportLog/androidSelectionTrace';
 import { folioleMarkdownLanguageExtensions } from '../model/folioleMarkdownParser';
 
+import { withDocumentStartAtVeryTop } from './codeMirrorDocumentStart';
 import {
   type CodeMirrorEditorAdapterOptions,
   type EditorDocumentChangeMeta,
@@ -28,9 +29,9 @@ import { createLiveMarkdownStateExtensions, editorDisplayModeOverrideFacet, fron
 import { trailingDividerExtension } from './liveMarkdownTrailingDivider';
 import { markdownInputAssist } from './markdownInputAssist';
 
-const folioleDefaultKeymap = defaultKeymap.filter(
+const folioleDefaultKeymap = withDocumentStartAtVeryTop(defaultKeymap.filter(
   (binding) => binding.run !== toggleComment && binding.run !== selectParentSyntax && binding.run !== undo && binding.run !== redo
-);
+));
 
 // Let a selection drag reach the scroll zone before the pointer hits the window edge.
 const editorBottomScrollMargin = EditorView.scrollMargins.of(() => ({ bottom: 16 }));

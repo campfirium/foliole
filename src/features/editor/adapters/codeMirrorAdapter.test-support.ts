@@ -51,7 +51,9 @@ const {
 vi.mock('@codemirror/commands', () => ({
   history: vi.fn(() => []),
   invertedEffects: { of: vi.fn() },
+  cursorDocStart: () => true,
   defaultKeymap: ['default-keymap'],
+  selectDocStart: () => true,
   redo: vi.fn(),
   selectParentSyntax: vi.fn(),
   toggleComment: vi.fn(),

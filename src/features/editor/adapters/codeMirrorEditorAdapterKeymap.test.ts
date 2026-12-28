@@ -8,6 +8,7 @@ const mockToggleComment = vi.hoisted(() => vi.fn());
 const mockUndo = vi.hoisted(() => vi.fn());
 
 vi.mock('@codemirror/commands', () => ({
+  cursorDocStart: vi.fn(),
   defaultKeymap: [
     { key: 'Mod-z', run: mockUndo },
     { key: 'Mod-y', run: mockRedo },
@@ -15,6 +16,7 @@ vi.mock('@codemirror/commands', () => ({
     { key: 'Mod-/', run: mockToggleComment }
   ],
   redo: mockRedo,
+  selectDocStart: vi.fn(),
   undo: mockUndo,
   selectParentSyntax: vi.fn(),
   toggleComment: mockToggleComment
