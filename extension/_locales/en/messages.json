@@ -39,7 +39,7 @@
     "message": "You did not allow this extension in Foliole. Nothing was saved."
   },
   "existing": {
-    "message": "Already in your library"
+    "message": "Already saved"
   },
   "in_trash": {
     "message": "In Foliole’s Trash"
@@ -66,13 +66,13 @@
     "message": "Saved to Foliole"
   },
   "saved_highlight": {
-    "message": "Saved to Foliole with your highlight"
+    "message": "Saved with your highlight"
   },
   "highlight_added": {
-    "message": "Highlight added to the article in your library"
+    "message": "Highlight added"
   },
   "highlight_exists": {
-    "message": "This highlight is already in your library"
+    "message": "Already highlighted"
   },
   "highlight_unlocated": {
     "message": "Highlight saved under the article, but its place in the text was not found."

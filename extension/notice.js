@@ -53,7 +53,7 @@ export function showNotice({ actions, leaf: leafPath, text, title, tone }) {
     .title + .row { margin-top: 3px; color: var(--muted); }
     .action { padding: 0; border: 0; border-radius: 3px; background: none; color: var(--accent); font: inherit;
       font-weight: 600; text-decoration: none; cursor: pointer; user-select: none; }
-    .row > span { margin-inline-end: auto; }
+    .actions { display: flex; gap: 14px; margin-inline-start: auto; }
     .action:hover { text-decoration: underline; text-underline-offset: 3px; }
     .action:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }`;
   const box = document.createElement('div');
@@ -78,7 +78,11 @@ export function showNotice({ actions, leaf: leafPath, text, title, tone }) {
   row.className = 'row';
   const line = document.createElement('span');
   line.textContent = text;
+  // Kept together at the end of the line, also where a long text pushes them below it.
+  const buttons = document.createElement('div');
+  buttons.className = 'actions';
   row.append(line);
+  if (actions.length > 0) row.append(buttons);
   content.append(row);
   box.append(brand, content);
 
@@ -109,7 +113,7 @@ export function showNotice({ actions, leaf: leafPath, text, title, tone }) {
       close();
       if (action.message) void chrome.runtime.sendMessage(action.message);
     });
-    row.append(button);
+    buttons.append(button);
   }
   host.attachShadow({ mode: 'closed' }).append(style, box);
   document.documentElement.append(host);

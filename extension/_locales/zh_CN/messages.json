@@ -66,13 +66,13 @@
     "message": "已保存到 Foliole"
   },
   "saved_highlight": {
-    "message": "已保存到 Foliole，并加上高亮"
+    "message": "已保存并加上高亮"
   },
   "highlight_added": {
-    "message": "已在资料库里的文章中加上高亮"
+    "message": "已加上高亮"
   },
   "highlight_exists": {
-    "message": "这条高亮已在资料库里"
+    "message": "已有这条高亮"
   },
   "highlight_unlocated": {
     "message": "高亮已存到文章下面，但没有找到它在正文里的位置。"
