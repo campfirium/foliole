@@ -42,8 +42,8 @@ afterEach(async () => {
   await fs.rm(tempRoot, { force: true, recursive: true });
 });
 
-const clip = (text?: string, context = '', saveCopy = false) => importClippedPage(
-  { html: PAGE, restore: false, saveCopy, url: URL_OF_PAGE, ...(text ? { selection: { context, text } } : {}) }, { notifyImported: vi.fn() });
+const clip = (text?: string, context = '', html = PAGE) => importClippedPage(
+  { html, restore: false, saveCopy: false, url: URL_OF_PAGE, ...(text ? { selection: { context, text } } : {}) }, { notifyImported: vi.fn() });
 
 function highlights(articleId: string | null) {
   return openDatabaseConnection().driver.queryAll<{ anchor_link: string | null; content: string }>(
@@ -107,4 +107,66 @@ it('leaves an article in the trash alone', async () => {
   openDatabaseConnection().driver.execute('UPDATE nodes SET deleted_at = ? WHERE id = ?', ['2026-12-01T00:00:00.000Z', id!]);
   expect(await clip('Closing words of the article')).toEqual({ node_id: id, status: 'in_trash' });
   expect(highlights(id)).toEqual([]);
+});
+
+const link = (name: string) => `<a href="https://example.com/wiki/${name}">${name}</a>`;
+const note = (n: number) => `<sup id="cite_ref-${n}" class="reference"><a href="#cite_note-${n}">[${n}]</a></sup>`;
+const NOTED_PAGE = `<html><head><title>Noted post</title></head><body><article><h1>Noted post</h1>
+  <p>The curve supports ${link('Memory')} failure:${note(1)} transience is one kind of memory loss.${note(2)}</p>
+  <p>He thought that forgetting depends on ${FILLER}such as ${link('stress')} and ${link('sleep')}.&nbsp; ${FILLER.repeat(3)}</p>
+  <p>He went on to say that ${link('training')} helps. ${FILLER.repeat(3)}He named two methods:</p>
+  <ol><li id="cite_note-1"><a href="#cite_ref-1">^</a> First source, only named in the note.</li>
+  <li id="cite_note-2"><a href="#cite_ref-2">^</a> Second source.</li></ol></article></body></html>`;
+
+const NOTED = 'The curve supports Memory failure:[1] transience is one kind of memory loss.[2]';
+const LONG = `He thought that forgetting depends on ${FILLER}such as stress and sleep.  ${FILLER.repeat(3)}`.trim();
+const NEXT = `He went on to say that training helps. ${FILLER.repeat(3)}He named two methods:`;
+
+async function highlighted(text: string, context = text) {
+  const { highlight, node_id: id } = await clip(text, context, NOTED_PAGE);
+  expect(highlight).toBe('added');
+  const { from, to } = highlights(id)[0]!.locator!;
+  return articleText(id).slice(from, to);
+}
+
+it('highlights a whole paragraph with footnote markers, and only once', async () => {
+  const marked = await highlighted(NOTED);
+  expect(marked.startsWith('The curve supports [Memory]')).toBe(true);
+  expect(marked).toMatch(/memory loss\.\^\[2\](\{[^}]*\})?$/);
+  expect((await clip(NOTED, NOTED, NOTED_PAGE)).highlight).toBe('exists');
+});
+
+it('highlights a long selection with links that runs into the next paragraph', async () => {
+  const marked = await highlighted(`${LONG}\n\n${NEXT}`, '');
+  expect(marked.startsWith('He thought that forgetting')).toBe(true);
+  expect(marked.endsWith('He named two methods:')).toBe(true);
+});
+
+it('keeps the link whole when the selection starts inside its words', async () => {
+  expect(await highlighted('ory failure', '')).toMatch(/^\[Memory\]\([^)]*\) failure$/);
+});
+
+it('tells words apart by their case', async () => {
+  expect(await highlighted('Memory', '')).toBe('Memory');
+});
+
+const ODD_PAGE = `<html><head><title>Odd post</title></head><body><article><h1>Odd post</h1>
+  <p>${FILLER.repeat(6)}</p>
+  <p>The release is 15 pages long and keeps a separate appendix.</p>
+  <p>A List&lt;String&gt; holds the names, and <a href="https://example.com/a">https://example.com/a</a> explains it ★★★ well.</p>
+  <p>The <b>first curve</b> <b>of forgetting</b> measures decline.</p>
+  <table><tr><th>Name</th><th>Kind</th></tr><tr><td>alpha one</td><td>beta one</td></tr><tr><td>alpha two</td><td>beta two</td></tr></table>
+  </article></body></html>`;
+
+it.each(['A List<String> holds the names, and https://example.com/a explains it', '★★★', 'The first curve of forgetting measures decline.'])(
+  'highlights "%s" as the page shows it', async (text) => {
+    expect((await clip(text, '', ODD_PAGE)).highlight).toBe('added');
+  });
+
+it.each([
+  ['a number written another way', 'release is 1.5 pages', ''],
+  ['part of a word from elsewhere on the page', 'rate', 'Exchange rate today'],
+  ['cells of two table rows', 'beta one\nalpha two', '']
+])('does not mark %s', async (_name, text, context) => {
+  expect((await clip(text, context, ODD_PAGE)).highlight).toBe('unlocated');
 });

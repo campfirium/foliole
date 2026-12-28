@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { parseStoredAnchorLink } from '../../lib/core/database/anchorLinkCodec.js';
-import { comparableText, locatePageSelection, type PageSelection, type TextRange } from '../../lib/core/import/pageSelectionLocator.js';
+import { comparableMarkdown, comparableText, locatePageSelection, type PageSelection, type TextRange } from '../../lib/core/import/pageSelectionLocator.js';
 import { deriveNodeTitleFromContent } from '../../lib/core/nodes/deriveNodeTitle.js';
 import { AgentMaterialMutationError } from '../agentControl/agentControlMaterialMutations.js';
 import { readAgentControlMaterial } from '../agentControl/agentControlMaterials.js';
@@ -14,14 +14,16 @@ import { scheduleMirrorSync } from '../mirror/mirrorSyncScheduler.js';
 /** `unlocated`: kept as an excerpt under the article, without a place in its text. */
 export type ClipHighlightOutcome = 'added' | 'exists' | 'unlocated';
 
-function hasHighlight(articleId: string, text: string) {
-  const wanted = comparableText(text);
+/** `marked` is the article's own Markdown for the selection, when it has a place there. */
+function hasHighlight(articleId: string, text: string, marked: string | null) {
+  const wanted = new Set([comparableText(text), ...(marked ? [comparableMarkdown(marked)] : [])]);
+  const same = (excerpt: string) => wanted.has(comparableText(excerpt)) || wanted.has(comparableMarkdown(excerpt));
   return openDatabaseConnection().driver.queryAll<{ anchor_link: string | null; content: string }>(
     `SELECT anchor_link, content FROM nodes WHERE parent_id = ? AND kind = 'topic' AND deleted_at IS NULL`, [articleId]
   ).some(({ anchor_link: anchor, content }) => {
     const locator = parseStoredAnchorLink(anchor)?.locator;
     const original = locator && 'originalText' in locator ? locator.originalText : null;
-    return comparableText(content) === wanted || (typeof original === 'string' && comparableText(original) === wanted);
+    return same(content) || (typeof original === 'string' && same(original));
   });
 }
 
@@ -50,8 +52,8 @@ export async function addClippedHighlight(articleId: string, selection: PageSele
   const added = await runWithDatabaseConnectionOwner(() => {
     const article = readAgentControlMaterial(articleId, 'full');
     if (!article) throw new Error('The article of the highlight is gone.');
-    if (hasHighlight(articleId, selection.text)) return null;
     const range = locatePageSelection(article.content, selection);
+    if (hasHighlight(articleId, selection.text, range && article.content.slice(range.from, range.to))) return null;
     const located = range && createLocated(articleId, article.updated_at, range);
     return { located: Boolean(located), nodeId: located || createUnlocated(articleId, selection.text) };
   });
