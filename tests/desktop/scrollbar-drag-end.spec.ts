@@ -95,6 +95,41 @@ test('the open right sidebar leaves the whole scrollbar to the text', async ({ d
   expect(await gripWidth(page, start.right, start.thumb)).toBe(start.bar);
 });
 
+test('the scrollbar stays visible on a coloured page and darkens as the pointer gets to it', async ({ desktopWindow: page }) => {
+  const { start } = await openArticle(page, 12);
+  /** How much darker than the page the thumb is, 0 to 1. */
+  const depth = () => page.locator('.prompt-editor-host .cm-scroller').evaluate((scroller) => {
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const light = (color: string) => {
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+      return (red + green + blue) / 765;
+    };
+    const region = scroller.closest('.workspace-region-main-document')!;
+    const thumb = getComputedStyle(scroller).scrollbarColor.replace(/ rgba\(0, 0, 0, 0\)$/, '');
+    return light(getComputedStyle(region).backgroundColor) - light(thumb);
+  });
+  for (const color of ['#ffffff', '#f8f5ea']) {
+    await page.evaluate((value) => {
+      document.documentElement.style.setProperty('--workspace-region-main-document-bg', value);
+    }, color);
+    await page.mouse.move(2, 450);
+    await expect.poll(depth).toBeCloseTo(0.06, 1);
+    expect(await depth()).toBeGreaterThan(0.05);
+    await page.mouse.move(start.x - 300, start.thumb);
+    await expect.poll(depth).toBeGreaterThan(0.15);
+    expect(await depth()).toBeLessThan(0.2);
+    await page.mouse.move(start.x, start.thumb);
+    await expect.poll(depth).toBeGreaterThan(0.35);
+    await page.mouse.down();
+    await page.mouse.move(start.x - 200, start.thumb + 60, { steps: 5 });
+    expect(await depth()).toBeGreaterThan(0.35);
+    await page.mouse.move(start.x, start.thumb, { steps: 5 });
+    await page.mouse.up();
+  }
+});
+
 test('the wheel still scrolls the text while the pointer rests on the scrollbar thumb', async ({ desktopWindow: page }) => {
   const { read, start } = await openArticle(page, 12);
   await page.mouse.move(start.x, start.thumb);

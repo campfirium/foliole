@@ -1048,8 +1048,18 @@ b {
 }
 
 .markdown-editor-host .cm-scroller:hover,
-.markdown-editor-host .cm-scroller:has(~ .cm-scrollbar-grip:hover) {
+.markdown-editor-host .cm-scroller:has(~ .cm-scrollbar-grip:is(:hover, :active)) {
   scrollbar-color: var(--app-scrollbar-thumb-hover-color) transparent;
+}
+
+/* The text's own scrollbar: quiet at rest on any page colour, easy to find over the text, plain on the bar itself. */
+.workspace-region-main-document .markdown-editor-host .cm-scroller {
+  --app-scrollbar-thumb-color: color-mix(in srgb, var(--role-content-bg) 93%, rgb(var(--role-ink-rgb)) 7%);
+  --app-scrollbar-thumb-hover-color: color-mix(in srgb, var(--role-content-bg) 80%, rgb(var(--role-ink-rgb)) 20%);
+}
+
+.workspace-region-main-document .markdown-editor-host .cm-scroller:has(~ .cm-scrollbar-grip:is(:hover, :active)) {
+  --app-scrollbar-thumb-hover-color: color-mix(in srgb, var(--role-content-bg) 55%, rgb(var(--role-ink-rgb)) 45%);
 }
 
 .markdown-editor-host .cm-scrollbar-grip {
