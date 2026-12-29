@@ -19,12 +19,12 @@ function readThumb({ scrollDOM: scroller }: EditorView): Thumb | null {
 /**
  * Lines that were never drawn only have estimated heights, so the document grows while its scrollbar is dragged.
  * The browser leaves that growth out of a drag in progress, and the pointer reaches the bottom long before the
- * text does. A transparent grip over the thumb takes the drag and maps the pointer to the height known by then.
+ * text does. A transparent grip over the thumb takes the drag instead and always reaches both ends.
  */
 class ScrollbarGrip {
   private readonly dom = document.createElement('div');
-  /** Where the thumb is held, as a share of its height, since the thumb shrinks as the document grows. */
-  private heldAt: number | null = null;
+  /** Where the thumb is held, as a share of its height since it shrinks as the document grows, and the last pointer. */
+  private held: { share: number; y: number } | null = null;
 
   constructor(private readonly view: EditorView) {
     this.dom.className = 'cm-scrollbar-grip';
@@ -66,21 +66,29 @@ class ScrollbarGrip {
   private readonly press = (event: PointerEvent) => {
     if (event.button !== 0) return;
     const box = this.dom.getBoundingClientRect();
-    this.heldAt = (event.clientY - box.top) / box.height;
+    this.held = { share: (event.clientY - box.top) / box.height, y: event.clientY };
     this.dom.setPointerCapture(event.pointerId);
   };
 
+  /** Spreads the text that is left over the track that is left, so growth never moves the text by itself. */
   private readonly drag = (event: PointerEvent) => {
-    const thumb = this.heldAt === null ? null : readThumb(this.view);
-    if (!thumb || thumb.range <= 0) return;
+    const thumb = this.held && readThumb(this.view);
+    if (!this.held || !thumb || thumb.range <= 0) return;
     const scroller = this.view.scrollDOM;
-    const thumbTop = event.clientY - scroller.getBoundingClientRect().top - this.heldAt! * thumb.size;
-    const share = Math.min(1, Math.max(0, thumbTop / thumb.range));
-    scroller.scrollTop = share * (scroller.scrollHeight - scroller.clientHeight);
+    const first = scroller.getBoundingClientRect().top + this.held.share * thumb.size;
+    const last = first + thumb.range;
+    const from = Math.min(last, Math.max(first, this.held.y));
+    const to = Math.min(last, Math.max(first, event.clientY));
+    const end = scroller.scrollHeight - scroller.clientHeight;
+    this.held.y = event.clientY;
+    if (to === last) scroller.scrollTop = end;
+    else if (to === first) scroller.scrollTop = 0;
+    else if (to > from) scroller.scrollTop += (end - scroller.scrollTop) * (to - from) / (last - from);
+    else if (to < from) scroller.scrollTop -= scroller.scrollTop * (from - to) / (from - first);
   };
 
   private readonly release = () => {
-    this.heldAt = null;
+    this.held = null;
   };
 
   private readonly wheel = (event: WheelEvent) => {

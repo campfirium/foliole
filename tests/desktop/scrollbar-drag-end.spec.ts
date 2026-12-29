@@ -65,3 +65,31 @@ test('the wheel still scrolls the text while the pointer rests on the scrollbar 
   await page.mouse.wheel(0, 400);
   await expect.poll(async () => (await read()).top).toBeGreaterThan(300);
 });
+
+test('the text never jumps under a slow drag while the document grows', async ({ desktopWindow: page }) => {
+  const { read, start } = await openArticle(page, 60);
+  const perPixel = start.height / (start.bottom - start.trackTop);
+  const travel = async (x: number, y: number) => {
+    const line = await page.locator('.prompt-editor-host .cm-content').evaluateHandle((content) => {
+      const middle = content.closest('.cm-scroller')!.getBoundingClientRect();
+      return [...content.querySelectorAll('.cm-line')]
+        .find((element) => element.getBoundingClientRect().top > middle.top + middle.height / 3)!;
+    });
+    const top = await line.evaluate((element) => element.getBoundingClientRect().top);
+    await page.mouse.move(x, y);
+    await page.waitForTimeout(45);
+    const moved = await line.evaluate((element, before) => (
+      element.isConnected ? before - element.getBoundingClientRect().top : 0), top);
+    await line.dispose();
+    return moved;
+  };
+  await page.mouse.move(start.x, start.thumb);
+  await page.mouse.down();
+  for (let step = 1; step <= 160; step += 1) {
+    expect(Math.abs(await travel(start.x, start.thumb + step))).toBeLessThan(perPixel * 2);
+    if (step % 20 === 0) expect(Math.abs(await travel(start.x + (step % 40 ? 2 : 0), start.thumb + step))).toBeLessThan(2);
+  }
+  // Lines were measured on the way, which is what used to throw the text forward.
+  expect((await read()).height).not.toBe(start.height);
+  await page.mouse.up();
+});
