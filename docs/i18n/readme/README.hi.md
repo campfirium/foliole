@@ -39,7 +39,7 @@ Foliole अभी बीटा में है और macOS, Windows, Linux (�
 
 ## डेमो वीडियो
 
-[YouTube पर डेमो वीडियो देखें](https://youtu.be/Cp-EaCVS-Ds)
+[YouTube पर डेमो वीडियो देखें](https://youtu.be/sEyy2Gu6oUc)
 
 ## क्रमिक पठन का हमारा तरीका
 

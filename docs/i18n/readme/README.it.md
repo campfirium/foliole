@@ -39,7 +39,7 @@ Una demo interattiva locale nel browser per provare Foliole senza installazione.
 
 ## Video demo
 
-[Guarda il video demo su YouTube](https://youtu.be/Cp-EaCVS-Ds)
+[Guarda il video demo su YouTube](https://youtu.be/sEyy2Gu6oUc)
 
 ## Il nostro approccio alla lettura incrementale
 

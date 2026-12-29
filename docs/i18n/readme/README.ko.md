@@ -39,7 +39,7 @@ Foliole은 베타 버전으로, macOS, Windows, Linux(실험 버전), iOS 및 An
 
 ## 데모 영상
 
-[YouTube에서 데모 영상 보기](https://youtu.be/Cp-EaCVS-Ds)
+[YouTube에서 데모 영상 보기](https://youtu.be/sEyy2Gu6oUc)
 
 ## 우리의 점진적 읽기 방식
 

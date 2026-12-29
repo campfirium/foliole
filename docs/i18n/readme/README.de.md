@@ -39,7 +39,7 @@ Eine interaktive lokale Browser-Demo, mit der du Foliole ohne Installation auspr
 
 ## Demo-Clip
 
-[Demo-Clip auf YouTube ansehen](https://youtu.be/Cp-EaCVS-Ds)
+[Demo-Clip auf YouTube ansehen](https://youtu.be/sEyy2Gu6oUc)
 
 ## Unser Ansatz für inkrementelles Lesen
 

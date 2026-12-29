@@ -22,7 +22,7 @@ Make reading actually complete.<br>
 An approachable incremental reading app.
 
 Foliole is in beta, available for macOS, Windows, Linux (experimental), iOS, and Android.<br>
-You can also explore Foliole with the [web demo](https://foliole.app/en/demo/).
+You can also explore Foliole with the [web demo](https://foliole.app/demo/).
 
 <p align="center">
   <picture>
@@ -33,13 +33,13 @@ You can also explore Foliole with the [web demo](https://foliole.app/en/demo/).
 
 ## Web Demo
 
-[Open the web demo](https://foliole.app/en/demo/)
+[Open the web demo](https://foliole.app/demo/)
 
 An interactive local browser demo for trying Foliole without installation.
 
 ## Demo Clip
 
-[Watch the demo clip on YouTube](https://youtu.be/Cp-EaCVS-Ds)
+[Watch the demo clip on YouTube](https://youtu.be/sEyy2Gu6oUc)
 
 ## Our Approach to Incremental Reading
 

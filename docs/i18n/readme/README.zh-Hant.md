@@ -39,7 +39,7 @@ Foliole 現處於 beta 階段，支援 macOS、Windows、Linux（實驗版）、
 
 ## 示範影片
 
-[在 YouTube 上觀看示範影片](https://youtu.be/Cp-EaCVS-Ds)
+[在 YouTube 上觀看示範影片](https://youtu.be/sEyy2Gu6oUc)
 
 ## 我們的漸進閱讀實現
 

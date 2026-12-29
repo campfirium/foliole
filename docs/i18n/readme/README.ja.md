@@ -39,7 +39,7 @@ Foliole はベータ版として、macOS、Windows、Linux（実験版）、iOS�
 
 ## デモ動画
 
-[YouTube でデモ動画を見る](https://youtu.be/Cp-EaCVS-Ds)
+[YouTube でデモ動画を見る](https://youtu.be/sEyy2Gu6oUc)
 
 ## Foliole のインクリメンタルリーディング
 

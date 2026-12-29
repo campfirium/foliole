@@ -39,7 +39,7 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
 
 ## 演示视频
 
-[在 YouTube 上观看演示视频](https://youtu.be/Cp-EaCVS-Ds)
+[在 YouTube 上观看演示视频](https://youtu.be/sEyy2Gu6oUc)
 
 ## 我们的渐进阅读实现
 
