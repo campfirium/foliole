@@ -175,10 +175,10 @@ describe('codeMirrorEditorAdapterView scroll subscription', () => {
 
   it('marks wheel-driven scroll callbacks as user initiated', () => {
     const listener = vi.fn();
-    const { dom, scrollDOM, scrollListeners } = createScrollDomHarness();
+    const { dom, domListeners, scrollDOM, scrollListeners } = createScrollDomHarness();
     const unsubscribe = subscribeToEditorScroll({ dom, scrollDOM } as never, listener);
 
-    scrollListeners.get('wheel')?.(new Event('wheel'));
+    domListeners.get('wheel')?.(new Event('wheel'));
     scrollListeners.get('scroll')?.(new Event('scroll'));
     vi.runAllTimers();
 
@@ -245,9 +245,9 @@ function createScrollDomHarness() {
 
 it.each(['pointerup', 'pointercancel', 'pointermove', 'blur'])('ends a long editor scrollbar drag on %s', event => {
   const listener = vi.fn();
-  const { dom, scrollDOM, scrollListeners } = createScrollDomHarness();
+  const { dom, domListeners, scrollDOM, scrollListeners } = createScrollDomHarness();
   const unsubscribe = subscribeToEditorScroll({ dom, scrollDOM } as never, listener);
-  scrollListeners.get('pointerdown')?.(new Event('pointerdown'));
+  domListeners.get('pointerdown')?.(new Event('pointerdown'));
   vi.advanceTimersByTime(1200);
   scrollListeners.get('scroll')?.(new Event('scroll'));
   vi.runAllTimers();

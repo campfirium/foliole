@@ -20,6 +20,7 @@ import { lineTextMarks } from './codeMirrorLineText';
 import { createMappedDecorationsExtension } from './codeMirrorMappedDecorations';
 import { createMarkdownFormattingKeyBinding } from './codeMirrorMarkdownFormatting';
 import { syncParagraphMarkerSelectionVisibility } from './codeMirrorParagraphMarkerState';
+import { scrollbarGrip } from './codeMirrorScrollbarGrip';
 import { structuredListKeymap } from './codeMirrorStructuredListKeymap';
 import { createTextAnchorDecorationsExtension } from './codeMirrorTextAnchorState';
 import { preserveDevanagariConjunctPointerSelection } from './devanagariPointerSelection';
@@ -168,7 +169,7 @@ export function createCodeMirrorEditorExtensions(args: {
     ...createEditorInputExtensions(args.options),
     args.readOnlyCompartment.of(createReadOnlyExtensions(args.options.readOnly === true)),
     ...createReadOnlyInteractionExtensions(args.options),
-    EditorView.lineWrapping, lineTextMarks,
+    EditorView.lineWrapping, lineTextMarks, scrollbarGrip,
     highlightActiveLine(),
     markdownInputAssist,
     args.diffDecorationsCompartment.of(editorDiffDecorationsStateField),

@@ -32,7 +32,7 @@ const SCROLL_KEYS = new Set([
   ' '
 ]);
 
-function trackHeldPointer(scroller: HTMLElement, markIntent: () => void) {
+function trackHeldPointer(editor: HTMLElement, markIntent: () => void) {
   let held = false;
   const release = () => {
     if (!held) return;
@@ -54,12 +54,12 @@ function trackHeldPointer(scroller: HTMLElement, markIntent: () => void) {
     window.addEventListener('pointermove', checkButtons, true);
     window.addEventListener('blur', release);
   };
-  scroller.addEventListener('pointerdown', press, { passive: true });
+  editor.addEventListener('pointerdown', press, { passive: true });
   return {
     held: () => held,
     dispose() {
       release();
-      scroller.removeEventListener('pointerdown', press);
+      editor.removeEventListener('pointerdown', press);
     }
   };
 }
@@ -71,7 +71,7 @@ export function subscribeToEditorScroll(view: EditorView, listener: (event: Edit
   const markUserScrollIntent = () => {
     userScrollIntentExpiresAt = Date.now() + USER_SCROLL_INTENT_TIMEOUT_MS;
   };
-  const drag = trackHeldPointer(view.scrollDOM, markUserScrollIntent);
+  const drag = trackHeldPointer(view.dom, markUserScrollIntent);
   const isUserScrollIntentActive = () => drag.held() || Date.now() <= userScrollIntentExpiresAt;
   const handleKeyDown = (event: KeyboardEvent) => {
     if (!event.defaultPrevented && SCROLL_KEYS.has(event.key)) {
@@ -93,7 +93,7 @@ export function subscribeToEditorScroll(view: EditorView, listener: (event: Edit
   view.dom.addEventListener('keydown', handleKeyDown);
   view.scrollDOM.addEventListener('scroll', handleScroll, { passive: true });
   view.scrollDOM.addEventListener('touchmove', markUserScrollIntent, { passive: true });
-  view.scrollDOM.addEventListener('wheel', markUserScrollIntent, { passive: true });
+  view.dom.addEventListener('wheel', markUserScrollIntent, { passive: true });
   return () => {
     if (frameId !== null) {
       cancelAnimationFrame(frameId);
@@ -102,7 +102,7 @@ export function subscribeToEditorScroll(view: EditorView, listener: (event: Edit
     drag.dispose();
     view.scrollDOM.removeEventListener('scroll', handleScroll);
     view.scrollDOM.removeEventListener('touchmove', markUserScrollIntent);
-    view.scrollDOM.removeEventListener('wheel', markUserScrollIntent);
+    view.dom.removeEventListener('wheel', markUserScrollIntent);
   };
 }
 
