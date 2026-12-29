@@ -36,7 +36,8 @@ export function WorkspaceRightSidebarSplitter({
       role="separator"
       tabIndex={0}
     >
-      <span aria-hidden="true" className="absolute inset-y-0 left-1/2 w-3 -translate-x-1/2 cursor-col-resize" />
+      {/* Stays on the sidebar side: the scrollbar of the text ends right at this edge. */}
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-3 cursor-col-resize" />
       {isResizingRightSidebar ? (
         <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-px bg-border-strong" />
       ) : null}

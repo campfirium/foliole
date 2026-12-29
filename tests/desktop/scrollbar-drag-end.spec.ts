@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test } from './harness/fixtures';
+import { launchDesktopSession } from '../../scripts/desktop/playwright-desktop-harness.mjs';
+
+import { expect, normalizeDesktopWindow, test, type DesktopSession } from './harness/fixtures';
 import { expectWorkspaceShell } from './harness/settings';
 
 const SENTENCE = '阅读一条新闻与阅读一篇论文，本来就不应该采用相同的速度，前者只求快速获取事实，后者要求读者理解概念、辨析论证。';
@@ -14,7 +16,7 @@ function article(sections: number) {
 }
 
 async function openArticle(page: Page, sections: number) {
-  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.setViewportSize({ width: 1400, height: 900 });
   await expectWorkspaceShell(page);
   await page.evaluate(async (content) => {
     const api = window.__folioleWorkspaceDebug;
@@ -33,31 +35,65 @@ async function openArticle(page: Page, sections: number) {
       bottom: box.bottom, height: element.scrollHeight,
       left: element.scrollHeight - element.clientHeight - element.scrollTop,
       thumb: box.top + box.height * (element.scrollTop + element.clientHeight / 2) / element.scrollHeight,
-      top: element.scrollTop, trackTop: box.top, x: box.right - bar / 2 - 1
+      bar, right: box.right, top: element.scrollTop, trackTop: box.top, x: box.right - (bar || 10) / 2 - 1
     };
   });
   return { read, start: await read() };
 }
 
+async function dragToBothEnds(page: Page, sections: number) {
+  const { read, start } = await openArticle(page, sections);
+  await page.mouse.move(start.x, start.thumb);
+  await page.mouse.down();
+  for (let step = 1; step <= 40; step += 1) {
+    await page.mouse.move(start.x, start.thumb + (start.bottom - 2 - start.thumb) * step / 40);
+    await page.waitForTimeout(30);
+  }
+  await expect.poll(async () => (await read()).left).toBeLessThan(2);
+  await expect(page.locator('.prompt-editor-host .cm-content')).toContainText(LAST);
+  // The document did grow on the way, which is what used to leave the thumb behind.
+  expect((await read()).height).toBeGreaterThan(start.height * 1.1);
+
+  await page.mouse.move(start.x, start.trackTop + 2, { steps: 20 });
+  await expect.poll(async () => (await read()).top).toBeLessThan(2);
+  await page.mouse.up();
+  return start;
+}
+
 for (const sections of [12, 60]) {
   test(`dragging the scrollbar to the bottom reaches the end of ${sections} sections`, async ({ desktopWindow: page }) => {
-    const { read, start } = await openArticle(page, sections);
-    await page.mouse.move(start.x, start.thumb);
-    await page.mouse.down();
-    for (let step = 1; step <= 40; step += 1) {
-      await page.mouse.move(start.x, start.thumb + (start.bottom - 2 - start.thumb) * step / 40);
-      await page.waitForTimeout(30);
-    }
-    await expect.poll(async () => (await read()).left).toBeLessThan(2);
-    await expect(page.locator('.prompt-editor-host .cm-content')).toContainText(LAST);
-    // The document did grow on the way, which is what used to leave the thumb behind.
-    expect((await read()).height).toBeGreaterThan(start.height * 1.1);
-
-    await page.mouse.move(start.x, start.trackTop + 2, { steps: 20 });
-    await expect.poll(async () => (await read()).top).toBeLessThan(2);
-    await page.mouse.up();
+    await dragToBothEnds(page, sections);
   });
 }
+
+test('a scrollbar that floats over the text reaches both ends too', async ({ browserName }) => {
+  void browserName;
+  test.skip(process.platform !== 'darwin', 'Uses the macOS setting that shows scrollbars only when scrolling.');
+  const session = await launchDesktopSession({ extraArgs: ['-AppleShowScrollBars', 'WhenScrolling'] }) as DesktopSession;
+  try {
+    await normalizeDesktopWindow(session);
+    const page = session.firstWindow;
+    expect((await dragToBothEnds(page, 60)).bar).toBe(0);
+    // Text beside the thumb and the track below it still take the pointer.
+    const { start } = await openArticle(page, 60);
+    expect(await gripWidth(page, start.right, start.thumb)).toBe(14);
+    expect(await gripWidth(page, start.right, start.thumb + 200)).toBe(0);
+  } finally {
+    await session.close();
+  }
+});
+
+/** How many pixels at the right edge of the text the drag grip takes on one row. */
+function gripWidth(page: Page, right: number, y: number) {
+  return page.evaluate(([edge, row]) => Array.from({ length: 40 }, (_, index) => edge - 39.5 + index)
+    .filter((x) => document.elementFromPoint(x, row)?.classList.contains('cm-scrollbar-grip')).length, [right, y]);
+}
+
+test('the open right sidebar leaves the whole scrollbar to the text', async ({ desktopWindow: page }) => {
+  const { start } = await openArticle(page, 12);
+  await expect(page.getByRole('separator', { name: /^(Resize inspector sidebar|调整检查器侧栏宽度)$/ })).toBeVisible();
+  expect(await gripWidth(page, start.right, start.thumb)).toBe(start.bar);
+});
 
 test('the wheel still scrolls the text while the pointer rests on the scrollbar thumb', async ({ desktopWindow: page }) => {
   const { read, start } = await openArticle(page, 12);

@@ -1,18 +1,26 @@
 import { type EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
 
 const MIN_THUMB_HEIGHT = 24;
+/** Scrollbars that float over the text take no room, so their thumb is only known roughly and the grip is roomier. */
+const FLOATING_WIDTH = 14;
+const FLOATING_SLACK = 16;
 
-interface Thumb { left: number; range: number; size: number; top: number; width: number }
+interface Thumb { left: number; range: number; size: number; slack: number; top: number; width: number }
+
+function hasFloatingScrollbar(scroller: HTMLElement) {
+  return getComputedStyle(scroller).scrollbarWidth !== 'none' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
 
 function readThumb({ scrollDOM: scroller }: EditorView): Thumb | null {
-  const width = scroller.offsetWidth - scroller.clientWidth;
+  const room = scroller.offsetWidth - scroller.clientWidth;
   const scrollable = scroller.scrollHeight - scroller.clientHeight;
-  if (width <= 0 || scrollable <= 0) return null;
+  if (scrollable <= 0 || (room <= 0 && !hasFloatingScrollbar(scroller))) return null;
+  const width = room > 0 ? room : FLOATING_WIDTH;
   const size = Math.min(scroller.clientHeight, Math.max(MIN_THUMB_HEIGHT, scroller.clientHeight ** 2 / scroller.scrollHeight));
   const range = scroller.clientHeight - size;
   return {
-    left: scroller.offsetLeft + (scroller.clientLeft > 0 ? 0 : scroller.clientWidth),
-    range, size, top: scroller.offsetTop + range * Math.min(1, scroller.scrollTop / scrollable), width
+    left: scroller.offsetLeft + (scroller.clientLeft > 0 ? 0 : scroller.offsetWidth - width),
+    range, size, slack: room > 0 ? 0 : FLOATING_SLACK, top: scroller.offsetTop + range * Math.min(1, scroller.scrollTop / scrollable), width
   };
 }
 
@@ -57,16 +65,18 @@ class ScrollbarGrip {
         this.dom.hidden = !thumb;
         if (!thumb) return;
         Object.assign(this.dom.style, {
-          height: `${thumb.size}px`, left: `${thumb.left}px`, top: `${thumb.top}px`, width: `${thumb.width}px`
+          height: `${thumb.size + thumb.slack * 2}px`, left: `${thumb.left}px`,
+          top: `${thumb.top - thumb.slack}px`, width: `${thumb.width}px`
         });
       }
     });
   };
 
   private readonly press = (event: PointerEvent) => {
-    if (event.button !== 0) return;
-    const box = this.dom.getBoundingClientRect();
-    this.held = { share: (event.clientY - box.top) / box.height, y: event.clientY };
+    const thumb = event.button === 0 && readThumb(this.view);
+    if (!thumb) return;
+    const top = this.dom.getBoundingClientRect().top + thumb.slack;
+    this.held = { share: Math.min(1, Math.max(0, (event.clientY - top) / thumb.size)), y: event.clientY };
     this.dom.setPointerCapture(event.pointerId);
   };
 
