@@ -21,7 +21,8 @@ export function useStructureBoardMotion(board: RefObject<HTMLDivElement | null>,
     const places = readPlaces(board.current);
     const before = previous.current;
     previous.current = { order, places };
-    if (!before || before.order === order || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!before || before.order === order) return;
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     for (const [id, { card, x, y }] of places) {
       const old = before.places.get(id);
       if (!old || (old.x === x && old.y === y)) continue;
