@@ -58,7 +58,7 @@ function StructureChapterHead({ chapter, isCurrent, isFolded, number, onOpen }: 
   const t = useTranslation();
   const label = t(isFolded ? 'desktop.structureView.expand' : 'desktop.structureView.collapse');
   return (
-    <div className="structure-chapter" data-current={isCurrent || undefined} data-number={number} data-structure-id={chapter.id}>
+    <div className="structure-chapter" data-current={isCurrent || undefined} data-number={number} data-structure-drag="chapter" data-structure-id={chapter.id}>
       <AppIconButton
         aria-expanded={!isFolded}
         className="structure-fold size-6"

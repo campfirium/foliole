@@ -38,13 +38,18 @@ export function followEditorCaret(connection: EditorAdapterConnection) {
   setCurrentStructureSection(section && !isBareTitle ? section.id : null);
 }
 
-export function openStructureSection(connection: EditorAdapterConnection, id: string) {
+/** Puts the caret on a section's heading and brings it to the top of the text column. */
+export function revealStructureSection(connection: EditorAdapterConnection, id: string) {
   const adapter = connection.current;
   const section = adapter && readCurrentStructure(adapter)?.sections.find(candidate => candidate.id === id);
-  if (!section) return;
+  if (!section) return false;
   const caret = { from: section.titleTo, to: section.titleTo };
   setCurrentStructureSection(id);
   adapter.setSelection(caret);
-  adapter.focus();
   adapter.revealSelectionAtViewportRatio?.(caret, REVEAL_RATIO);
+  return true;
+}
+
+export function openStructureSection(connection: EditorAdapterConnection, id: string) {
+  if (revealStructureSection(connection, id)) connection.current?.focus();
 }

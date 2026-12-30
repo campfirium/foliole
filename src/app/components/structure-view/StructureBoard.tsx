@@ -8,6 +8,8 @@ import { shareStructureCardLines } from './structureCardLines';
 import { StructureLaneSection } from './StructureLaneSection';
 import { openStructureSection } from './structureViewEditor';
 import { useStructureViewStore } from './structureViewStore';
+import { useStructureBoardDrag } from './useStructureBoardDrag';
+import { useStructureBoardMotion } from './useStructureBoardMotion';
 
 const GRID = { gap: 10, padding: 24, track: 192 };
 
@@ -37,16 +39,19 @@ export function StructureBoard({ connection }: { connection: EditorAdapterConnec
   const numbers = useMemo(() => numberStructure(lanes), [lanes]);
   const open = useCallback((id: string) => openStructureSection(connection, id), [connection]);
 
+  const { isDragging, start } = useStructureBoardDrag(board, connection);
+
   useLayoutEffect(() => {
     if (board.current) shareStructureCardLines(board.current, lines);
   }, [columns, foldedIds, lanes, lines, width]);
+  useStructureBoardMotion(board, outline, `${columns}:${width}:${lines}:${foldedIds.size}`);
   useEffect(() => {
     if (currentId) board.current?.querySelector('.structure-card[aria-current], .structure-chapter[data-current]')?.scrollIntoView({ block: 'nearest' });
   }, [currentId]);
 
   return (
     <div aria-label={t('desktop.structureView.structure')} className="structure-board-scroll app-scrollbar" data-undo-history-owner="content" role="region">
-      <div className="structure-board" ref={board}>
+      <div className="structure-board" data-dragging={isDragging || undefined} onPointerDown={start} ref={board}>
         {outline ? lanes.map(lane => (
           <StructureLaneSection
             columns={columns}

@@ -13,5 +13,6 @@ export const ZH_HANS_DESKTOP_STRUCTURE_VIEW_TRANSLATIONS: Partial<Record<Transla
   'desktop.structureView.lines.count': '共 {count} 行',
   'desktop.structureView.lines.all': '全部正文',
   'desktop.structureView.resizeStructure': '调整结构栏宽度',
-  'desktop.structureView.resizeAide': '调整 Aide 栏宽度'
+  'desktop.structureView.resizeAide': '调整 Aide 栏宽度',
+  'desktop.structureView.editFailed': '没能修改这一节，请再试一次。'
 };

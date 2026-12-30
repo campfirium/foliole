@@ -50,6 +50,7 @@ export const StructureCard = memo(function StructureCard(props: StructureCardPro
       className="structure-card"
       data-kind={props.kind}
       data-number={props.number}
+      data-structure-drag={isIntro ? undefined : props.kind}
       data-structure-id={props.id}
       onClick={() => props.onOpen(props.id)}
       onKeyDown={press}

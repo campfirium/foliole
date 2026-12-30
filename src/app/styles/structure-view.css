@@ -82,5 +82,15 @@
 }
 .structure-card::before { position: absolute; top: -8px; left: 8px; padding: 0 4px; background: var(--role-content-bg); }
 .structure-chapter::before { order: 9; margin-left: auto; padding: 0 2px 0 8px; }
-.structure-board:has(.structure-card:hover, .structure-chapter:hover) :is(.structure-card, .structure-chapter)::before { opacity: 1; transition-delay: 0.08s; }
+.structure-board:not([data-dragging]):has(.structure-card:hover, .structure-chapter:hover) :is(.structure-card, .structure-chapter)::before { opacity: 1; transition-delay: 0.08s; }
 .structure-aide .workspace-region-main-sidebar { background: var(--role-content-bg); }
+
+.structure-board[data-dragging], .structure-board[data-dragging] * { cursor: grabbing; }
+.structure-board [data-lifted] { opacity: 0.35; }
+.structure-ghost {
+  position: fixed; z-index: var(--z-floating); inset: 0 auto auto 0; margin: 0; border: 1px solid rgb(var(--structure-ink) / 0.16);
+  border-radius: 8px; background: var(--role-content-bg); box-shadow: var(--shadow-popover); pointer-events: none; transition: none;
+}
+.structure-ghost::after { display: none; }
+.structure-drop-line { position: fixed; z-index: var(--z-floating); border-radius: 1px; background: var(--role-accent); pointer-events: none; }
+.structure-drop-line[hidden] { display: none; }
