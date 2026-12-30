@@ -18,6 +18,7 @@ import { DocumentPanelContent } from './DocumentPanelSectionParts';
 import { DocumentPriorityQuickSetHint } from './DocumentPriorityQuickSetHint';
 import { DocumentTopicSearchToolbar } from './DocumentTopicSearchToolbar';
 import type { LinkPanelRecord } from './linkPanelState';
+import { HiddenInStructureView } from './structure-view/HiddenInStructureView';
 import { useDocumentPanelFolderListSort } from './useDocumentPanelFolderListSort';
 
 interface DocumentPanelShellProps {
@@ -86,7 +87,7 @@ function renderDocumentPanelChrome(args: {
 
   return (
     <>
-      {renderDocumentPanelHeader({
+      <HiddenInStructureView>{renderDocumentPanelHeader({
         backlinks: args.backlinks,
         canOpenComparisonView: args.canOpenComparisonView,
         folderListSortDirection: args.folderListSortDirection,
@@ -99,7 +100,7 @@ function renderDocumentPanelChrome(args: {
         props: args.props,
         textAlternativeCount: args.textAlternativeCount ?? 0,
         showSourceUpdateAction: args.showSourceUpdateAction
-      })}
+      })}</HiddenInStructureView>
       {renderDocumentSearchToolbar(
         args.props,
         args.onPreviewDocumentSelection,

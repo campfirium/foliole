@@ -152,6 +152,8 @@ export const APP_SETTINGS_STORAGE_KEYS = {
   feedSidebarLayoutTiers: 'foliole-feed-sidebar-layout-tiers',
   workspaceDiveSectionTitle: 'foliole-workspace-dive-section-title',
   dualListWidth: 'foliole-workspace-dual-list-width',
+  structureViewLayout: 'foliole-structure-view-layout',
+  structureViewLines: 'foliole-structure-view-lines',
   feedListWidth: 'foliole-feed-list-width',
   feedDualListWidth: 'foliole-feed-dual-list-width',
   feedRightSidebarCollapsed: 'foliole-feed-right-sidebar-collapsed',

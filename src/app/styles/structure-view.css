@@ -1,0 +1,86 @@
+[data-structure-view] {
+  --structure-ink: var(--role-ink-rgb);
+  --structure-line: color-mix(in oklab, var(--role-content-bg) 92%, var(--role-content-line-mix));
+  background: var(--role-content-bg);
+}
+
+[data-structure-view] > [data-workspace-document-focus-target] { grid-column: 2; grid-row: 2; }
+[data-structure-view][data-structure-text='false'] > [data-workspace-document-focus-target] { display: none; }
+
+.structure-pane { grid-column: 1; grid-row: 1 / -1; min-width: 0; min-height: 0; background: var(--role-content-bg); }
+.structure-pane[data-full] { grid-row: 2; }
+.structure-aide { grid-column: 3; grid-row: 1 / -1; display: flex; min-width: 0; flex-direction: column; overflow: hidden; }
+
+.structure-bar {
+  -webkit-app-region: drag;
+  grid-column: 2; grid-row: 1; display: flex; min-width: 0; align-items: center; gap: 2px; padding: 0 8px;
+  border-bottom: 1px solid var(--structure-line); background: var(--role-content-bg);
+}
+.structure-bar[data-pane='board'] { grid-column: 1; }
+.structure-bar button { -webkit-app-region: no-drag; }
+.structure-bar button[aria-pressed='true'] { background: rgb(var(--structure-ink) / 0.07); color: rgb(var(--structure-ink)); }
+.structure-bar > i { width: 1px; height: 16px; margin: 0 6px; background: var(--structure-line); }
+.structure-bar-title {
+  flex: 1; min-width: 0; overflow: hidden; margin: 0; color: rgb(var(--structure-ink) / 0.5); font-size: 12px;
+  text-align: center; text-overflow: ellipsis; white-space: nowrap;
+}
+.structure-lines { display: flex; align-items: center; gap: 12px; padding: 6px 10px; font-size: 12px; }
+.structure-lines input { width: 132px; accent-color: var(--role-accent); }
+.structure-lines span { min-width: 64px; }
+
+.structure-divider {
+  position: absolute; z-index: var(--z-surface-overlay); top: 0; bottom: 0; width: 1px;
+  background: var(--structure-line); touch-action: none;
+}
+.structure-divider::before { content: ''; position: absolute; inset: 0 -6px; cursor: col-resize; }
+.structure-divider:is(:hover, :focus-visible, [data-dragging]) { outline: 0; background: rgb(var(--structure-ink) / 0.28); }
+
+.structure-board-scroll { height: 100%; overflow: hidden auto; }
+.structure-board { padding-bottom: 64px; user-select: none; }
+.structure-chapter {
+  position: sticky; z-index: var(--z-surface); top: 0; display: flex; height: 40px; align-items: center; gap: 2px;
+  padding: 0 12px 0 8px; background: var(--role-content-bg);
+}
+.structure-chapter::after { content: ''; position: absolute; inset: auto 12px 0; height: 1px; background: rgb(var(--structure-ink) / 0.16); }
+.structure-chapter[data-current]::after { background: rgb(var(--structure-ink) / 0.5); }
+.structure-chapter h2 {
+  overflow: hidden; min-width: 0; margin: 0; padding: 2px 6px; color: rgb(var(--structure-ink) / 0.9); cursor: default;
+  font-size: 15px; font-weight: 600; line-height: 22px; text-overflow: ellipsis; white-space: nowrap;
+}
+.structure-fold svg { transition: transform 0.15s; }
+.structure-fold[aria-expanded='false'] svg { transform: rotate(-90deg); }
+
+.structure-grid { display: grid; gap: 10px; padding: 12px 12px 26px; }
+.structure-group { display: grid; gap: 10px; }
+.structure-group + .structure-card { grid-column-start: 1; }
+.structure-card {
+  position: relative; min-width: 0; padding: 10px 12px 12px; border: 1px solid rgb(var(--structure-ink) / 0.16);
+  border-radius: 8px; background: var(--role-content-bg); cursor: default; scroll-margin: 52px 0 12px; transition: border-color 0.15s;
+}
+.structure-card:hover { border-color: rgb(var(--structure-ink) / 0.32); }
+.structure-card[data-kind='sub'] { border-color: rgb(var(--structure-ink) / 0.34); border-style: dashed; }
+.structure-group .structure-card:hover { border-color: rgb(var(--structure-ink) / 0.46); }
+.structure-card:focus-visible { outline: 1px solid rgb(var(--structure-ink) / 0.45); }
+.structure-board .structure-card[aria-current] { border-color: rgb(var(--structure-ink) / 0.55); }
+.structure-card h3 {
+  display: -webkit-box; overflow: hidden; margin: 0; -webkit-box-orient: vertical; font-size: 13px; font-weight: 600;
+  line-height: 19px; overflow-wrap: anywhere;
+}
+.structure-card[data-kind='sub'] h3 { font-weight: 500; }
+.structure-card-lead {
+  display: -webkit-box; overflow: hidden; margin: 3px 0 0; -webkit-box-orient: vertical; color: rgb(var(--structure-ink) / 0.58);
+  font-size: 12.5px; line-height: 19px; overflow-wrap: anywhere; white-space: pre-line;
+}
+.structure-card-lead[hidden] { display: none; }
+.structure-card[data-kind='intro'] .structure-card-lead { margin: 0 0 3px; color: rgb(var(--structure-ink) / 0.72); }
+.structure-card h3:has(+ .structure-card-lead[hidden]) { margin-bottom: 3px; }
+.structure-card-body { margin-top: 3px; color: rgb(var(--structure-ink) / 0.78); font-size: 12.5px; line-height: 20px; }
+
+.structure-card::before, .structure-chapter::before {
+  content: attr(data-number); color: rgb(var(--structure-ink) / 0.55); font-size: 11px; font-variant-numeric: tabular-nums;
+  line-height: 14px; opacity: 0; pointer-events: none; transition: opacity 0.12s 0.2s;
+}
+.structure-card::before { position: absolute; top: -8px; left: 8px; padding: 0 4px; background: var(--role-content-bg); }
+.structure-chapter::before { order: 9; margin-left: auto; padding: 0 2px 0 8px; }
+.structure-board:has(.structure-card:hover, .structure-chapter:hover) :is(.structure-card, .structure-chapter)::before { opacity: 1; transition-delay: 0.08s; }
+.structure-aide .workspace-region-main-sidebar { background: var(--role-content-bg); }

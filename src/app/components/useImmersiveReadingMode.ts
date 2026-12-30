@@ -19,6 +19,7 @@ import {
   useReadingSelectionState
 } from './immersiveReadingScrollSync';
 import { toggleImmersiveReading } from './immersiveReadingToggle';
+import { useStructureViewOpen } from './structure-view/structureViewStore';
 import { useImmersiveEditingEscape } from './useImmersiveEditingEscape';
 import { useImmersiveSelectionRestoreSuppression } from './useImmersiveSelectionRestoreSuppression';
 
@@ -103,11 +104,12 @@ function useImmersiveKeyboardHandler(args: {
 
 function useImmersiveModeDependencies(props: ImmersiveReadingModeSource) {
   const selectionState = useReadingSelectionState(props);
+  const isStructureViewOpen = useStructureViewOpen();
   const activeNode = props.activeNodeId ? props.nodesById[props.activeNodeId] : undefined;
   return {
     ...selectionState,
     canToggleImmersiveMode:
-      Boolean(props.activeNodeId && activeNode && activeNode.kind !== 'folder' && !props.trashedNodeIds.includes(props.activeNodeId))
+      !isStructureViewOpen && Boolean(props.activeNodeId && activeNode && activeNode.kind !== 'folder' && !props.trashedNodeIds.includes(props.activeNodeId))
   };
 }
 

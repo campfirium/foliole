@@ -2,6 +2,7 @@ import type { StudySessionCompleteSummaryProps } from '../../features/review/com
 import type { CompactWorkspaceSidebars } from '../hooks/useCompactWorkspaceSidebars';
 
 import { ImmersiveAideFocus } from './ImmersiveAideFocus';
+import { renderStructureViewColumns, type StructureViewColumnSource } from './structure-view/structureViewColumns';
 import { WorkspaceCompactRightPanelActions, WorkspaceCompactSidebarBackdrop } from './WorkspaceCompactSidebarControls';
 import type { WorkspaceDocumentSurfaceProps } from './workspaceDocumentSurfaceProps';
 import {
@@ -30,6 +31,7 @@ export interface WorkspaceGridColumnProps {
   listSplitterProps: WorkspaceListSplitterProps;
   rightSidebarProps: WorkspaceRightSidebarProps;
   rightSidebarSplitterProps: WorkspaceRightSidebarSplitterProps;
+  structureView?: StructureViewColumnSource | null;
 }
 
 function renderDocumentColumn(
@@ -153,6 +155,13 @@ function renderImmersiveAideColumn(args: Pick<WorkspaceGridColumnProps, 'rightSi
 }
 
 export function renderWorkspaceGridColumns(args: WorkspaceGridColumnProps) {
+  if (args.structureView) {
+    return renderStructureViewColumns(args.structureView, {
+      documentColumn: renderDocumentColumn(args),
+      listColumns: renderListColumns({ ...args, isImmersiveMode: true }),
+      rightSidebarProps: args.rightSidebarProps
+    });
+  }
   return [
     ...(args.compactSidebars && !args.isImmersiveMode
       ? [<WorkspaceCompactSidebarBackdrop key="sidebar-backdrop" sidebars={args.compactSidebars} />]

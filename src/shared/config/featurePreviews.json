@@ -1,4 +1,9 @@
 {
+  "structureView": {
+    "name": "Structure View",
+    "labelKey": "desktop.command.structureView",
+    "visibility": "experimental"
+  },
   "webdavSyncSettings": {
     "name": "WebDAV sync settings",
     "labelKey": "settings.companionSync.webdav.title",

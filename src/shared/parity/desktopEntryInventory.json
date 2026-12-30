@@ -150,6 +150,7 @@
   {"id": "command:toggleBothSidebars", "mobile": "desktopOnly", "reason": "桌面侧栏／窗口布局"},
   {"id": "command:toggleCommandPaletteMac", "mobile": "desktopOnly", "reason": "快捷键触发的命令面板，手机不做", "capmapRef": "command-palette"},
   {"id": "command:toggleCommandPaletteWin", "mobile": "desktopOnly", "reason": "快捷键触发的命令面板，手机不做", "capmapRef": "command-palette"},
+  {"id": "command:toggleStructureView", "mobile": "desktopOnly", "reason": "第一版只做桌面，三栏写作布局需要宽窗口"},
   {"id": "command:toggleComparisonView", "mobile": "desktopOnly", "reason": "拍板不做草稿比较", "capmapRef": "draft-compare"},
   {"id": "command:toggleDevReviewStatusBarPersistence", "mobile": "desktopOnly", "reason": "开发者工具"},
   {"id": "command:toggleDevTools", "mobile": "desktopOnly", "reason": "开发者工具"},

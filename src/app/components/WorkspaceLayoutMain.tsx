@@ -15,6 +15,8 @@ import { FeedWorkspaceLayoutSync } from './feed/FeedWorkspaceLayout';
 import { selectImmersiveReadingModeSource } from './immersiveReadingModeSource';
 import { ImmersiveShortcutsOverlay } from './ImmersiveShortcutsOverlay';
 import { ImportSourceWorkspace } from './ImportSourceWorkspace';
+import { showStructureAide, isStructureViewOpen } from './structure-view/structureViewStore';
+import { useStructureViewController } from './structure-view/useStructureViewController';
 import { useImmersiveReadingMode } from './useImmersiveReadingMode';
 import { useWorkspaceActivityNotice } from './useWorkspaceActivityNotice';
 import { useWorkspaceImportRequests } from './useWorkspaceImportRequests';
@@ -118,6 +120,7 @@ function useWorkspaceRightPanel(layoutChrome: WorkspaceLayoutProps['layoutChrome
   }, [activeRightPanelId]);
 
   const handleSelectRightPanel = useCallback((panelId: WorkspaceRightPanelId) => {
+    if (isStructureViewOpen() && panelId === 'assistant') return showStructureAide();
     setActiveRightPanelId(panelId);
     if (layoutChrome.isRightSidebarCollapsed) {
       layoutChrome.onToggleRightSidebarVisibility();
@@ -136,6 +139,7 @@ function WorkspaceMainContent(props: WorkspaceLayoutProps) {
   const t = useTranslation();
   const { imports, layoutChrome, navigation, settings, trash } = props;
   const pdfTopBars = usePdfTopBars();
+  const isStructureOpen = useStructureViewController(props);
   useWorkspaceShellBridges();
   const { activeRightPanelId, handleSelectRightPanel, setActiveRightPanelId } = useWorkspaceRightPanel(layoutChrome);
   const immersiveSource = useMemo(() => selectImmersiveReadingModeSource(props), [props]);
@@ -161,7 +165,7 @@ function WorkspaceMainContent(props: WorkspaceLayoutProps) {
 
   return (
     <main data-sidebar-tiers={layoutChrome.compactSidebars?.tiered || undefined} data-pdf-top-bars-floating={pdfTopBars.floating} data-pdf-top-bars-visible={pdfTopBars.visible} data-pdf-sidebar-hover={layoutChrome.compactSidebars?.hoverEnabled} aria-label={t('desktop.workspace.main')} data-floating-sidebar={layoutChrome.compactSidebars?.openSide ?? undefined} className="workspace-responsive-shell relative flex h-dvh flex-col overflow-hidden p-0" style={buildWorkspaceGridStyle(layoutChrome)}>
-      <PdfWindowChrome isImmersiveMode={layoutChrome.isImmersiveMode} sidebarHoverEnabled={Boolean(layoutChrome.compactSidebars?.hoverEnabled)} leftSidebarVisible={!layoutChrome.isListCollapsed} />
+      <PdfWindowChrome isImmersiveMode={layoutChrome.isImmersiveMode || isStructureOpen} sidebarHoverEnabled={Boolean(layoutChrome.compactSidebars?.hoverEnabled)} leftSidebarVisible={!layoutChrome.isListCollapsed} />
       <FeedModeProvider onOpenNode={handleSelectNode} onOpenSettings={openFeedSettings} onOpenWebPageRules={openWebPageRules}>
         <FeedWorkspaceLayoutSync {...layoutChrome} activeRightPanelId={activeRightPanelId} setActiveRightPanelId={setActiveRightPanelId} />
         <WorkspaceMainChrome

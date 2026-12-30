@@ -54,6 +54,7 @@ export interface BuildAppPaletteItemsOptions extends ReviewPaletteCommandOptions
   canGoParent: boolean;
   canFindInCurrentTopic: boolean;
   canOpenComparisonView?: boolean;
+  canOpenStructureView?: boolean;
   canToggleImmersiveMode: boolean;
   canSetNodePriority: boolean;
   canScrollCurrentDocument?: boolean;
@@ -158,6 +159,9 @@ function isEditorCommandEnabled(id: string, options: BuildAppPaletteItemsOptions
   }
   if (id === APP_COMMAND_IDS.findInTopic) {
     return options.canFindInCurrentTopic;
+  }
+  if (id === APP_COMMAND_IDS.toggleStructureView) {
+    return Boolean(options.canOpenStructureView);
   }
   if (id === APP_COMMAND_IDS.toggleComparisonView) {
     return Boolean(options.canOpenComparisonView);

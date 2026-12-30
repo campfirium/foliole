@@ -9,6 +9,7 @@ export interface PaletteEditorCommandRunnerArgs {
   exportCurrentArticle: () => Promise<boolean>;
   findInTopic: () => void;
   toggleComparisonView: () => void;
+  toggleStructureView: () => void;
   reviewSourceUpdate: () => void;
   publishToFoliole: () => Promise<boolean>;
   publishToDiscourse: () => Promise<boolean>;
@@ -28,6 +29,7 @@ export function createPaletteEditorCommandActions(args: PaletteEditorCommandRunn
     exportCurrentArticle: () => void args.exportCurrentArticle(),
     findInTopic: args.findInTopic,
     toggleComparisonView: args.toggleComparisonView,
+    toggleStructureView: args.toggleStructureView,
     reviewSourceUpdate: args.reviewSourceUpdate,
     publishToFoliole: () => void args.publishToFoliole(),
     publishToDiscourse: () => void args.publishToDiscourse(),

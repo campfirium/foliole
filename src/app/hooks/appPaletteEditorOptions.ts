@@ -1,5 +1,7 @@
+import { isFeaturePreviewVisible } from '../../shared/config/featurePreviews';
 import { canCreateSelectionAnnotation } from '../../shared/selectionAnnotationEligibility';
 import { canOpenDocumentComparisonView } from '../components/documentComparisonView';
+import { canOpenStructureView } from '../components/structure-view/structureViewAvailability';
 import { getSplitTopicUnavailableReason } from '../splitTopicAvailability';
 
 import type { useWorkspaceSelectors } from './appControllerState';
@@ -54,6 +56,20 @@ function canToggleImmersiveMode(args: EditorPaletteSource) {
   return Boolean(activeNode && activeNode.kind !== 'folder');
 }
 
+function canOpenStructure(args: EditorPaletteSource) {
+  return canOpenStructureView({
+    activeNode: args.activeNodeId ? args.ws.nodesById[args.activeNodeId] : undefined,
+    isEditorReadOnly: args.isEditorReadOnly ?? false,
+    isExternalViewOpen: args.isExternalViewOpen ?? false,
+    isFeatureVisible: isFeaturePreviewVisible('structureView'),
+    isFeedViewOpen: false,
+    isImmersiveMode: args.isImmersiveMode ?? false,
+    isReviewing: args.isStudyMode ?? false,
+    isTrashViewOpen: args.isViewingTrashNode,
+    isVirtualViewOpen: args.isVirtualViewOpen ?? false
+  });
+}
+
 export function buildEditorPaletteOptions(args: EditorPaletteSource) {
   if (args.isFeedViewOpen) {
     return {
@@ -62,6 +78,7 @@ export function buildEditorPaletteOptions(args: EditorPaletteSource) {
       canExportCurrentArticle: false,
       canFindInCurrentTopic: false,
       canOpenComparisonView: false,
+      canOpenStructureView: false,
       canPublishToFoliole: false,
       canPublishToDiscourse: false,
       canPublishToWordPress: false,
@@ -91,6 +108,7 @@ export function buildEditorPaletteOptions(args: EditorPaletteSource) {
       isReviewOnly: args.isReviewOnly ?? false,
       isTrashViewOpen: args.isViewingTrashNode
     }),
+    canOpenStructureView: canOpenStructure(args),
     canPublishToFoliole: canUseCurrentTopic,
     canPublishToDiscourse: canUseCurrentTopic,
     canPublishToWordPress: canUseCurrentTopic,

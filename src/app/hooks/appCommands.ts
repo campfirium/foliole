@@ -36,6 +36,7 @@ interface RunAppCommandActions {
   splitTopic?: () => boolean | void | Promise<boolean | void>;
   findInTopic: () => void;
   toggleComparisonView?: () => void;
+  toggleStructureView?: () => void;
   reviewSourceUpdate?: () => void;
   createSelectionHighlight: () => void;
   createSelectionCloze: () => void;
@@ -161,6 +162,7 @@ function createWorkspaceCommandHandlers(
     ...createOptionalWorkspaceCommandHandlers(actions),
     [APP_COMMAND_IDS.enterPriorityMode]: actions.enterPriorityMode,
     [APP_COMMAND_IDS.findInTopic]: actions.findInTopic,
+    [APP_COMMAND_IDS.toggleStructureView]: actions.toggleStructureView ?? (() => false),
     [APP_COMMAND_IDS.toggleComparisonView]: actions.toggleComparisonView ?? (() => false),
     [APP_COMMAND_IDS.reviewSourceUpdate]: actions.reviewSourceUpdate ?? (() => false),
     [APP_COMMAND_IDS.createSelectionHighlight]: actions.createSelectionHighlight,

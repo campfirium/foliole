@@ -15,6 +15,7 @@ import { toggleMainWindowDevTools } from '../../shared/platform/windowControls';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 import { requestImmersiveReadingToggle } from '../components/immersiveReadingRequests';
+import { skipInStructureView } from '../components/structure-view/structureViewStore';
 import type { WorkspaceLayoutProps } from '../components/WorkspaceLayout';
 
 import { createEditorOperationApplyContext } from './appControllerEditorHandlers';
@@ -185,9 +186,9 @@ export function createPaletteRunnerArgs(args: PaletteRunnerArgs) {
     ...createPaletteRuntimeActions(args),
     onToggleDevTools: toggleMainWindowDevTools,
     onToggleImmersiveMode: requestImmersiveReadingToggle,
-    onToggleBothSidebarVisibility: args.layoutProps.layoutChrome.onToggleBothSidebarVisibility,
-    onToggleListVisibility: args.layoutProps.layoutChrome.onToggleListVisibility,
-    onToggleRightSidebarVisibility: args.layoutProps.layoutChrome.onToggleRightSidebarVisibility,
+    onToggleBothSidebarVisibility: skipInStructureView(args.layoutProps.layoutChrome.onToggleBothSidebarVisibility),
+    onToggleListVisibility: skipInStructureView(args.layoutProps.layoutChrome.onToggleListVisibility),
+    onToggleRightSidebarVisibility: skipInStructureView(args.layoutProps.layoutChrome.onToggleRightSidebarVisibility),
     paletteItems: args.paletteItems,
     repairTable: () =>
       repairEditorTable({

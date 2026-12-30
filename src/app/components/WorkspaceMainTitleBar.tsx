@@ -5,6 +5,7 @@ import type { ExternalLibraryBrowseEntry } from '../../shared/platform/externalL
 
 import type { ExternalLibrarySelection } from './externalLibraryBrowseModel';
 import { useFeedMode } from './feed/FeedModeContext';
+import { useStructureViewOpen } from './structure-view/structureViewStore';
 import { WindowTitleBar } from './WindowTitleBar';
 import type { WorkspaceLayoutProps } from './workspaceLayoutGroupedProps';
 import type { WorkspaceRightPanelId } from './WorkspaceTopToolbar';
@@ -69,10 +70,11 @@ export function WorkspaceMainTitleBar({
   onSelectRightPanel: (panelId: WorkspaceRightPanelId) => void;
   props: WorkspaceTitleBarSource;
 }) {
+  const isStructureViewOpen = useStructureViewOpen();
   const t = useTranslation();
   const feed = useFeedMode();
   const { externalLibrary, layoutChrome, navigation, nodeList, review, trash } = props;
-  if (layoutChrome.isImmersiveMode) {
+  if (layoutChrome.isImmersiveMode || isStructureViewOpen) {
     return null;
   }
   const externalTitle = resolveExternalTitleBarTitle(externalLibrary);

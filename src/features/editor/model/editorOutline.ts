@@ -9,6 +9,8 @@ export interface EditorOutlineSnapshot {
 }
 export interface EditorOutlineSource {
   getSnapshot(): EditorOutlineSnapshot;
+  /** Catches up with typing still waiting for its pause, so the next snapshot matches the text exactly. */
+  settle(): void;
   subscribe(listener: () => void): () => void;
 }
 
@@ -42,6 +44,12 @@ export class EditorOutlineTracker implements EditorOutlineSource {
     this.anchors = items.map(item => ({ id: item.id, position: this.doc.lineAt(item.from).from }));
     this.snapshot = { nodeId: this.nodeId, items };
     return this.snapshot;
+  };
+
+  settle = () => {
+    if (this.typingPause === null) return;
+    this.cancelTypingPause();
+    this.publish();
   };
 
   subscribe = (listener: () => void) => {

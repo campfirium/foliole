@@ -22,6 +22,7 @@ export const APP_COMMAND_IDS = {
   renameNode: 'workspace.renameNode',
   copyNodeLink: 'workspace.copyNodeLink',
   findInTopic: 'document.findInTopic',
+  toggleStructureView: 'document.toggleStructureView',
   toggleComparisonView: 'document.toggleComparisonView',
   splitTopic: 'document.splitTopic',
   reviewSourceUpdate: 'document.reviewSourceUpdate',

@@ -10,6 +10,8 @@ import { isEditorInputDiagnosticEnabled } from '../../store/workspaceEditorInput
 import { useExternalSearchPreviewDocument } from './externalSearchPreviewState';
 import { useFeedOutlineDocument } from './feed/FeedWorkspaceLayout';
 import { useImmersiveAideOpen } from './immersiveAidePanel';
+import { getStructureGridAttributes, useStructureViewColumns, type StructureViewColumnSource } from './structure-view/structureViewColumns';
+import { useStructureViewOpen } from './structure-view/structureViewStore';
 import {
   selectWorkspaceTopicEditorFocusRoundTripInput,
   useWorkspaceTopicEditorFocusRoundTrip
@@ -47,6 +49,7 @@ export function WorkspaceGridContent({
 }: WorkspaceGridContentProps) {
   const finishDiagnostic = useWorkspaceGridContentDiagnostic({ documentNodeId, props });
   const isImmersiveAideOpen = useImmersiveAideOpen() && props.layoutChrome.isImmersiveMode;
+  const structureView = useStructureViewColumns(props);
   const listNodesById = useProjectedListNodesById(props.nodeList.nodesById);
   const externalPreviewController = useExternalPreviewController(props);
   const feedOutlineDocument = useFeedOutlineDocument();
@@ -75,9 +78,9 @@ export function WorkspaceGridContent({
   }
   return (
     <WorkspaceLayoutGridFrame
+      structureView={structureView}
       isImmersiveMode={props.layoutChrome.isImmersiveMode}
-      isResizingList={props.layoutChrome.isResizingList}
-      isResizingRightSidebar={props.layoutChrome.isResizingRightSidebar}
+      isResizing={props.layoutChrome.isResizingList || props.layoutChrome.isResizingRightSidebar}
     >
       {renderWorkspaceGridColumns({
         ...selectWorkspaceGridColumnProps({
@@ -91,7 +94,7 @@ export function WorkspaceGridContent({
           onSelectNode,
           onFocusTopicEditor: focusRoundTrip.focusEditor,
           props
-        }), isImmersiveAideOpen })}
+        }), isImmersiveAideOpen, structureView })}
     </WorkspaceLayoutGridFrame>
   );
 }
@@ -117,7 +120,7 @@ function useWorkspaceGridDocumentSurfaceProps({
   onShouldSuppressSelectionRestore: () => boolean;
   props: WorkspaceGridContentSource;
 }) {
-  const showDocumentOutline = resolveShowDocumentOutline({
+  const showDocumentOutline = !useStructureViewOpen() && resolveShowDocumentOutline({
     activeRightPanelId,
     isFeedOpen,
     isImmersiveMode: props.layoutChrome.isImmersiveMode,
@@ -217,21 +220,22 @@ function useProjectedListNodesById(nodesById: WorkspaceLayoutProps['nodeList']['
 function WorkspaceLayoutGridFrame({
   children,
   isImmersiveMode,
-  isResizingList,
-  isResizingRightSidebar
+  isResizing,
+  structureView
 }: {
   children: ReactNode;
   isImmersiveMode: boolean;
-  isResizingList: boolean;
-  isResizingRightSidebar: boolean;
+  isResizing: boolean;
+  structureView: StructureViewColumnSource | null;
 }) {
   const isImmersiveAideOpen = useImmersiveAideOpen() && isImmersiveMode;
   return (
-    <div className={`${isImmersiveMode ? 'col-start-1' : 'col-start-2'} min-h-0 min-w-0 overflow-hidden`}>
+    <div className={`${isImmersiveMode || structureView ? 'col-start-1' : 'col-start-2'} min-h-0 min-w-0 overflow-hidden`}>
       <div
-        className={`relative grid h-full min-h-0 gap-0 overflow-hidden ${getWorkspaceGridColumns({ isImmersiveAideOpen, isImmersiveMode })}`}
-        data-workspace-document-grid={isImmersiveMode ? undefined : true}
-        data-resizing={isResizingList || isResizingRightSidebar}
+        className={`relative grid h-full min-h-0 gap-0 overflow-hidden ${structureView ? '' : getWorkspaceGridColumns({ isImmersiveAideOpen, isImmersiveMode })}`}
+        {...(structureView ? getStructureGridAttributes(structureView) : {})}
+        data-workspace-document-grid={isImmersiveMode || structureView ? undefined : true}
+        data-resizing={isResizing}
       >
         {children}
       </div>

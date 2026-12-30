@@ -103,6 +103,7 @@ export const EN_DESKTOP_COMMAND_TRANSLATIONS = {
   'desktop.command.goParent': 'Go Up',
   'desktop.command.goToLastChild': 'Go Down',
   'desktop.command.findInTopic': 'Find in Topic',
+  'desktop.command.structureView': 'Structure View',
   'desktop.command.compareWithDraft': 'Compare with Draft',
   'desktop.command.reviewSourceUpdate': 'Review Source Update',
   'desktop.command.enterImmersiveReading': 'Enter Immersive Reading',

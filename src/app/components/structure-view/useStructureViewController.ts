@@ -1,0 +1,65 @@
+import { useContext, useEffect, useLayoutEffect } from 'react';
+
+import { bindConnectedEditorAdapter } from '../../../features/editor/adapters/editorAdapterConnection';
+import { useFeaturePreviewVisible } from '../../../shared/config/featurePreviews';
+import { useDismissibleSurface } from '../../../shared/ui/useDismissibleSurface';
+import { DiveFlowCheckpointContext } from '../diveFlowActionContext';
+import { useFeedViewOpen } from '../feed/feedViewStore';
+import type { WorkspaceLayoutProps } from '../workspaceLayoutGroupedProps';
+
+import { canOpenStructureView, subscribeStructureViewToggle } from './structureViewAvailability';
+import { followEditorCaret, followEditorStructure } from './structureViewEditor';
+import { closeStructureView, isStructureViewOpen, openStructureView, setStructureWindowWidth, useStructureViewStore } from './structureViewStore';
+
+function useStructureViewAvailable(props: WorkspaceLayoutProps) {
+  const checkpoint = useContext(DiveFlowCheckpointContext);
+  const { activeNodeId } = props.navigation;
+  return canOpenStructureView({
+    activeNode: activeNodeId ? props.nodeList.nodesById[activeNodeId] : undefined,
+    isEditorReadOnly: props.document.isEditorReadOnly,
+    isExternalViewOpen: props.externalLibrary.isExternalViewOpen,
+    isFeatureVisible: useFeaturePreviewVisible('structureView'),
+    isFeedViewOpen: useFeedViewOpen(),
+    isImmersiveMode: props.layoutChrome.isImmersiveMode,
+    isReviewing: props.review.isStudyMode || Boolean(checkpoint),
+    isTrashViewOpen: props.trash.isTrashViewOpen || props.trash.isViewingTrashNode,
+    isVirtualViewOpen: props.virtualView.isVirtualViewOpen
+  });
+}
+
+/** Opens and closes the view, and keeps its sections in step with the text while it is open. */
+export function useStructureViewController(props: WorkspaceLayoutProps) {
+  const openNodeId = useStructureViewStore(state => state.nodeId);
+  const isAvailable = useStructureViewAvailable(props);
+  const { activeNodeId } = props.navigation;
+  const { editorAdapterRef } = props.document;
+  const isOpen = openNodeId !== null;
+
+  useEffect(() => subscribeStructureViewToggle(() => {
+    if (isStructureViewOpen()) closeStructureView();
+    else if (isAvailable && activeNodeId) openStructureView(activeNodeId);
+  }), [activeNodeId, isAvailable]);
+  useLayoutEffect(() => {
+    if (isOpen && (!isAvailable || openNodeId !== activeNodeId)) closeStructureView();
+  }, [activeNodeId, isAvailable, isOpen, openNodeId]);
+  useLayoutEffect(() => {
+    if (!isOpen) return undefined;
+    const unbind = bindConnectedEditorAdapter(editorAdapterRef, followEditorStructure);
+    const followCaret = () => followEditorCaret(editorAdapterRef);
+    const followWindow = () => setStructureWindowWidth(window.innerWidth);
+    const followSelection = () => {
+      if (document.activeElement?.closest('[data-workspace-document-focus-target]')) followCaret();
+    };
+    followCaret();
+    document.addEventListener('selectionchange', followSelection);
+    window.addEventListener('resize', followWindow);
+    return () => {
+      unbind();
+      document.removeEventListener('selectionchange', followSelection);
+      window.removeEventListener('resize', followWindow);
+    };
+  }, [editorAdapterRef, isOpen]);
+  useEffect(() => () => closeStructureView(), []);
+  useDismissibleSurface({ enabled: isOpen, onDismiss: closeStructureView });
+  return isOpen;
+}

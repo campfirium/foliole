@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { recordComponentRender } from '../../shared/platform/performanceDiagnosticsProbe';
 
 import { MouseGestureWindowSurface } from './MouseGestureWindowSurface';
+import { useStructureViewOpen } from './structure-view/structureViewStore';
 import {
   selectWorkspaceBottomReviewToolbarProps,
   WorkspaceBottomReviewToolbar
@@ -36,14 +37,16 @@ export function WorkspaceLayoutGrid({
   props: WorkspaceLayoutGridSource;
 }) {
   recordComponentRender('workspaceGrid');
-  const gridTemplateColumns = props.layoutChrome.isImmersiveMode
+  const isStructureViewOpen = useStructureViewOpen();
+  const fillsWindow = props.layoutChrome.isImmersiveMode || isStructureViewOpen;
+  const gridTemplateColumns = fillsWindow
     ? 'minmax(0, 1fr)'
     : 'var(--workspace-rail-width) minmax(0, 1fr)';
 
   return (
     <WorkspaceLayoutGridShell gridTemplateColumns={gridTemplateColumns}>
-      {renderWorkspaceGridDividerOverlay(props)}
-      {props.layoutChrome.isImmersiveMode ? null : (
+      {fillsWindow ? null : renderWorkspaceGridDividerOverlay(props)}
+      {fillsWindow ? null : (
         <WorkspaceLeftRail
           {...selectWorkspaceLeftRailProps({
             props,
@@ -60,7 +63,7 @@ export function WorkspaceLayoutGrid({
         onSelectNode={onSelectNode}
         props={props}
       />
-      <WorkspaceBottomReviewToolbar {...selectWorkspaceBottomReviewToolbarProps(props)} />
+      {isStructureViewOpen ? null : <WorkspaceBottomReviewToolbar {...selectWorkspaceBottomReviewToolbarProps(props)} />}
     </WorkspaceLayoutGridShell>
   );
 }
@@ -85,9 +88,6 @@ function WorkspaceLayoutGridShell({
 function renderWorkspaceGridDividerOverlay(
   props: Pick<WorkspaceLayoutProps, 'layoutChrome'>
 ) {
-  if (props.layoutChrome.isImmersiveMode) {
-    return null;
-  }
   return (
     <WorkspaceGridDividerOverlay
       isListCollapsed={props.layoutChrome.isListCollapsed || Boolean(props.layoutChrome.compactSidebars?.leftFloating)}

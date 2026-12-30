@@ -80,6 +80,7 @@ export const APP_PALETTE_COMMANDS: AppPaletteCommandMeta[] = [
   { id: APP_COMMAND_IDS.openMaterialHistory, title: 'History', section: 'Navigation', keywords: ['recent', 'visited', 'flow'] },
   { id: APP_COMMAND_IDS.moveToNode, title: 'Move to...', section: 'Navigation', keywords: ['move', 'reparent'] },
   { id: APP_COMMAND_IDS.findInTopic, title: 'Find in Topic', section: 'Navigation', keywords: ['find', 'search', 'topic', 'document', 'text'] },
+  { id: APP_COMMAND_IDS.toggleStructureView, title: 'Structure View', section: 'Editor', keywords: ['structure', 'outline', 'sections', 'write', 'rearrange'] },
   { id: APP_COMMAND_IDS.toggleComparisonView, title: 'Compare with Draft', section: 'Editor', keywords: ['compare', 'diff', 'paste', 'draft'] },
   { id: APP_COMMAND_IDS.toggleImmersiveMode, title: 'Toggle Immersive Reading', section: 'Editor', keywords: ['immersive', 'reading', 'focus', 'fullscreen'] },
   { id: APP_COMMAND_IDS.toggleDismissedTopicsVisibility, title: 'Toggle Topic Focus', section: 'Workspace', keywords: ['dismissed', 'topics', 'hide', 'show', 'focus'] },

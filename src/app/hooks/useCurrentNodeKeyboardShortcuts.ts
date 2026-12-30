@@ -5,6 +5,7 @@ import { isProtectedRootNode } from '../../features/nodes/model/specialNodes';
 import { onWindowKeydown } from '../../shared/platform/keyboard';
 import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 import { useFeedViewOpen } from '../components/feed/feedViewStore';
+import { isStructureViewOpen } from '../components/structure-view/structureViewStore';
 
 import type { useWorkspaceControllerState, useWorkspaceSelectors } from './appControllerState';
 import { blurActiveKeyboardTarget, isEditableKeyboardTarget } from './workspaceKeyboardTarget';
@@ -141,7 +142,8 @@ function useCurrentNodeDeleteShortcut(
       return undefined;
     }
     return onWindowKeydown((event) => {
-      if (!isCurrentNodeDeleteEvent(event) || isEditing || isEditableKeyboardTarget(event.target) || isEditableKeyboardTarget(document.activeElement)) {
+      // Delete on a section in Structure View must never reach the whole Topic.
+      if (!isCurrentNodeDeleteEvent(event) || isStructureViewOpen() || isEditing || isEditableKeyboardTarget(event.target) || isEditableKeyboardTarget(document.activeElement)) {
         return;
       }
       const nodeId = args.ws.activeNodeId;
