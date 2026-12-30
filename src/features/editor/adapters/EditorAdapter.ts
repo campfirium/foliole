@@ -115,6 +115,9 @@ export interface EditorAdapter {
   replaceSelection(content: string): void;
   /** Moves or rewrites sections as one undo step; false when nothing was written. */
   applyStructureEdit?(edit: import('./codeMirrorStructureEdit').EditorStructureEdit): boolean;
+  /** Shows one range alone and closes the rest to typing; replacing the body clears it. */
+  setFocusedRange?(range: EditorSelection | null): void;
+  getFocusedRange?(): import('./codeMirrorFocusedRange').EditorFocusedRange | null;
   setTextAnchorDecorations?(textAnchorDecorations: readonly EditorTextAnchorDecoration[]): void;
   setReadingSelection?(range: EditorSelection | null): void;
   setHighlightRangePreview?(nodeId: string, range: EditorSelection | null): void;

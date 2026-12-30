@@ -16,6 +16,7 @@ import {
   createReadOnlyExtensions,
   createLiveMarkdownReconfigureEffect
 } from './codeMirrorEditorAdapterSupport';
+import { focusedRangeExtension } from './codeMirrorFocusedRange';
 import { lineTextMarks } from './codeMirrorLineText';
 import { createMappedDecorationsExtension } from './codeMirrorMappedDecorations';
 import { createMarkdownFormattingKeyBinding } from './codeMirrorMarkdownFormatting';
@@ -178,7 +179,7 @@ export function createCodeMirrorEditorExtensions(args: {
     args.textAnchorDecorationsCompartment.of(createTextAnchorDecorationsExtension(args.textAnchorDecorations)),
     args.liveMarkdownCompartment.of(args.options.liveMarkdownEnabled === false ? [] : createLiveMarkdownExtensions()),
     ...createEditorOptionFacets(args.options),
-    trailingDividerExtension,
+    [trailingDividerExtension, focusedRangeExtension],
     args.liveMarkdownStateCompartment.of(
       createLiveMarkdownStateExtensions({
         textAnchorDecorations: args.textAnchorDecorations,

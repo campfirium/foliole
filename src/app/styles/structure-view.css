@@ -5,6 +5,11 @@
 }
 
 [data-structure-view] > [data-workspace-document-focus-target] { grid-column: 2; grid-row: 2; }
+/* Marks keep following the text, but nothing here is for reviewing. */
+[data-structure-view] > [data-workspace-document-focus-target] :is(.cm-md-highlight, .cm-md-highlight-overlap, .cm-md-cloze, .cm-md-anchor-overlap) {
+  background-color: transparent; cursor: inherit;
+}
+[data-structure-view] > [data-workspace-document-focus-target] :is(.cm-md-image-cloze-regions, .cm-md-formula-cloze-overlay) { display: none; }
 [data-structure-view][data-structure-text='false'] > [data-workspace-document-focus-target] { display: none; }
 
 .structure-pane { grid-column: 1; grid-row: 1 / -1; min-width: 0; min-height: 0; background: var(--role-content-bg); }

@@ -2,6 +2,7 @@ import { Transaction, type Compartment } from '@codemirror/state';
 import { Decoration, EditorView } from '@codemirror/view';
 
 import { reconfigureDecorationCompartment } from './codeMirrorEditorAdapterView';
+import { setFocusedRangeEffect } from './codeMirrorFocusedRange';
 import { createMappedDecorationsExtension } from './codeMirrorMappedDecorations';
 import { updateTextAnchorDecorations } from './codeMirrorTextAnchorState';
 import type { EditorSearchDecorations } from './EditorAdapter';
@@ -21,6 +22,7 @@ export function applyExternalEditorContent(args: {
   args.view.dispatch({
     annotations: Transaction.addToHistory.of(false),
     changes: { from: 0, to: args.currentContent.length, insert: args.content },
+    effects: setFocusedRangeEffect.of(null),
     // Edit guards must not veto or rewrite a saved body: emptying a document with formulas reads as deleting them.
     filter: false
   });

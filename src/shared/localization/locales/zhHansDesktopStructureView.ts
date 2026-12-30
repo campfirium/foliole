@@ -12,6 +12,8 @@ export const ZH_HANS_DESKTOP_STRUCTURE_VIEW_TRANSLATIONS: Partial<Record<Transla
   'desktop.structureView.lines.titles': '只有标题',
   'desktop.structureView.lines.count': '共 {count} 行',
   'desktop.structureView.lines.all': '全部正文',
+  'desktop.structureView.focus': '只看这一节',
+  'desktop.structureView.showAll': '显示全文',
   'desktop.structureView.resizeStructure': '调整结构栏宽度',
   'desktop.structureView.resizeAide': '调整 Aide 栏宽度',
   'desktop.structureView.editTitle': '编辑标题',

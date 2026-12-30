@@ -25,6 +25,8 @@ interface StructureViewState {
   editing: StructureEditing | null;
   /** The section whose text has just been replaced. */
   flashId: string | null;
+  /** The section shown alone in the text column. */
+  focusedId: string | null;
   foldedIds: ReadonlySet<string>;
   layout: StructureViewLayout;
   lines: number;
@@ -38,7 +40,7 @@ interface StructureViewState {
 }
 
 const FLASH_DURATION = 1100;
-const CLOSED = { currentId: null, editing: null, flashId: null, outline: null, replacing: null, unlinkedId: null };
+const CLOSED = { currentId: null, editing: null, flashId: null, focusedId: null, outline: null, replacing: null, unlinkedId: null };
 
 export const useStructureViewStore = create<StructureViewState>(() => ({
   ...CLOSED, foldedIds: new Set(), layout: loadStructureLayout(window.innerWidth), lines: loadStructureLines(),
@@ -82,6 +84,10 @@ export function pickStructureSection(currentId: string) {
 
 export function unlinkStructureSection() {
   setState(state => ({ unlinkedId: state.currentId }));
+}
+
+export function setFocusedStructureSection(focusedId: string | null) {
+  if (getState().focusedId !== focusedId) setState({ focusedId });
 }
 
 export function setStructureEditing(editing: StructureEditing | null) {

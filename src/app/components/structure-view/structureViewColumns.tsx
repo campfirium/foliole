@@ -65,7 +65,7 @@ export function renderStructureViewColumns(source: StructureViewColumnSource, ar
         <StructureBoard connection={source.connection} />
       </div>
     )] : []),
-    <StructureViewBar key="structure-bar" nodeId={source.nodeId} onRunCommand={source.onRunCommand} title={source.title} />,
+    <StructureViewBar connection={source.connection} key="structure-bar" nodeId={source.nodeId} onRunCommand={source.onRunCommand} title={source.title} />,
     args.documentColumn,
     <WorkspaceSidebarFocusBoundary
       className="structure-aide"

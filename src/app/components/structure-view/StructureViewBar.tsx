@@ -1,6 +1,7 @@
-import { ChevronsDownUp, ChevronsUpDown, FileText, LayoutGrid, MessageSquareText, Redo2, Undo2 } from 'lucide-react';
+import { ChevronsDownUp, ChevronsUpDown, FileText, Focus, LayoutGrid, MessageSquareText, Redo2, Undo2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import type { EditorAdapterConnection } from '../../../features/editor/adapters/editorAdapterConnection';
 import { getEditorOperationSession } from '../../../features/editor/model/editorOperationHistory';
 import { APP_COMMAND_IDS } from '../../../shared/commands/ids';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
@@ -8,11 +9,13 @@ import { AppIconButton } from '../../../shared/ui';
 import { useWorkspaceStore } from '../../../store/workspaceStore';
 
 import { StructureLinesMenu } from './StructureLinesMenu';
+import { toggleStructureFocus } from './structureViewEditor';
 import {
   readStructureChapterIds, toggleAllStructureFolds, toggleStructureViewPane, useStructureLayout, useStructureViewStore
 } from './structureViewStore';
 
 interface StructureViewBarProps {
+  connection: EditorAdapterConnection;
   nodeId: string;
   onRunCommand?: ((commandId: string) => void) | undefined;
   title: string;
@@ -48,6 +51,21 @@ function FoldAllButton() {
   );
 }
 
+function FocusButton({ connection }: Pick<StructureViewBarProps, 'connection'>) {
+  const t = useTranslation();
+  const isFocused = useStructureViewStore(state => state.focusedId !== null);
+  const hasSections = useStructureViewStore(state => state.outline?.sections.some(section => section.rank !== 'title') ?? false);
+  return (
+    <BarButton
+      disabled={!isFocused && !hasSections}
+      icon={<Focus className="size-4" />}
+      label={t(isFocused ? 'desktop.structureView.showAll' : 'desktop.structureView.focus')}
+      onClick={() => toggleStructureFocus(connection)}
+      pressed={isFocused}
+    />
+  );
+}
+
 /** Runs the shared commands, which save typed text before stepping through history. */
 function HistoryButtons({ nodeId, onRunCommand }: Pick<StructureViewBarProps, 'nodeId' | 'onRunCommand'>) {
   const t = useTranslation();
@@ -68,6 +86,7 @@ export function StructureViewBar(props: StructureViewBarProps) {
     <div className="structure-bar" data-pane={layout.text ? 'text' : 'board'} data-undo-history-owner="content">
       {layout.board ? <><FoldAllButton /><StructureLinesMenu /></> : null}
       <p className="structure-bar-title">{layout.text ? '' : props.title}</p>
+      {layout.text ? <FocusButton connection={props.connection} /> : null}
       <HistoryButtons nodeId={props.nodeId} onRunCommand={props.onRunCommand} />
       <i />
       <BarButton icon={<LayoutGrid className="size-4" />} label={t('desktop.structureView.structure')} onClick={() => toggleStructureViewPane('board')} pressed={layout.board} />

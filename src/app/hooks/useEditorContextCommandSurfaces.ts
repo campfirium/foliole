@@ -1,5 +1,6 @@
 import { definedProps } from '../../shared/lib/definedProps';
 import { canCreateSelectionAnnotation } from '../../shared/selectionAnnotationEligibility';
+import { useStructureViewOpen } from '../components/structure-view/structureViewStore';
 
 import type { EditorContextMenuState } from './useEditorContextCommandHelpers';
 import type { UseEditorContextCommandsParams } from './useEditorContextCommands';
@@ -12,6 +13,8 @@ export function useEditorContextCommandSurfaces(
   setContextMenu: (value: EditorContextMenuState | null) => void
 ) {
   const canAnnotate = canCreateSelectionAnnotation(args.activeNodeId ? args.nodesById[args.activeNodeId] : null);
+  // Marks are not shown in Structure View, so nothing there should make or open one.
+  const isWriting = useStructureViewOpen();
   const createFormulaClozeNode = canAnnotate ? args.createFormulaClozeNode ?? (async () => null) : async () => null;
   const createImageClozeNodes = canAnnotate ? args.createImageClozeNodes ?? (async () => []) : async () => [];
   useSelectionAnnotationToolbar({
@@ -19,7 +22,7 @@ export function useEditorContextCommandSurfaces(
     editorRef: args.editorRef,
     isTrashViewOpen: args.isTrashViewOpen,
     nodesById: args.nodesById,
-    selectionToolbarEnabled: canAnnotate && (args.selectionToolbarEnabled ?? true),
+    selectionToolbarEnabled: canAnnotate && !isWriting && (args.selectionToolbarEnabled ?? true),
     setContextMenu,
     trashedNodeIds: args.trashedNodeIds
   });

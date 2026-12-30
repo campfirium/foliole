@@ -10,6 +10,8 @@ export const EN_DESKTOP_STRUCTURE_VIEW_TRANSLATIONS = {
   'desktop.structureView.lines.titles': 'Titles only',
   'desktop.structureView.lines.count': '{count} lines',
   'desktop.structureView.lines.all': 'Full text',
+  'desktop.structureView.focus': 'Show only this section',
+  'desktop.structureView.showAll': 'Show full text',
   'desktop.structureView.resizeStructure': 'Resize structure',
   'desktop.structureView.resizeAide': 'Resize Aide',
   'desktop.structureView.editTitle': 'Edit title',

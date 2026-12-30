@@ -5,6 +5,7 @@ import { isPositionNearViewportRatio, readEditorScrollMetrics, resolveDocumentPo
   resolvePositionViewportTop, revealEditorPosition } from './codeMirrorEditorAdapterView';
 import { clampEditorPosition } from './codeMirrorEditorPosition';
 import { getEditorLineBlockHeight, setEditorScrollTop } from './codeMirrorEditorViewport';
+import { getCodeMirrorFocusedRange, setCodeMirrorFocusedRange } from './codeMirrorFocusedRange';
 import { resolvePositionClientRect } from './codeMirrorPositionClientRect';
 import { holdReadingPosition, releaseReadingAnchor } from './codeMirrorReadingAnchor';
 import { restoreEditorSelection, revealEditorSelection, revealEditorSelectionCentered,
@@ -81,6 +82,8 @@ export abstract class CodeMirrorEditorNavigation {
     releaseReadingAnchor(this.view);
     restoreEditorSelection(this.view, selection, (position) => this.clampPosition(position), options);
   }
+  getFocusedRange() { return getCodeMirrorFocusedRange(this.view); }
+  setFocusedRange(range: EditorSelection | null) { setCodeMirrorFocusedRange(this.view, range); }
   protected clampPosition(position: number) {
     return clampEditorPosition(position, this.view.state.doc.length);
   }
