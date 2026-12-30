@@ -47,6 +47,8 @@ Aide history shows material links for desktop conversation navigation. The linke
 
 Desktop Aide settings provide individual controls for permissions and attached content. The Attached content section heading offers a reset for that section. These preferences stay on the device and are managed in the app.
 
+Structure View arranges the headings of one Topic beside its text and Aide on desktop. It edits the ordinary Topic body, so external callers make the same changes with `materials/update`. Each Aide turn sent from it carries the current section in the turn context, and a reply can replace that section after the user confirms. The layout and the section choice stay in the desktop UI.
+
 New conversation opens an empty Aide composer on desktop. The conversation is created when the first message is sent. This composer action stays in the desktop UI.
 
 Desktop Aide reads skills from `SKILL.md` folders under the library's Aide Skills folder. Both model providers list the skill names and descriptions for each reply and read one through an Aide-only action that works without Agent Control. Folder names use lowercase letters, digits and hyphens. Aide cannot run scripts or read other files in a skill folder. Agent Control has no skill routes.

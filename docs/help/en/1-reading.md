@@ -48,6 +48,26 @@ Lists the headings in the text. Select one to jump to it.
 - The phone outline also lists the excerpts and items made from the topic. For an excerpt, [[ui:companion.reading.outline.goToPassage]] returns to the original text; tapping an item opens it.
 - Text without headings has nothing to list. Bookmarks from the original PDF pages are not shown here.
 
+## [reading.structure-view] Structure View
+<!-- platforms: desktop -->
+<!-- status: unreleased -->
+<!-- keywords: writing, rearrange, reorder sections, move chapter, cards, storyboard, polish text, rewrite a section, focus on one section -->
+
+Work on a long text with its structure, the text, and Aide side by side.
+
+- **Where**: open a topic, then [[ui:desktop.command.structureView]] in the command palette. Run it again or press Esc to leave.
+- Chapters and sections come from the headings. The text stays one ordinary topic.
+- Drag a section, a subsection, or a whole chapter to move it. Everything below it moves along, and heading levels adjust.
+- Click a section to go to it. With [[ui:desktop.structureView.text]] hidden, it opens for editing in place. Click a chapter title to change it.
+- To polish a section elsewhere, choose [[ui:desktop.structureView.copy]] on it, then [[ui:desktop.structureView.pasteReplace]] with the new version.
+- Aide receives the section you are on. Replace that section with a reply using [[ui:desktop.structureView.replace.confirm]] below the reply.
+- [[ui:desktop.structureView.focus]] hides the rest of the text while you write.
+- Every change can be undone.
+
+**Questions**
+
+- **What happens to my highlights and clozes?** They are not shown here, but they stay with their text when you move it.
+
 ## [reading.find] Find in a topic
 <!-- platforms: all -->
 <!-- keywords: find text, search within page, search this document, ctrl f -->
