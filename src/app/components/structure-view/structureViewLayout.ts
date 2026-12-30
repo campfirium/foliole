@@ -19,6 +19,8 @@ const CLOSE_AT = { aide: 170, board: 150, text: 260 };
 
 export const STRUCTURE_LINES_ALL = 13;
 const DEFAULT_LINES = 3;
+export const STRUCTURE_FONT_SIZE = { max: 20, min: 11 };
+const DEFAULT_FONT_SIZE = 13;
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
@@ -98,4 +100,18 @@ export function loadStructureLines() {
 
 export function saveStructureLines(lines: number) {
   setWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.structureViewLines, String(lines));
+}
+
+export function loadStructureFontSize() {
+  const size = Number(getWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.structureViewFontSize) ?? Number.NaN);
+  return Number.isInteger(size) && size >= STRUCTURE_FONT_SIZE.min && size <= STRUCTURE_FONT_SIZE.max ? size : DEFAULT_FONT_SIZE;
+}
+
+export function saveStructureFontSize(size: number) {
+  setWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.structureViewFontSize, String(size));
+}
+
+/** Whole pixels, so a number of lines is an exact height. */
+export function readStructureLineHeight(fontSize: number) {
+  return Math.round(fontSize * 1.55);
 }

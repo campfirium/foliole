@@ -1,11 +1,11 @@
-import { Rows3 } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 
 import { useTranslation, type Translate } from '../../../shared/localization/LocalizationProvider';
 import { AppDropdownMenu, AppDropdownMenuContent, AppDropdownMenuTrigger, AppIconButton } from '../../../shared/ui';
 
 import { fitStructureColumns, readMaxStructureColumns } from './structureCardColumns';
-import { STRUCTURE_LINES_ALL } from './structureViewLayout';
-import { setStructureColumns, setStructureLines, useStructureViewStore } from './structureViewStore';
+import { STRUCTURE_FONT_SIZE, STRUCTURE_LINES_ALL } from './structureViewLayout';
+import { setStructureColumns, setStructureFontSize, setStructureLines, useStructureViewStore } from './structureViewStore';
 
 function describeLines(lines: number, t: Translate) {
   if (!lines) return t('desktop.structureView.lines.titles');
@@ -33,6 +33,7 @@ function CardSlider(props: { label: string; max: number; min: number; onChange: 
 export function StructureCardsMenu() {
   const t = useTranslation();
   const lines = useStructureViewStore(state => state.lines);
+  const fontSize = useStructureViewStore(state => state.fontSize);
   const boardWidth = useStructureViewStore(state => state.boardWidth);
   const cardWidth = useStructureViewStore(state => state.cardWidth);
   const columns = fitStructureColumns(boardWidth, cardWidth);
@@ -40,7 +41,7 @@ export function StructureCardsMenu() {
   return (
     <AppDropdownMenu>
       <AppDropdownMenuTrigger asChild>
-        <AppIconButton className="size-[30px]" icon={<Rows3 className="size-4" />} label={label} title={label} />
+        <AppIconButton className="size-[30px]" icon={<SlidersHorizontal className="size-4" />} label={label} title={label} />
       </AppDropdownMenuTrigger>
       <AppDropdownMenuContent align="start">
         <CardSlider
@@ -58,6 +59,14 @@ export function StructureCardsMenu() {
           onChange={setStructureLines}
           text={describeLines(lines, t)}
           value={lines}
+        />
+        <CardSlider
+          label={t('desktop.structureView.fontSize')}
+          max={STRUCTURE_FONT_SIZE.max}
+          min={STRUCTURE_FONT_SIZE.min}
+          onChange={setStructureFontSize}
+          text={`${fontSize} px`}
+          value={fontSize}
         />
       </AppDropdownMenuContent>
     </AppDropdownMenu>

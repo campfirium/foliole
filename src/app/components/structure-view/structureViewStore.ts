@@ -4,7 +4,7 @@ import type { StructureOutline } from '../../../features/structure-view/model/st
 
 import { loadStructureCardWidth, readStructureCardWidth, saveStructureCardWidth } from './structureCardColumns';
 import {
-  dragStructureDivider, fitStructureLayout, loadStructureLayout, loadStructureLines, saveStructureLayout,
+  dragStructureDivider, fitStructureLayout, loadStructureFontSize, loadStructureLayout, loadStructureLines, saveStructureFontSize, saveStructureLayout,
   saveStructureLines, toggleStructurePane, type StructureViewLayout, type StructureViewPane
 } from './structureViewLayout';
 
@@ -36,6 +36,8 @@ interface StructureViewState {
   focusedId: string | null;
   foldedIds: ReadonlySet<string>;
   layout: StructureViewLayout;
+  /** Of titles and text on the board, read or edited. */
+  fontSize: number;
   lines: number;
   /** The Topic whose structure is shown; null while the view is closed. */
   nodeId: string | null;
@@ -50,7 +52,8 @@ const FLASH_DURATION = 1100;
 const CLOSED = { currentId: null, editing: null, flashId: null, focusedId: null, outline: null, replacing: null, unlinkedId: null };
 
 export const useStructureViewStore = create<StructureViewState>(() => ({
-  ...CLOSED, boardWidth: 0, canOpen: false, cardWidth: loadStructureCardWidth(), foldedIds: new Set(), layout: loadStructureLayout(window.innerWidth), lines: loadStructureLines(),
+  ...CLOSED, boardWidth: 0, canOpen: false, cardWidth: loadStructureCardWidth(), foldedIds: new Set(),
+  fontSize: loadStructureFontSize(), layout: loadStructureLayout(window.innerWidth), lines: loadStructureLines(),
   nodeId: null, windowWidth: window.innerWidth
 }));
 
@@ -155,6 +158,11 @@ export function setStructureColumns(columns: number) {
   const cardWidth = readStructureCardWidth(getState().boardWidth, columns);
   saveStructureCardWidth(cardWidth);
   setState({ cardWidth });
+}
+
+export function setStructureFontSize(fontSize: number) {
+  saveStructureFontSize(fontSize);
+  setState({ fontSize });
 }
 
 export function toggleStructureFold(id: string) {

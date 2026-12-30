@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { dragStructureDivider, fitStructureLayout, getStructureGridColumns, toggleStructurePane, type StructureViewLayout } from './structureViewLayout';
+import { dragStructureDivider, fitStructureLayout, getStructureGridColumns, loadStructureFontSize, readStructureLineHeight, saveStructureFontSize, toggleStructurePane, type StructureViewLayout } from './structureViewLayout';
 
 const layout: StructureViewLayout = { aide: true, aideWidth: 340, board: true, boardWidth: 440, text: true };
 
@@ -27,4 +27,13 @@ it('closes the pane a divider is dragged over and keeps its width for later', ()
 it('gives the whole width to the panes that are left', () => {
   expect(getStructureGridColumns(layout)).toBe('440px minmax(0,1fr) 340px');
   expect(getStructureGridColumns({ ...layout, aide: false, text: false })).toBe('minmax(0,1fr) 0px 0px');
+});
+
+it('remembers the text size and falls back when it is out of range', () => {
+  expect(loadStructureFontSize()).toBe(13);
+  saveStructureFontSize(17);
+  expect(loadStructureFontSize()).toBe(17);
+  saveStructureFontSize(99);
+  expect(loadStructureFontSize()).toBe(13);
+  expect(readStructureLineHeight(13)).toBe(20);
 });

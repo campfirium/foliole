@@ -154,6 +154,7 @@ export const APP_SETTINGS_STORAGE_KEYS = {
   dualListWidth: 'foliole-workspace-dual-list-width',
   structureViewLayout: 'foliole-structure-view-layout',
   structureViewCardWidth: 'foliole-structure-view-card-width',
+  structureViewFontSize: 'foliole-structure-view-font-size',
   structureViewLines: 'foliole-structure-view-lines',
   feedListWidth: 'foliole-feed-list-width',
   feedDualListWidth: 'foliole-feed-dual-list-width',

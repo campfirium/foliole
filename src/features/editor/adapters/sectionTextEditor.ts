@@ -1,7 +1,7 @@
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { EditorState, Prec } from '@codemirror/state';
-import { EditorView, keymap } from '@codemirror/view';
+import { EditorView, highlightActiveLine, keymap } from '@codemirror/view';
 
 import type { EditorShortcutMap } from '../../../shared/commands/editorFormattingShortcuts';
 import { folioleMarkdownLanguageExtensions } from '../model/folioleMarkdownParser';
@@ -33,7 +33,7 @@ export function createSectionTextEditor(host: HTMLElement, options: {
         history(),
         Prec.highest(keymap.of(structuredListKeymap)),
         keymap.of([createMarkdownFormattingKeyBinding(options.getCommandShortcutMap), ...historyKeymap, ...defaultKeymap]),
-        EditorView.lineWrapping, lineTextMarks, markdownInputAssist,
+        EditorView.lineWrapping, highlightActiveLine(), lineTextMarks, markdownInputAssist,
         EditorView.contentAttributes.of({ 'aria-label': options.label }),
         createLiveMarkdownExtensions(),
         createLiveMarkdownStateExtensions({

@@ -5,6 +5,7 @@ export function placeStructureSectionEditor(surface: HTMLElement, id: string) {
   if (!scroller || !card) return;
   const area = scroller.getBoundingClientRect();
   const from = card.getBoundingClientRect();
+  surface.dataset.kind = card.dataset.kind;
   surface.style.width = `${from.width}px`;
   surface.style.left = `${from.left - area.left}px`;
   surface.style.minHeight = `${from.height}px`;
@@ -16,5 +17,5 @@ export function placeStructureSectionEditor(surface: HTMLElement, id: string) {
 
 function unfold(surface: HTMLElement, from: DOMRect) {
   const below = Math.max(0, surface.getBoundingClientRect().bottom - from.bottom);
-  if (below) surface.animate([{ clipPath: `inset(0 0 ${below}px round 8px)` }, { clipPath: 'inset(-40px)' }], { duration: 160, easing: 'ease-out' });
+  if (below) surface.animate([{ clipPath: `inset(0 0 ${below}px round 8px)` }, { clipPath: 'inset(-48px)' }], { duration: 160, easing: 'ease-out' });
 }

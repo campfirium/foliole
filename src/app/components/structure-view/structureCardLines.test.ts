@@ -11,15 +11,15 @@ function createBoard() {
 
 it('makes every card as tall as the chosen number of lines', () => {
   const { board, heights } = createBoard();
-  shareStructureCardLines(board, 9);
-  expect(heights()).toEqual(['217px', '217px']);
+  shareStructureCardLines(board, 9, 20);
+  expect(heights()).toEqual(['227px', '227px']);
 });
 
 it('lets cards follow their content for full text and for titles only', () => {
   const { board, heights } = createBoard();
   for (const lines of [STRUCTURE_LINES_ALL, 0]) {
-    shareStructureCardLines(board, 9);
-    shareStructureCardLines(board, lines);
+    shareStructureCardLines(board, 9, 20);
+    shareStructureCardLines(board, lines, 20);
     expect(heights()).toEqual(['', '']);
   }
 });

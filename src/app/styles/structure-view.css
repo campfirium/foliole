@@ -50,7 +50,7 @@
 .structure-chapter[data-current]::after { background: rgb(var(--structure-ink) / 0.5); }
 .structure-chapter h2 {
   overflow: hidden; min-width: 0; margin: 0; padding: 2px 6px; color: rgb(var(--structure-ink) / 0.9); cursor: text;
-  font-size: 15px; font-weight: 600; line-height: 22px; text-overflow: ellipsis; white-space: nowrap;
+  font-size: calc(var(--structure-font) + 2px); font-weight: 600; line-height: calc(var(--structure-line-height) + 2px); text-overflow: ellipsis; white-space: nowrap;
 }
 .structure-fold svg { transition: transform 0.15s; }
 .structure-fold[aria-expanded='false'] svg { transform: rotate(-90deg); }
@@ -68,18 +68,25 @@
 .structure-card:focus-visible { outline: 1px solid rgb(var(--structure-ink) / 0.45); }
 .structure-board .structure-card[aria-current] { border-color: rgb(var(--structure-ink) / 0.55); }
 .structure-card h3 {
-  display: -webkit-box; overflow: hidden; margin: 0; -webkit-box-orient: vertical; font-size: 13px; font-weight: 600;
-  line-height: 19px; overflow-wrap: anywhere;
+  display: -webkit-box; overflow: hidden; margin: 0; -webkit-box-orient: vertical; font-size: var(--structure-font); font-weight: 600;
+  line-height: var(--structure-line-height); overflow-wrap: anywhere;
 }
 .structure-card[data-kind='sub'] h3 { font-weight: 500; }
 .structure-card-lead {
-  display: -webkit-box; overflow: hidden; margin: 3px 0 0; -webkit-box-orient: vertical; color: rgb(var(--structure-ink) / 0.58);
-  font-size: 12.5px; line-height: 19px; overflow-wrap: anywhere; white-space: pre-line;
+  display: -webkit-box; overflow: hidden; margin: 3px 0 0; -webkit-box-orient: vertical; color: rgb(var(--structure-ink) / 0.78);
+  font-size: var(--structure-font); line-height: var(--structure-line-height); overflow-wrap: anywhere; white-space: pre-line;
 }
 .structure-card-lead[hidden] { display: none; }
-.structure-card[data-kind='intro'] .structure-card-lead { margin: 0 0 3px; color: rgb(var(--structure-ink) / 0.72); }
+.structure-card[data-kind='intro'] .structure-card-lead { margin: 0 0 3px; }
 .structure-card h3:has(+ .structure-card-lead[hidden]) { margin-bottom: 3px; }
-.structure-card-body { margin-top: 3px; color: rgb(var(--structure-ink) / 0.78); font-size: 12.5px; line-height: 20px; }
+.structure-card-body { margin-top: 3px; }
+.structure-card[data-kind='intro'] .structure-card-body { margin: 0 0 3px; }
+.structure-card-body :is(ul, ol) { padding-left: 2em; }
+.structure-card-body li { padding-left: 0; }
+.structure-card-body :not(pre) > code, .structure-editor .cm-content .cm-md-inline-code { padding: 0 4px; font-size: 0.9em; font-weight: 400; }
+.structure-card-body :is(div, p, ul, ol, li, blockquote, h3, h4, strong) {
+  margin-block: 0; color: rgb(var(--structure-ink) / 0.78); font-size: var(--structure-font); line-height: var(--structure-line-height);
+}
 
 .structure-card::before, .structure-chapter::before {
   content: attr(data-number); color: rgb(var(--structure-ink) / 0.55); font-size: 11px; font-variant-numeric: tabular-nums;
@@ -114,16 +121,35 @@
 
 .structure-editor {
   position: absolute; z-index: var(--z-surface-overlay); display: flex; flex-direction: column; border: 1px solid rgb(var(--structure-ink) / 0.38);
-  border-radius: 8px; background: var(--role-content-bg); box-shadow: var(--shadow-popover); scroll-margin: 16px;
-  --content-panel-font-size: 14px; --content-panel-h1-font-size: 16px; --content-panel-h2-font-size: 15px; --content-panel-h3-font-size: 14px;
+  border-radius: 8px; background: var(--role-content-bg); box-shadow: var(--shadow-popover); scroll-margin: 16px 16px 52px;
+  --content-panel-font-size: var(--structure-font); --content-panel-paragraph-spacing: 0px;
 }
 .structure-editor-text { flex: 1; }
 .structure-editor .cm-editor { outline: 0; }
 .structure-editor .cm-scroller { max-height: 62vh; overflow: hidden auto; font-family: inherit; scrollbar-width: thin; }
 .structure-editor[data-full-text] .cm-scroller { max-height: none; }
-.structure-editor .cm-content { padding: 10px 13px 4px; font-size: 14px; line-height: 23px; }
-.structure-editor .cm-content .cm-line:first-child { padding-top: 0; }
-.structure-editor-bar { display: flex; justify-content: flex-end; padding: 0 6px 6px; }
+/* The same type as on the card, so opening a section moves none of its words. */
+.structure-editor .cm-content {
+  padding: 10px 12px 12px; color: rgb(var(--structure-ink) / 0.78); font-size: var(--structure-font); line-height: var(--structure-line-height);
+}
+.structure-editor .cm-content .cm-line:is(.cm-line-h1, .cm-line-h2, .cm-line-h3, .cm-line-h4, .cm-line-h5, .cm-line-h6) {
+  padding: 0; color: rgb(var(--structure-ink)); font-size: inherit; font-weight: 600; letter-spacing: normal; line-height: inherit;
+}
+.structure-editor[data-kind='sub'] .cm-content .cm-line:first-child { font-weight: 500; }
+.structure-editor .cm-content .cm-line:first-child:is(.cm-line-h1, .cm-line-h2, .cm-line-h3, .cm-line-h4, .cm-line-h5, .cm-line-h6),
+.structure-editor[data-kind='intro'] .cm-content .cm-line:last-child { padding-bottom: 3px; }
+/* Wrapped lines of a list item stay under its text. */
+.structure-editor .cm-content :is(.cm-line-list, .cm-line-list-unordered) { --indent: 2em; padding-left: var(--indent); text-indent: calc(-1 * var(--indent)); }
+.structure-editor .cm-content :is(.cm-line-list, .cm-line-list-unordered):has([data-md-list-depth='1']) { --indent: 4em; }
+.structure-editor .cm-content :is(.cm-line-list, .cm-line-list-unordered):has([data-md-list-depth='2']) { --indent: 6em; }
+.structure-editor .cm-content :is(.cm-line-list, .cm-line-list-unordered):has([data-md-list-depth='3']) { --indent: 8em; }
+.structure-editor .cm-content .cm-md-prefix-widget { text-indent: 0; }
+.structure-editor .cm-content .cm-line-paragraph-gap { font-size: inherit; line-height: inherit; }
+.structure-editor .cm-content .cm-line-paragraph-gap:not(.cm-activeLine) { height: 0; overflow: hidden; }
+.structure-editor-bar {
+  position: absolute; top: calc(100% + 5px); right: 0; display: flex; padding: 2px; border: 1px solid rgb(var(--structure-ink) / 0.16);
+  border-radius: 8px; background: var(--role-content-bg);
+}
 
 .structure-replace { display: grid; height: min(52vh, 460px); grid-template-columns: 1fr 1fr; }
 .structure-replace textarea {

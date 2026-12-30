@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 
 import type { EditorAdapterConnection } from '../../../features/editor/adapters/editorAdapterConnection';
 import { buildStructureBoard, numberStructure } from '../../../features/structure-view/model/structureBoard';
@@ -11,6 +11,7 @@ import { StructureLaneSection } from './StructureLaneSection';
 import { StructureSectionEditor } from './StructureSectionEditor';
 import { openStructureSection, revealStructureSection } from './structureViewEditor';
 import { readStructureMarkdown } from './structureViewEdits';
+import { readStructureLineHeight } from './structureViewLayout';
 import { setStructureBoardWidth, setStructureEditing, useStructureLayout, useStructureViewStore } from './structureViewStore';
 import { useStructureBoardDrag } from './useStructureBoardDrag';
 import { useStructureBoardMotion } from './useStructureBoardMotion';
@@ -50,6 +51,8 @@ export function StructureBoard({ connection }: { connection: EditorAdapterConnec
   const board = useRef<HTMLDivElement>(null);
   const outline = useStructureViewStore(state => state.outline);
   const lines = useStructureViewStore(state => state.lines);
+  const fontSize = useStructureViewStore(state => state.fontSize);
+  const lineHeight = readStructureLineHeight(fontSize);
   const currentId = useStructureViewStore(state => state.currentId);
   const foldedIds = useStructureViewStore(state => state.foldedIds);
   const { columns, width } = useBoardColumns(board);
@@ -63,15 +66,17 @@ export function StructureBoard({ connection }: { connection: EditorAdapterConnec
   const { isDragging, start } = useStructureBoardDrag(board, connection);
 
   useLayoutEffect(() => {
-    if (board.current) shareStructureCardLines(board.current, lines);
-  }, [columns, foldedIds, lanes, lines, width]);
-  useStructureBoardMotion(board, outline, `${columns}:${width}:${lines}:${foldedIds.size}`);
+    if (board.current) shareStructureCardLines(board.current, lines, lineHeight);
+  }, [columns, foldedIds, lanes, lineHeight, lines, width]);
+  useStructureBoardMotion(board, outline, `${columns}:${width}:${lines}:${fontSize}:${foldedIds.size}`);
   useEffect(() => {
     if (currentId) board.current?.querySelector('.structure-card[aria-current], .structure-chapter[data-current]')?.scrollIntoView({ block: 'nearest' });
   }, [currentId]);
 
   return (
-    <div aria-label={t('desktop.structureView.structure')} className="structure-board-scroll app-scrollbar" data-undo-history-owner={editing ? undefined : 'content'} role="region">
+    <div aria-label={t('desktop.structureView.structure')} className="structure-board-scroll app-scrollbar" data-undo-history-owner={editing ? undefined : 'content'} role="region"
+      style={{ '--structure-font': `${fontSize}px`, '--structure-line-height': `${lineHeight}px` } as CSSProperties}
+    >
       <div className="structure-board" data-dragging={isDragging || undefined} data-numbers={showsNumbers || undefined} onPointerDown={start} ref={board}>
         {outline ? lanes.map(lane => (
           <StructureLaneSection

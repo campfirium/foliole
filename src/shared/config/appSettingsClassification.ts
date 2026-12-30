@@ -153,6 +153,7 @@ const RUNTIME_MIRRORED_APP_SETTING_NAMES = [
   'dualListWidth',
   'structureViewLayout',
   'structureViewCardWidth',
+  'structureViewFontSize',
   'structureViewLines',
   'feedListWidth',
   'feedDualListWidth',
