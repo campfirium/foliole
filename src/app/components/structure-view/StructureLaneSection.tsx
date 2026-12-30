@@ -1,21 +1,28 @@
 import { ChevronDown } from 'lucide-react';
 
+import type { EditorAdapterConnection } from '../../../features/editor/adapters/editorAdapterConnection';
 import type { StructureBlock, StructureLane } from '../../../features/structure-view/model/structureBoard';
 import { readSectionBody, type StructureOutline, type StructureSection } from '../../../features/structure-view/model/structureSections';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 import { AppIconButton } from '../../../shared/ui';
 
 import { StructureCard, type StructureCardProps } from './StructureCard';
-import { toggleStructureFold } from './structureViewStore';
+import { readTitleCaret, StructureTitleInput } from './StructureTitleInput';
+import { toggleStructureFold, type StructureEditing } from './structureViewStore';
 
 export interface StructureLaneSectionProps {
   columns: number;
+  connection: EditorAdapterConnection;
   currentId: string | null;
+  editing: StructureEditing | null;
+  flashId: string | null;
   isFolded: boolean;
   lane: StructureLane;
   lines: number;
   numbers: ReadonlyMap<string, string>;
-  onOpen: (id: string) => void;
+  onEditTitle: (id: string, caret: number) => void;
+  onOpen: StructureCardProps['onOpen'];
+  onReadText: StructureCardProps['onReadText'];
   outline: StructureOutline;
 }
 
@@ -26,11 +33,13 @@ function renderCard(props: StructureLaneSectionProps, section: StructureSection,
       body={readSectionBody(props.outline, section)}
       id={section.id}
       isCurrent={section.id === props.currentId}
+      isFlashing={section.id === props.flashId}
       key={section.id}
       kind={kind}
       lines={props.lines}
       number={section.rank === 'chapter' ? `${number}.0` : number}
       onOpen={props.onOpen}
+      onReadText={props.onReadText}
       title={section.text}
     />
   );
@@ -52,13 +61,13 @@ function renderBlock(props: StructureLaneSectionProps, block: StructureBlock) {
   );
 }
 
-function StructureChapterHead({ chapter, isCurrent, isFolded, number, onOpen }: {
-  chapter: StructureSection; isCurrent: boolean; isFolded: boolean; number: string; onOpen: (id: string) => void;
-}) {
+function StructureChapterHead({ chapter, isCurrent, props }: { chapter: StructureSection; isCurrent: boolean; props: StructureLaneSectionProps }) {
   const t = useTranslation();
+  const { editing, isFolded } = props;
+  const isEditing = editing?.kind === 'title' && editing.id === chapter.id;
   const label = t(isFolded ? 'desktop.structureView.expand' : 'desktop.structureView.collapse');
   return (
-    <div className="structure-chapter" data-current={isCurrent || undefined} data-number={number} data-structure-drag="chapter" data-structure-id={chapter.id}>
+    <div className="structure-chapter" data-current={isCurrent || undefined} data-number={props.numbers.get(chapter.id) ?? ''} data-structure-drag="chapter" data-structure-id={chapter.id}>
       <AppIconButton
         aria-expanded={!isFolded}
         className="structure-fold size-6"
@@ -67,7 +76,16 @@ function StructureChapterHead({ chapter, isCurrent, isFolded, number, onOpen }: 
         onClick={() => toggleStructureFold(chapter.id)}
         title={label}
       />
-      <h2 onClick={() => onOpen(chapter.id)}>{chapter.text}</h2>
+      {isEditing ? (
+        <h2><StructureTitleInput
+          caret={editing.caret}
+          connection={props.connection}
+          id={chapter.id}
+          title={props.outline.content.slice(chapter.titleFrom, chapter.titleTo)}
+        /></h2>
+      ) : (
+        <h2 onClick={event => props.onEditTitle(chapter.id, readTitleCaret(event.currentTarget, event.clientX, event.clientY))}>{chapter.text}</h2>
+      )}
     </div>
   );
 }
@@ -84,13 +102,7 @@ export function StructureLaneSection(props: StructureLaneSectionProps) {
   return (
     <section className="structure-lane">
       {chapter ? (
-        <StructureChapterHead
-          chapter={chapter}
-          isCurrent={holdsCurrent(props)}
-          isFolded={props.isFolded}
-          number={props.numbers.get(chapter.id) ?? ''}
-          onOpen={props.onOpen}
-        />
+        <StructureChapterHead chapter={chapter} isCurrent={holdsCurrent(props)} props={props} />
       ) : null}
       {props.isFolded || (!blocks.length && !intros.length) ? null : (
         <div className="structure-grid" style={{ gridTemplateColumns: `repeat(${props.columns}, minmax(0, 1fr))` }}>

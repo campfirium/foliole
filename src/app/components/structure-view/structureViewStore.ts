@@ -8,20 +8,33 @@ import {
 } from './structureViewLayout';
 
 // Lives outside React: the workspace grid, the board and Aide sit in different columns and read the same state.
+/** The section being changed right on the board: its title in the chapter line, or its text in an editor over its card. */
+export type StructureEditing = { caret: number; id: string; kind: 'title' } | { id: string; kind: 'intro' | 'text' };
+
+/** Which part of a section the side-by-side dialog replaces, and the text it starts with. */
+export interface StructureReplacing { draft: string; id: string; scope: 'own' | 'subtree' }
+
 interface StructureViewState {
   currentId: string | null;
+  editing: StructureEditing | null;
+  /** The section whose text has just been replaced. */
+  flashId: string | null;
   foldedIds: ReadonlySet<string>;
   layout: StructureViewLayout;
   lines: number;
   /** The Topic whose structure is shown; null while the view is closed. */
   nodeId: string | null;
   outline: StructureOutline | null;
+  replacing: StructureReplacing | null;
   windowWidth: number;
 }
 
+const FLASH_DURATION = 1100;
+const CLOSED = { currentId: null, editing: null, flashId: null, outline: null, replacing: null };
+
 export const useStructureViewStore = create<StructureViewState>(() => ({
-  currentId: null, foldedIds: new Set(), layout: loadStructureLayout(window.innerWidth), lines: loadStructureLines(),
-  nodeId: null, outline: null, windowWidth: window.innerWidth
+  ...CLOSED, foldedIds: new Set(), layout: loadStructureLayout(window.innerWidth), lines: loadStructureLines(),
+  nodeId: null, windowWidth: window.innerWidth
 }));
 
 const { getState, setState } = useStructureViewStore;
@@ -40,12 +53,11 @@ export function useStructureViewOpen() {
 }
 
 export function openStructureView(nodeId: string) {
-  setState({ currentId: null, foldedIds: new Set(), layout: loadStructureLayout(window.innerWidth), nodeId, outline: null,
-    windowWidth: window.innerWidth });
+  setState({ ...CLOSED, foldedIds: new Set(), layout: loadStructureLayout(window.innerWidth), nodeId, windowWidth: window.innerWidth });
 }
 
 export function closeStructureView() {
-  if (isStructureViewOpen()) setState({ currentId: null, foldedIds: new Set(), nodeId: null, outline: null });
+  if (isStructureViewOpen()) setState({ ...CLOSED, foldedIds: new Set(), nodeId: null });
 }
 
 export function setStructureOutline(outline: StructureOutline | null) {
@@ -54,6 +66,22 @@ export function setStructureOutline(outline: StructureOutline | null) {
 
 export function setCurrentStructureSection(currentId: string | null) {
   if (getState().currentId !== currentId) setState({ currentId });
+}
+
+export function setStructureEditing(editing: StructureEditing | null) {
+  setState({ editing });
+}
+
+export function setStructureReplacing(replacing: StructureReplacing | null) {
+  setState({ replacing });
+}
+
+let flashTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function flashStructureSection(flashId: string) {
+  clearTimeout(flashTimer);
+  setState({ flashId });
+  flashTimer = setTimeout(() => setState({ flashId: null }), FLASH_DURATION);
 }
 
 function changeLayout(change: (visible: StructureViewLayout, width: number) => StructureViewLayout) {

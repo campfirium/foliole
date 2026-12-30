@@ -8,6 +8,7 @@ import { waitForWorkspaceContentCommands } from '../../store/workspaceContentCom
 import { moveAllEditedLeadingYaml } from '../../store/workspaceLeadingYamlMove';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 import { drainPendingNodeContentRuntimePersists } from '../../store/workspaceStoreContentRuntimePersist';
+import { commitStructureDraft } from '../components/structure-view/structureDraft';
 
 export type EditorDraftFreshFlush = (sourceNodeId: string | null, content: string) => boolean;
 
@@ -20,6 +21,7 @@ export interface EditorDraftFlushRefs {
 
 function useFlushActiveEditorTransaction(refs: EditorDraftFlushRefs) {
   return useCallback((sourceNodeId: string | null = null) => {
+    commitStructureDraft();
     refs.editorRef.current?.flushContentChanges?.();
     const content = refs.editorRef.current?.getContent();
     if (content === undefined) {

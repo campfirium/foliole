@@ -1,3 +1,5 @@
+import { presentableDiff } from '@codemirror/merge';
+
 import { collectMarkdownHeadingRanges } from '../../editor/model/markdownHeadingProjection';
 
 import { findSectionIndex, findSubtreeEnd, type StructureOutline, type StructureSection } from './structureSections';
@@ -8,6 +10,8 @@ export interface StructureEditPlan {
   content: string;
   selection: number;
 }
+
+const DIFF_LIMITS = { scanLimit: 500, timeout: 100 };
 
 type Marker = { from: number; to: number };
 
@@ -91,12 +95,9 @@ export function planSectionMove(outline: StructureOutline, id: string, beforeId:
 function planReplacement(content: string, from: number, to: number, insert: string, selection: number): StructureEditPlan | null {
   const previous = content.slice(from, to);
   if (previous === insert) return null;
-  const limit = Math.min(previous.length, insert.length);
-  let start = 0;
-  while (start < limit && previous[start] === insert[start]) start += 1;
-  let tail = 0;
-  while (tail < limit - start && previous[previous.length - 1 - tail] === insert[insert.length - 1 - tail]) tail += 1;
-  const changes = [{ from: from + start, insert: insert.slice(start, insert.length - tail), to: to - tail }];
+  // Everything left as it was stays out of the edit, so marks on it never move.
+  const changes = presentableDiff(previous, insert, DIFF_LIMITS)
+    .map(change => ({ from: from + change.fromA, insert: insert.slice(change.fromB, change.toB), to: from + change.toA }));
   return { changes, content: applyStructureChanges(content, changes), selection };
 }
 

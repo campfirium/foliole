@@ -124,6 +124,18 @@ export function readSectionMarkdown(outline: StructureOutline, id: string, scope
   return outline.content.slice(outline.sections[index]!.from, outline.sections[last]!.coreTo);
 }
 
+/** What an in-place editor shows of a section, and the heading that stays put when only its opening text is edited. */
+export function readSectionDraft(outline: StructureOutline, id: string, isIntro: boolean) {
+  const section = outline.sections[findSectionIndex(outline, id)];
+  if (!section) return null;
+  const { content } = outline;
+  if (!isIntro || !section.marker) return { heading: '', text: content.slice(section.from, section.coreTo) };
+  return {
+    heading: content.slice(section.from, section.headingTo),
+    text: content.slice(section.headingTo, section.coreTo).replace(/^(?:[ \t]*\n)+/, '')
+  };
+}
+
 export function findSectionAt(outline: StructureOutline, position: number) {
   return outline.sections.findLast(section => section.from <= position) ?? null;
 }

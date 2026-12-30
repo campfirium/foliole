@@ -12,5 +12,16 @@ export const EN_DESKTOP_STRUCTURE_VIEW_TRANSLATIONS = {
   'desktop.structureView.lines.all': 'Full text',
   'desktop.structureView.resizeStructure': 'Resize structure',
   'desktop.structureView.resizeAide': 'Resize Aide',
+  'desktop.structureView.editTitle': 'Edit title',
+  'desktop.structureView.editSection': 'Edit section',
+  'desktop.structureView.done': 'Done',
+  'desktop.structureView.copy': 'Copy',
+  'desktop.structureView.copied': 'Copied',
+  'desktop.structureView.copyFailed': 'This section could not be copied. Try again.',
+  'desktop.structureView.pasteReplace': 'Paste and replace',
+  'desktop.structureView.replace.current': 'Current text',
+  'desktop.structureView.replace.next': 'New text',
+  'desktop.structureView.replace.placeholder': 'Paste the revised text',
+  'desktop.structureView.replace.confirm': 'Replace',
   'desktop.structureView.editFailed': 'This section could not be changed. Try again.'
 } as const;

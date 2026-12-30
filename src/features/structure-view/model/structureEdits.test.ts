@@ -6,7 +6,7 @@ import { extractDocumentOutline } from '../../editor/model/documentOutline';
 import { describeKeptText } from '../../editor/model/structureEditKeptText';
 
 import { planSectionMove, planSectionText, planSectionTitle, type StructureEditPlan } from './structureEdits';
-import { findSubtreeEnd, readSectionMarkdown, readStructureOutline } from './structureSections';
+import { findSubtreeEnd, readSectionDraft, readSectionMarkdown, readStructureOutline } from './structureSections';
 
 const outlineOf = (content: string) => readStructureOutline(content,
   extractDocumentOutline(content).map((item, index) => ({ ...item, id: `h${index}` })));
@@ -90,6 +90,43 @@ describe('text that moved with its section', () => {
   it('falls back to comparing the texts when the ranges do not describe them', () => {
     const result = createKeptTextLocatorRemapper('xx Same', 'Same', [{ from: 0, target: 0, to: 4 }])({ from: 0, originalText: 'Same', to: 4 });
     expect(result).toMatchObject({ from: 3, to: 7 });
+  });
+});
+
+describe('text that was replaced', () => {
+  const before = '## A\n\nMarked words here. Same tail.\n\nSecond.\n\n## B\n\nMarked words here.';
+  const marked = 'Marked words here.';
+  const replace = (body: string) => apply(before, planSectionText(outlineOf(before), 'h0', body, { alignLevels: true, scope: 'own' }));
+  const at = before.indexOf(marked);
+
+  it('keeps the words of a mark whose text is gone and finds them again on undo', () => {
+    const after = replace('全新的一段文字，没有原来的句子。');
+    const lost = remap(before, after, at, at + marked.length);
+    expect(lost).toMatchObject({ originalText: marked });
+    expect(lost.to).toBe(lost.from);
+    const restore = createKeptTextLocatorRemapper(before, after.content, describeKeptText(after.changes.invert(text(before)), after.next));
+    expect(restore(lost)).toEqual({ from: at, originalText: marked, to: at + marked.length });
+  });
+
+  it('follows a marked sentence that the new text puts elsewhere in the same section', () => {
+    const after = replace(`Rewritten opening, much longer than before.\n\n${marked}`);
+    expect(remap(before, after, at, at + marked.length).from).toBe(after.content.indexOf(marked));
+    expect(after.content.indexOf(marked)).toBeLessThan(after.content.indexOf('## B'));
+  });
+
+  it('keeps a mark in place when both sides of it change, or a word inside it', () => {
+    const after = replace('Start. Marked fresh words here. Same tail.\n\nSecond changed.');
+    const next = remap(before, after, at, at + marked.length);
+    expect(after.content.slice(next.from, next.to)).toBe('Marked fresh words here.');
+  });
+});
+
+describe('reading a section for its editor', () => {
+  it('hides the heading of a chapter opening and gives a section whole', () => {
+    const outline = outlineOf(ARTICLE);
+    expect(readSectionDraft(outline, idOf(ARTICLE, 'One'), true)).toEqual({ heading: '# One', text: 'Intro.' });
+    expect(readSectionDraft(outline, idOf(ARTICLE, 'C'), false)).toEqual({ heading: '', text: '## C\n\nBody C.' });
+    expect(readSectionDraft(outline, 'gone', false)).toBeNull();
   });
 });
 

@@ -1,0 +1,53 @@
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
+import { EditorState, Prec } from '@codemirror/state';
+import { EditorView, keymap } from '@codemirror/view';
+
+import type { EditorShortcutMap } from '../../../shared/commands/editorFormattingShortcuts';
+import { folioleMarkdownLanguageExtensions } from '../model/folioleMarkdownParser';
+
+import { lineTextMarks } from './codeMirrorLineText';
+import { createMarkdownFormattingKeyBinding } from './codeMirrorMarkdownFormatting';
+import { structuredListKeymap } from './codeMirrorStructuredListKeymap';
+import { EMPTY_EDITOR_TEXT_ANCHOR_DECORATIONS } from './EditorAdapter';
+import { createLiveMarkdownExtensions } from './liveMarkdown';
+import { createLiveMarkdownStateExtensions } from './liveMarkdownState';
+import { markdownInputAssist } from './markdownInputAssist';
+
+export interface SectionTextEditor {
+  destroy(): void;
+  getText(): string;
+  isComposing(): boolean;
+}
+
+/** A small editor for one part of a text, with its own undo; whoever opens it writes the result back in one step. */
+export function createSectionTextEditor(host: HTMLElement, options: {
+  getCommandShortcutMap?: (() => EditorShortcutMap) | undefined; label: string; nodeId: string | null; text: string;
+}): SectionTextEditor {
+  const view = new EditorView({
+    parent: host,
+    state: EditorState.create({
+      doc: options.text,
+      extensions: [
+        markdown({ base: markdownLanguage, extensions: folioleMarkdownLanguageExtensions }),
+        history(),
+        Prec.highest(keymap.of(structuredListKeymap)),
+        keymap.of([createMarkdownFormattingKeyBinding(options.getCommandShortcutMap), ...historyKeymap, ...defaultKeymap]),
+        EditorView.lineWrapping, lineTextMarks, markdownInputAssist,
+        EditorView.contentAttributes.of({ 'aria-label': options.label }),
+        createLiveMarkdownExtensions(),
+        createLiveMarkdownStateExtensions({
+          hideTitleHeading: false, imageClozePresentationVersion: 0, nodeId: options.nodeId, onOpenNodeLink: null,
+          textAnchorDecorations: EMPTY_EDITOR_TEXT_ANCHOR_DECORATIONS
+        })
+      ],
+      selection: { anchor: options.text.length }
+    })
+  });
+  view.focus();
+  return {
+    destroy: () => view.destroy(),
+    getText: () => view.state.doc.toString(),
+    isComposing: () => view.composing
+  };
+}

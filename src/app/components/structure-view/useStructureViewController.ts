@@ -7,6 +7,7 @@ import { DiveFlowCheckpointContext } from '../diveFlowActionContext';
 import { useFeedViewOpen } from '../feed/feedViewStore';
 import type { WorkspaceLayoutProps } from '../workspaceLayoutGroupedProps';
 
+import { commitStructureDraft } from './structureDraft';
 import { canOpenStructureView, subscribeStructureViewToggle } from './structureViewAvailability';
 import { followEditorCaret, followEditorStructure } from './structureViewEditor';
 import { closeStructureView, isStructureViewOpen, openStructureView, setStructureWindowWidth, useStructureViewStore } from './structureViewStore';
@@ -36,8 +37,10 @@ export function useStructureViewController(props: WorkspaceLayoutProps) {
   const isOpen = openNodeId !== null;
 
   useEffect(() => subscribeStructureViewToggle(() => {
-    if (isStructureViewOpen()) closeStructureView();
-    else if (isAvailable && activeNodeId) openStructureView(activeNodeId);
+    if (isStructureViewOpen()) {
+      commitStructureDraft();
+      closeStructureView();
+    } else if (isAvailable && activeNodeId) openStructureView(activeNodeId);
   }), [activeNodeId, isAvailable]);
   useLayoutEffect(() => {
     if (isOpen && (!isAvailable || openNodeId !== activeNodeId)) closeStructureView();

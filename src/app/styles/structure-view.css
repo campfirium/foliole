@@ -35,7 +35,7 @@
 .structure-divider::before { content: ''; position: absolute; inset: 0 -6px; cursor: col-resize; }
 .structure-divider:is(:hover, :focus-visible, [data-dragging]) { outline: 0; background: rgb(var(--structure-ink) / 0.28); }
 
-.structure-board-scroll { height: 100%; overflow: hidden auto; }
+.structure-board-scroll { position: relative; height: 100%; overflow: hidden auto; }
 .structure-board { padding-bottom: 64px; user-select: none; }
 .structure-chapter {
   position: sticky; z-index: var(--z-surface); top: 0; display: flex; height: 40px; align-items: center; gap: 2px;
@@ -44,7 +44,7 @@
 .structure-chapter::after { content: ''; position: absolute; inset: auto 12px 0; height: 1px; background: rgb(var(--structure-ink) / 0.16); }
 .structure-chapter[data-current]::after { background: rgb(var(--structure-ink) / 0.5); }
 .structure-chapter h2 {
-  overflow: hidden; min-width: 0; margin: 0; padding: 2px 6px; color: rgb(var(--structure-ink) / 0.9); cursor: default;
+  overflow: hidden; min-width: 0; margin: 0; padding: 2px 6px; color: rgb(var(--structure-ink) / 0.9); cursor: text;
   font-size: 15px; font-weight: 600; line-height: 22px; text-overflow: ellipsis; white-space: nowrap;
 }
 .structure-fold svg { transition: transform 0.15s; }
@@ -94,3 +94,35 @@
 .structure-ghost::after { display: none; }
 .structure-drop-line { position: fixed; z-index: var(--z-floating); border-radius: 1px; background: var(--role-accent); pointer-events: none; }
 .structure-drop-line[hidden] { display: none; }
+
+.structure-chapter h2 input {
+  display: block; min-width: 40px; max-width: 100%; padding: 0; border: 0; outline: 0; background: none; color: inherit;
+  field-sizing: content; font: inherit;
+}
+.structure-card-tools {
+  position: absolute; top: 5px; right: 5px; display: flex; border-radius: 8px; background: var(--role-content-bg);
+  opacity: 0; pointer-events: none; transition: opacity 0.12s;
+}
+.structure-card:is(:hover, :focus-visible) > .structure-card-tools, .structure-card-tools:focus-within { opacity: 1; pointer-events: auto; }
+.structure-board[data-dragging] .structure-card-tools, .structure-ghost .structure-card-tools { opacity: 0; pointer-events: none; }
+.structure-card[data-flash] { background: rgb(var(--role-accent-rgb) / 0.14); }
+
+.structure-editor {
+  position: absolute; z-index: var(--z-surface-overlay); display: flex; flex-direction: column; border: 1px solid rgb(var(--structure-ink) / 0.38);
+  border-radius: 8px; background: var(--role-content-bg); box-shadow: var(--shadow-popover); scroll-margin: 16px;
+  --content-panel-font-size: 14px; --content-panel-h1-font-size: 16px; --content-panel-h2-font-size: 15px; --content-panel-h3-font-size: 14px;
+}
+.structure-editor-text { flex: 1; }
+.structure-editor .cm-editor { outline: 0; }
+.structure-editor .cm-scroller { max-height: 62vh; overflow: hidden auto; font-family: inherit; scrollbar-width: thin; }
+.structure-editor .cm-content { padding: 10px 13px 4px; font-size: 14px; line-height: 23px; }
+.structure-editor .cm-content .cm-line:first-child { padding-top: 0; }
+.structure-editor-bar { display: flex; justify-content: flex-end; padding: 0 6px 6px; }
+
+.structure-replace { display: grid; height: min(52vh, 460px); grid-template-columns: 1fr 1fr; }
+.structure-replace textarea {
+  padding: 14px 16px; border: 0; outline: 0; background: none; color: inherit; font-size: 14px; line-height: 24px; resize: none; scrollbar-width: thin;
+}
+.structure-replace textarea[readonly] { border-right: 1px solid var(--app-floating-divider-color); color: rgb(var(--role-ink-rgb) / 0.55); }
+.structure-replace textarea:focus-visible { outline: 0; box-shadow: none; }
+.structure-replace textarea::placeholder { color: rgb(var(--role-ink-rgb) / 0.38); }

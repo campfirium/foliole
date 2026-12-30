@@ -9,8 +9,9 @@ function isReviewEditorActive(activeElement: Element) {
   return Boolean(activeElement.closest('.markdown-editor-host[data-review-escape-blur="true"]'));
 }
 
+/** A section editor closes itself on Escape, so losing its focus here would leave it open with nothing to type into. */
 function isMarkdownEditorActive(activeElement: Element) {
-  return Boolean(activeElement.closest('.markdown-editor-host,.cm-editor,.cm-content'));
+  return !activeElement.closest('[data-note-editing="false"]') && Boolean(activeElement.closest('.markdown-editor-host,.cm-editor,.cm-content'));
 }
 
 function isOrdinaryPromptEditorActive(activeElement: Element) {

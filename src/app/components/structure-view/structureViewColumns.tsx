@@ -8,6 +8,7 @@ import { WorkspaceSidebarFocusBoundary } from '../WorkspaceSidebarFocusBoundary'
 
 import { StructureBoard } from './StructureBoard';
 import { StructureDivider } from './StructureDivider';
+import { StructureReplaceDialog } from './StructureReplaceDialog';
 import { StructureViewBar } from './StructureViewBar';
 import { getStructureGridColumns, type StructureViewLayout } from './structureViewLayout';
 import { useStructureLayout, useStructureViewStore } from './structureViewStore';
@@ -76,6 +77,7 @@ export function renderStructureViewColumns(source: StructureViewColumnSource, ar
       {null}
       <WorkspaceRightSidebar {...args.rightSidebarProps} activePanelId="assistant" isPanelContentVisible={layout.aide} />
     </WorkspaceSidebarFocusBoundary>,
+    <StructureReplaceDialog connection={source.connection} key="structure-replace" />,
     <StructureDividers key="structure-dividers" layout={layout} windowWidth={source.windowWidth} />
   ];
 }
