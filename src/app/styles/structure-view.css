@@ -77,10 +77,10 @@
   font-size: var(--structure-font); line-height: var(--structure-line-height); overflow-wrap: anywhere; white-space: pre-line;
 }
 .structure-card-lead[hidden] { display: none; }
-.structure-card[data-kind='intro'] .structure-card-lead { margin: 0 0 3px; }
+.structure-card-untitled { height: var(--structure-line-height); cursor: text; }
+.structure-card-lead:first-child { margin: 0 0 3px; }
 .structure-card h3:has(+ .structure-card-lead[hidden]) { margin-bottom: 3px; }
 .structure-card-body { margin-top: 3px; }
-.structure-card[data-kind='intro'] .structure-card-body { margin: 0 0 3px; }
 .structure-card-body :is(ul, ol) { padding-left: 2em; }
 .structure-card-body li { padding-left: 0; }
 .structure-card-body :not(pre) > code, .structure-editor .cm-content .cm-md-inline-code { padding: 0 4px; font-size: 0.9em; font-weight: 400; }
@@ -137,7 +137,13 @@
 }
 .structure-editor[data-kind='sub'] .cm-content .cm-line:first-child { font-weight: 500; }
 .structure-editor .cm-content .cm-line:first-child:is(.cm-line-h1, .cm-line-h2, .cm-line-h3, .cm-line-h4, .cm-line-h5, .cm-line-h6),
-.structure-editor[data-kind='intro'] .cm-content .cm-line:last-child { padding-bottom: 3px; }
+.structure-editor[data-kind='intro'] .structure-editor-text:first-child .cm-line:last-child { padding-bottom: 3px; }
+.structure-editor-title {
+  display: block; margin: 10px 12px 0; padding: 0; border: 0; outline: 0; background: none; color: rgb(var(--structure-ink)); field-sizing: content;
+  font-family: inherit; font-size: var(--structure-font); font-weight: 600; line-height: var(--structure-line-height); overflow-wrap: anywhere; resize: none;
+}
+.structure-editor-title::placeholder { color: rgb(var(--structure-ink) / 0.3); }
+.structure-editor-title + .structure-editor-text .cm-content { padding-top: 3px; }
 /* Wrapped lines of a list item stay under its text. */
 .structure-editor .cm-content :is(.cm-line-list, .cm-line-list-unordered) { --indent: 2em; padding-left: var(--indent); text-indent: calc(-1 * var(--indent)); }
 .structure-editor .cm-content :is(.cm-line-list, .cm-line-list-unordered):has([data-md-list-depth='1']) { --indent: 4em; }

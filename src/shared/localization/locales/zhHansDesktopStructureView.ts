@@ -22,6 +22,7 @@ export const ZH_HANS_DESKTOP_STRUCTURE_VIEW_TRANSLATIONS: Partial<Record<Transla
   'desktop.structureView.resizeStructure': '调整结构栏宽度',
   'desktop.structureView.resizeAide': '调整 Aide 栏宽度',
   'desktop.structureView.editTitle': '编辑标题',
+  'desktop.structureView.titlePlaceholder': '标题',
   'desktop.structureView.editSection': '编辑这一节',
   'desktop.structureView.done': '完成',
   'desktop.structureView.copy': '复制',

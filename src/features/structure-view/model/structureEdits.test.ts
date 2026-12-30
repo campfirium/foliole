@@ -5,7 +5,7 @@ import { createKeptTextLocatorRemapper } from '../../../../lib/core/anchors/kept
 import { extractDocumentOutline } from '../../editor/model/documentOutline';
 import { describeKeptText } from '../../editor/model/structureEditKeptText';
 
-import { planSectionMove, planSectionText, planSectionTitle, type StructureEditPlan } from './structureEdits';
+import { planSectionDraft, planSectionMove, planSectionText, planSectionTitle, type StructureEditPlan } from './structureEdits';
 import { findSubtreeEnd, readSectionDraft, readSectionMarkdown, readStructureOutline } from './structureSections';
 
 const outlineOf = (content: string) => readStructureOutline(content,
@@ -124,9 +124,28 @@ describe('text that was replaced', () => {
 describe('reading a section for its editor', () => {
   it('hides the heading of a chapter opening and gives a section whole', () => {
     const outline = outlineOf(ARTICLE);
-    expect(readSectionDraft(outline, idOf(ARTICLE, 'One'), true)).toEqual({ heading: '# One', text: 'Intro.' });
-    expect(readSectionDraft(outline, idOf(ARTICLE, 'C'), false)).toEqual({ heading: '', text: '## C\n\nBody C.' });
+    expect(readSectionDraft(outline, idOf(ARTICLE, 'One'), true)).toEqual({ heading: '# One', text: 'Intro.', titlePrefix: '## ' });
+    expect(readSectionDraft(outline, idOf(ARTICLE, 'C'), false)).toEqual({ heading: '', text: '## C\n\nBody C.', titlePrefix: '' });
     expect(readSectionDraft(outline, 'gone', false)).toBeNull();
+  });
+});
+
+describe('giving opening text a title', () => {
+  const title = (content: string, id: string) => {
+    const outline = outlineOf(content);
+    const draft = readSectionDraft(outline, id, true)!;
+    const plan = planSectionDraft(outline, id, { ...draft, title: `${draft.titlePrefix}New` })!;
+    expect(plan.content.slice(0, plan.selection).endsWith('# New')).toBe(true);
+    return apply(content, plan).content;
+  };
+
+  it('makes it the first section of its chapter', () => {
+    expect(title(ARTICLE, idOf(ARTICLE, 'One'))).toBe(ARTICLE.replace('Intro.', '## New\n\nIntro.'));
+  });
+
+  it('uses the level sections have, and stays below the properties at the top', () => {
+    expect(title('---\na: b\n---\n\nLead.\n\n## A\n\n### B', 'lead')).toBe('---\na: b\n---\n\n### New\n\nLead.\n\n## A\n\n### B');
+    expect(title('Lead.', 'lead')).toBe('## New\n\nLead.');
   });
 });
 

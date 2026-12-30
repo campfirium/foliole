@@ -129,6 +129,15 @@ function fitSectionText(outline: StructureOutline, section: StructureSection, te
   return next ? `${own}\n\n${next}` : own;
 }
 
+/** Writes an in-place edit back. With a title, the caret goes to it, so the new section becomes the current one. */
+export function planSectionDraft(outline: StructureOutline, id: string, draft: { heading: string; text: string; title: string }) {
+  const { heading, text, title } = draft;
+  const section = outline.sections[findSectionIndex(outline, id)];
+  const plan = planSectionText(outline, id, [heading, title, text].filter(Boolean).join('\n\n'), { alignLevels: false, scope: 'own' });
+  if (!section || !plan || !title) return plan;
+  return { ...plan, selection: section.from + (heading ? heading.length + 2 : 0) + title.length };
+}
+
 export function planSectionText(outline: StructureOutline, id: string, text: string,
   options: { alignLevels: boolean; scope: 'own' | 'subtree' }): StructureEditPlan | null {
   const index = findSectionIndex(outline, id);

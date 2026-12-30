@@ -16,6 +16,7 @@ import { markdownInputAssist } from './markdownInputAssist';
 
 export interface SectionTextEditor {
   destroy(): void;
+  focus(): void;
   getText(): string;
   isComposing(): boolean;
 }
@@ -47,6 +48,7 @@ export function createSectionTextEditor(host: HTMLElement, options: {
   view.focus();
   return {
     destroy: () => view.destroy(),
+    focus: () => view.focus(),
     getText: () => view.state.doc.toString(),
     isComposing: () => view.composing
   };

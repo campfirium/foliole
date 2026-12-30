@@ -20,6 +20,7 @@ export const EN_DESKTOP_STRUCTURE_VIEW_TRANSLATIONS = {
   'desktop.structureView.resizeStructure': 'Resize structure',
   'desktop.structureView.resizeAide': 'Resize Aide',
   'desktop.structureView.editTitle': 'Edit title',
+  'desktop.structureView.titlePlaceholder': 'Title',
   'desktop.structureView.editSection': 'Edit section',
   'desktop.structureView.done': 'Done',
   'desktop.structureView.copy': 'Copy',

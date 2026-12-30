@@ -1,5 +1,5 @@
 import { ClipboardPaste } from 'lucide-react';
-import { memo, type KeyboardEvent } from 'react';
+import { memo, type KeyboardEvent, type MouseEvent } from 'react';
 
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 import { AppIconButton } from '../../../shared/ui';
@@ -19,7 +19,7 @@ export interface StructureCardProps {
   kind: 'intro' | 'section' | 'sub';
   lines: number;
   number: string;
-  onOpen: (id: string, kind: StructureCardProps['kind']) => void;
+  onOpen: (id: string, kind: StructureCardProps['kind'], inTitle?: boolean) => void;
   onReadText: (id: string) => string | null;
   title: string;
 }
@@ -60,6 +60,12 @@ function StructureCardTools({ id, onReadText }: Pick<StructureCardProps, 'id' | 
   );
 }
 
+/** Opening text has no title, only the line where one would be. */
+function isInEmptyTitle(event: MouseEvent<HTMLElement>) {
+  const line = event.currentTarget.querySelector('.structure-card-untitled');
+  return Boolean(line && event.clientY < line.getBoundingClientRect().bottom);
+}
+
 export const StructureCard = memo(function StructureCard(props: StructureCardProps) {
   const isIntro = props.kind === 'intro';
   const press = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -76,12 +82,13 @@ export const StructureCard = memo(function StructureCard(props: StructureCardPro
       data-number={props.number}
       data-structure-drag={isIntro ? undefined : props.kind}
       data-structure-id={props.id}
-      onClick={() => props.onOpen(props.id, props.kind)}
+      onClick={event => props.onOpen(props.id, props.kind, isInEmptyTitle(event))}
       onKeyDown={press}
       role="button"
       tabIndex={0}
     >
       {isIntro ? null : <h3>{props.title}</h3>}
+      {isIntro && props.lines ? <div aria-hidden="true" className="structure-card-untitled" /> : null}
       <StructureCardBody body={props.body} lines={isIntro ? Math.max(1, props.lines) : props.lines} />
       {isIntro ? null : <StructureCardTools id={props.id} onReadText={props.onReadText} />}
     </div>

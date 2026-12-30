@@ -69,6 +69,22 @@ it.each([['a chapter opening', 'Chapter', true, 'Opening'], ['a section', 'First
     expect(adapter.getContent()).toBe(CONTENT.replace(own, `${own} more`));
   });
 
+it('gives opening text a title, and changes nothing when the title line is left empty', () => {
+  const open = () => render(<StructureSectionEditor connection={connection()} id={idOf('Chapter')} inTitle isIntro width={400} />);
+  const first = open();
+  const input = screen.getByRole('textbox', { name: 'Edit title' });
+  expect(input).toHaveFocus();
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(document.querySelector('.structure-editor .cm-content')).toHaveFocus();
+  fireEvent.keyDown(input, { key: 'Escape' });
+  expect(adapter.getContent()).toBe(CONTENT);
+  first.unmount();
+  open();
+  fireEvent.change(screen.getByRole('textbox', { name: 'Edit title' }), { target: { value: 'Why' } });
+  act(commitStructureDraft);
+  expect(adapter.getContent()).toBe(CONTENT.replace('Opening', '### Why\n\nOpening'));
+});
+
 it('replaces a section with everything below it and keeps its title when the new text has none', () => {
   render(<StructureReplaceDialog connection={connection()} />);
   act(() => setStructureReplacing({ draft: '', id: idOf('First'), scope: 'subtree' }));

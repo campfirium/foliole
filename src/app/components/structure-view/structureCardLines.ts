@@ -11,7 +11,7 @@ export function shareStructureCardLines(board: HTMLElement, lines: number, lineH
   const total = lines + 1;
   const cards = [...board.querySelectorAll<HTMLElement>('.structure-card')].map(card => ({
     card,
-    lead: card.querySelector<HTMLElement>('.structure-card-lead'), title: card.querySelector<HTMLElement>('h3')
+    lead: card.querySelector<HTMLElement>('.structure-card-lead'), title: card.querySelector<HTMLElement>('h3, .structure-card-untitled')
   }));
   const isLimited = lines !== STRUCTURE_LINES_ALL;
   cards.forEach(({ title }) => title?.style.setProperty('-webkit-line-clamp', isLimited && lines > 0 ? String(total) : 'none'));

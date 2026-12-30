@@ -1,5 +1,5 @@
 import type { EditorAdapterConnection } from '../../../features/editor/adapters/editorAdapterConnection';
-import { planSectionMove, planSectionText, planSectionTitle, type StructureEditPlan } from '../../../features/structure-view/model/structureEdits';
+import { planSectionDraft, planSectionMove, planSectionText, planSectionTitle, type StructureEditPlan } from '../../../features/structure-view/model/structureEdits';
 import { findSectionIndex, readSectionDraft, readSectionMarkdown, type StructureOutline } from '../../../features/structure-view/model/structureSections';
 
 import type { StructureDropSlot } from './structureDropSlots';
@@ -47,9 +47,8 @@ export function readStructureDraft(connection: EditorAdapterConnection, id: stri
 }
 
 /** Writes back what was typed over a card. The heading shown nowhere in that editor is put back in front. */
-export function writeStructureDraft(connection: EditorAdapterConnection, id: string, heading: string, text: string) {
-  const next = heading ? `${heading}\n\n${text}` : text;
-  return writeSection(connection, id, outline => planSectionText(outline, id, next, { alignLevels: false, scope: 'own' }));
+export function writeStructureDraft(connection: EditorAdapterConnection, id: string, draft: { heading: string; text: string; title: string }) {
+  return writeSection(connection, id, outline => planSectionDraft(outline, id, draft));
 }
 
 export function readStructureMarkdown(connection: EditorAdapterConnection, id: string, scope: StructureReplacing['scope']) {

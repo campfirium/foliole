@@ -131,15 +131,21 @@ export function readSectionMarkdown(outline: StructureOutline, id: string, scope
   return outline.content.slice(section.from + readLeadFrontmatter(outline, section).length, outline.sections[last]!.coreTo);
 }
 
-/** What an in-place editor shows of a section, and the heading that stays put when only its opening text is edited. */
+/**
+ * What an in-place editor shows of a section, and what stays put in front when only its opening text is edited.
+ * A title given to opening text turns it into a section of its own, at the level sections have in this article.
+ */
 export function readSectionDraft(outline: StructureOutline, id: string, isIntro: boolean) {
   const section = outline.sections[findSectionIndex(outline, id)];
   if (!section) return null;
   const { content } = outline;
-  if (!isIntro || !section.marker) return { heading: '', text: content.slice(section.from, section.coreTo) };
+  if (!isIntro) return { heading: '', text: content.slice(section.from, section.coreTo), titlePrefix: '' };
+  const frontmatter = readLeadFrontmatter(outline, section);
+  const start = section.marker ? section.headingTo : section.from + frontmatter.length;
   return {
-    heading: content.slice(section.from, section.headingTo),
-    text: content.slice(section.headingTo, section.coreTo).replace(/^(?:[ \t]*\n)+/, '')
+    heading: section.marker ? content.slice(section.from, section.headingTo) : frontmatter.trimEnd(),
+    text: content.slice(start, section.coreTo).replace(/^(?:[ \t]*\n)+/, ''),
+    titlePrefix: `${'#'.repeat(outline.levels.section)} `
   };
 }
 

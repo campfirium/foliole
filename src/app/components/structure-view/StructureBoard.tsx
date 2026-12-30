@@ -32,12 +32,12 @@ function useBoardColumns(board: React.RefObject<HTMLDivElement | null>) {
   return { columns: fitStructureColumns(width, cardWidth), width };
 }
 
-/** With the text beside it, a card leads there; on its own, it opens an editor in its place. */
+/** With the text beside it, a card leads there; on its own, it opens an editor in its place. A missing title is always written in place. */
 function useBoardActions(connection: EditorAdapterConnection) {
   const hasText = useStructureLayout().text;
-  const open = useCallback((id: string, kind: StructureCardProps['kind']) => {
-    if (hasText) openStructureSection(connection, id);
-    else if (revealStructureSection(connection, id)) setStructureEditing({ id, kind: kind === 'intro' ? 'intro' : 'text' });
+  const open = useCallback((id: string, kind: StructureCardProps['kind'], inTitle = false) => {
+    if (hasText && !inTitle) openStructureSection(connection, id);
+    else if (revealStructureSection(connection, id)) setStructureEditing({ id, inTitle, kind: kind === 'intro' ? 'intro' : 'text' });
   }, [connection, hasText]);
   const editTitle = useCallback((id: string, caret: number) => {
     if (revealStructureSection(connection, id)) setStructureEditing({ caret, id, kind: 'title' });
@@ -98,7 +98,7 @@ export function StructureBoard({ connection }: { connection: EditorAdapterConnec
         )) : null}
       </div>
       {editing && editing.kind !== 'title' ? (
-        <StructureSectionEditor connection={connection} id={editing.id} isIntro={editing.kind === 'intro'} key={editing.id} width={width} />
+        <StructureSectionEditor connection={connection} id={editing.id} inTitle={editing.inTitle} isIntro={editing.kind === 'intro'} key={editing.id} width={width} />
       ) : null}
     </div>
   );
