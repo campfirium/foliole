@@ -82,7 +82,7 @@ export const liveMarkdownTheme = EditorView.theme({
   '.cm-md-emphasis': { fontStyle: 'italic', fontSynthesisStyle: 'none' },
   '.cm-md-strong': { fontWeight: 'var(--content-panel-strong-font-weight, 600)' },
   '.cm-md-strikethrough': { textDecoration: 'line-through' },
-  '.cm-line:has(.cm-md-thematic-break):not([class*="cm-line-list"], .cm-line-quote)': { fontSize: '0', lineHeight: '0', minHeight: '0' },
+  '.cm-line:has(.cm-md-thematic-break):not([class*="cm-line-list"])': { fontSize: '0', lineHeight: '0', minHeight: '0' },
   '.cm-md-thematic-break': {
     borderTop: '1.5px solid rgb(var(--role-legacy-border-strong-rgb) / 0.58)',
     display: 'block',
@@ -232,8 +232,9 @@ export const liveMarkdownTheme = EditorView.theme({
     top: '0',
     width: '3px'
   },
-  // An image-only block line has a zero font size, so an em offset would put the marker under the image.
-  '.cm-paragraph-marker-line:not(.cm-line-image-with-text):has(.cm-md-image-widget-block)::before': {
+  // A line holding only a block has a zero font size, so an em offset would put the marker under the block.
+  // CodeMirror splits selectors at every comma, so :has() cannot take a list here.
+  '.cm-paragraph-marker-line:not(.cm-line-image-with-text):has(.cm-md-image-widget-block)::before, .cm-paragraph-marker-line:has(.cm-md-table-widget)::before, .cm-paragraph-marker-line:has(.cm-md-thematic-break)::before, .cm-paragraph-marker-line:has(.cm-md-math-widget-block)::before, .cm-paragraph-marker-line:has(.cm-md-mermaid-widget)::before': {
     left: 'calc(-1.2 * var(--content-panel-font-size, 1.0625rem))'
   },
   '.cm-activeLine': { backgroundColor: 'transparent' },

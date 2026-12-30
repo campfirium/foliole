@@ -202,7 +202,9 @@ function visitLineClassNodes(args: {
   parentName: string | null;
   source: string;
 }) {
-  const from = args.offset + (args.node.name === 'LenientStrongATXHeading' ? findLineStart(args.source, args.node.from) : args.node.from);
+  // Line classes belong to the line start; a nested list item begins after its indent.
+  const startsAfterIndent = args.node.name === 'LenientStrongATXHeading' || args.node.name === 'ListItem';
+  const from = args.offset + (startsAfterIndent ? findLineStart(args.source, args.node.from) : args.node.from);
   const headingLineClass = resolveMarkdownHeadingLineClass(args.node, args.source);
   if (headingLineClass) setLineClass(args.lineClasses, from, headingLineClass, LINE_CLASS_PRIORITIES.heading);
   if (args.node.name === 'Blockquote') setBlockquoteLineClasses(args);

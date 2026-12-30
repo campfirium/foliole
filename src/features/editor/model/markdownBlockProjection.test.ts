@@ -116,3 +116,17 @@ describe('markdownBlockProjection list markers', () => {
     }
   });
 });
+
+describe('nested list line classes', () => {
+  it('marks indented nested items as list lines, not as paragraphs with their own spacing', () => {
+    const text = '- One\n  - Two\n    1. Three\n  - [ ] Four\n- Five';
+
+    expect(collectMarkdownLineClassRanges(text).map(({ className, from }) => ({ className, from }))).toEqual([
+      { className: 'cm-line-list-unordered', from: 0 },
+      { className: 'cm-line-list-unordered', from: text.indexOf('  - Two') },
+      { className: 'cm-line-list', from: text.indexOf('    1.') },
+      { className: 'cm-line-list-unordered cm-line-task-list', from: text.indexOf('  - [ ]') },
+      { className: 'cm-line-list-unordered', from: text.indexOf('- Five') }
+    ]);
+  });
+});

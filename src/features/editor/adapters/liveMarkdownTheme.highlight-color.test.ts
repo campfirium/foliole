@@ -63,7 +63,7 @@ it('uses dedicated selection, highlight, and cloze color tokens', () => {
   );
 });
 
-it('offsets the paragraph marker by the content font size on zero-font image lines', () => {
+it('offsets the paragraph marker by the content font size on zero-font block lines', () => {
   view = new EditorView({
     parent: document.body,
     state: EditorState.create({ extensions: [liveMarkdownTheme] })
@@ -73,7 +73,10 @@ it('offsets the paragraph marker by the content font size on zero-font image lin
     .map((style) => style.textContent ?? '')
     .join('\n');
 
-  expect(cssText).toMatch(
-    /\.cm-paragraph-marker-line:not\(\.cm-line-image-with-text\):has\(\.cm-md-image-widget-block\)::before \{left: calc\(-1\.2 \* var\(--content-panel-font-size, 1\.0625rem\)\);\}/
-  );
+  const rule = cssText.split('\n').find((line) => line.includes('left: calc(-1.2 * var(--content-panel-font-size, 1.0625rem))')) ?? '';
+  const scope = /^(\S+) /.exec(rule)?.[1];
+  expect(rule).toContain('.cm-paragraph-marker-line:not(.cm-line-image-with-text):has(.cm-md-image-widget-block)::before');
+  for (const block of ['table-widget', 'thematic-break', 'math-widget-block', 'mermaid-widget']) {
+    expect(rule).toContain(`${scope} .cm-paragraph-marker-line:has(.cm-md-${block})::before`);
+  }
 });

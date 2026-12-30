@@ -3,6 +3,8 @@ export const liveMarkdownMathTheme = {
   '.cm-md-math-widget-block': {
     boxSizing: 'border-box',
     display: 'block',
+    fontSize: 'var(--content-panel-font-size, 1.0625rem)',
+    lineHeight: 'var(--content-panel-line-height, 1.75)',
     margin: 0,
     overflowX: 'auto',
     overflowY: 'hidden',
@@ -20,6 +22,8 @@ export const liveMarkdownMathTheme = {
     padding: '0.7rem 0.65rem',
     textAlign: 'center'
   },
+  // CodeMirror puts a cursor anchor on each side of the formula; at text size each would add an empty line.
+  '.cm-line.cm-line-math-block:not([class*="cm-line-list"])': { fontSize: '0', lineHeight: '0' },
   '.cm-line.cm-line-math-block.cm-activeLine': { backgroundColor: 'rgb(var(--role-ink-rgb) / 0.055)' },
   '.cm-md-math-widget-block .katex-display': { margin: 0 },
   '.cm-line.cm-line-math-source-hidden': {
