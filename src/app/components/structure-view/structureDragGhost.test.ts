@@ -11,7 +11,8 @@ function createLane(cards: string) {
 const CARDS = `<div class="structure-grid"><div class="structure-group">
   <div class="structure-card" data-structure-id="a">First</div><div class="structure-card" data-structure-id="b">Detail</div>
 </div><div class="structure-card" data-structure-id="d">Last</div></div>`;
-const textOf = (element: HTMLElement) => element.textContent.replace(/\s+/g, ' ').trim();
+const textOf = (ghost: HTMLElement) => [ghost, ...ghost.querySelectorAll('*')]
+  .flatMap(part => part.matches('.structure-card, h2') ? part.textContent : []).join(' ');
 
 it('picks up everything that moves along, without leaving a second copy of any section to find', () => {
   const lane = createLane(CARDS);
