@@ -8,6 +8,7 @@ import type { EditorOperationSelectionSnapshot, EditorTextEditOperationEntry, Ed
 import type { EditorTextReplaySave } from '../model/editorTextReplaySave';
 import { captureNativeTextHistory, findNativeTextHistory, isolateNativeTextHistory, runNativeTextHistory } from '../model/nativeTextHistory';
 import { isHistoricalTextInput, nativeTextHistoryExtensions, nativeTextHistoryGroups, nativeTextHistoryInputFilter } from '../model/nativeTextHistoryGroups';
+import { STRUCTURE_EDIT_EVENT } from '../model/structureEditKeptText';
 
 import type { CodeMirrorEditorAdapterOptions } from './codeMirrorEditorAdapterSupport';
 import { applyExternalEditorContent } from './codeMirrorEditorMutations';
@@ -33,6 +34,7 @@ export class CodeMirrorTextHistoryController {
   private applying = false;
   private presentation: object | undefined;
   private replaySave: EditorTextReplaySave | undefined;
+  private replaysStructureEdit = false;
   private documentId: string | null = null;
   private latest: EditorState | null = null;
   private source: EditorTextHistorySource | null = null;
@@ -65,6 +67,8 @@ export class CodeMirrorTextHistoryController {
   }
 
   getReplaySave() { return this.replaySave; }
+
+  isReplayingStructureEdit() { return this.replaysStructureEdit; }
 
   bind(source: EditorTextHistorySource, view: EditorView) {
     this.source = source;
@@ -145,6 +149,7 @@ export class CodeMirrorTextHistoryController {
     const tr = candidate.startState === view.state ? candidate : view.state.update(candidate, { filter: false });
     this.applying = true;
     this.replaySave = save;
+    this.replaysStructureEdit = entry.userEvent === STRUCTURE_EDIT_EVENT;
     try {
       view.dispatch(tr);
       if (!view.state.doc.eq(tr.newDoc)) return false;
@@ -154,6 +159,6 @@ export class CodeMirrorTextHistoryController {
       this.guards.discardPending();
       return { nativeState: this.latest };
     } catch { return false; }
-    finally { this.applying = false; this.replaySave = undefined; }
+    finally { this.applying = false; this.replaySave = undefined; this.replaysStructureEdit = false; }
   }
 }

@@ -2,11 +2,12 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 
 import { deferNodeContentRuntimePersist } from '../../store/workspaceStoreContentRuntimePersist';
 
-import type { EditorDraftCommit } from './useEditorDraftFlushCallbacks';
+import type { EditorDraftCommit, EditorDraftCommitOptions } from './useEditorDraftFlushCallbacks';
 import { clearDraftTimer, type PendingTitleRefresh } from './useEditorDraftPendingCommit';
 
 export interface EditorDraftHistoryReplayArgs {
   historySave?: import('../../features/editor/model/editorTextReplaySave').EditorTextReplaySave;
+  keptText?: EditorDraftCommitOptions['keptText'];
   clearPendingDraftCommit: () => void;
   clearPendingUserInputEvidence: (nodeId: string | null) => void;
   content: string;
@@ -25,5 +26,6 @@ export function applyEditorDraftHistoryReplay(args: EditorDraftHistoryReplayArgs
   args.setPendingTitleRefresh(null);
   args.setDraftState({ content: args.content, nodeId: args.nodeId });
   deferNodeContentRuntimePersist(args.nodeId);
-  args.onCommit(args.nodeId, args.content, { historyReplay: true, publishLocal: true, ...(args.historySave ? { historySave: args.historySave } : {}) });
+  args.onCommit(args.nodeId, args.content, { historyReplay: true, publishLocal: true, ...(args.historySave ? { historySave: args.historySave } : {}),
+    ...(args.keptText ? { keptText: args.keptText } : {}) });
 }

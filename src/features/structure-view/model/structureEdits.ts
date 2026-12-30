@@ -1,0 +1,140 @@
+import { collectMarkdownHeadingRanges } from '../../editor/model/markdownHeadingProjection';
+
+import { findSectionIndex, findSubtreeEnd, type StructureOutline, type StructureSection } from './structureSections';
+
+export interface StructureChange { from: number; insert?: string; to?: number }
+export interface StructureEditPlan {
+  changes: readonly StructureChange[];
+  content: string;
+  selection: number;
+}
+
+type Marker = { from: number; to: number };
+
+export function applyStructureChanges(content: string, changes: readonly StructureChange[]) {
+  let cursor = 0;
+  let next = '';
+  for (const change of [...changes].sort((a, b) => a.from - b.from)) {
+    next += content.slice(cursor, change.from) + (change.insert ?? '');
+    cursor = change.to ?? change.from;
+  }
+  return next + content.slice(cursor);
+}
+
+function mapThroughChanges(changes: readonly StructureChange[], position: number) {
+  return changes.reduce((mapped, change) => change.from < position
+    ? mapped + (change.insert?.length ?? 0) - (Math.min(change.to ?? change.from, position) - change.from) : mapped, position);
+}
+
+/** Keeps the first `#`, so a heading that only changes level is still the same heading to the outline. */
+function levelChange(marker: Marker, level: number): StructureChange[] {
+  const current = marker.to - marker.from;
+  if (level === current) return [];
+  return level > current
+    ? [{ from: marker.from + 1, insert: '#'.repeat(level - current) }]
+    : [{ from: marker.from + 1, to: marker.from + 1 + current - level }];
+}
+
+const clampLevel = (level: number) => Math.max(1, Math.min(6, level));
+
+function levelChanges(sections: readonly StructureSection[], shift: number) {
+  return shift === 0 ? [] : sections.flatMap(section => section.marker
+    ? levelChange(section.marker, clampLevel(section.level + shift)) : []);
+}
+
+function countHeadings(content: string) { return collectMarkdownHeadingRanges(content).length; }
+
+function planMove(outline: StructureOutline, index: number, end: number, target: number, shift: number) {
+  const { content, sections } = outline;
+  const from = sections[index]!.from;
+  const last = sections[end - 1]!;
+  const documentCore = sections.at(-1)!.coreTo;
+  const relative = levelChanges(sections.slice(index, end), shift)
+    .map(change => ({ ...change, from: change.from - from, ...(change.to === undefined ? {} : { to: change.to - from }) }));
+  const core = applyStructureChanges(content.slice(from, last.coreTo), relative);
+  const titleOffset = mapThroughChanges(relative, sections[index]!.titleTo - from);
+  // The blank lines after the last section stay at the end of the document; every other gap moves with its section.
+  if (end === sections.length) {
+    const previousCore = sections[index - 1]!.coreTo;
+    const gap = content.slice(previousCore, from);
+    return { changes: [{ from: target, insert: core + gap }, { from: previousCore, to: documentCore }], titleOffset };
+  }
+  const gap = content.slice(last.coreTo, last.to);
+  return target === content.length
+    ? { changes: [{ from, to: last.to }, { from: documentCore, insert: gap + core }], titleOffset: titleOffset + gap.length }
+    : { changes: [{ from, to: last.to }, { from: target, insert: core + gap }], titleOffset };
+}
+
+/** Moves a section with everything below it in front of `beforeId`, or to the end, and gives it `level`. */
+export function planSectionMove(outline: StructureOutline, id: string, beforeId: string | null, level: number): StructureEditPlan | null {
+  const { content, sections } = outline;
+  const index = findSectionIndex(outline, id);
+  const before = beforeId === null ? sections.length : findSectionIndex(outline, beforeId);
+  if (index < 0 || before < 0 || !sections[index]!.marker) return null;
+  const end = findSubtreeEnd(outline, index);
+  if (before > index && before < end) return null;
+  const shift = level - sections[index]!.level;
+  if (before === index || before === end) {
+    const changes = levelChanges(sections.slice(index, end), shift);
+    return changes.length ? { changes, content: applyStructureChanges(content, changes),
+      selection: mapThroughChanges(changes, sections[index]!.titleTo) } : null;
+  }
+  const target = sections[before]?.from ?? content.length;
+  const { changes, titleOffset } = planMove(outline, index, end, target, shift);
+  const next = applyStructureChanges(content, changes);
+  // An unclosed code block would swallow whatever now follows it.
+  if (countHeadings(next) !== countHeadings(content)) return null;
+  const insertion = changes.find(change => 'insert' in change)!;
+  return { changes, content: next, selection: mapThroughChanges(changes, insertion.from) + titleOffset };
+}
+
+function planReplacement(content: string, from: number, to: number, insert: string, selection: number): StructureEditPlan | null {
+  const previous = content.slice(from, to);
+  if (previous === insert) return null;
+  const limit = Math.min(previous.length, insert.length);
+  let start = 0;
+  while (start < limit && previous[start] === insert[start]) start += 1;
+  let tail = 0;
+  while (tail < limit - start && previous[previous.length - 1 - tail] === insert[insert.length - 1 - tail]) tail += 1;
+  const changes = [{ from: from + start, insert: insert.slice(start, insert.length - tail), to: to - tail }];
+  return { changes, content: applyStructureChanges(content, changes), selection };
+}
+
+export function planSectionTitle(outline: StructureOutline, id: string, title: string): StructureEditPlan | null {
+  const section = outline.sections[findSectionIndex(outline, id)];
+  const text = title.replace(/\s+/g, ' ').trim();
+  if (!section?.marker || !text) return null;
+  return planReplacement(outline.content, section.titleFrom, section.titleTo, text, section.titleFrom + text.length);
+}
+
+function shiftHeadings(text: string, shift: number) {
+  if (shift === 0) return text;
+  return applyStructureChanges(text, collectMarkdownHeadingRanges(text).flatMap(heading => {
+    const run = /#{1,6}/.exec(text.slice(heading.from, heading.contentFrom));
+    const from = heading.from + (run?.index ?? 0);
+    return run ? levelChange({ from, to: from + run[0].length }, clampLevel(heading.level + shift)) : [];
+  }));
+}
+
+const firstHeading = (text: string) => collectMarkdownHeadingRanges(text).find(heading => heading.from === 0);
+
+/** Text brought back without a heading keeps the section's own; with one, its levels line up with the section. */
+function fitSectionText(outline: StructureOutline, section: StructureSection, text: string, alignLevels: boolean) {
+  const next = text.replace(/\r\n?/g, '\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd();
+  if (!section.marker) return next;
+  const heading = firstHeading(next);
+  if (heading) return alignLevels ? shiftHeadings(next, section.level - heading.level) : next;
+  const own = outline.content.slice(section.from, section.headingTo);
+  return next ? `${own}\n\n${next}` : own;
+}
+
+export function planSectionText(outline: StructureOutline, id: string, text: string,
+  options: { alignLevels: boolean; scope: 'own' | 'subtree' }): StructureEditPlan | null {
+  const index = findSectionIndex(outline, id);
+  const section = outline.sections[index];
+  if (!section) return null;
+  const last = outline.sections[options.scope === 'own' ? index : findSubtreeEnd(outline, index) - 1]!;
+  const next = fitSectionText(outline, section, text, options.alignLevels);
+  const selection = section.from + (next.includes('\n') ? next.indexOf('\n') : next.length);
+  return planReplacement(outline.content, section.from, last.coreTo, next, selection);
+}

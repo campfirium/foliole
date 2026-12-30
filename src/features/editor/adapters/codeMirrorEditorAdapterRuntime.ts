@@ -2,6 +2,7 @@ import { type Compartment } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 
 import type { EditorNodeLinkPreviewRequest } from '../model/nodeLinkPreview';
+import { describeKeptText, STRUCTURE_EDIT_EVENT } from '../model/structureEditKeptText';
 
 import { createBodyBudgetExtension } from './codeMirrorBodyBudget';
 import type {
@@ -113,7 +114,8 @@ function createEditorViewRuntime(
       const nodeId = args.getNodeId();
       if (args.isApplyingHistoryReplay()) {
         const historySave = args.textHistory.getReplaySave();
-        onChange(content ?? args.getContent(), { nodeId, origin: 'history', ...(historySave ? { historySave } : {}) });
+        onChange(content ?? args.getContent(), { nodeId, origin: 'history', ...(historySave ? { historySave } : {}),
+          ...(args.textHistory.isReplayingStructureEdit() ? { keptText: describeKeptText(update.changes, update.startState.doc) } : {}) });
         return;
       }
       const textTransactions = args.textHistory.collect(update, nodeId);
@@ -126,6 +128,11 @@ function createEditorViewRuntime(
         ...(textTransactions.length ? { textTransactions } : {})
       };
       args.options.onDocumentInput?.(inputMeta);
+      if (update.transactions.some(transaction => transaction.isUserEvent(STRUCTURE_EDIT_EVENT))) {
+        externalChangeBuffer.discardPending();
+        onChange(content ?? args.getContent(), { nodeId, origin: 'structure', keptText: describeKeptText(update.changes, update.startState.doc) });
+        return;
+      }
       externalChangeBuffer.handleDocumentChange(content, inputMeta);
     },
     options: args.options,

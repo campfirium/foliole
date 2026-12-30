@@ -16,6 +16,7 @@ export interface EditorDraftCommitOptions {
   baseVersionId?: string | null;
   frontmatter?: string | null;
   historyReplay?: boolean;
+  keptText?: readonly import('../../../lib/core/anchors/keptTextRanges').KeptTextRange[] | undefined;
   publishLocal?: boolean;
 }
 

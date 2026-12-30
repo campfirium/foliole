@@ -135,6 +135,7 @@ export function useEditorDraftSync(args: UseEditorDraftSyncArgs) {
   const handleEditorChange = useDraftChangeHandler({
     readInputBase: userInputEvidence.readInputBase,
     committedVersionId: args.committedVersionId,
+    flushDraft,
     getPendingDraftCommit,
     clearPendingDraftCommit: pending.clearPendingDraftCommit,
     clearPendingUserInputEvidence: userInputEvidence.clearPendingUserInputEvidence,

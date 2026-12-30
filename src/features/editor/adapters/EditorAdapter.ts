@@ -14,7 +14,9 @@ export interface EditorContentChangeMeta {
   newImageReferences?: readonly import('../../../../lib/core/sync/localContentEditResources').ContentImageReference[];
   contentLength?: number;
   nodeId: string | null;
-  origin?: 'history' | 'user';
+  origin?: 'history' | 'structure' | 'user';
+  /** Set with an edit that moved passages, and with its undo or redo. */
+  keptText?: readonly import('../../../../lib/core/anchors/keptTextRanges').KeptTextRange[];
   textTransactions?: readonly import('../model/editorOperationHistory').EditorTextHistoryInput[];
 }
 
@@ -111,6 +113,8 @@ export interface EditorAdapter {
   getScrollMetrics(): EditorScrollMetrics;
   replaceRange(from: number, to: number, content: string, options?: EditorReplaceRangeOptions): void;
   replaceSelection(content: string): void;
+  /** Moves or rewrites sections as one undo step; false when nothing was written. */
+  applyStructureEdit?(edit: import('./codeMirrorStructureEdit').EditorStructureEdit): boolean;
   setTextAnchorDecorations?(textAnchorDecorations: readonly EditorTextAnchorDecoration[]): void;
   setReadingSelection?(range: EditorSelection | null): void;
   setHighlightRangePreview?(nodeId: string, range: EditorSelection | null): void;

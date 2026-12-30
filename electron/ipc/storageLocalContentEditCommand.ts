@@ -1,3 +1,4 @@
+import { parseKeptTextRanges } from '../../lib/core/anchors/keptTextRanges.js';
 import { parseStoredAnchorLink } from '../../lib/core/database/anchorLinkCodec.js';
 import { parseStoredImageRegions } from '../../lib/core/database/imageRegionCodec.js';
 import { describeNodeBacklinkSourceChange, readNodeBacklinkSource } from '../../lib/core/database/nodeBacklinks.js';
@@ -42,7 +43,7 @@ export async function handleLocalContentEditCommand(args: Record<string, unknown
     nodeId: parent.nodeId,
     title: parent.title,
     updatedAt: parent.updatedAt
-  }, applyContentRecord(parent, affectedAnchors, versionId, edit.frontmatter !== undefined));
+  }, applyContentRecord(parent, affectedAnchors, versionId, edit.frontmatter !== undefined, parseKeptTextRanges(edit.keptText)));
   // applyLocalContentEdit already released the superseded bodies inside its transaction (WA-064).
   const anchorUpdates = await readContentEditAnchorUpdates(port, parent.nodeId);
   const updatedNodeIds = [parent.nodeId, ...anchorUpdates.map((child) => child.nodeId)];
@@ -91,7 +92,8 @@ function applyContentRecord(
   parent: ReturnType<typeof parseNodeSnapshotArgs>,
   affectedAnchors: ReturnType<typeof parseNodeAnchorLocatorUpdateArray>,
   versionId: string,
-  writesFrontmatter: boolean
+  writesFrontmatter: boolean,
+  keptText: ReturnType<typeof parseKeptTextRanges>
 ) {
   return (record: NativeSyncNodeRecord) => {
     const { driver } = openDatabaseConnection();
@@ -103,6 +105,6 @@ function applyContentRecord(
       reveal: record.snapshot.reveal ?? null,
       // A body save leaves the field column as it is: no statement spent on an unchanged value.
       ...(writesFrontmatter ? { frontmatter: record.snapshot.frontmatter ?? null } : {})
-    }, affectedAnchors, { versionId, deferAnchorVersions: true });
+    }, affectedAnchors, { versionId, deferAnchorVersions: true, keptText });
   };
 }

@@ -1,6 +1,7 @@
 import { EditorState, type Transaction } from '@codemirror/state';
 
 import { collectMarkdownMathRanges } from '../model/markdownMathRanges';
+import { STRUCTURE_EDIT_EVENT } from '../model/structureEditKeptText';
 
 import { getEditedMathRange, isEditedMathRange } from './liveMarkdownMathEditState';
 import { followsRepeatedClozeVisual } from './liveMarkdownRepeatedClozeVisual';
@@ -75,7 +76,7 @@ function mayAffectProtectedMath(transaction: Transaction) {
 }
 
 export const protectCollapsedMathDeletion = EditorState.transactionFilter.of((transaction) => {
-  if (!transaction.docChanged || !mayAffectProtectedMath(transaction)) return transaction;
+  if (!transaction.docChanged || transaction.isUserEvent(STRUCTURE_EDIT_EVENT) || !mayAffectProtectedMath(transaction)) return transaction;
   const mathRanges = collectMarkdownMathRanges(transaction.startState.doc.toString());
   return deletesUneditedMathRangeFromOutside(transaction, mathRanges) || changesBlockMathClosingBoundaryFromOutside(transaction, mathRanges)
     ? []

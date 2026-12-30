@@ -145,6 +145,8 @@ export interface WorkspaceNodeContentOptions {
   deriveTitle?: boolean;
   preserveTitle?: boolean;
   publishLocal?: boolean;
+  /** Passages this edit moved or left alone; it is saved on its own, so they always describe one step. */
+  keptText?: readonly import('../../lib/core/anchors/keptTextRanges').KeptTextRange[] | undefined;
   /** Leading-YAML field written with this content: omitted keeps it, null removes it. */
   frontmatter?: string | null;
 }

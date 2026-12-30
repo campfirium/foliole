@@ -4,12 +4,13 @@ import type { EditorContentChangeMeta } from '../../features/editor/adapters/Edi
 import { deferNodeContentRuntimePersist, resumeNodeContentRuntimePersist } from '../../store/workspaceStoreContentRuntimePersist';
 
 import { applyEditorDraftHistoryReplay, type EditorDraftHistoryReplayArgs } from './editorDraftHistoryReplay';
-import { clearDraftTimer, type PendingDraftCommit } from './useEditorDraftPendingCommit';
+import { clearDraftTimer, type DraftFlushResult, type PendingDraftCommit } from './useEditorDraftPendingCommit';
 import type { EditorInputBase } from './useEditorDraftUserInputEvidence';
 
 interface DraftChangeHandlerArgs extends Omit<EditorDraftHistoryReplayArgs, 'content'> {
   readInputBase: (nodeId: string | null) => EditorInputBase | null;
   committedVersionId?: string | null | undefined;
+  flushDraft: (finalizeTitle?: boolean, options?: { syncCommit?: boolean }) => DraftFlushResult;
   getPendingDraftCommit: () => PendingDraftCommit | null;
   hasPendingUserInputEvidence: (nodeId: string | null, content: string) => boolean;
   latestCommittedContentRef: MutableRefObject<string>;
@@ -20,8 +21,11 @@ interface DraftChangeHandlerArgs extends Omit<EditorDraftHistoryReplayArgs, 'con
 export function useDraftChangeHandler(args: DraftChangeHandlerArgs) {
   return useCallback((content: string, meta?: EditorContentChangeMeta) => {
     const sourceNodeId = meta?.nodeId ?? args.nodeId;
-    if (meta?.origin === 'history') {
-      applyEditorDraftHistoryReplay({ ...args, content, nodeId: sourceNodeId, ...(meta.historySave ? { historySave: meta.historySave } : {}) });
+    if (meta?.origin === 'history' || meta?.origin === 'structure') {
+      // Typing that is still waiting goes first: the moved text is described against the body it produced.
+      if (meta.origin === 'structure') args.flushDraft(false, { syncCommit: true });
+      applyEditorDraftHistoryReplay({ ...args, content, nodeId: sourceNodeId, ...(meta.historySave ? { historySave: meta.historySave } : {}),
+        ...(meta.keptText ? { keptText: meta.keptText } : {}) });
       return;
     }
     if (!sourceNodeId) {
@@ -58,6 +62,7 @@ export function useDraftChangeHandler(args: DraftChangeHandlerArgs) {
   }, [
     args.clearPendingDraftCommit,
     args.committedVersionId,
+    args.flushDraft,
     args.getPendingDraftCommit,
     args.clearPendingUserInputEvidence,
     args.hasPendingUserInputEvidence,

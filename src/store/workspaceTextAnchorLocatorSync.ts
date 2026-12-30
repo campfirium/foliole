@@ -1,3 +1,4 @@
+import { createKeptTextLocatorRemapper, type KeptTextRange } from '../../lib/core/anchors/keptTextRanges';
 import {
   deriveMarkdownImageTextAnchorRegions,
   expandMarkdownImageTextLocator
@@ -166,6 +167,7 @@ function syncTextAnchorLocatorNode(args: {
 
 export function syncTextAnchorLocatorsForParentContent(args: {
   excludedNodeIds?: ReadonlySet<string>;
+  keptText?: readonly KeptTextRange[];
   nextContent: string;
   nodesById: Record<string, Node>;
   parentNodeId: string;
@@ -178,7 +180,9 @@ export function syncTextAnchorLocatorsForParentContent(args: {
     originalNodesById: args.nodesById,
     updatedNodes: []
   };
-  const remapLocator = createTextAnchorLocatorRemapper(args.nextContent, args.previousContent);
+  const remapLocator = args.keptText && args.previousContent !== undefined
+    ? createKeptTextLocatorRemapper(args.nextContent, args.previousContent, args.keptText)
+    : createTextAnchorLocatorRemapper(args.nextContent, args.previousContent);
   readTextAnchorLocatorSyncNodes({ diagnostics, nodesById: args.nodesById, parentNodeId: args.parentNodeId }).forEach((node) => {
     syncTextAnchorLocatorNode({
       diagnostics,

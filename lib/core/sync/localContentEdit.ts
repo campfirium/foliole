@@ -1,4 +1,5 @@
 import type { NativeSyncNodeRecord } from '../../platform/nativeSyncContract.js';
+import type { KeptTextRange } from '../anchors/keptTextRanges.js';
 import { projectNodeResourceLinks } from '../database/nodeResourceReferences.js';
 import { hashTextBody } from '../database/textBodyHash.js';
 import { NODE_FRONTMATTER_MAX_BYTES } from '../markdown/leadingFrontmatter.js';
@@ -24,6 +25,8 @@ export interface LocalContentEdit {
   /** Leading-YAML field written with this edit: omitted keeps the base value, null removes the field. */
   frontmatter?: string | null;
   newImageReferences?: readonly ContentImageReference[];
+  /** Places this device's anchors in the same save; never stored with the version or sent to a peer. */
+  keptText?: readonly KeptTextRange[];
   baseContent?: string;
   baseVersionId: string;
   versionId: string;

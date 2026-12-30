@@ -1,6 +1,8 @@
 import { MapMode, type Transaction } from '@codemirror/state';
 import type { ViewUpdate } from '@codemirror/view';
 
+import { collectMovedLines, STRUCTURE_EDIT_EVENT } from '../model/structureEditKeptText';
+
 interface ChangedRange { from: number; to: number; target: number; removed: string; inserted: string }
 interface Relocation { from: number; to: number; target: number }
 
@@ -24,7 +26,11 @@ function matchRelocation(deletion: ChangedRange, insertion: ChangedRange): Reloc
   };
 }
 
-function lineRelocations(transaction: Transaction) {
+function lineRelocations(transaction: Transaction): Relocation[] {
+  if (transaction.isUserEvent(STRUCTURE_EDIT_EVENT) || transaction.isUserEvent('undo') || transaction.isUserEvent('redo')) {
+    return collectMovedLines(transaction.changes, transaction.startState.doc)
+      .map(line => ({ from: line.from, to: line.from + line.text.length + 1, target: line.target }));
+  }
   // CodeMirror's line move swaps a selected block with one neighboring line.
   if (!transaction.isUserEvent('move.line')) return [];
   const ranges: ChangedRange[] = [];

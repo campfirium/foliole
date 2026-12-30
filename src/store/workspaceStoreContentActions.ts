@@ -112,6 +112,7 @@ function syncTextAnchorLocatorsForNextContentNode(
   args: {
     content: string;
     diagnosticsEnabled: boolean;
+    keptText?: ContentUpdateOptions['keptText'];
     metrics: UpdateNodeContentMetrics;
     nodeId: string;
     state: WorkspaceState;
@@ -126,6 +127,7 @@ function syncTextAnchorLocatorsForNextContentNode(
   const syncStartedAt = args.diagnosticsEnabled ? readEditorInputDiagnosticTime() : 0;
   const locatorSync = syncTextAnchorLocatorsForParentContent({
     excludedNodeIds: new Set(args.state.trashedNodeIds),
+    ...(args.keptText ? { keptText: args.keptText } : {}),
     nextContent: args.content,
     nodesById: nextNodesByIdForLocatorSync,
     parentNodeId: args.nodeId,
@@ -191,6 +193,7 @@ async function updateNodeContent(
     historySave: options.historySave,
     baseContent: options.baseContent,
     ...(options.frontmatter === undefined ? {} : { frontmatter: options.frontmatter }),
+    ...(options.keptText ? { keptText: options.keptText } : {}),
     contentLength: content.length,
     diagnosticsEnabled,
     localState,

@@ -103,6 +103,7 @@ async function runNodeContentRuntimePersist(args: {
   isCurrent?: (() => boolean) | undefined;
   baseContent?: string | undefined;
   frontmatter?: string | null | undefined;
+  keptText?: LocalContentEdit['keptText'];
   edit?: LocalContentEdit | undefined;
   inputBaseVersionId?: string | undefined;
   submittedVersionId?: string | undefined;
@@ -119,6 +120,7 @@ async function runNodeContentRuntimePersist(args: {
   if (!args.edit) args.edit = captureContentEdit(args.nextNodeForSync, args.baseContent);
   args.inputBaseVersionId ??= args.edit?.baseVersionId;
   if (args.frontmatter !== undefined && args.edit) args.edit.frontmatter = args.frontmatter;
+  if (args.keptText && args.edit) args.edit.keptText = args.keptText;
   if (args.field === 'reveal' && args.edit) {
     args.edit.field = 'reveal';
     args.edit.reveal = args.nextNodeForSync.reveal;
@@ -126,6 +128,8 @@ async function runNodeContentRuntimePersist(args: {
   const runtimeMetrics = args.diagnosticsEnabled ? createUpdateNodeContentMetrics(true) : args.metrics;
   const runtimeResult = await applyNodeContentRuntimePatch({
     ...args.localState,
+    // The store may still wait for the anchors of earlier typing, so a moved passage is placed by the database alone.
+    ...(args.edit?.keptText ? { locatorUpdatedNodesForSync: [] } : {}),
     diagnosticsEnabled: args.diagnosticsEnabled,
     metrics: runtimeMetrics,
     nextNodeForSync: Object.assign({}, args.nextNodeForSync, args.edit ? { contentEdit: args.edit } : {})
@@ -180,7 +184,8 @@ export function scheduleNodeContentRuntimePersist(args: Parameters<typeof runNod
   const commit = contentPersistQueue.schedule(args.nextNodeForSync.id,
     { ...args, set: scopedSet, libraryScope, isCurrent, edit, inputBaseVersionId: edit?.baseVersionId },
     // A YAML change is its own commit: a later draft must not replace it before it is stored.
-    { fixed: Boolean(args.historySave) || args.field === 'reveal' || args.frontmatter !== undefined });
+    { fixed: Boolean(args.historySave) || args.field === 'reveal' || args.frontmatter !== undefined
+      || args.keptText !== undefined });
   args.historySave?.submit(async () => {
     await waitForNodeCreateConfirmations([args.nextNodeForSync.id]);
     return commit.run();

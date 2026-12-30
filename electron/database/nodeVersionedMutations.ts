@@ -1,3 +1,4 @@
+import type { KeptTextRange } from '../../lib/core/anchors/keptTextRanges.js';
 import { parseStoredAnchorLink } from '../../lib/core/database/anchorLinkCodec.js';
 import { parseStoredImageRegions } from '../../lib/core/database/imageRegionCodec.js';
 import type { UpsertNodeSnapshotOptions } from '../../lib/core/database/nodeMutations.js';
@@ -78,7 +79,7 @@ export function upsertVersionedNodeContentWithAnchors(
   affectedAnchors: UpdateNodeAnchorLinkInput[],
   options: UpsertNodeSnapshotOptions & { versionId?: string; expectedNodeTimestamps?: ExpectedNodeTimestamp[];
     /** Leaves moved anchors dirty; the caller schedules the version drain once the edit is committed. */
-    deferAnchorVersions?: boolean } = {}
+    deferAnchorVersions?: boolean; keptText?: readonly KeptTextRange[] | undefined } = {}
 ) {
   const driver = openDatabaseConnection().driver;
   const hostName = loadOrCreateDesktopHostName(parent.updatedAt);
@@ -87,6 +88,7 @@ export function upsertVersionedNodeContentWithAnchors(
     assertIndexPlacement(driver, parent);
     const contentChange = applyParentContentChange({
       driver,
+      keptText: options.keptText,
       nextContent: parent.content,
       nodeId: parent.nodeId,
       title: parent.title,

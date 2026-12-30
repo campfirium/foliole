@@ -25,6 +25,7 @@ import { getCodeMirrorOutline } from './codeMirrorOutline';
 import { applyParagraphMarkerState } from './codeMirrorParagraphMarkerState';
 import { releaseReadingAnchor } from './codeMirrorReadingAnchor';
 import { setCodeMirrorReadingSelection } from './codeMirrorReadingSelection';
+import { applyCodeMirrorStructureEdit, type EditorStructureEdit } from './codeMirrorStructureEdit';
 import { CodeMirrorTextHistoryController } from './codeMirrorTextHistory';
 import {
   EMPTY_EDITOR_TEXT_ANCHOR_DECORATIONS,
@@ -201,6 +202,10 @@ export class CodeMirrorEditorAdapter extends CodeMirrorEditorNavigation implemen
   replaceSelection(content: string) { const { from, to } = this.view.state.selection.main; this.replaceRange(from, to, content); }
   replaceRange(from: number, to: number, content: string, options?: import('./EditorAdapter').EditorReplaceRangeOptions) {
     replaceCodeMirrorRange({ content, from: this.clampPosition(from), ...(options ? { options } : {}), to: this.clampPosition(to), view: this.view });
+  }
+  applyStructureEdit(edit: EditorStructureEdit) {
+    this.externalChangeBuffer.flushNow();
+    return applyCodeMirrorStructureEdit(this.view, edit);
   }
   setDiffDecorations(diffDecorations: import('./lineDiffDecorations').EditorDiffDecorations | null) {
     setCodeMirrorDiffDecorations({ diffDecorations, view: this.view });

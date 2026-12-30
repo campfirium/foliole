@@ -1,6 +1,7 @@
 import { moveEditorOperationEntry, type EditorTextEditOperationEntry } from '../features/editor/model/editorOperationHistory';
 import { createEditorTextReplaySave } from '../features/editor/model/editorTextReplaySave';
 import { captureNativeTextHistory, runNativeTextHistory } from '../features/editor/model/nativeTextHistory';
+import { describeKeptText, STRUCTURE_EDIT_EVENT } from '../features/editor/model/structureEditKeptText';
 import { getStoredAppLocale } from '../shared/localization/appLanguage';
 import { translate } from '../shared/localization/translations';
 import { loadWorkspaceNodeDocumentFromRuntime } from '../shared/platform/workspaceRuntimeDocumentRepository';
@@ -55,7 +56,8 @@ export async function replayApplicationText(args: {
   const accepted = field === 'reveal'
     ? get().updateNodeReveal(nodeId, contentAfter, { historySave: save })
     : get().updateNodeContent(nodeId, contentAfter, {
-      historySave: save, baseContent: content, baseVersionId: node.currentVersionId ?? null, deriveTitle: true
+      historySave: save, baseContent: content, baseVersionId: node.currentVersionId ?? null, deriveTitle: true,
+      ...(entry.userEvent === STRUCTURE_EDIT_EVENT ? { keptText: describeKeptText(tr.changes, nativeState.doc) } : {})
     });
   if (save.status === 'unbound' || save.status === 'rejected') { save.reject(); return false; }
   set(state => ({ editorOperationHistory: moveEditorOperationEntry(state.editorOperationHistory,
