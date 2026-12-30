@@ -40,6 +40,7 @@ function ReplacePanel({ connection, replacing }: { connection: EditorAdapterConn
         <textarea aria-label={t('desktop.structureView.replace.current')} readOnly value={current.replace(/^#{1,6}[ \t]+/gm, '')} />
         <textarea
           aria-label={t('desktop.structureView.replace.next')}
+          className="app-focus-caret"
           onChange={event => setNext(event.target.value)}
           placeholder={t('desktop.structureView.replace.placeholder')}
           value={next}

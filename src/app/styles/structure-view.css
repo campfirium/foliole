@@ -129,7 +129,6 @@
   padding: 14px 16px; border: 0; outline: 0; background: none; color: inherit; font-size: 14px; line-height: 24px; resize: none; scrollbar-width: thin;
 }
 .structure-replace textarea[readonly] { border-right: 1px solid var(--app-floating-divider-color); color: rgb(var(--role-ink-rgb) / 0.55); }
-.structure-replace textarea:focus-visible { outline: 0; box-shadow: none; }
 .structure-replace textarea::placeholder { color: rgb(var(--role-ink-rgb) / 0.38); }
 
 /* Which section a question in Aide is about, above the message box and above the question once sent. */
