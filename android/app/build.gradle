@@ -62,7 +62,7 @@ repositories {
 
 dependencies {
     constraints {
-        implementation('net.zetetic:sqlcipher-android:4.21.0') {
+        implementation('net.zetetic:sqlcipher-android:4.22.0') {
             because('Match the DBPAGE-enabled rebuild pinned in scripts/build/mobile-sqlcipher-pins.json.')
         }
     }
