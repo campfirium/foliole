@@ -1,12 +1,9 @@
-import { Check } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 
 import type { EditorAdapterConnection } from '../../../features/editor/adapters/editorAdapterConnection';
 import { createSectionTextEditor, type SectionTextEditor } from '../../../features/editor/adapters/sectionTextEditor';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
-import { AppIconButton } from '../../../shared/ui';
 
-import { StructureCopyButton } from './StructureCopyButton';
 import { placeStructureSectionEditor } from './structureSectionEditorPlace';
 import { readStructureDraft, writeStructureDraft } from './structureViewEdits';
 import { STRUCTURE_LINES_ALL } from './structureViewLayout';
@@ -51,8 +48,7 @@ export function StructureSectionEditor({ connection, id, inTitle = false, isIntr
     const title = newTitle.current?.value.replace(/\s+/g, ' ').trim();
     return title && draft ? draft.titlePrefix + title : '';
   };
-  const read = () => editor.current ? [readTitle(), editor.current.getText()].filter(Boolean).join('\n\n') : null;
-  const finish = useStructureDraft(surface, {
+  useStructureDraft(surface, {
     isComposing: () => editor.current?.isComposing() ?? false,
     save: () => {
       const text = editor.current?.getText();
@@ -80,16 +76,6 @@ export function StructureSectionEditor({ connection, id, inTitle = false, isIntr
     <div className="structure-editor" data-full-text={isFullText || undefined} data-note-editing="false" ref={surface}>
       {hasTitleLine ? <StructureNewTitle field={newTitle} onLeave={() => editor.current?.focus()} /> : null}
       <div className="structure-editor-text" ref={host} />
-      <div className="structure-editor-bar">
-        <StructureCopyButton readText={read} />
-        <AppIconButton
-          className="size-7"
-          icon={<Check className="size-4" />}
-          label={t('desktop.structureView.done')}
-          onClick={finish}
-          title={t('desktop.structureView.done')}
-        />
-      </div>
     </div>
   );
 }

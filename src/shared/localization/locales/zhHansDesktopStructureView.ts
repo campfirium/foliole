@@ -24,7 +24,6 @@ export const ZH_HANS_DESKTOP_STRUCTURE_VIEW_TRANSLATIONS: Partial<Record<Transla
   'desktop.structureView.editTitle': '编辑标题',
   'desktop.structureView.titlePlaceholder': '标题',
   'desktop.structureView.editSection': '编辑这一节',
-  'desktop.structureView.done': '完成',
   'desktop.structureView.copy': '复制',
   'desktop.structureView.copied': '已复制',
   'desktop.structureView.copyFailed': '没能复制这一节，请再试一次。',

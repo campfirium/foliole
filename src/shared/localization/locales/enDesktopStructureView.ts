@@ -22,7 +22,6 @@ export const EN_DESKTOP_STRUCTURE_VIEW_TRANSLATIONS = {
   'desktop.structureView.editTitle': 'Edit title',
   'desktop.structureView.titlePlaceholder': 'Title',
   'desktop.structureView.editSection': 'Edit section',
-  'desktop.structureView.done': 'Done',
   'desktop.structureView.copy': 'Copy',
   'desktop.structureView.copied': 'Copied',
   'desktop.structureView.copyFailed': 'This section could not be copied. Try again.',

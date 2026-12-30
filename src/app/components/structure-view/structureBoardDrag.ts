@@ -1,12 +1,13 @@
 import { buildStructureBoard } from '../../../features/structure-view/model/structureBoard';
 import { findSectionIndex, findSubtreeEnd, type StructureOutline } from '../../../features/structure-view/model/structureSections';
 
+import { createStructureGhost } from './structureDragGhost';
 import { findStructureDropSlot, type StructureDragKind, type StructureDropArea, type StructureDropSlot } from './structureDropSlots';
 
 const START_DISTANCE = 6;
 const SCROLL_EDGE = 60;
 const SCROLL_STEP = 12;
-const GHOST_WIDTH = 420;
+const GRIP = { x: 400, y: 90 };
 
 export interface StructureDragSource { element: HTMLElement; id: string; kind: StructureDragKind }
 
@@ -34,15 +35,6 @@ function createDropArea(board: HTMLElement, outline: StructureOutline): Structur
   };
 }
 
-function createGhost(source: HTMLElement) {
-  const ghost = source.cloneNode(true) as HTMLElement;
-  for (const name of ['aria-current', 'data-current', 'data-structure-id', 'data-structure-drag', 'role', 'tabindex']) ghost.removeAttribute(name);
-  ghost.setAttribute('aria-hidden', 'true');
-  ghost.classList.add('structure-ghost');
-  ghost.style.width = `${Math.min(source.getBoundingClientRect().width, GHOST_WIDTH)}px`;
-  return ghost;
-}
-
 function markLifted(board: HTMLElement, outline: StructureOutline, source: StructureDragSource) {
   const index = findSectionIndex(outline, source.id);
   const elements = source.kind === 'chapter' ? [source.element.closest('.structure-lane')]
@@ -51,7 +43,7 @@ function markLifted(board: HTMLElement, outline: StructureOutline, source: Struc
   return () => elements.forEach(element => element?.removeAttribute('data-lifted'));
 }
 
-/** The picked-up card and the line showing where it would land. Drawn outside React, which would redraw the board on every move. */
+/** What was picked up and the line showing where it would land. Drawn outside React, which would redraw the board on every move. */
 export class StructureBoardDrag {
   private area: StructureDropArea;
   private dropLine = document.createElement('div');
@@ -65,8 +57,9 @@ export class StructureBoardDrag {
     private readonly outline: StructureOutline, private point: { x: number; y: number }) {
     const box = source.element.getBoundingClientRect();
     this.area = createDropArea(board, outline);
-    this.grip = { x: Math.min(point.x - box.left, GHOST_WIDTH - 20), y: Math.min(point.y - box.top, 90) };
-    this.ghost = createGhost(source.element);
+    const { ghost, scale } = createStructureGhost(source.element, source.kind, scroller.clientHeight);
+    this.ghost = ghost;
+    this.grip = { x: Math.min((point.x - box.left) * scale, GRIP.x), y: Math.min((point.y - box.top) * scale, GRIP.y) };
     this.restore = markLifted(board, outline, source);
     this.dropLine.className = 'structure-drop-line';
     board.append(this.ghost, this.dropLine);
@@ -97,7 +90,12 @@ export class StructureBoardDrag {
     this.slot = slot;
     this.ghost.style.translate = `${this.point.x - this.grip.x}px ${this.point.y - this.grip.y}px`;
     this.dropLine.hidden = !slot;
-    if (slot) Object.assign(this.dropLine.style, { height: `${slot.height}px`, left: `${slot.left}px`, top: `${slot.top}px`, width: `${slot.width}px` });
+    if (!slot) return;
+    // A place scrolled out of sight is shown at the edge of the board, never over the bar above it.
+    const view = this.scroller.getBoundingClientRect();
+    const top = Math.min(Math.max(slot.top, view.top), view.bottom - 2);
+    const height = Math.max(2, Math.min(slot.top + slot.height, view.bottom) - top);
+    Object.assign(this.dropLine.style, { height: `${height}px`, left: `${slot.left}px`, top: `${top}px`, width: `${slot.width}px` });
   }
 
   private scrollNearEdge = () => {
