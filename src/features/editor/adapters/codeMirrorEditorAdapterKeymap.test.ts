@@ -66,6 +66,7 @@ vi.mock('../model/folioleMarkdownParser', () => ({
   folioleMarkdownLanguageExtensions: []
 }));
 
+vi.mock('./codeMirrorFocusedRange', () => ({ focusedRangeExtension: 'focused-range' }));
 vi.mock('./codeMirrorEditorAdapterSupport', () => ({
   createLiveMarkdownReconfigureEffect: vi.fn(),
   createReadOnlyExtensions: vi.fn(() => 'read-only-extensions')
