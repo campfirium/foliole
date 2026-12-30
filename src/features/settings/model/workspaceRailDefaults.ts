@@ -1,18 +1,20 @@
 import { DESKTOP_GLOBAL_CAPTURE_ACTION } from '../../../shared/commands/desktopGlobalCaptureAction';
 import { APP_COMMAND_IDS } from '../../../shared/commands/ids';
-import { isInternalFeaturePreviewBuild } from '../../../shared/config/featurePreviews';
+import { isFeaturePreviewVisible, isInternalFeaturePreviewBuild } from '../../../shared/config/featurePreviews';
 import { isWorkspaceGlobalCaptureAvailable } from '../../../shared/platform/desktopHostCapabilities';
 import { isDesktopRuntime } from '../../../shared/platform/runtime';
 
 import type { WorkspaceRailItemConfig } from './workspaceRailSettings';
 
 const SUPER_MEMO_RAIL_ITEM_ID = 'system.import-supermemo';
-const FEED_RAIL_ITEM_ID = 'system.feed';
+export const FEED_RAIL_ITEM_ID = 'system.feed';
+export const STRUCTURE_VIEW_RAIL_ITEM_ID = 'system.structure-view';
 
 export function isWorkspaceRailItemAvailable(item: WorkspaceRailItemConfig) {
   if (item.commandId === APP_COMMAND_IDS.openLocalFile) return isDesktopRuntime();
   if (item.commandId === DESKTOP_GLOBAL_CAPTURE_ACTION.id) return isWorkspaceGlobalCaptureAvailable();
   if (item.id === FEED_RAIL_ITEM_ID) return isDesktopRuntime();
+  if (item.id === STRUCTURE_VIEW_RAIL_ITEM_ID) return isDesktopRuntime() && isFeaturePreviewVisible('structureView');
   return item.id !== SUPER_MEMO_RAIL_ITEM_ID || (isInternalFeaturePreviewBuild() && isDesktopRuntime());
 }
 
@@ -55,10 +57,20 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     labelOverride: 'desktop.command.toggleFeedView'
   },
   {
+    id: STRUCTURE_VIEW_RAIL_ITEM_ID,
+    commandId: APP_COMMAND_IDS.toggleStructureView,
+    section: 'top',
+    order: 4,
+    visible: true,
+    source: 'system',
+    iconId: 'StructureView',
+    labelOverride: 'desktop.command.structureView'
+  },
+  {
     id: 'system.global-capture',
     commandId: DESKTOP_GLOBAL_CAPTURE_ACTION.id,
     section: 'top',
-    order: 4,
+    order: 5,
     visible: true,
     source: 'system',
     iconId: DESKTOP_GLOBAL_CAPTURE_ACTION.iconId
@@ -67,7 +79,7 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     id: 'system.open-file',
     commandId: APP_COMMAND_IDS.openLocalFile,
     section: 'top',
-    order: 5,
+    order: 6,
     visible: true,
     source: 'system',
     iconId: 'FileSymlink'
@@ -76,7 +88,7 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     id: 'system.review-statistics',
     commandId: APP_COMMAND_IDS.openReviewCalendar,
     section: 'top',
-    order: 6,
+    order: 7,
     visible: true,
     source: 'system',
     iconId: 'ChartNoAxesColumnIncreasing',
@@ -86,7 +98,7 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     id: 'system.workspace-search',
     commandId: APP_COMMAND_IDS.openWorkspaceSearch,
     section: 'top',
-    order: 7,
+    order: 8,
     visible: true,
     source: 'system',
     iconId: 'Search'
@@ -95,7 +107,7 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     id: 'system.command-palette',
     commandId: APP_COMMAND_IDS.openCommandPalette,
     section: 'top',
-    order: 8,
+    order: 9,
     visible: true,
     source: 'system',
     iconId: 'SquareChevronRight'
@@ -104,7 +116,7 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     id: 'system.material-history',
     commandId: APP_COMMAND_IDS.openMaterialHistory,
     section: 'top',
-    order: 9,
+    order: 10,
     visible: true,
     source: 'system',
     iconId: 'Clock',
@@ -114,7 +126,7 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     id: SUPER_MEMO_RAIL_ITEM_ID,
     commandId: APP_COMMAND_IDS.importSuperMemo,
     section: 'top',
-    order: 10,
+    order: 11,
     visible: true,
     source: 'system',
     iconId: 'DatabaseBackup',
@@ -172,5 +184,6 @@ export const WORKSPACE_RAIL_COMMAND_LABELS: Record<string, string> = {
   [APP_COMMAND_IDS.startStudyMode]: 'Study',
   [APP_COMMAND_IDS.openReviewCalendar]: 'Open review statistics',
   [APP_COMMAND_IDS.toggleFeedView]: 'Open Feed',
+  [APP_COMMAND_IDS.toggleStructureView]: 'Structure View',
   [APP_COMMAND_IDS.openSettings]: 'Settings'
 };

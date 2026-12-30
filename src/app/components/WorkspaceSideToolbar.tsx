@@ -12,6 +12,7 @@ import { definedProps } from '../../shared/lib/definedProps';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { openWorkspaceGlobalCapture } from '../../shared/platform/desktopHostCapabilities';
 import { useDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
+import { useFeaturePreviewPreferences } from '../../shared/platform/runtime/featurePreviewPreferences';
 import { setWhitelistedLocalStorageItem } from '../../shared/platform/storage';
 import { AppToolbar, ToolbarActionGroup } from '../../shared/ui';
 
@@ -67,6 +68,7 @@ function useWorkspaceRailToolbarState({
 >) {
   const { isDemo } = useDemoRuntimeState();
   const rail = useWorkspaceRailSettings();
+  useFeaturePreviewPreferences();
   const [contextMenuPosition, setContextMenuPosition] = useState<{ left: number; top: number } | null>(null);
   const isVisibleDemoRailItem = (item: { commandId: string; visible: boolean }) =>
     item.visible && !(isDemo && item.commandId === APP_COMMAND_IDS.sendFeedback);

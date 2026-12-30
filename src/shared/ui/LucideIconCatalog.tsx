@@ -1,8 +1,9 @@
 import { FileUp, icons, type LucideIcon } from 'lucide-react';
 
 import { Github, Youtube } from './BrandIcons';
+import { StructureViewIcon } from './StructureViewIcon';
 
-const ICON_BY_ID: Record<string, LucideIcon> = { ...icons, Github, Youtube };
+const ICON_BY_ID: Record<string, LucideIcon> = { ...icons, Github, StructureView: StructureViewIcon, Youtube };
 
 const LUCIDE_ICON_KEYWORDS: Record<string, string[]> = {
   BotMessageSquare: ['bot', 'chat', 'comment', 'conversation', 'dialog', 'discussion', 'feedback'],

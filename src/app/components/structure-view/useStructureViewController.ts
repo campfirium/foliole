@@ -36,6 +36,10 @@ export function useStructureViewController(props: WorkspaceLayoutProps) {
   const { editorAdapterRef } = props.document;
   const isOpen = openNodeId !== null;
 
+  useEffect(() => {
+    useStructureViewStore.setState({ canOpen: isAvailable });
+    return () => useStructureViewStore.setState({ canOpen: false });
+  }, [isAvailable]);
   useEffect(() => subscribeStructureViewToggle(() => {
     if (isStructureViewOpen()) {
       commitStructureDraft();

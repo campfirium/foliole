@@ -21,6 +21,8 @@ export interface StructureReplacing {
 }
 
 interface StructureViewState {
+  /** Whether what is open now can be shown in this view; the rail button follows it. */
+  canOpen: boolean;
   currentId: string | null;
   editing: StructureEditing | null;
   /** The section whose text has just been replaced. */
@@ -43,7 +45,7 @@ const FLASH_DURATION = 1100;
 const CLOSED = { currentId: null, editing: null, flashId: null, focusedId: null, outline: null, replacing: null, unlinkedId: null };
 
 export const useStructureViewStore = create<StructureViewState>(() => ({
-  ...CLOSED, foldedIds: new Set(), layout: loadStructureLayout(window.innerWidth), lines: loadStructureLines(),
+  ...CLOSED, canOpen: false, foldedIds: new Set(), layout: loadStructureLayout(window.innerWidth), lines: loadStructureLines(),
   nodeId: null, windowWidth: window.innerWidth
 }));
 

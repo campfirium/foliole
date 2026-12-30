@@ -17,6 +17,7 @@ import {
 } from '../../shared/ui';
 
 import { FeedRailAction } from './feed/FeedRailAction';
+import { useStructureViewStore } from './structure-view/structureViewStore';
 import { WorkspaceAppearanceModeIcon } from './WorkspaceAppearanceModeIcon';
 import { WorkspaceRailTooltipButton } from './WorkspaceRailTooltipButton';
 import { WorkspaceThemeModeAction } from './WorkspaceThemeModeAction';
@@ -49,6 +50,7 @@ function RailCommandButton({
 }) {
   const t = useTranslation();
   const shortcutMap = useCommandShortcutMap();
+  const canOpenStructureView = useStructureViewStore(state => state.canOpen);
   if (item.commandId === APP_COMMAND_IDS.toggleBaseColorMode) {
     return <WorkspaceThemeModeAction onRunRailAction={onRun} />;
   }
@@ -72,6 +74,7 @@ function RailCommandButton({
         label={getWorkspaceRailItemLabel(item, t)}
         onClick={() => onRun(item.commandId)}
         preserveFocusOnClick={item.commandId === APP_COMMAND_IDS.sendFeedback}
+        disabled={item.commandId === APP_COMMAND_IDS.toggleStructureView && !canOpenStructureView}
         aria-keyshortcuts={formatAriaKeyShortcuts(shortcutMap[item.commandId as AppCommandId])}
       />
     </div>

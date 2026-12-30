@@ -7,7 +7,13 @@ import { translate, type TranslationKey } from '../../../shared/localization/tra
 import { getWhitelistedLocalStorageItem, setWhitelistedLocalStorageItem } from '../../../shared/platform/storage';
 
 import { normalizeWorkspaceRailCommandId } from './workspaceRailCommandIds';
-import { DEFAULT_WORKSPACE_RAIL_ITEMS, isWorkspaceRailItemAvailable, WORKSPACE_RAIL_COMMAND_LABELS } from './workspaceRailDefaults';
+import {
+  DEFAULT_WORKSPACE_RAIL_ITEMS,
+  FEED_RAIL_ITEM_ID,
+  isWorkspaceRailItemAvailable,
+  STRUCTURE_VIEW_RAIL_ITEM_ID,
+  WORKSPACE_RAIL_COMMAND_LABELS
+} from './workspaceRailDefaults';
 
 export type WorkspaceRailSection = 'top' | 'bottom' | 'fixed';
 
@@ -103,17 +109,28 @@ function normalizeDefaultItem(item: WorkspaceRailItemConfig) {
   };
 }
 
-function normalizeSection(items: WorkspaceRailItemConfig[], section: WorkspaceRailSection, placeNewHistory: boolean) {
+/** Puts an item the saved rail does not know yet right below another one, wherever the user has moved that one. */
+function placeBelow(ordered: WorkspaceRailItemConfig[], itemId: string, isAbove: (item: WorkspaceRailItemConfig) => boolean) {
+  const itemIndex = ordered.findIndex((item) => item.id === itemId);
+  if (itemIndex < 0 || !ordered.some(isAbove)) return;
+  const [item] = ordered.splice(itemIndex, 1);
+  ordered.splice(ordered.findIndex(isAbove) + 1, 0, item!);
+}
+
+function normalizeSection(
+  items: WorkspaceRailItemConfig[],
+  section: WorkspaceRailSection,
+  isNew: (itemId: string) => boolean
+) {
   const ordered = items
     .filter((item) => item.section === section)
     .sort((left, right) => left.order - right.order || left.id.localeCompare(right.id));
-  if (section === 'top' && placeNewHistory) {
-    const publish = ordered.find((item) => item.commandId === APP_COMMAND_IDS.publishToDiscourse && item.visible);
-    const historyIndex = ordered.findIndex((item) => item.id === 'system.material-history');
-    if (publish && historyIndex >= 0) {
-      const [history] = ordered.splice(historyIndex, 1);
-      ordered.splice(ordered.indexOf(publish) + 1, 0, history!);
-    }
+  if (section === 'top' && isNew('system.material-history')) {
+    placeBelow(ordered, 'system.material-history', (item) =>
+      item.commandId === APP_COMMAND_IDS.publishToDiscourse && item.visible);
+  }
+  if (section === 'top' && isNew(STRUCTURE_VIEW_RAIL_ITEM_ID)) {
+    placeBelow(ordered, STRUCTURE_VIEW_RAIL_ITEM_ID, (item) => item.id === FEED_RAIL_ITEM_ID);
   }
   return ordered.map((item, order) => ({ ...item, order }));
 }
@@ -148,7 +165,7 @@ export function normalizeWorkspaceRailItems(items: WorkspaceRailItemConfig[] = [
     ? [...systemItems.filter((item) => item.id !== 'system.material-history'), ...userItems]
     : [...systemItems, ...userItems];
   return WORKSPACE_RAIL_SECTIONS.flatMap((section) =>
-    normalizeSection(railItems, section, !byId.has('system.material-history'))
+    normalizeSection(railItems, section, (itemId) => !byId.has(itemId))
   );
 }
 
