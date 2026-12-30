@@ -58,6 +58,8 @@ export function formatHtmlConversionDegradedReason(warnings: HtmlConversionWarni
 }
 
 export interface HtmlToMarkdownCompatibleOptions {
+  /** Pasted text. Imports that can run again keep a blank line between list items, or unchanged text would count as new. */
+  compactLists?: boolean;
   /** Recovers formulas with neither a TeX annotation nor alttext; loaded by the async caller only when needed. */
   mathConverter?: PresentationMathConverter | undefined;
   /** A whole web page imported as a Topic: its site navigation is not body text. Fragments keep `nav`. */
@@ -66,6 +68,7 @@ export interface HtmlToMarkdownCompatibleOptions {
 
 /** The converter of the conversion running now; conversion is synchronous, so one call owns it at a time. */
 let activeMathConverter: PresentationMathConverter | undefined;
+let activeCompactLists = false;
 
 export function convertHtmlToMarkdownCompatible(html: string, options: HtmlToMarkdownCompatibleOptions = {}): HtmlToMarkdownCompatibleResult {
   const warnings = new Set<HtmlConversionWarning>();
@@ -73,12 +76,15 @@ export function convertHtmlToMarkdownCompatible(html: string, options: HtmlToMar
   const rootNodes = liftBlocksOutOfInline(pruneNonContentNodes(root.nodes, Boolean(options.pageImport) && root.wholeDocument));
   const footnoteDefinitions = collectHtmlFootnoteDefinitions(rootNodes);
   const previousConverter = activeMathConverter;
+  const previousCompactLists = activeCompactLists;
   activeMathConverter = options.mathConverter;
+  activeCompactLists = Boolean(options.compactLists);
   try {
     const content = normalizeMarkdown(renderBlockNodes(rootNodes, warnings, footnoteDefinitions).join('\n\n'));
     return { content, warnings: [...warnings] };
   } finally {
     activeMathConverter = previousConverter;
+    activeCompactLists = previousCompactLists;
   }
 }
 
@@ -134,7 +140,7 @@ function renderBlockNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, f
     blocks: (nodes) => renderBlockNodes(nodes, warnings, footnoteDefinitions),
     inline: (nodes) => renderInlineNodes(nodes, warnings, footnoteDefinitions)
   });
-  if (isListElement(node)) return renderList(node, (nodes) => renderBlockNodes(nodes, warnings, footnoteDefinitions));
+  if (isListElement(node)) return renderList(node, (nodes) => renderBlockNodes(nodes, warnings, footnoteDefinitions), activeCompactLists);
   const footnoteDefinition = renderFootnoteDefinitionBlock(node, footnoteDefinitions.linkedIds);
   if (footnoteDefinition) return [footnoteDefinition.markdown, ...renderBlockNodes(footnoteDefinition.media, warnings, footnoteDefinitions)];
   if (/^h[1-6]$/.test(node.tagName)) {

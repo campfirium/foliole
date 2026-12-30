@@ -84,7 +84,7 @@ export function handleMarkdownCompatibleHtmlPaste(clipboard: ClipboardLike | nul
 }
 
 function insertConvertedHtml(view: EditorView, html: string, mathConverter?: PresentationMathConverter) {
-  const converted = convertHtmlToMarkdownCompatible(html, { mathConverter }).content;
+  const converted = convertHtmlToMarkdownCompatible(html, { compactLists: true, mathConverter }).content;
   if (!converted) {
     return false;
   }

@@ -43,10 +43,17 @@ function firstNumber(list: HtmlElement) {
   return Number.isSafeInteger(start) && start >= 0 && start < 1e9 ? start : 1;
 }
 
-export function renderList(list: HtmlElement, renderBlocks: (nodes: HtmlNode[]) => string[]) {
+function holdsSeveralParagraphs(blocks: string[]) {
+  const ownBlocks = blocks.filter((block) => !LIST_MARKER_START.test(block));
+  return ownBlocks.length > 1 || ownBlocks.some((block) => block.includes('\n\n'));
+}
+
+/** With `compact`, items follow each other directly, as they do on the page, unless one needs blank lines itself. */
+export function renderList(list: HtmlElement, renderBlocks: (nodes: HtmlNode[]) => string[], compact = false) {
   const first = firstNumber(list);
-  return collectItems(list.childNodes)
-    .map((item, index) => renderListItem(renderBlocks(item), list.tagName === 'ol' ? `${first + index}. ` : '- '));
+  const items = collectItems(list.childNodes).map(renderBlocks);
+  const rendered = items.map((blocks, index) => renderListItem(blocks, list.tagName === 'ol' ? `${first + index}. ` : '- '));
+  return compact && rendered.length > 0 && !items.some(holdsSeveralParagraphs) ? [rendered.join('\n')] : rendered;
 }
 
 export function renderListItem(blocks: string[], prefix: string) {

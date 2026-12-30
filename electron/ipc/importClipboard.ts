@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import { decideClipboardPasteSource } from '../../lib/clipboard/clipboardPasteSource.js';
 import { writeNodeBody } from '../../lib/core/database/nodeBodyMutation.js';
+import { toTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
 import { readSingleWebLink } from '../../lib/core/import/webLinkDetection.js';
 import { buildAssetMarkdownUrl } from '../../lib/platform/assetMarkdownUrl.js';
 import type { NativeTextImportArgs, NativeTextImportResult } from '../../lib/platform/nativeContract.js';
@@ -25,7 +26,7 @@ import { runWebLinkImport, runWebLinkLargePdfImport } from '../import/webLinkImp
 
 import { collectClipboardFilePaths } from './clipboardFilePaths.js';
 import { resolveClipboardTextSourceName } from './clipboardTextSourceName.js';
-import { buildPreparedImportRecord, importTargetParentNodeProps, resolveImportHighlightPolicy, resolveImportKind, resolveImportNodeTitleStrategy, toImportPayload } from './importSourcePipeline.js';
+import { buildPreparedImportRecord, importTargetParentNodeProps, resolveImportHighlightPolicy, resolveImportKind, resolveImportNodeTitleStrategy } from './importSourcePipeline.js';
 import { runImportForFilePath, toNativeTextImportResult } from './importTextFile.js';
 
 function canImportTextFilePath(filePath: string) {
@@ -160,7 +161,7 @@ function createClipboardTextPreparedRecord(input: {
   importedAt: string;
   kind: 'html' | 'text';
 }) {
-  const payload = toImportPayload(input.content, input.kind, 'Clipboard import');
+  const payload = toTextFileImportPayload(input.content, input.kind, undefined, true);
   const sourceName = resolveClipboardTextSourceName(payload.content);
   const record = buildPreparedImportRecord(
     {

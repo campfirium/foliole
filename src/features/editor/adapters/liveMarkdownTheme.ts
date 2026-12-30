@@ -49,6 +49,9 @@ export const liveMarkdownTheme = EditorView.theme({
   '.cm-line-code, .cm-line-code-fence, .cm-md-inline-code, .cm-md-math-widget-inline, .cm-md-math-widget-block, .cm-line-math-block': { fontWeight: '400', textAutospace: 'no-autospace' },
   '.cm-md-frontmatter-compact, .cm-md-frontmatter-header, .cm-md-frontmatter-meta-line': { textAutospace: 'no-autospace' },
   '.cm-line.cm-line-paragraph': { paddingBottom: 'var(--content-panel-paragraph-spacing, 0.75em)' },
+  '.cm-line.cm-line-paragraph.cm-line-before-gap': { paddingBottom: 0 },
+  // The blank line between two paragraphs is the space between them, a little wider than after a plain line break.
+  '.cm-line.cm-line-paragraph-gap': { fontSize: 'max(0.5em, calc(var(--content-panel-paragraph-spacing, 0.75em) + 0.25em))', lineHeight: '1' },
   // :where keeps the weight of the plain selector, so heading and hidden-line rules still win.
   '.cm-line:has(.cm-md-image-widget-block):where(:not(.cm-line-image-with-text, :has(.cm-md-image-widget-inline)))': { fontSize: '0', lineHeight: '0', minHeight: '0' },
   '.cm-line.cm-line-h1': { fontSize: 'var(--content-panel-h1-font-size, 1.5rem)', fontWeight: 'var(--content-panel-heading-font-weight, 700)', letterSpacing: '-0.01em', paddingBottom: liveMarkdownSpacing.h1BlockEnd, paddingTop: liveMarkdownSpacing.h1BlockStart },

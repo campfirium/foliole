@@ -164,6 +164,19 @@ describe('convertHtmlToMarkdownCompatible list items', () => {
 
     expect(result.content).toBe('1. Line 1\n\n   Line 2\n   - Nested\n\n2. Next');
   });
+
+  it('pastes list items without blank lines, except where an item holds several paragraphs', () => {
+    const paste = (html: string) => convertHtmlToMarkdownCompatible(html, { compactLists: true }).content;
+
+    expect(paste('<p>Before</p><ul><li><p>One</p></li><li>Two<ol><li>A</li><li>B</li></ol></li><li>Three</li></ul><p>After</p>'))
+      .toBe('Before\n\n- One\n- Two\n  1. A\n  2. B\n- Three\n\nAfter');
+    expect(paste('<ul><li><p>One</p><p>More</p></li><li>Two</li></ul>')).toBe('- One\n\n  More\n\n- Two');
+    expect(paste('<ul></ul>')).toBe('');
+  });
+
+  it('keeps imported lists as they were, so importing the same page again finds no change', () => {
+    expect(convertHtmlToMarkdownCompatible('<ul><li>One</li><li>Two</li></ul>').content).toBe('- One\n\n- Two');
+  });
 });
 
 const TEX = 'application/x-tex';

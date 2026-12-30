@@ -67,7 +67,8 @@ class DiffSpacerWidget extends WidgetType {
     this.lines.forEach((line) => {
       const row = document.createElement('div');
       row.className = ['cm-line', 'cm-diff-spacer-line', line.className ?? ''].filter(Boolean).join(' ');
-      row.textContent = buildSpacerDisplayText(line.text, line.className);
+      // A row without text has no height of its own.
+      row.textContent = buildSpacerDisplayText(line.text, line.className) || '\u00a0';
       wrapper.append(row);
     });
 

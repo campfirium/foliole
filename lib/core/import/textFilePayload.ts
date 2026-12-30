@@ -6,10 +6,10 @@ import { resolvePresentationMathConverter, type PresentationMathConverter } from
 
 export type TextFileImportKind = Extract<ImportSourceKind, 'text' | 'markdown' | 'html'>;
 
-export function toTextFileImportPayload(content: string, kind: TextFileImportKind, mathConverter?: PresentationMathConverter) {
+export function toTextFileImportPayload(content: string, kind: TextFileImportKind, mathConverter?: PresentationMathConverter, compactLists = false) {
   const normalized = content.replace(/^\uFEFF/u, '');
   if (kind !== 'html') return { content: normalized, degradedReason: null };
-  const converted = convertHtmlToMarkdownCompatible(normalized, { mathConverter, pageImport: true });
+  const converted = convertHtmlToMarkdownCompatible(normalized, { compactLists, mathConverter, pageImport: true });
   return { content: converted.content, degradedReason: formatHtmlConversionDegradedReason(converted.warnings) };
 }
 

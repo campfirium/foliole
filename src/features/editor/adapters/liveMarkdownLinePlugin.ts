@@ -106,7 +106,9 @@ export function isPlainTextInputChange(update: ViewUpdate) {
     }
     const text = inserted.toString();
     const lineText = update.startState.doc.lineAt(fromA).text;
+    // Writing on a blank line can turn it from the space between paragraphs into a paragraph.
     plainTextInput = text.length > 0 &&
+      lineText.trim().length > 0 &&
       !/[\n\r]/.test(text) &&
       !MARKDOWN_INSERTION_CONTEXT_PATTERN.test(text) &&
       !hasMarkdownDecorationContext(lineText);

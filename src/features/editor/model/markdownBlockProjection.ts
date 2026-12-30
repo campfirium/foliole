@@ -254,7 +254,7 @@ export function collectMarkdownLineClassRangesFromTree(tree: MarkdownSyntaxTree,
     source: text
   });
   const thematicBreaks = collectMarkdownThematicBreakRangesFromTree(tree, text, offset);
-  for (const range of collectPlainParagraphLineClassRanges(text, offset, thematicBreaks, new Set(lineClasses.keys()))) {
+  for (const range of collectPlainParagraphLineClassRanges(tree, text, offset, thematicBreaks, new Set(lineClasses.keys()))) {
     setLineClass(lineClasses, range.from, range.className, range.priority);
   }
   return Array.from(lineClasses.values()).sort((left, right) => left.from - right.from);
