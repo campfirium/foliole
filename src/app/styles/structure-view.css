@@ -29,9 +29,9 @@
   flex: 1; min-width: 0; overflow: hidden; margin: 0; color: rgb(var(--structure-ink) / 0.5); font-size: 12px;
   text-align: center; text-overflow: ellipsis; white-space: nowrap;
 }
-.structure-lines { display: flex; align-items: center; gap: 12px; padding: 6px 10px; font-size: 12px; }
-.structure-lines input { width: 132px; accent-color: var(--role-accent); }
-.structure-lines span { min-width: 64px; }
+.structure-slider { display: flex; align-items: center; gap: 12px; padding: 6px 10px; font-size: 12px; }
+.structure-slider input { width: 132px; accent-color: var(--role-accent); }
+.structure-slider span { min-width: 64px; }
 
 .structure-divider {
   position: absolute; z-index: var(--z-surface-overlay); top: 0; bottom: 0; width: 1px;
@@ -83,11 +83,11 @@
 
 .structure-card::before, .structure-chapter::before {
   content: attr(data-number); color: rgb(var(--structure-ink) / 0.55); font-size: 11px; font-variant-numeric: tabular-nums;
-  line-height: 14px; opacity: 0; pointer-events: none; transition: opacity 0.12s 0.2s;
+  line-height: 14px; opacity: 0; pointer-events: none; transition: opacity 0.12s;
 }
 .structure-card::before { position: absolute; top: -8px; left: 8px; padding: 0 4px; background: var(--role-content-bg); }
 .structure-chapter::before { order: 9; margin-left: auto; padding: 0 2px 0 8px; }
-.structure-board:not([data-dragging]):has(.structure-card:hover, .structure-chapter:hover) :is(.structure-card, .structure-chapter)::before { opacity: 1; transition-delay: 0.08s; }
+.structure-board[data-numbers]:not([data-dragging]) :is(.structure-card, .structure-chapter)::before { opacity: 1; }
 .structure-aide .workspace-region-main-sidebar { background: var(--role-content-bg); }
 
 .structure-board[data-dragging], .structure-board[data-dragging] * { cursor: grabbing; }

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import type { StructureOutline } from '../../../features/structure-view/model/structureSections';
 
+import { loadStructureCardWidth, readStructureCardWidth, saveStructureCardWidth } from './structureCardColumns';
 import {
   dragStructureDivider, fitStructureLayout, loadStructureLayout, loadStructureLines, saveStructureLayout,
   saveStructureLines, toggleStructurePane, type StructureViewLayout, type StructureViewPane
@@ -21,8 +22,12 @@ export interface StructureReplacing {
 }
 
 interface StructureViewState {
+  /** Room for cards on the board, as measured. */
+  boardWidth: number;
   /** Whether what is open now can be shown in this view; the rail button follows it. */
   canOpen: boolean;
+  /** The card width the user chose; null until they do. */
+  cardWidth: number | null;
   currentId: string | null;
   editing: StructureEditing | null;
   /** The section whose text has just been replaced. */
@@ -45,7 +50,7 @@ const FLASH_DURATION = 1100;
 const CLOSED = { currentId: null, editing: null, flashId: null, focusedId: null, outline: null, replacing: null, unlinkedId: null };
 
 export const useStructureViewStore = create<StructureViewState>(() => ({
-  ...CLOSED, canOpen: false, foldedIds: new Set(), layout: loadStructureLayout(window.innerWidth), lines: loadStructureLines(),
+  ...CLOSED, boardWidth: 0, canOpen: false, cardWidth: loadStructureCardWidth(), foldedIds: new Set(), layout: loadStructureLayout(window.innerWidth), lines: loadStructureLines(),
   nodeId: null, windowWidth: window.innerWidth
 }));
 
@@ -140,6 +145,16 @@ export function useStructureLayout() {
 export function setStructureLines(lines: number) {
   saveStructureLines(lines);
   setState({ lines });
+}
+
+export function setStructureBoardWidth(boardWidth: number) {
+  if (getState().boardWidth !== boardWidth) setState({ boardWidth });
+}
+
+export function setStructureColumns(columns: number) {
+  const cardWidth = readStructureCardWidth(getState().boardWidth, columns);
+  saveStructureCardWidth(cardWidth);
+  setState({ cardWidth });
 }
 
 export function toggleStructureFold(id: string) {

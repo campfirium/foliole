@@ -57,6 +57,8 @@ Work on a long text with its structure, the text, and Aide side by side.
 
 - **Where**: open a topic, then click [[ui:desktop.command.structureView]] in the left rail, below Feed. Press Esc to leave.
 - Chapters and sections come from the headings. The text stays one ordinary topic.
+- [[ui:desktop.structureView.size]] sets how many columns there are and how much text each section shows. Sections keep about the same width when the window changes.
+- Hold Option (Alt on Windows) to number every chapter and section.
 - Drag a section, a subsection, or a whole chapter to move it. Everything below it moves along, and heading levels adjust.
 - Click a section to go to it. With [[ui:desktop.structureView.text]] hidden, it opens for editing in place. Click a chapter title to change it.
 - To polish a section elsewhere, choose [[ui:desktop.structureView.copy]] on it, then [[ui:desktop.structureView.pasteReplace]] with the new version.

@@ -8,7 +8,7 @@ import { useTranslation } from '../../../shared/localization/LocalizationProvide
 import { AppIconButton } from '../../../shared/ui';
 import { useWorkspaceStore } from '../../../store/workspaceStore';
 
-import { StructureLinesMenu } from './StructureLinesMenu';
+import { StructureCardsMenu } from './StructureCardsMenu';
 import { toggleStructureFocus } from './structureViewEditor';
 import {
   readStructureChapterIds, toggleAllStructureFolds, toggleStructureViewPane, useStructureLayout, useStructureViewStore
@@ -84,7 +84,7 @@ export function StructureViewBar(props: StructureViewBarProps) {
   const layout = useStructureLayout();
   return (
     <div className="structure-bar" data-pane={layout.text ? 'text' : 'board'} data-undo-history-owner="content">
-      {layout.board ? <><FoldAllButton /><StructureLinesMenu /></> : null}
+      {layout.board ? <><FoldAllButton /><StructureCardsMenu /></> : null}
       <p className="structure-bar-title">{layout.text ? '' : props.title}</p>
       {layout.text ? <FocusButton connection={props.connection} /> : null}
       <HistoryButtons nodeId={props.nodeId} onRunCommand={props.onRunCommand} />

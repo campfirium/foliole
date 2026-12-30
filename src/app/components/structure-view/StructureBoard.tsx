@@ -1,33 +1,34 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 import type { EditorAdapterConnection } from '../../../features/editor/adapters/editorAdapterConnection';
 import { buildStructureBoard, numberStructure } from '../../../features/structure-view/model/structureBoard';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 
 import type { StructureCardProps } from './StructureCard';
+import { fitStructureColumns } from './structureCardColumns';
 import { shareStructureCardLines } from './structureCardLines';
 import { StructureLaneSection } from './StructureLaneSection';
 import { StructureSectionEditor } from './StructureSectionEditor';
 import { openStructureSection, revealStructureSection } from './structureViewEditor';
 import { readStructureMarkdown } from './structureViewEdits';
-import { setStructureEditing, useStructureLayout, useStructureViewStore } from './structureViewStore';
+import { setStructureBoardWidth, setStructureEditing, useStructureLayout, useStructureViewStore } from './structureViewStore';
 import { useStructureBoardDrag } from './useStructureBoardDrag';
 import { useStructureBoardMotion } from './useStructureBoardMotion';
-
-const GRID = { gap: 10, padding: 24, track: 192 };
+import { useStructureNumbersHeld } from './useStructureNumbersHeld';
 
 function useBoardColumns(board: React.RefObject<HTMLDivElement | null>) {
-  const [width, setWidth] = useState(0);
+  const width = useStructureViewStore(state => state.boardWidth);
+  const cardWidth = useStructureViewStore(state => state.cardWidth);
   useLayoutEffect(() => {
     const element = board.current;
     if (!element) return undefined;
-    const measure = () => setWidth(element.clientWidth);
+    const measure = () => setStructureBoardWidth(element.clientWidth);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
   }, [board]);
-  return { columns: Math.max(1, Math.floor((width - GRID.padding + GRID.gap) / (GRID.track + GRID.gap))), width };
+  return { columns: fitStructureColumns(width, cardWidth), width };
 }
 
 /** With the text beside it, a card leads there; on its own, it opens an editor in its place. */
@@ -58,6 +59,7 @@ export function StructureBoard({ connection }: { connection: EditorAdapterConnec
   const flashId = useStructureViewStore(state => state.flashId);
   const { editTitle, open, readText } = useBoardActions(connection);
 
+  const showsNumbers = useStructureNumbersHeld();
   const { isDragging, start } = useStructureBoardDrag(board, connection);
 
   useLayoutEffect(() => {
@@ -70,7 +72,7 @@ export function StructureBoard({ connection }: { connection: EditorAdapterConnec
 
   return (
     <div aria-label={t('desktop.structureView.structure')} className="structure-board-scroll app-scrollbar" data-undo-history-owner={editing ? undefined : 'content'} role="region">
-      <div className="structure-board" data-dragging={isDragging || undefined} onPointerDown={start} ref={board}>
+      <div className="structure-board" data-dragging={isDragging || undefined} data-numbers={showsNumbers || undefined} onPointerDown={start} ref={board}>
         {outline ? lanes.map(lane => (
           <StructureLaneSection
             columns={columns}
