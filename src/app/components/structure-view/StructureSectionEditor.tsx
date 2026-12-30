@@ -9,6 +9,7 @@ import { AppIconButton } from '../../../shared/ui';
 import { StructureCopyButton } from './StructureCopyButton';
 import { placeStructureSectionEditor } from './structureSectionEditorPlace';
 import { readStructureDraft, writeStructureDraft } from './structureViewEdits';
+import { STRUCTURE_LINES_ALL } from './structureViewLayout';
 import { useStructureViewStore } from './structureViewStore';
 import { useStructureDraft } from './useStructureDraft';
 
@@ -21,6 +22,7 @@ export function StructureSectionEditor({ connection, id, isIntro, width }: {
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<SectionTextEditor | null>(null);
   const [draft] = useState(() => readStructureDraft(connection, id, isIntro));
+  const isFullText = useStructureViewStore(state => state.lines === STRUCTURE_LINES_ALL);
   const label = t('desktop.structureView.editSection');
   const read = () => editor.current?.getText() ?? null;
   const finish = useStructureDraft(surface, {
@@ -45,7 +47,7 @@ export function StructureSectionEditor({ connection, id, isIntro, width }: {
   }, [id, width]);
 
   return (
-    <div className="structure-editor" data-note-editing="false" ref={surface}>
+    <div className="structure-editor" data-full-text={isFullText || undefined} data-note-editing="false" ref={surface}>
       <div className="structure-editor-text" ref={host} />
       <div className="structure-editor-bar">
         <StructureCopyButton readText={read} />

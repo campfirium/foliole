@@ -120,6 +120,7 @@
 .structure-editor-text { flex: 1; }
 .structure-editor .cm-editor { outline: 0; }
 .structure-editor .cm-scroller { max-height: 62vh; overflow: hidden auto; font-family: inherit; scrollbar-width: thin; }
+.structure-editor[data-full-text] .cm-scroller { max-height: none; }
 .structure-editor .cm-content { padding: 10px 13px 4px; font-size: 14px; line-height: 23px; }
 .structure-editor .cm-content .cm-line:first-child { padding-top: 0; }
 .structure-editor-bar { display: flex; justify-content: flex-end; padding: 0 6px 6px; }

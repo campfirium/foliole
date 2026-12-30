@@ -1,15 +1,23 @@
 import { STRUCTURE_LINES_ALL } from './structureViewLayout';
 
 const LINE_HEIGHT = 19;
+/** Padding, border, and the space between title and text. */
+const CARD_FRAME = 27;
 
-/** Title and text share one line budget, so a longer title leaves fewer lines for the text. Measures first, then writes. */
+/**
+ * Title and text share one line budget, so a longer title leaves fewer lines for the text. Measures first, then writes.
+ * Every card is as tall as the budget, however little it holds, so the board stays even.
+ */
 export function shareStructureCardLines(board: HTMLElement, lines: number) {
   const total = lines + 1;
   const cards = [...board.querySelectorAll<HTMLElement>('.structure-card')].map(card => ({
+    card,
     lead: card.querySelector<HTMLElement>('.structure-card-lead'), title: card.querySelector<HTMLElement>('h3')
   }));
   const isLimited = lines !== STRUCTURE_LINES_ALL;
   cards.forEach(({ title }) => title?.style.setProperty('-webkit-line-clamp', isLimited && lines > 0 ? String(total) : 'none'));
+  const height = isLimited && lines > 0 ? `${total * LINE_HEIGHT + CARD_FRAME}px` : '';
+  cards.forEach(({ card }) => { card.style.minHeight = height; });
   if (!isLimited) return;
   const left = cards.map(({ title }) => title ? total - Math.round(title.clientHeight / LINE_HEIGHT) : total);
   cards.forEach(({ lead }, index) => {
