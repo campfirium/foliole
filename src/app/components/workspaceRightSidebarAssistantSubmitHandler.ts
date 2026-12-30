@@ -10,6 +10,12 @@ import type {
 import type { NativeAssistantImageDraft } from '../../../lib/platform/nativeAssistantImageContract';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 
+import {
+  readReferencedSection,
+  rememberAideSection,
+  renameAideSectionTurn,
+  showSectionTooLong
+} from './structure-view/structureAideSection';
 import type { AssistantActiveTurn } from './useAssistantTurnEventSubscription';
 import type { useWorkspaceRightSidebarAssistantThreads } from './useWorkspaceRightSidebarAssistantThreads';
 import type { WorkspaceLayoutDocumentProps } from './workspaceLayoutPropGroups';
@@ -75,12 +81,18 @@ function createHandleSubmit(args: SubmitHandlerArgs) {
     const eligible = node && node.kind !== 'folder' && !node.specialKind && !args.trashedNodeIds?.includes(node.id);
     const openingLocation = args.selectedRecord?.location ?? args.pendingLocation
       ?? (eligible ? args.location : { type: 'workspace' as const });
+    const section = readReferencedSection(args.editorAdapterRef, [
+      ...(openingLocation.type === 'node' ? [openingLocation.nodeId] : []),
+      ...(args.selectedRecord ? args.selectedRecord.linkedMaterialIds ?? [] : args.linkedMaterialIds)
+    ]);
+    if (section?.isTooLong) return showSectionTooLong();
     if (!args.selectedRecord) args.setPendingLocation(openingLocation);
     args.setMessageText('');
     args.clearImageDrafts();
     args.setSending(true);
     const threadKey = args.threads.selectedThreadId ?? PENDING_THREAD_KEY;
     const pendingId = `assistant-${Date.now()}`;
+    if (section) rememberAideSection(pendingId, section);
     args.activeTurnRef.current = {
       clientTurnId: pendingId,
       images: args.imageDrafts,
@@ -96,6 +108,7 @@ function createHandleSubmit(args: SubmitHandlerArgs) {
         {
           ...args,
           openingLocation,
+          section: section?.context,
           savedMaterialIds: args.selectedRecord?.linkedMaterialIds,
           linkedMaterialIds: args.selectedRecord ? [] : args.linkedMaterialIds,
           editorAdapterRef: args.editorAdapterRef,
@@ -124,6 +137,7 @@ function applySendResult(result: SendResultArgs) {
   if (result.result?.state === 'ready' && threadId) {
     if (threadId !== result.threadKey)
       result.dispatchCache({ fromKey: result.threadKey, toKey: threadId, type: 'move' });
+    renameAideSectionTurn(result.pendingId, result.result.message?.turnId);
     markContinuationPrompt(result, threadId);
     result.dispatchCache(createReadyMessageAction(threadId, result.pendingId, result.result));
     if (result.result.threadIndex) result.threads.upsertRecord(result.result.threadIndex);

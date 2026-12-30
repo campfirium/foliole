@@ -1,5 +1,6 @@
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
+import { StructureAideMessageSection, StructureAideReplaceButton } from './structure-view/StructureAideParts';
 import { WorkspaceRightSidebarAssistantImageStrip } from './WorkspaceRightSidebarAssistantImageStrip';
 import { WorkspaceRightSidebarAssistantMarkdown } from './WorkspaceRightSidebarAssistantMarkdown';
 import { WorkspaceRightSidebarAssistantMessageActions } from './WorkspaceRightSidebarAssistantMessageActions';
@@ -26,6 +27,7 @@ export function WorkspaceRightSidebarAssistantMessageRow(props: {
   if (props.message.role === 'user') {
     return (
       <div className="flex min-w-0 w-full flex-col items-end gap-1" data-message-role="user">
+        <StructureAideMessageSection messageId={props.message.id} />
         <WorkspaceRightSidebarAssistantImageStrip images={props.message.images ?? []} />
         <p className="m-0 max-w-[88%] whitespace-pre-wrap [overflow-wrap:anywhere] rounded-lg bg-foreground/[0.07] px-3 py-2 text-left text-ui-md leading-6 text-foreground/84">
           {props.message.text}
@@ -54,7 +56,9 @@ export function WorkspaceRightSidebarAssistantMessageRow(props: {
         <p className="mb-0 mt-2 text-ui-sm text-danger">{props.message.failureText}</p>
       ) : null}
       {props.message.state !== 'pending' ? (
-        <WorkspaceRightSidebarAssistantMessageActions align="left" text={props.message.text} />
+        <WorkspaceRightSidebarAssistantMessageActions align="left" text={props.message.text}>
+          {props.message.state === 'ready' ? <StructureAideReplaceButton messageId={props.message.id} text={props.message.text} /> : null}
+        </WorkspaceRightSidebarAssistantMessageActions>
       ) : null}
       {props.message.state === 'pending' ? (
         <span aria-hidden className="mt-1 inline-block h-4 w-0.5 animate-pulse bg-foreground/55" />

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 
+import { joinAideTurnContext } from '../../lib/core/assistant/aideSectionContext.js';
 import type {
   NativeAssistantFailureCategory,
   NativeAssistantSendMessageResult,
@@ -103,7 +104,7 @@ async function createMessages(input: {
   workspaceContext?: NativeAssistantWorkspaceContext;
 }, context: NativeAssistantWorkspaceContext) {
   const currentContent = [
-    { text: composeAideAttachedUserText(input.message, input.attachedContext), type: 'text' },
+    { text: composeAideAttachedUserText(input.message, joinAideTurnContext(input.attachedContext, context.section)), type: 'text' },
     ...await Promise.all(input.images.map(async (image) => ({
       image_url: { url: `data:${image.mimeType};base64,${(await fs.readFile(image.filePath)).toString('base64')}` },
       type: 'image_url'

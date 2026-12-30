@@ -1,3 +1,4 @@
+import { joinAideTurnContext } from '../../lib/core/assistant/aideSectionContext.js';
 import type {
   NativeAssistantFailureCategory,
   NativeAssistantSendMessageResult,
@@ -112,10 +113,11 @@ export function composeAssistantTurnInput(
   skills?: import('./aideSkillLibrary.js').AideSkillCatalog
 ) {
   if (!context) return message;
+  const turnContext = joinAideTurnContext(attachedContext, context.section);
   const lines = [
     ...formatAideProductContext(context, 'codex-app-server', permissions, skills),
     '',
-    ...(attachedContext ? [attachedContext, ''] : []),
+    ...(turnContext ? [turnContext, ''] : []),
     'User message:',
     message
   ];

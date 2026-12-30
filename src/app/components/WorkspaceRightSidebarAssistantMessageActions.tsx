@@ -1,11 +1,12 @@
 import { Check, Copy, Pencil } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { AppIconButton } from '../../shared/ui';
 
 export function WorkspaceRightSidebarAssistantMessageActions(props: {
   align: 'left' | 'right';
+  children?: ReactNode;
   onEdit?: () => void;
   text: string;
 }) {
@@ -34,6 +35,7 @@ export function WorkspaceRightSidebarAssistantMessageActions(props: {
           onClick={props.onEdit}
         />
       ) : null}
+      {props.children}
     </div>
   );
 }

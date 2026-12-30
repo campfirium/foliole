@@ -38,17 +38,19 @@ export async function prepareAideAttachedContextForTurn(input: {
       );
       if (attached.includes(materialId)) return null;
     }
-    return await runWithDatabaseConnectionOwner(() => buildAttachedContext(materialId, context.selection?.text));
+    return await runWithDatabaseConnectionOwner(() => buildAttachedContext(materialId, context));
   } catch {
     return null;
   }
 }
 
-function buildAttachedContext(materialId: string, selectionText: string | undefined) {
-  const snapshot = loadAideAttachedContextSnapshot(materialId, selectionText);
+function buildAttachedContext(materialId: string, context: NativeAssistantWorkspaceContext) {
+  const snapshot = loadAideAttachedContextSnapshot(materialId, context.section ? undefined : context.selection?.text);
   if (!snapshot) return null;
+  const candidates = buildAideAttachedContextCandidates(snapshot);
   const items = allocateAideAttachedContext(
-    buildAideAttachedContextCandidates(snapshot),
+    // The section being worked on already brings the text this turn is about.
+    context.section ? { ...candidates, selection: [], surrounding: [] } : candidates,
     loadFolioleAideAttachedContextSettings()
   );
   const text = formatAideAttachedContext({ items, materialId, title: snapshot.focus.title });

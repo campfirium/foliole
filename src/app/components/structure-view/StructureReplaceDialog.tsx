@@ -7,6 +7,7 @@ import {
 } from '../../../shared/ui';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
+import { markAideReplyUsed } from './structureAideSection';
 import { readStructureMarkdown, replaceStructureText } from './structureViewEdits';
 import { setStructureReplacing, useStructureViewStore, type StructureReplacing } from './structureViewStore';
 
@@ -17,8 +18,12 @@ function ReplacePanel({ connection, replacing }: { connection: EditorAdapterConn
   const title = useStructureViewStore(state => state.outline?.sections.find(section => section.id === replacing.id)?.text);
   const close = () => setStructureReplacing(null);
   const replace = () => {
-    if (replaceStructureText(connection, replacing, next)) close();
-    else showAppRuntimeNotice(t('desktop.structureView.editFailed'));
+    if (!replaceStructureText(connection, replacing, next)) {
+      showAppRuntimeNotice(t('desktop.structureView.editFailed'));
+      return;
+    }
+    if (replacing.turnId) markAideReplyUsed(replacing.turnId, connection);
+    close();
   };
   return (
     <AppDialogContent

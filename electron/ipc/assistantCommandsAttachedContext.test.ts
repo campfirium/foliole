@@ -75,7 +75,7 @@ function seedArticle() {
     VALUES ('article', 'folder', 'topic', 'Why context matters', ?, 'now', 'now')`).run(ARTICLE);
 }
 
-function send(providerThreadId?: string) {
+function send(providerThreadId?: string, section?: { markdown: string; title: string }) {
   return handleAssistantCommand(NATIVE_COMMANDS.assistantSendMessage, {
     message: 'What is the point?',
     openingLocation: { nodeId: 'article', type: 'node' },
@@ -88,6 +88,7 @@ function send(providerThreadId?: string) {
       conversationMaterials: [{ nodeId: 'article', title: 'Why context matters' }],
       schemaVersion: 1,
       scope: 'node',
+      ...(section ? { section } : {}),
       selection: { charCount: 34, ranges: [{ from: 34, to: 68 }], text: 'More context is not always better.', truncated: false }
     }
   });
@@ -130,4 +131,22 @@ it('leaves out items turned off in Aide settings', async () => {
   const input = adapterSendMessage.mock.calls[0]?.[0];
   expect(input.attachedContext).toContain('[Selected content]');
   expect(input.attachedContext).not.toContain('Folder: Articles');
+});
+
+it('hands over the referenced section every turn without selected text, and keeps it out of the history', async () => {
+  seedArticle();
+  const section = { markdown: '### Sharing\n\nYou decide.', title: 'Sharing' };
+  mockAnswer();
+  await send(undefined, section);
+  mockAnswer();
+  await send('thread-1', section);
+  const [first, second] = adapterSendMessage.mock.calls.map(call => call[0]);
+  expect(first.attachedContext).toContain('Folder: Articles');
+  expect(first.attachedContext).not.toContain('[Selected content]');
+  expect([first.workspaceContext.section, second.workspaceContext.section]).toEqual([section, section]);
+  const saved = await handleAssistantCommand(NATIVE_COMMANDS.assistantListThreadMessages, {
+    provider: 'codex-app-server', providerThreadId: 'thread-1'
+  });
+  expect(JSON.stringify(saved)).toContain('What is the point?');
+  expect(JSON.stringify(saved)).not.toContain('You decide.');
 });

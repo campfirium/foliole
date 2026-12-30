@@ -126,3 +126,31 @@
 .structure-replace textarea[readonly] { border-right: 1px solid var(--app-floating-divider-color); color: rgb(var(--role-ink-rgb) / 0.55); }
 .structure-replace textarea:focus-visible { outline: 0; box-shadow: none; }
 .structure-replace textarea::placeholder { color: rgb(var(--role-ink-rgb) / 0.38); }
+
+/* Which section a question in Aide is about, above the message box and above the question once sent. */
+.structure-aide-section,
+.structure-aide-quote,
+.structure-aide-used {
+  align-items: center;
+  align-self: flex-end;
+  color: var(--role-text-secondary);
+  display: inline-flex;
+  font-size: 12px;
+  gap: 4px;
+  max-width: 88%;
+  min-width: 0;
+}
+
+.structure-aide-section {
+  align-self: center;
+  border: 1px solid rgb(var(--role-ink-rgb) / 0.16);
+  border-radius: 6px;
+  max-width: 100%;
+  min-height: 24px;
+  padding-inline: 6px 2px;
+}
+
+.structure-aide-used {
+  align-self: center;
+  padding-inline: 6px;
+}

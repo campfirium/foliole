@@ -2,7 +2,7 @@ import { presentableDiff } from '@codemirror/merge';
 
 import { collectMarkdownHeadingRanges } from '../../editor/model/markdownHeadingProjection';
 
-import { findSectionIndex, findSubtreeEnd, type StructureOutline, type StructureSection } from './structureSections';
+import { findSectionIndex, findSubtreeEnd, readLeadFrontmatter, type StructureOutline, type StructureSection } from './structureSections';
 
 export interface StructureChange { from: number; insert?: string; to?: number }
 export interface StructureEditPlan {
@@ -122,7 +122,7 @@ const firstHeading = (text: string) => collectMarkdownHeadingRanges(text).find(h
 /** Text brought back without a heading keeps the section's own; with one, its levels line up with the section. */
 function fitSectionText(outline: StructureOutline, section: StructureSection, text: string, alignLevels: boolean) {
   const next = text.replace(/\r\n?/g, '\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd();
-  if (!section.marker) return next;
+  if (!section.marker) return alignLevels ? readLeadFrontmatter(outline, section) + next : next;
   const heading = firstHeading(next);
   if (heading) return alignLevels ? shiftHeadings(next, section.level - heading.level) : next;
   const own = outline.content.slice(section.from, section.headingTo);

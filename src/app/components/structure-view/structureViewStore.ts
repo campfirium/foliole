@@ -12,7 +12,13 @@ import {
 export type StructureEditing = { caret: number; id: string; kind: 'title' } | { id: string; kind: 'intro' | 'text' };
 
 /** Which part of a section the side-by-side dialog replaces, and the text it starts with. */
-export interface StructureReplacing { draft: string; id: string; scope: 'own' | 'subtree' }
+export interface StructureReplacing {
+  draft: string;
+  id: string;
+  scope: 'own' | 'subtree';
+  /** The Aide reply the text came from. */
+  turnId?: string;
+}
 
 interface StructureViewState {
   currentId: string | null;
@@ -26,11 +32,13 @@ interface StructureViewState {
   nodeId: string | null;
   outline: StructureOutline | null;
   replacing: StructureReplacing | null;
+  /** The section the user does not want to send to Aide, until they pick one again. */
+  unlinkedId: string | null;
   windowWidth: number;
 }
 
 const FLASH_DURATION = 1100;
-const CLOSED = { currentId: null, editing: null, flashId: null, outline: null, replacing: null };
+const CLOSED = { currentId: null, editing: null, flashId: null, outline: null, replacing: null, unlinkedId: null };
 
 export const useStructureViewStore = create<StructureViewState>(() => ({
   ...CLOSED, foldedIds: new Set(), layout: loadStructureLayout(window.innerWidth), lines: loadStructureLines(),
@@ -65,7 +73,15 @@ export function setStructureOutline(outline: StructureOutline | null) {
 }
 
 export function setCurrentStructureSection(currentId: string | null) {
-  if (getState().currentId !== currentId) setState({ currentId });
+  if (getState().currentId !== currentId) setState({ currentId, unlinkedId: null });
+}
+
+export function pickStructureSection(currentId: string) {
+  setState({ currentId, unlinkedId: null });
+}
+
+export function unlinkStructureSection() {
+  setState(state => ({ unlinkedId: state.currentId }));
 }
 
 export function setStructureEditing(editing: StructureEditing | null) {

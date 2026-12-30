@@ -143,3 +143,9 @@ function createSelectionContext() {
     truncated: true
   };
 }
+
+it('keeps the section a turn is about, and refuses one that is too long instead of cutting it', () => {
+  const read = (markdown: string) => readOptionalWorkspaceContext({ scope: 'node', section: { extra: 1, markdown, title: 'First' } });
+  expect(read('### First')?.section).toEqual({ markdown: '### First', title: 'First' });
+  expect(() => read('x'.repeat(20_001))).toThrow('invalid_workspace_section');
+});

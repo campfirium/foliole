@@ -55,3 +55,11 @@ it('gives the agent linked article IDs and distinguishes an open linked article'
   const unfocused = composeAssistantTurnInput('Compare both', { scope: 'workspace', conversationMaterials });
   expect(JSON.stringify(unfocused)).toContain('No linked material is currently open');
 });
+
+it('puts the referenced section in front of the message on every turn', () => {
+  const context = { schemaVersion: 1, scope: 'node', section: { markdown: '### First\n\nBody', title: 'First' } } as const;
+  const first = composeAssistantTurnInput('Polish this', context, 'Attached material');
+  expect(first.indexOf('Attached material')).toBeLessThan(first.indexOf('### First'));
+  expect(first.indexOf('### First')).toBeLessThan(first.indexOf('User message:\nPolish this'));
+  expect(composeAssistantTurnInput('Shorter', context)).toContain('<section>\n### First\n\nBody\n</section>');
+});

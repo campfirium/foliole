@@ -1,3 +1,4 @@
+import type { AideSectionContext } from '../../../lib/core/assistant/aideSectionContext';
 import type {
   NativeAssistantThreadIndexRecord,
   NativeAssistantModelSelection,
@@ -37,10 +38,11 @@ export async function sendAssistantTurn(
   });
   if (materials.length) workspaceContext.conversationMaterials = materials;
   const adapter = args.editorAdapterRef?.current ?? null;
-  const selection = workspaceContext.activeNodeId === args.activeNodeId
+  const selection = !args.section && workspaceContext.activeNodeId === args.activeNodeId
     ? readEditorSelectionContext(adapter) ?? readImmersiveAideFocusContext(adapter)
     : null;
   if (selection) workspaceContext.selection = selection;
+  if (args.section) workspaceContext.section = args.section;
   return sendAssistantMessage({
     clientTurnId,
     helpLabels: readAssistantHelpLabels(),
@@ -125,5 +127,7 @@ export type AssistantSendTurnArgs = {
   provider: import('../../../lib/platform/nativeAssistantContract').NativeAssistantProviderId;
   nodesById: Record<string, Node>;
   openingLocation: NativeAssistantThreadIndexRecord['location'];
+  /** The section this question is about; it takes the place of selected text. */
+  section?: AideSectionContext | undefined;
   selectedThreadId: string | null;
 };

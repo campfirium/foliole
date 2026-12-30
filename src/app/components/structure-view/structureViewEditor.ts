@@ -2,7 +2,7 @@ import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdap
 import type { EditorAdapterConnection } from '../../../features/editor/adapters/editorAdapterConnection';
 import { findSectionAt, readSectionBody, readStructureOutline, type StructureOutline } from '../../../features/structure-view/model/structureSections';
 
-import { setCurrentStructureSection, setStructureOutline, useStructureViewStore } from './structureViewStore';
+import { pickStructureSection, setCurrentStructureSection, setStructureOutline, useStructureViewStore } from './structureViewStore';
 
 /** Where a section's heading lands in the text column when it is opened from the board. */
 const REVEAL_RATIO = 0.04;
@@ -44,7 +44,7 @@ export function revealStructureSection(connection: EditorAdapterConnection, id: 
   const section = adapter && readCurrentStructure(adapter)?.sections.find(candidate => candidate.id === id);
   if (!section) return false;
   const caret = { from: section.titleTo, to: section.titleTo };
-  setCurrentStructureSection(id);
+  pickStructureSection(id);
   adapter.setSelection(caret);
   adapter.revealSelectionAtViewportRatio?.(caret, REVEAL_RATIO);
   return true;

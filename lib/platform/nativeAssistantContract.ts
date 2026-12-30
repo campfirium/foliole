@@ -1,3 +1,5 @@
+import type { AideSectionContext } from '../core/assistant/aideSectionContext.js';
+
 import type {
   NativeAssistantImageAttachment,
   NativeAssistantImageDraft
@@ -177,6 +179,8 @@ export interface NativeAssistantWorkspaceContext {
   document?: NativeAssistantWorkspaceDocumentContext;
   folder?: NativeAssistantWorkspaceFolderContext;
   path?: string[];
+  /** The section of the open material this turn is about. Sent every turn, never stored in the history. */
+  section?: AideSectionContext;
   selection?: NativeAssistantWorkspaceSelectionContext;
   schemaVersion?: 1;
   scope: 'node' | 'workspace';

@@ -27,6 +27,7 @@ export interface StructureOutline {
 }
 
 const LEAD_ID = 'lead';
+const FRONTMATTER = /^---\n[\s\S]*?\n---(?:\n|$)/;
 const HEADING_PREFIX = /^( {0,3}(?:\*\*|__)? {0,3})(#{1,6})[ \t]+$/;
 
 function lineStart(content: string, position: number) {
@@ -113,15 +114,21 @@ export function findSubtreeEnd(outline: StructureOutline, index: number) {
 /** The section's own text, without its heading, its subsections or a divider line around it. */
 export function readSectionBody(outline: StructureOutline, section: StructureSection) {
   const body = outline.content.slice(section.headingTo, section.coreTo);
-  const text = section.rank === 'lead' ? body.replace(/^---\n[\s\S]*?\n---(?:\n|$)/, '') : body;
+  const text = section.rank === 'lead' ? body.replace(FRONTMATTER, '') : body;
   return text.replace(/^\s*(?:-{3,}|\*{3,})[ \t]*$/gm, '').trim();
+}
+
+/** Properties at the very top of the file: they stay when the text before the first heading is taken out or replaced. */
+export function readLeadFrontmatter(outline: StructureOutline, section: StructureSection) {
+  return section.rank === 'lead' ? FRONTMATTER.exec(outline.content.slice(0, section.coreTo))?.[0] ?? '' : '';
 }
 
 export function readSectionMarkdown(outline: StructureOutline, id: string, scope: 'own' | 'subtree') {
   const index = findSectionIndex(outline, id);
   if (index < 0) return null;
   const last = scope === 'own' ? index : findSubtreeEnd(outline, index) - 1;
-  return outline.content.slice(outline.sections[index]!.from, outline.sections[last]!.coreTo);
+  const section = outline.sections[index]!;
+  return outline.content.slice(section.from + readLeadFrontmatter(outline, section).length, outline.sections[last]!.coreTo);
 }
 
 /** What an in-place editor shows of a section, and the heading that stays put when only its opening text is edited. */

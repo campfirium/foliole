@@ -121,3 +121,22 @@ it('keeps both links and changes focus only when a linked material is open', asy
   }
   expect(contexts[2]).toEqual({ schemaVersion: 1, scope: 'workspace', conversationMaterials: contexts[0]?.conversationMaterials });
 });
+
+it('sends the referenced section in place of selected text', async () => {
+  const node = createAssistantPanelNode({ id: 'node-1', title: 'Current material' });
+  const adapter = { getContent: () => 'Selected words', getSelection: () => ({ from: 0, to: 8 }) };
+  await sendAssistantTurn({
+    activeNodeId: node.id,
+    editorAdapterRef: { current: adapter as never },
+    location: { nodeId: node.id, type: 'node' },
+    nodesById: { [node.id]: node },
+    provider: 'codex-app-server',
+    openingLocation: { nodeId: node.id, type: 'node' },
+    section: { markdown: '### First', title: 'First' },
+    selectedThreadId: null
+  }, 'turn-section', 'Polish this');
+
+  const context = vi.mocked(sendAssistantMessage).mock.calls[0]?.[0].workspaceContext;
+  expect(context?.section).toEqual({ markdown: '### First', title: 'First' });
+  expect(context).not.toHaveProperty('selection');
+});

@@ -8,6 +8,7 @@ import {
   inspectorListMetaClassName
 } from '../../shared/ui';
 
+import { StructureAideSectionTag } from './structure-view/StructureAideParts';
 import { useWebPageRepairDraft } from './useWebPageRepairDraft';
 import { useWorkspaceRightSidebarAssistantPanelController } from './useWorkspaceRightSidebarAssistantPanelController';
 import { WebPageRepairCopy } from './WebPageRepairCopy';
@@ -180,23 +181,28 @@ function isConversationOpen(
 function AssistantMaterialTags(props: Pick<Parameters<typeof FolioleAideReadyContent>[0],
   'activeNodeId' | 'controller' | 'nodesById' | 'trashedNodeIds'>) {
   const t = useTranslation();
+  const { linkedMaterialIds, materialLocation } = props.controller;
+  const materialIds = [...(materialLocation.type === 'node' ? [materialLocation.nodeId] : []), ...linkedMaterialIds];
   return (
     <div className="mb-1.5 flex min-w-0 flex-col gap-1">
       {props.controller.materialLinkFailed ? <span role="alert">
         {t('desktop.rightPanel.assistant.materialTag.failed')}
       </span> : null}
-      <WorkspaceRightSidebarAssistantMaterialTags
-        activeNodeId={props.activeNodeId}
-        location={props.controller.materialLocation}
-        linkedMaterialIds={props.controller.linkedMaterialIds}
-        addMaterial={props.controller.addMaterial}
-        removeMaterial={props.controller.removeMaterial}
-        draft={!props.controller.selectedRecord}
-        busy={props.controller.materialLinkBusy || props.controller.sending}
-        nodesById={props.nodesById}
-        onOpenMaterial={props.controller.onOpenMaterial}
-        trashedNodeIds={props.trashedNodeIds}
-      />
+      <div className="flex min-w-0 flex-wrap items-center gap-1">
+        <WorkspaceRightSidebarAssistantMaterialTags
+          activeNodeId={props.activeNodeId}
+          location={materialLocation}
+          linkedMaterialIds={linkedMaterialIds}
+          addMaterial={props.controller.addMaterial}
+          removeMaterial={props.controller.removeMaterial}
+          draft={!props.controller.selectedRecord}
+          busy={props.controller.materialLinkBusy || props.controller.sending}
+          nodesById={props.nodesById}
+          onOpenMaterial={props.controller.onOpenMaterial}
+          trashedNodeIds={props.trashedNodeIds}
+        />
+        <StructureAideSectionTag materialIds={materialIds} />
+      </div>
     </div>
   );
 }

@@ -25,5 +25,9 @@ export const ZH_HANS_DESKTOP_STRUCTURE_VIEW_TRANSLATIONS: Partial<Record<Transla
   'desktop.structureView.replace.next': '替换成',
   'desktop.structureView.replace.placeholder': '粘贴改好的内容',
   'desktop.structureView.replace.confirm': '替换',
-  'desktop.structureView.editFailed': '没能修改这一节，请再试一次。'
+  'desktop.structureView.editFailed': '没能修改这一节，请再试一次。',
+  'desktop.structureView.aide.opening': '开头',
+  'desktop.structureView.aide.unlink': '取消引用这一节',
+  'desktop.structureView.aide.replaced': '已替换',
+  'desktop.structureView.aide.tooLong': '这一节太长，没法发给 Aide。可以先把它拆开，或取消引用。'
 };

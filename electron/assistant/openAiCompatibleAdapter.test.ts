@@ -216,3 +216,19 @@ function sseResponse(chunks: unknown[]) {
     status: 200
   });
 }
+
+it('puts the referenced section in the current message only, not in the system prompt', async () => {
+  const fetchMock = vi.fn<typeof fetch>(async () => sseResponse([{ choices: [{ delta: { content: 'Done' } }] }]));
+  vi.stubGlobal('fetch', fetchMock);
+  await new OpenAiCompatibleAdapter().sendMessage({
+    clientTurnId: 'turn-2',
+    history: [history('turn-1:user', 'user', 'Polish this'), history('turn-1:assistant', 'assistant', 'Better')],
+    images: [],
+    message: 'Shorter',
+    workspaceContext: { schemaVersion: 1, scope: 'node', section: { markdown: '### First\n\nBody', title: 'First' } }
+  });
+  const { messages } = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as { messages: Array<{ content: unknown; role: string }> };
+  const withSection = messages.filter(message => JSON.stringify(message.content).includes('### First'));
+  expect(withSection).toEqual([messages.at(-1)]);
+  expect(JSON.stringify(messages.at(-1)?.content)).toContain('User message:\\nShorter');
+});

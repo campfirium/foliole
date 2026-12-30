@@ -23,5 +23,9 @@ export const EN_DESKTOP_STRUCTURE_VIEW_TRANSLATIONS = {
   'desktop.structureView.replace.next': 'New text',
   'desktop.structureView.replace.placeholder': 'Paste the revised text',
   'desktop.structureView.replace.confirm': 'Replace',
-  'desktop.structureView.editFailed': 'This section could not be changed. Try again.'
+  'desktop.structureView.editFailed': 'This section could not be changed. Try again.',
+  'desktop.structureView.aide.opening': 'Opening text',
+  'desktop.structureView.aide.unlink': 'Stop referencing this section',
+  'desktop.structureView.aide.replaced': 'Replaced',
+  'desktop.structureView.aide.tooLong': 'This section is too long to send to Aide. Split it up, or stop referencing it.'
 } as const;

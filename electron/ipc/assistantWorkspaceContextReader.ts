@@ -1,3 +1,4 @@
+import { AIDE_SECTION_MAX_CHARS } from '../../lib/core/assistant/aideSectionContext.js';
 import type { NativeAssistantWorkspaceContext } from '../../lib/platform/nativeAssistantContract.js';
 
 type AssistantBodyStatus = NonNullable<NativeAssistantWorkspaceContext['document']>['bodyStatus'];
@@ -31,7 +32,17 @@ export function readOptionalWorkspaceContext(value: unknown): NativeAssistantWor
     next.path = context.path.filter((item) => typeof item === 'string').slice(0, 12);
   if (context.selection && typeof context.selection === 'object')
     next.selection = readWorkspaceSelectionContext(context.selection);
+  if (context.section !== undefined) next.section = readWorkspaceSectionContext(context.section);
   return next;
+}
+
+// Refused rather than cut: a revised half of a section would replace all of it.
+function readWorkspaceSectionContext(value: unknown) {
+  const { markdown, title } = (value ?? {}) as Record<string, unknown>;
+  if (typeof markdown !== 'string' || typeof title !== 'string' || markdown.length > AIDE_SECTION_MAX_CHARS) {
+    throw new Error('invalid_workspace_section');
+  }
+  return { markdown, title: title.slice(0, 300) };
 }
 
 function readWorkspaceAnchorContext(value: object): AssistantAnchorContext {
