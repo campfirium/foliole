@@ -68,6 +68,7 @@ for (const sections of [12, 60]) {
 
 test('a scrollbar that floats over the text reaches both ends too', async ({ browserName }) => {
   void browserName;
+  // SKIP: macOS-only floating scrollbar setting | 2026-12-30 | revive: declare an acceptance host for another platform
   test.skip(process.platform !== 'darwin', 'Uses the macOS setting that shows scrollbars only when scrolling.');
   const session = await launchDesktopSession({ extraArgs: ['-AppleShowScrollBars', 'WhenScrolling'] }) as DesktopSession;
   try {

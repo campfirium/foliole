@@ -1065,7 +1065,7 @@ b {
 .markdown-editor-host .cm-scrollbar-grip {
   position: absolute;
   touch-action: none;
-  z-index: 1;
+  z-index: var(--z-local-raised);
 }
 
 .markdown-editor-host .cm-scroller::-webkit-scrollbar {
