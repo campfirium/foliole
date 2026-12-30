@@ -1,8 +1,9 @@
 export const liveMarkdownMermaidTheme = {
   '.cm-line.cm-line-mermaid-block': {
     backgroundColor: 'transparent',
-    fontSize: 'inherit',
-    lineHeight: 'inherit',
+    // The cursor anchors around the diagram would each add an empty text line above and below it.
+    fontSize: '0',
+    lineHeight: '0',
     padding: 'var(--editor-space-sm) 0'
   },
   '.cm-line.cm-line-mermaid-source-hidden': {
@@ -16,6 +17,8 @@ export const liveMarkdownMermaidTheme = {
   '.cm-md-mermaid-widget': {
     boxSizing: 'border-box',
     color: 'var(--content-panel-text-color, var(--role-text))',
+    fontSize: 'var(--content-panel-font-size, 1.0625rem)',
+    lineHeight: 'var(--content-panel-line-height, 1.75)',
     margin: 'var(--editor-space-lg) 0 calc(var(--editor-space-lg) * 1.35)',
     padding: '0'
   },

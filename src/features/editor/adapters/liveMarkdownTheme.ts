@@ -82,6 +82,7 @@ export const liveMarkdownTheme = EditorView.theme({
   '.cm-md-emphasis': { fontStyle: 'italic', fontSynthesisStyle: 'none' },
   '.cm-md-strong': { fontWeight: 'var(--content-panel-strong-font-weight, 600)' },
   '.cm-md-strikethrough': { textDecoration: 'line-through' },
+  '.cm-line:has(.cm-md-thematic-break):not([class*="cm-line-list"], .cm-line-quote)': { fontSize: '0', lineHeight: '0', minHeight: '0' },
   '.cm-md-thematic-break': {
     borderTop: '1.5px solid rgb(var(--role-legacy-border-strong-rgb) / 0.58)',
     display: 'block',

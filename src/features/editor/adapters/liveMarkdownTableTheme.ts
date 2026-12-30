@@ -1,6 +1,9 @@
 export const liveMarkdownTableTheme = {
+  // The cursor anchors around a block in a line would each add an empty text line above and below it.
+  '.cm-line:has(.cm-md-table-widget):not([class*="cm-line-list"], .cm-line-quote)': { fontSize: '0', lineHeight: '0', minHeight: '0' },
   '.cm-md-table-widget': {
     boxSizing: 'border-box',
+    fontSize: 'var(--content-panel-font-size, 1.0625rem)',
     marginBottom: '0.45rem',
     marginTop: '0.45rem',
     maxWidth: '100%',
