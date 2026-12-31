@@ -30,18 +30,25 @@ export function EpubOutlineList(props: {
 }) {
   const numbers = new Intl.NumberFormat(props.locale);
   const rowClassName = props.comfortable ? 'min-h-9 items-center text-sm' : 'items-baseline text-[13px]';
-  const lineClassName = props.comfortable ? 'border-companion-divider' : 'border-border-subtle';
+  const tagClassName = props.comfortable ? 'border-companion-divider' : 'border-border';
+  const { rows } = props.outline;
+  const holdsRows = (index: number) => (rows[index + 1]?.level ?? 0) > rows[index]!.level;
+  const grouped = rows.some((_, index) => holdsRows(index));
+  const startsGroup = (index: number) => index > 0 && rows[index]!.level === 1
+    && (holdsRows(index) || rows[index - 1]!.level > 1);
+  const titleClassName = (index: number) => {
+    if (holdsRows(index)) return 'font-medium text-foreground';
+    return grouped ? 'text-foreground/65' : 'text-foreground/80';
+  };
   return (
     <ul aria-label={props.label} className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-      {props.outline.rows.map((row, index) => (
-        <li aria-level={row.level} className={`flex leading-5 ${rowClassName}`} key={index}>
-          {Array.from({ length: row.level - 1 }, (_, depth) => (
-            <span aria-hidden className={`ml-2 w-3 self-stretch border-l ${lineClassName}`} key={depth} />
-          ))}
-          <span className={`min-w-0 flex-1 px-1.5 py-1 ${row.level === 1 ? 'font-medium text-foreground' : 'text-foreground/80'}`}>
+      {rows.map((row, index) => (
+        <li aria-level={row.level} className={`flex leading-5 ${rowClassName} ${startsGroup(index) ? 'mt-2.5' : ''}`}
+          key={index} style={{ paddingLeft: (row.level - 1) * 20 }}>
+          <span className={`min-w-0 flex-1 px-1.5 py-1 ${titleClassName(index)}`}>
             {row.title}
             {row.autoSplit ? (
-              <span className={`ml-2 inline-block rounded border px-1 text-[11px] font-normal text-foreground/65 ${lineClassName}`}>
+              <span className={`ml-2 inline-block rounded border px-1 text-[11px] font-normal text-foreground/65 ${tagClassName}`}>
                 {props.autoLabel}
               </span>
             ) : null}
