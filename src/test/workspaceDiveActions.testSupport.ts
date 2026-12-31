@@ -6,12 +6,11 @@ import { upsertNodeSnapshot } from '../../electron/database/nodeMutations';
 import { drainDirtyNodeSyncVersions } from '../../electron/database/nodeSyncVersionDrain';
 import { loadWorkspaceSnapshot } from '../../electron/database/workspaceSnapshot';
 import { createLocalReviewSchedulerAdapter } from '../features/review/model/localReviewSchedulerAdapter';
-
-import { createApplicationHistory } from './workspaceApplicationHistory';
-import { projectApplicationWorkspaceHistory } from './workspaceApplicationWorkspaceHistory';
-import { createInitialWorkspaceState, useWorkspaceStore } from './workspaceStore';
-import { createWorkspaceReviewActions } from './workspaceStoreReviewActions';
-import { createQaNode } from './workspaceStoreReviewActions.test-support';
+import { createApplicationHistory } from '../store/workspaceApplicationHistory';
+import { projectApplicationWorkspaceHistory } from '../store/workspaceApplicationWorkspaceHistory';
+import { createInitialWorkspaceState, useWorkspaceStore } from '../store/workspaceStore';
+import { createWorkspaceReviewActions } from '../store/workspaceStoreReviewActions';
+import { createQaNode } from '../store/workspaceStoreReviewActions.test-support';
 
 export const now = '2026-10-26T08:00:00.000Z';
 export const nextDay = '2026-10-27T08:00:00.000Z';

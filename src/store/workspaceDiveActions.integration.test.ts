@@ -22,8 +22,7 @@ vi.mock('../shared/platform/runtimeInvoke', () => ({ getRuntimeInvoke: () => asy
 
 import { initializeDatabase } from '../../electron/database/migrate';
 import { nodeReadingSummary, nodeReviewSummary } from '../../lib/core/nodes/nodeLearningSummary';
-
-import { closeLibrary, listRefreshes, nextDay, now, openDiveInWorkspace, state, testAppPaths } from './workspaceDiveActions.testSupport';
+import { closeLibrary, listRefreshes, nextDay, now, openDiveInWorkspace, state, testAppPaths } from '../test/workspaceDiveActions.testSupport';
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
