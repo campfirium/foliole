@@ -1,8 +1,7 @@
-import { replaceUniqueArticleTitleHeading } from '../features/nodes/model/articleTitleHeading';
-
 import type { WorkspaceHistoryExecution } from './workspaceHistoryApplyResult';
 import { getWorkspaceMutationRepository } from './workspaceMutationRepository';
 import { createWorkspaceNodeMutationPatch } from './workspaceNodeMutationPatch';
+import { buildRenamedWorkspaceNode, loadWorkspaceTitleDocument } from './workspaceNodeTitleMutation';
 import type { WorkspaceState } from './workspaceStore';
 import type { WorkspaceStructureRenameEntry } from './workspaceStructureHistoryTypes';
 
@@ -13,20 +12,15 @@ export async function applyWorkspaceStructureRenameHistory(
 ) {
   const sourceTitle = mode === 'undo' ? entry.afterTitle : entry.beforeTitle;
   const targetTitle = mode === 'undo' ? entry.beforeTitle : entry.afterTitle;
+  const isSource = (node: WorkspaceState['nodesById'][string] | undefined) =>
+    node?.title === sourceTitle && node.kind === entry.kind;
+  if (!isSource(get().nodesById[entry.nodeId])) return null;
+  // List state drops unopened bodies; writing from it without the saved document would erase them.
+  const document = await loadWorkspaceTitleDocument((read) => { read(get()); }, entry.nodeId);
   const current = get().nodesById[entry.nodeId];
-  if (!current || current.title !== sourceTitle || current.kind !== entry.kind) return null;
-  const content = current.kind === 'topic'
-    ? replaceUniqueArticleTitleHeading(current.content, targetTitle) ?? current.content
-    : current.content;
-  const requested = {
-    ...current,
-    content,
-    hasContent: content.trim().length > 0,
-    hideTitleHeading: false,
-    isTitleManual: true,
-    title: targetTitle,
-    updatedAt: new Date().toISOString()
-  };
+  if (document === null || !current || !isSource(current)) return null;
+  const requested = buildRenamedWorkspaceNode(current, targetTitle, document);
+  if (!requested) return null;
   if (execution && !execution.beforeSubmit()) return null;
   const result = await getWorkspaceMutationRepository().syncNodeMutation(requested);
   if (result?.updatedNodeIds?.includes(entry.nodeId)) execution?.committed(entry);
@@ -46,8 +40,8 @@ export async function applyWorkspaceStructureRenameHistory(
       ...patch.nodesById,
       [entry.nodeId]: {
         ...acceptedNode,
-        content,
-        hasContent: content.trim().length > 0
+        content: requested.content,
+        hasContent: requested.content.trim().length > 0
       }
     }
   };

@@ -37,6 +37,11 @@ import { expectWorkspaceShell } from './harness/settings';
 
 const EVIDENCE_ROOT = path.resolve('.tmp/artifacts/desktop-acceptance');
 
+// List state drops unopened bodies, so content assertions read the saved document.
+async function readSavedContent(page: Parameters<typeof focusEditor>[0], nodeId: string) {
+  return (await loadNodeDocument(page, nodeId))?.content;
+}
+
 async function pressUndo(page: Parameters<typeof focusEditor>[0]) {
   await page.keyboard.press(undoShortcut());
 }
@@ -179,7 +184,7 @@ test('keeps create, rename, move, and delete in one exact workspace history', as
   const targetId = await seedStructureWorkspace(desktopWindow);
 
   const createdId = await createStructureTopic(desktopWindow);
-  expect((await loadNodeDocument(desktopWindow, createdId))?.content).toBe('# Created structure topic');
+  expect(await readSavedContent(desktopWindow, createdId)).toBe('# Created structure topic');
   await expect.poll(() => readStructureHistory(desktopWindow)).toMatchObject({
     undoStack: [{ type: 'structure.create' }]
   });
@@ -188,20 +193,18 @@ test('keeps create, rename, move, and delete in one exact workspace history', as
   await pressWorkspaceHistory(desktopWindow, 'redo');
   await expect.poll(() => collectNode(desktopWindow, createdId)).toMatchObject({ trashed: false });
 
-  const originalNode = await collectNode(desktopWindow, createdId);
-  const originalTitle = originalNode?.title;
+  const originalTitle = (await collectNode(desktopWindow, createdId))?.title;
   expect(await desktopWindow.evaluate(([nodeId, title]) =>
     window.__folioleWorkspaceDebug?.updateNodeTitle?.(nodeId!, title!) ?? false,
   [createdId, 'Renamed Structure Topic'])).toBe(true);
-  await expect.poll(() => collectNode(desktopWindow, createdId)).toMatchObject({ content: '# Renamed Structure Topic' });
+  await expect.poll(() => readSavedContent(desktopWindow, createdId)).toBe('# Renamed Structure Topic');
   await clickNativeHistoryCommand(desktopApp, desktopWindow, 'app.undo');
-  await expect.poll(() => collectNode(desktopWindow, createdId)).toMatchObject({ content: originalNode?.content, title: originalTitle });
+  await expect.poll(() => collectNode(desktopWindow, createdId)).toMatchObject({ title: originalTitle });
+  await expect.poll(() => readSavedContent(desktopWindow, createdId)).toBe('# Created structure topic');
   await clickNativeHistoryCommand(desktopApp, desktopWindow, 'app.redo');
-  await expect.poll(() => collectNode(desktopWindow, createdId)).toMatchObject({
-    content: '# Renamed Structure Topic', title: 'Renamed Structure Topic'
-  });
+  await expect.poll(() => collectNode(desktopWindow, createdId)).toMatchObject({ title: 'Renamed Structure Topic' });
+  await expect.poll(() => readSavedContent(desktopWindow, createdId)).toBe('# Renamed Structure Topic');
 
-  expect((await loadNodeDocument(desktopWindow, createdId))?.content).toBe('# Renamed Structure Topic');
   const movedPersistedOrder = await exerciseStructureMoveHistory(desktopWindow, createdId, targetId);
   await desktopWindow.evaluate(async (nodeId) => window.__folioleWorkspaceDebug?.deleteNode?.(nodeId), createdId);
   await expect.poll(() => collectNode(desktopWindow, createdId)).toMatchObject({ trashed: true });
@@ -219,6 +222,11 @@ test('keeps create, rename, move, and delete in one exact workspace history', as
   await expect.poll(() => collectNode(desktopWindow, createdId)).toMatchObject({ trashed: false });
   await expect(undoMoveToTrash).toBeHidden();
   expect(await readPersistedStructureOrder(desktopWindow)).toEqual(movedPersistedOrder);
+  expect(await readSavedContent(desktopWindow, createdId)).toBe('# Renamed Structure Topic');
+  await openNode(desktopWindow, createdId);
+  await expect.poll(() => collectActiveEditorState(desktopWindow, createdId)).toMatchObject({
+    editorContent: '# Renamed Structure Topic', nodeContent: '# Renamed Structure Topic'
+  });
 
   await desktopWindow.screenshot({
     path: path.join(EVIDENCE_ROOT, `${process.platform}-workspace-structure-history-hidden-native.png`)
