@@ -48,7 +48,10 @@ export function useStructureViewController(props: WorkspaceLayoutProps) {
     } else if (isAvailable && activeNodeId) openStructureView(activeNodeId);
   }), [activeNodeId, isAvailable]);
   useLayoutEffect(() => {
-    if (isOpen && (!isAvailable || openNodeId !== activeNodeId)) closeStructureView();
+    if (!isOpen || (isAvailable && openNodeId === activeNodeId)) return;
+    // Feed and the like cover the editor without unmounting it. Once another topic is active, the editor may already hold its text.
+    if (openNodeId === activeNodeId) commitStructureDraft();
+    closeStructureView();
   }, [activeNodeId, isAvailable, isOpen, openNodeId]);
   useLayoutEffect(() => {
     if (!isOpen) return undefined;

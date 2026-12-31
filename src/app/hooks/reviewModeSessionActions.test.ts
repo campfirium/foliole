@@ -1,5 +1,7 @@
 import { expect, it, vi } from 'vitest';
 
+import { registerStructureDraft } from '../components/structure-view/structureDraft';
+
 import { enterReviewModeSession, toggleReviewModeSession } from './reviewModeSessionActions';
 
 it('opens study mode after a review session starts', () => {
@@ -50,4 +52,15 @@ it('exits both review session and study mode when already reviewing', () => {
   expect(handled).toBe(true);
   expect(exitReviewSession).toHaveBeenCalledTimes(1);
   expect(exitStudyMode).toHaveBeenCalledTimes(1);
+});
+
+it('saves an open Structure View edit before Flow can bring in another topic', () => {
+  const save = vi.fn();
+  registerStructureDraft(save);
+  const startReviewSession = vi.fn(() => true);
+
+  enterReviewModeSession({ startReviewSession, startStudyMode: vi.fn() });
+
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(save.mock.invocationCallOrder[0]!).toBeLessThan(startReviewSession.mock.invocationCallOrder[0]!);
 });

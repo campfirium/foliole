@@ -1,3 +1,5 @@
+import { commitStructureDraft } from '../components/structure-view/structureDraft';
+
 export interface StartStudyModeOptions {
   force?: boolean;
 }
@@ -18,6 +20,8 @@ export function enterReviewModeSession(actions: Pick<ReviewModeSessionActions, '
     actions.startStudyMode({ force: true });
     return true;
   };
+  // Starting Flow can switch topics before anything else saves, and an open edit belongs to the one shown now.
+  commitStructureDraft();
   const result = actions.startReviewSession();
   return typeof result === 'boolean' ? apply(result) : result.then(apply);
 }
