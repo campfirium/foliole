@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import type { EditorAdapterConnection } from '../../../features/editor/adapters/editorAdapterConnection';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 
+import { countAfterCaret, isStructureSwitchKey, moveStructureCaretToText } from './structureTabSwitch';
 import { writeStructureTitle } from './structureViewEdits';
 import { useStructureDraft } from './useStructureDraft';
 
@@ -29,6 +30,12 @@ export function StructureTitleInput({ caret, connection, id, title }: {
     input.current?.setSelectionRange(caret, caret);
   }, [caret]);
   const press = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (isStructureSwitchKey(event.nativeEvent)) {
+      event.preventDefault();
+      const { selectionEnd, value } = event.currentTarget;
+      moveStructureCaretToText(connection, value.trim() ? countAfterCaret(value, selectionEnd ?? value.length) : 0);
+      return;
+    }
     if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
     event.preventDefault();
     finish();

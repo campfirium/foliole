@@ -20,10 +20,11 @@ export interface TextPoint { words: string; x: number; y: number }
 export interface SectionTextEditor {
   destroy(): void;
   focus(): void;
+  getCaret(): number;
   getText(): string;
   isComposing(): boolean;
-  /** Puts the caret before the point's words, or at the character nearest to it when they read differently here. */
-  placeCaret(point: TextPoint): void;
+  /** At an offset, or before a point's words; the character nearest to the point when they read differently here. */
+  placeCaret(at: TextPoint | number): void;
 }
 
 /** Marks inside the words can cut them short here, so fewer of them are tried until some match. */
@@ -67,9 +68,12 @@ export function createSectionTextEditor(host: HTMLElement, options: {
   return {
     destroy: () => view.destroy(),
     focus: () => view.focus(),
+    getCaret: () => view.state.selection.main.head,
     getText: () => view.state.doc.toString(),
     isComposing: () => view.composing,
-    placeCaret: ({ words, x, y }) => {
+    placeCaret: at => {
+      if (typeof at === 'number') return view.dispatch({ scrollIntoView: true, selection: { anchor: at } });
+      const { words, x, y } = at;
       const near = view.posAtCoords({ x, y }, false);
       view.dispatch({ selection: { anchor: findNearestWords(view.state.doc.toString(), words, near) ?? near } });
     }

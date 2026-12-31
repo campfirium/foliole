@@ -8,6 +8,7 @@ import { useFeedViewOpen } from '../feed/feedViewStore';
 import type { WorkspaceLayoutProps } from '../workspaceLayoutGroupedProps';
 
 import { commitStructureDraft } from './structureDraft';
+import { listenForStructureSwitch } from './structureTabSwitch';
 import { canOpenStructureView, subscribeStructureViewToggle } from './structureViewAvailability';
 import { followEditorCaret, followEditorStructure } from './structureViewEditor';
 import { closeStructureView, isStructureViewOpen, openStructureView, setStructureWindowWidth, useStructureViewStore } from './structureViewStore';
@@ -58,10 +59,12 @@ export function useStructureViewController(props: WorkspaceLayoutProps) {
       if (document.activeElement?.closest('[data-workspace-document-focus-target]')) followCaret();
     };
     followCaret();
+    const unlisten = listenForStructureSwitch(editorAdapterRef);
     document.addEventListener('selectionchange', followSelection);
     window.addEventListener('resize', followWindow);
     return () => {
       unbind();
+      unlisten();
       document.removeEventListener('selectionchange', followSelection);
       window.removeEventListener('resize', followWindow);
     };

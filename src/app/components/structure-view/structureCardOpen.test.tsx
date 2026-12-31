@@ -57,7 +57,8 @@ it('puts the caret where the card was clicked, and at the end when it was opened
   expect(caret().selection.main.head).toBe(caret().doc.length);
 });
 
-it.each([false, true])('stays in the section on Tab instead of moving on to the buttons (shift=%s)', shiftKey => {
+it.each([false, true])('stays in the section on Tab while no text is shown beside it (shift=%s)', shiftKey => {
+  act(() => setStructureTextVisible(false));
   fireEvent.click(card('Second'));
   const content = document.querySelector<HTMLElement>('.structure-editor .cm-content')!;
   expect(fireEvent.keyDown(content, { key: 'Tab', shiftKey })).toBe(false);

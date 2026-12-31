@@ -11,7 +11,7 @@ import {
 
 // Lives outside React: the workspace grid, the board and Aide sit in different columns and read the same state.
 /** The section being changed right on the board: its title in the chapter line, or its text in an editor over its card. */
-export type StructureEditing = { caret: number; id: string; kind: 'title' } | { id: string; inTitle?: boolean; kind: 'intro' | 'text'; point?: TextPoint | undefined };
+export type StructureEditing = { caret: number; id: string; kind: 'title' } | { caret?: TextPoint | number | undefined; id: string; inTitle?: boolean; kind: 'intro' | 'text' };
 
 /** Which part of a section the side-by-side dialog replaces, and the text it starts with. */
 export interface StructureReplacing {

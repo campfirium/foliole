@@ -61,7 +61,7 @@ Work on a long text with its structure, the text, and Aide side by side.
 - [[ui:desktop.structureView.size]] sets how many columns there are, how much text each section shows, and the text size. Sections keep about the same width when the window changes.
 - Hold Option (Alt on Windows) to number every chapter and section.
 - Drag a section, a subsection, or a whole chapter to move it. Everything below it moves along, and heading levels adjust.
-- Click a section to edit it in place, and press Esc or click elsewhere to finish; the text beside it goes to the same section. Click in the text to edit there instead. Click a chapter title to change it.
+- Click a section to edit it in place, and press Esc or click elsewhere to finish; the text beside it goes to the same section. Click in the text to edit there instead, or press Tab to go between the two at the same words; in a list, Tab still indents. Click a chapter title to change it.
 - Text before the first section has no title, so its first line is empty. Click that line to give it one; it then becomes a section.
 - To polish a section elsewhere, choose [[ui:desktop.structureView.copy]] on it, then [[ui:desktop.structureView.pasteReplace]] with the new version.
 - Aide receives the section you are on. Replace that section with a reply using [[ui:desktop.structureView.replace.confirm]] below the reply.
