@@ -70,7 +70,7 @@ it('opens model settings from the unconfigured entry', async () => {
 
   expect(await screen.findByText('Aide')).toBeInTheDocument();
   expect(screen.getByText('Use ChatGPT or other AI services directly in Foliole.')).toBeInTheDocument();
-  fireEvent.click(await screen.findByRole('button', { name: 'Settings' }));
+  fireEvent.click(await enabledSettingsButton());
   expect(onOpenModelSettings).toHaveBeenCalledTimes(1);
 });
 
@@ -100,7 +100,7 @@ it('opens model settings when the selected model check fails', async () => {
 
   renderPanel(onOpenModelSettings);
 
-  fireEvent.click(await screen.findByRole('button', { name: 'Settings' }));
+  fireEvent.click(await enabledSettingsButton());
   expect(onOpenModelSettings).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('Aide is unavailable right now. Check Models settings.')).not.toBeInTheDocument();
   expect(screen.queryByLabelText('Foliole Aide message')).not.toBeInTheDocument();
@@ -151,9 +151,7 @@ it('opens model settings when Foliole tools are unavailable', async () => {
   const onOpenModelSettings = vi.fn();
 
   renderPanel(onOpenModelSettings);
-  expect(await screen.findByRole('button', { name: 'Settings' })).toBeInTheDocument();
-
-  fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+  fireEvent.click(await enabledSettingsButton());
 
   expect(onOpenModelSettings).toHaveBeenCalledTimes(1);
   expect(assistantRuntime.loadAssistantStatus).toHaveBeenCalledTimes(1);
@@ -235,6 +233,14 @@ it('only shows available material links in history', async () => {
   fireEvent.click(material);
   expect(onSelectNode).toHaveBeenCalledWith('available-topic');
 });
+
+async function enabledSettingsButton() {
+  return waitFor(() => {
+    const button = screen.getByRole('button', { name: 'Settings' });
+    expect(button).toBeEnabled();
+    return button;
+  });
+}
 
 function renderPanel(onOpenModelSettings = vi.fn()) {
   renderWithLocalization(
