@@ -302,7 +302,7 @@
     "autoprefixer": "10.7.1",
     "electron": "45.8.2",
     "electron-builder": "26.18.0",
-    "electron-winstaller": "file:electron/vendor/winstaller-backport/electron-winstaller-5.4.4-foliole.3.tgz",
+    "electron-winstaller": "file:electron/vendor/winstaller-backport/electron-winstaller-5.4.4-foliole.4.tgz",
     "eslint": "10.17.0",
     "eslint-plugin-import-x": "4.20.4",
     "globals": "17.15.0",
@@ -328,23 +328,23 @@
     },
     "@electron/asar": {
       ".": "$@electron/asar",
-      "glob": "15.0.9"
+      "glob": "15.0.14"
     },
     "@electron/universal": "3.0.6",
-    "minimatch": "11.0.19",
+    "minimatch": "11.0.26",
     "@capacitor/cli": {
-      "glob": "15.0.9"
+      "glob": "15.0.14"
     },
     "electron-winstaller": "$electron-winstaller",
     "@napi-rs/wasm-runtime": {
       "@emnapi/core": "2.0.0-beta.6",
       "@emnapi/runtime": "2.0.0-beta.6"
     },
-    "tar": "8.1.10",
+    "tar": "8.2.3",
     "semver@7": "7.8.6",
     "node-gyp": "$node-gyp"
   },
   "allowScripts": {
-    "file:electron/vendor/winstaller-backport/electron-winstaller-5.4.4-foliole.3.tgz": true
+    "file:electron/vendor/winstaller-backport/electron-winstaller-5.4.4-foliole.4.tgz": true
   }
 }

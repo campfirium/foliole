@@ -42,7 +42,9 @@ it('matches installer cleanup patterns through the actual installer dependency',
   const cwd = fixture();
   for (const name of ['one.txt', 'two.log', 'nested/three.txt', 'nested/.hidden.txt',
     'ignored/four.txt', 'literal[1].txt']) write(cwd, name);
+  write(cwd, 'ignored/build/output.txt');
   const cases = [
+    ['ignored/build/*.txt', { ignore: { childrenIgnored: entry => entry.name === 'ignored' } }, []],
     ['**/*.{txt,log}', { ignore: 'ignored/**' },
       ['literal[1].txt', path.join('nested', 'three.txt'), 'one.txt', 'two.log']],
     ['nested/**/*.txt', { dot: true }, [path.join('nested', '.hidden.txt'), path.join('nested', 'three.txt')]],

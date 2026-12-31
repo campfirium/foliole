@@ -18,7 +18,7 @@ The selected minimatch 11 runtime changes exports and pattern representations.
 ASAR 4 and universal 3 replace legacy consumers; the lint configuration loads only
 its existing import-order rule through the import-x package's public rule export.
 Loading that package's entire plugin would also load unused rules requiring the
-removed `makeRe` export. Modern glob selections use version 14 to include their
+removed `makeRe` export. Modern glob selections use version 15 and retain the
 separate AbortSignal security fix. Overrides remain explicit and reviewable.
 
 The Squirrel peer installed by builder formerly introduced temp/rimraf2/glob7 and
@@ -30,7 +30,7 @@ regressions reproduced that failure before the fix.
 The local [installer backport](../../electron/vendor/winstaller-backport/README.md)
 uses the official 5.4.4 artifact and upstream's native temporary-directory approach,
 with the explicitly retained cleanup contracts. Tracked paths are removed literally;
-explicit wildcard cleanup uses glob14/minimatch11.0.10. The installer, resources,
+explicit wildcard cleanup uses glob 15.0.14 and minimatch 11.0.26. The installer, resources,
 signing binaries and architecture selection script otherwise match the verified
 official artifact. The production Windows target remains NSIS. A root file dependency
 and an override select the same package for builder's Squirrel peer; npm's script
@@ -47,3 +47,20 @@ installer glob matching and cleanup, template file lists, active lint ordering a
 Mach-O universal merging. Mac fixture success does not attest a real Windows
 installer or a published application. Centralized QA owns exact-candidate validation,
 remote dev containment and the corresponding PR closure after local adoption.
+
+## December 31 security updates (UTC)
+
+Dependabot alerts #135–139 and #142 affect the development graph. Use glob
+15.0.14 for ASAR, Capacitor and the Squirrel peer, with minimatch 11.0.26 and
+its required @isaacs/nonrecursive-glob-match 1.1.13. Pin tar 8.2.3 for the CLI,
+builder and node-gyp. The first fix for #136, 8.2.1, still falls within
+[GHSA-h4px-73qx-fmc4](https://github.com/advisories/GHSA-h4px-73qx-fmc4).
+At adoption the matching packages were six days old and tar was three days
+old. The installation age exception was limited to these four packages.
+No new package name or persistent policy exception was needed.
+
+The installer regression verifies that a directory excluded by the caller
+stays excluded when a pattern starts with a literal directory path. The old
+adapter with glob 14.0.6 returned the excluded file. The updated dependency
+returns no matches. The production npm audit was clean. The full audit still
+reported separate Koa and semver advisories in development dependencies.
