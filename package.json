@@ -331,7 +331,7 @@
       "glob": "15.0.9"
     },
     "@electron/universal": "3.0.6",
-    "minimatch": "11.0.19",
+    "minimatch": "11.0.22",
     "@capacitor/cli": {
       "glob": "15.0.9"
     },
