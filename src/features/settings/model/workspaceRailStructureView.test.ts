@@ -28,8 +28,8 @@ it('joins a rearranged rail right below Feed, then stays where the user moves it
 
   expect(topIds().slice(0, 2)).toEqual(['system.feed', ID]);
 
-  saveWorkspaceRailItems(moveWorkspaceRailItem(loadWorkspaceRailItems(), ID, 'top', 5));
-  expect(topIds().indexOf(ID)).toBe(5);
+  saveWorkspaceRailItems(moveWorkspaceRailItem(loadWorkspaceRailItems(), ID, 'top', 3));
+  expect(topIds().indexOf(ID)).toBe(3);
 });
 
 it('appears in a released build only while the experimental feature is on', () => {
