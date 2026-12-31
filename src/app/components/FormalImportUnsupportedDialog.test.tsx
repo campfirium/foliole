@@ -14,7 +14,7 @@ it('names the refused files with the formats that entry accepts', async () => {
 
   act(() => notifyFormalImportUnsupported('file', ['book.azw3']));
   expect(await screen.findByText('book.azw3')).toBeTruthy();
-  expect(screen.getByText('Supported formats: Markdown, HTML, TXT, EPUB, PDF, ZIP')).toBeTruthy();
+  expect(screen.getByText(/ZIP packages that contain Markdown or HTML files/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(screen.queryByText('book.azw3')).toBeNull();
 
@@ -22,4 +22,7 @@ it('names the refused files with the formats that entry accepts', async () => {
   act(() => notifyFormalImportErrorUnsupported(bridged));
   expect(await screen.findByText('a "b".mobi')).toBeTruthy();
   expect(screen.getByText(/PNG, JPG/)).toBeTruthy();
+
+  act(() => notifyFormalImportUnsupported('folder', ['notes.txt']));
+  expect(await screen.findByText(/For TXT, EPUB, PDF, and ZIP files, use Import Files/)).toBeTruthy();
 });

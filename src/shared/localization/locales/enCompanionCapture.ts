@@ -9,7 +9,7 @@ export const EN_COMPANION_CAPTURE_TRANSLATIONS = {
   'companion.capture.upload': 'Upload File',
   'companion.capture.error.zipNoMarkdown': 'The package has no Markdown file with text.',
   'companion.capture.error.zipUnreadable': 'The package could not be read. It may be damaged or password protected.',
-  'companion.capture.error.unsupportedFormat': 'This file format is not supported. Convert the file to a supported format first: {formats}.',
+  'companion.capture.error.unsupportedFormat': 'This file format is not supported. You can import Markdown, HTML, TXT, EPUB, and PDF files, and ZIP packages that contain Markdown or HTML files.',
   'companion.capture.import.imagesUnavailable': 'Text imported. Some local images could not be imported from the selected file.',
   'companion.capture.import.conversionIncomplete': 'File imported. Some formatting or embedded content could not be converted.',
   'companion.capture.close': 'Close',

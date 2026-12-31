@@ -97,7 +97,7 @@ it('uses the desktop filename title and collision suffix for files without a hea
 });
 
 it.each([
-  ['unsupported format', 'Readable body', 'source.bin', 'supported format first: Markdown, HTML, TXT, EPUB, PDF, ZIP'],
+  ['unsupported format', 'Readable body', 'source.bin', 'This file format is not supported'],
   ['empty file', '', 'source.txt', 'Could not save'],
   ['invalid declared UTF-8', new Uint8Array([0xef, 0xbb, 0xbf, 0xff]), 'source.txt', 'Could not save']
 ])('rejects %s without saving a topic or clearing the draft', async (_label, body, name, message) => {

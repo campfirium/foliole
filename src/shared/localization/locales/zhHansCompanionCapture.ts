@@ -11,7 +11,7 @@ export const ZH_HANS_COMPANION_CAPTURE_TRANSLATIONS: Partial<Record<TranslationK
   'companion.capture.upload': '上传文件',
   'companion.capture.error.zipNoMarkdown': '压缩包里没有带内容的 Markdown 文件。',
   'companion.capture.error.zipUnreadable': '无法读取压缩包，文件可能已损坏或设有密码。',
-  'companion.capture.error.unsupportedFormat': '不支持这个文件的格式。请先转换成支持的格式：{formats}。',
+  'companion.capture.error.unsupportedFormat': '暂不支持这个文件的格式。支持导入 Markdown、HTML、TXT、EPUB 和 PDF 文件，以及包含 Markdown 或 HTML 文件的 ZIP 压缩包。',
   'companion.capture.import.imagesUnavailable': '正文已导入。部分本地图片无法从所选文件中导入。',
   'companion.capture.import.conversionIncomplete': '文件已导入。部分格式或嵌入内容无法转换。',
   'companion.capture.close': '关闭',
