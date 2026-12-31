@@ -25,9 +25,9 @@ export interface NativeHighlightImportPreview {
   already_imported_count: number;
   body_hash: string;
   kept_note_count: number;
-  merged_count: number;
   note_count: number;
   placed_count: number;
+  same_place_count: number;
   trashed_count: number;
   unplaced_count: number;
 }

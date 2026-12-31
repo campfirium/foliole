@@ -59,7 +59,7 @@ it('adds only what a grown file gained and puts it where it belongs', () => {
   importFile(peer, CHILDREN);
   const before = excerpts(peer);
   const { plan } = importFile(peer, CHILDREN + clipping('Highlight', '30-31', 'Children crossed it on the way') + RIVER);
-  expect(plan).toMatchObject({ alreadyImportedCount: 1 });
+  expect(plan).toMatchObject({ alreadyImportedCount: 2 });
   expect(excerpts(peer).slice(1)).toEqual(before);
   expect(contents()[0]).toBe('The river froze early that year.');
   const settled = excerpts(peer);
@@ -111,6 +111,22 @@ it('skips highlights in Trash and brings back permanently deleted ones once', ()
   peer.db.exec('DELETE FROM node_sync_tombstones');
   expect(importFile(peer, RIVER).plan).toMatchObject({ alreadyImportedCount: 1, highlights: [] });
   expect(excerpts(peer)).toEqual([again]);
+});
+
+it('adds one highlight where the file has several versions of it, with the note of any of them', () => {
+  const versions = clipping('Highlight', '30-31', 'Children crossed it') + clipping('Note', '31', 'School')
+    + CHILDREN.replace('30-31', '30-32') + clipping('Highlight', '30-31', 'crossed it on the way');
+  expect(importFile(peer, versions).plan).toMatchObject({ alreadyImportedCount: 0, samePlaceCount: 2 });
+  expect(contents()).toEqual(['Children crossed it on the way to school.\n※ School']);
+  expect(importFile(peer, versions).plan).toMatchObject({ alreadyImportedCount: 3, highlights: [], samePlaceCount: 0 });
+});
+
+it('keeps a passage around a few words the user highlighted', () => {
+  const from = BODY.indexOf('on the way');
+  addTopic(peer, 'own', 'on the way', { parentNodeId: 'topic',
+    anchorLink: { id: 'own-anchor', kind: 'highlight', locator: { from, originalText: 'on the way', to: from + 10 } } });
+  importFile(peer, CHILDREN);
+  expect(contents()).toEqual(['on the way', 'Children crossed it on the way to school.']);
 });
 
 it('only looks at the topic it imports into, so another topic can take the same highlights', () => {

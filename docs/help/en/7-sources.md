@@ -240,7 +240,7 @@ Add the highlights and notes you made on a Kindle to a book that is already in F
 - **Where**: right-click the topic that holds the book → [[ui:desktop.highlightImport.action]], or open the topic and use the same command in the command palette. Choose `My Clippings.txt` from the `documents` folder of the Kindle.
 - The file holds every book. Pick the one for this topic if it is not selected yet, and check how many highlights were found in the text. Nothing is written until you choose to import.
 - Highlights are placed where their text is found. The ones not found can still be imported; they go after the others.
-- Repeated copies that the Kindle keeps in the file after you adjust a highlight are merged.
+- The Kindle keeps the old copy in the file when you adjust a highlight. Where one highlight lies inside another, only the longer one is added.
 - It works on a topic that holds the whole text. It is not offered on PDFs, on a book split into chapters, or on the chapters themselves.
 
 **Questions**

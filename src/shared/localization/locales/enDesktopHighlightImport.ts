@@ -8,7 +8,7 @@ export const EN_DESKTOP_HIGHLIGHT_IMPORT_TRANSLATIONS = {
   'desktop.highlightImport.placedAll': 'All found in the text',
   'desktop.highlightImport.already': '{count} already imported, left as they are',
   'desktop.highlightImport.trashed': '{count} in Trash, skipped',
-  'desktop.highlightImport.merged': '{count} duplicates in the file, merged',
+  'desktop.highlightImport.samePlace': '{count} left out, already covered by a longer highlight',
   'desktop.highlightImport.notes': 'Annotations added to existing highlights: {count}',
   'desktop.highlightImport.keptNotes': '{count} annotations differ from the file; yours are kept',
   'desktop.highlightImport.limitReached': '{count} skipped: the publisher’s limit left their text out of the file',

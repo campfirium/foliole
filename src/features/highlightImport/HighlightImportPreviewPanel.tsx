@@ -16,7 +16,7 @@ function Facts(props: { limitReachedCount: number; preview: NativeHighlightImpor
     preview.note_count > 0 ? t('desktop.highlightImport.notes', { count: preview.note_count }) : null,
     preview.kept_note_count > 0 ? t('desktop.highlightImport.keptNotes', { count: preview.kept_note_count }) : null,
     preview.trashed_count > 0 ? t('desktop.highlightImport.trashed', { count: preview.trashed_count }) : null,
-    preview.merged_count > 0 ? t('desktop.highlightImport.merged', { count: preview.merged_count }) : null,
+    preview.same_place_count > 0 ? t('desktop.highlightImport.samePlace', { count: preview.same_place_count }) : null,
     props.limitReachedCount > 0 ? t('desktop.highlightImport.limitReached', { count: props.limitReachedCount }) : null
   ].filter((fact) => fact !== null);
   return facts.length > 0 ? (

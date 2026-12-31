@@ -86,48 +86,14 @@ describe('splitting the book line', () => {
   });
 });
 
-describe('copies of the same highlight', () => {
-  it('keeps one of an exact copy and counts the merge', () => {
-    const [book] = read(highlight('10-12', 'Same text'), highlight('10-12', 'Same  text'));
-    expect(book).toMatchObject({ entries: [{ text: 'Same text' }], mergedCount: 1 });
-  });
-
-  it.each([
-    ['extended', 'the quick fox', 'the quick fox jumps', 'the quick fox jumps'],
-    ['shortened', 'the quick fox jumps', 'the quick fox', 'the quick fox jumps'],
-    ['moved along', 'the quick brown fox', 'quick brown fox jumps', 'quick brown fox jumps']
-  ])('keeps one version of a highlight that was %s', (_name, first, second, kept) => {
-    expect(entries(highlight('10-12', first), highlight('11-13', second)).map(({ text }) => text)).toEqual([kept]);
-  });
-
-  it('keeps neighbours, repeated sentences and barely overlapping passages apart', () => {
-    expect(entries(highlight('10-12', 'ends here.'), highlight('12-14', 'Starts here')))
-      .toHaveLength(2);
-    expect(entries(highlight('10-12', 'Again'), highlight('50-52', 'Again'))).toHaveLength(2);
-    expect(entries(highlight('10-14', 'a long first passage with'), highlight('14-18', 'with another long passage')))
-      .toHaveLength(2);
-  });
-
-  it('joins two earlier highlights that a later one covers', () => {
-    expect(entries(highlight('10-11', 'one two'), highlight('12-13', 'three four'), highlight('10-13', 'one two three four')))
-      .toEqual([{ note: null, text: 'one two three four' }]);
-  });
-
-  it('merges by page only when both page and text are equal', () => {
-    const onPage = (page: number, body: string) => clip(`Your Highlight on page ${page}`, body);
-    expect(entries(onPage(3, 'Same'), onPage(3, 'Same'), onPage(4, 'Same'), onPage(3, 'Same but longer'))).toHaveLength(3);
+describe('highlights of one book', () => {
+  it('takes them as they are in the file, apart from the very same clipping', () => {
+    expect(entries(highlight('10-12', 'the quick fox'), highlight('10-12', 'the quick fox jumps'), highlight('10-12', 'the quick fox'),
+      highlight('50-52', 'the quick fox')).map(({ text }) => text)).toEqual(['the quick fox', 'the quick fox jumps', 'the quick fox']);
   });
 
   it('does not mix two books with different book lines', () => {
     expect(read(highlight('10-12', 'Same'), highlight('10-12', 'Same', 'The Long Road (John Roe)'))).toHaveLength(2);
-  });
-
-  it('keeps the identity when an adjusted copy is appended later', () => {
-    const first = highlight('10-12', 'the quick fox');
-    const [before] = read(first);
-    const [after] = read(first, highlight('10-13', 'the quick fox jumps'));
-    expect(after!.entries[0]!.text).not.toBe(before!.entries[0]!.text);
-    expect(after!.entries[0]!.identity).toBe(before!.entries[0]!.identity);
   });
 });
 
@@ -141,11 +107,6 @@ describe('notes', () => {
   it('keeps the last wording at one place and joins notes at different places', () => {
     expect(entries(highlight('10-14', 'Text'), note(12, 'Old'), note(12, 'New'), note(14, 'End')))
       .toEqual([{ note: 'New\nEnd', text: 'Text' }]);
-  });
-
-  it('moves the note of a replaced copy to the copy that stays', () => {
-    expect(entries(highlight('10-12', 'the quick fox'), note(12, 'Mine'), highlight('10-15', 'the quick fox jumps')))
-      .toEqual([{ note: 'Mine', text: 'the quick fox jumps' }]);
   });
 
   it('keeps a note on its own when no single highlight fits', () => {

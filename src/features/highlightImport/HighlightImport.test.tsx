@@ -18,7 +18,7 @@ vi.mock('../../shared/platform/import/highlightImportRuntimeRepository', () => (
 }));
 
 const counts: NativeHighlightImportPreview = {
-  already_imported_count: 30, body_hash: 'body-1', kept_note_count: 0, merged_count: 19, note_count: 0,
+  already_imported_count: 30, body_hash: 'body-1', kept_note_count: 0, note_count: 0, same_place_count: 19,
   placed_count: 132, trashed_count: 0, unplaced_count: 8
 };
 const source = {
@@ -60,7 +60,7 @@ it('saves the draft before asking for the file and shows what the suggested book
   expect(await screen.findByText('New highlights: 140')).toBeInTheDocument();
   expect(screen.getByText('132 found in the text, 8 not found')).toBeInTheDocument();
   expect(screen.getByText('30 already imported, left as they are')).toBeInTheDocument();
-  expect(screen.getByText('19 duplicates in the file, merged')).toBeInTheDocument();
+  expect(screen.getByText('19 left out, already covered by a longer highlight')).toBeInTheDocument();
   expect(run).not.toHaveBeenCalled();
 });
 

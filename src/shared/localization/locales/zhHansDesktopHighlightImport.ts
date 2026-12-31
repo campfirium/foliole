@@ -10,7 +10,7 @@ export const ZH_HANS_DESKTOP_HIGHLIGHT_IMPORT_TRANSLATIONS: Record<keyof typeof 
   'desktop.highlightImport.placedAll': '全部找到了位置',
   'desktop.highlightImport.already': '{count} 条已导入，保持不变',
   'desktop.highlightImport.trashed': '{count} 条在废纸篓，已跳过',
-  'desktop.highlightImport.merged': '文件里有 {count} 条重复，已合并',
+  'desktop.highlightImport.samePlace': '{count} 条已包含在更长的高亮里，不重复添加',
   'desktop.highlightImport.notes': '为 {count} 条已有高亮补上批注',
   'desktop.highlightImport.keptNotes': '{count} 条批注与文件里的不同，保留你写的',
   'desktop.highlightImport.limitReached': '{count} 条受出版方限制，文件里没有内容，已跳过',

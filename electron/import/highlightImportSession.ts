@@ -99,9 +99,9 @@ export function previewHighlightImport(input: { bookIndex: number; nodeId: strin
         already_imported_count: plan.alreadyImportedCount,
         body_hash: plan.bodyHash,
         kept_note_count: plan.keptNoteCount,
-        merged_count: book.mergedCount,
         note_count: plan.notes.length,
         placed_count: placed,
+        same_place_count: plan.samePlaceCount,
         trashed_count: plan.trashedCount,
         unplaced_count: plan.highlights.length - placed
       },

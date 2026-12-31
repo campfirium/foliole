@@ -10,6 +10,7 @@ import { hashTextBody } from './textBodyHash.js';
 
 /** Each permanent deletion can use up one id for as long as its deletion record exists. */
 const ID_ATTEMPTS = 32;
+const IMPORTED_ID_PREFIX = 'node-source-highlight-';
 
 export interface PlannedHighlight {
   anchored: AnchoredImportedHighlightRecord | null;
@@ -30,6 +31,8 @@ export interface HighlightImportPlan {
   /** Notes in the file that differ from one the user already has, which stays. */
   keptNoteCount: number;
   notes: PlannedNote[];
+  /** Highlights of the file left out because another one of them already covers that place in the text. */
+  samePlaceCount: number;
   trashedCount: number;
 }
 
@@ -38,12 +41,13 @@ type EntryState = { nodeId: string; status: 'existing' | 'new' | 'trashed' };
 interface ChildHighlight {
   from: number;
   id: string;
+  planned?: PlannedHighlight;
   to: number;
 }
 
 /** The topic is part of the id, so what was imported into one topic never counts as imported into another. */
 function importedNodeIds(targetNodeId: string, identity: string) {
-  const base = `node-source-highlight-${hashTextBody(JSON.stringify([targetNodeId, identity])).slice(0, 40)}`;
+  const base = `${IMPORTED_ID_PREFIX}${hashTextBody(JSON.stringify([targetNodeId, identity])).slice(0, 40)}`;
   return Array.from({ length: ID_ATTEMPTS }, (_, attempt) => (attempt === 0 ? base : `${base}-${attempt + 1}`));
 }
 
@@ -114,11 +118,51 @@ export function readHighlightImportTarget(driver: DatabaseDriver, nodeId: string
   return content?.trim() ? { bodyHash: hashTextBody(content), content } : null;
 }
 
+const within = (inner: { from: number; to: number }, outer: { from: number; to: number }) => (
+  outer.from <= inner.from && outer.to >= inner.to
+);
+
+/** One place in the text holds one highlight, whether it was there before or comes from the same file. */
+function placeHighlights(driver: DatabaseDriver, plan: HighlightImportPlan, targetNodeId: string, candidates: PlannedHighlight[]) {
+  const taken = readPlacedHighlights(driver, targetNodeId);
+  const settled = new Map<PlannedHighlight, PlannedHighlight | null>();
+  // The longest first, so that of two versions of one highlight the shorter is the one left out.
+  let waiting = [...candidates].sort((left, right) => right.entry.text.length - left.entry.text.length);
+  while (waiting.length > 0) {
+    // Each round finds what the highlights of the earlier rounds were covering.
+    const located = locateHighlights(plan.content, waiting);
+    if (located.size === 0) break;
+    for (const candidate of waiting) {
+      const anchored = located.get(candidate.nodeId);
+      if (!anchored) continue;
+      const range = { from: anchored.from!, to: anchored.to! };
+      const same = taken.find((item) => within(range, item) || (item.id.startsWith(IMPORTED_ID_PREFIX) && within(item, range)));
+      if (same) {
+        settled.set(candidate, null);
+        if (same.planned) {
+          plan.samePlaceCount += 1;
+          same.planned.entry = { ...same.planned.entry, note: same.planned.entry.note ?? candidate.entry.note };
+        } else {
+          plan.alreadyImportedCount += 1;
+          planNote(driver, plan, same.id, candidate.entry.note);
+        }
+        continue;
+      }
+      const overlaps = taken.some((item) => item.from < range.to && item.to > range.from);
+      const planned = { ...candidate, anchored: overlaps ? null : anchored };
+      settled.set(candidate, planned);
+      if (!overlaps) taken.push({ ...range, id: planned.nodeId, planned });
+    }
+    waiting = waiting.filter((candidate) => !settled.has(candidate));
+  }
+  plan.highlights = candidates.flatMap((candidate) => settled.get(candidate) ?? (settled.has(candidate) ? [] : [candidate]));
+}
+
 export function planHighlightImport(driver: DatabaseDriver, input: { book: HighlightSourceBook; targetNodeId: string }) {
   const target = readHighlightImportTarget(driver, input.targetNodeId);
   if (!target) return null;
   const plan: HighlightImportPlan = {
-    ...target, alreadyImportedCount: 0, highlights: [], keptNoteCount: 0, notes: [], trashedCount: 0
+    ...target, alreadyImportedCount: 0, highlights: [], keptNoteCount: 0, notes: [], samePlaceCount: 0, trashedCount: 0
   };
   const candidates: PlannedHighlight[] = [];
   for (const entry of input.book.entries) {
@@ -129,18 +173,6 @@ export function planHighlightImport(driver: DatabaseDriver, input: { book: Highl
     plan.alreadyImportedCount += 1;
     planNote(driver, plan, state.nodeId, entry.note);
   }
-  const located = locateHighlights(target.content, candidates);
-  const placed = readPlacedHighlights(driver, input.targetNodeId);
-  for (const candidate of candidates) {
-    const anchored = located.get(candidate.nodeId) ?? null;
-    const covering = anchored && placed.find((item) => item.from <= anchored.from! && item.to >= anchored.to!);
-    if (covering) {
-      plan.alreadyImportedCount += 1;
-      planNote(driver, plan, covering.id, candidate.entry.note);
-      continue;
-    }
-    const overlaps = anchored && placed.some((item) => item.from < anchored.to! && item.to > anchored.from!);
-    plan.highlights.push({ ...candidate, anchored: overlaps ? null : anchored });
-  }
+  placeHighlights(driver, plan, input.targetNodeId, candidates);
   return plan;
 }
