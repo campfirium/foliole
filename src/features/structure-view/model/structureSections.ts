@@ -47,6 +47,11 @@ function readTitleEnd(content: string, from: number, to: number, strong: boolean
   return from + title.replace(/[ \t]+#+[ \t]*$/, '').trimEnd().length;
 }
 
+/** Whether the title at `titleFrom` heads a section, rather than sitting in a quote or a list. */
+export function isSectionHeading(content: string, titleFrom: number) {
+  return HEADING_PREFIX.test(content.slice(lineStart(content, titleFrom), titleFrom));
+}
+
 /** Headings inside a quote or a list belong to that block, not to the article's structure. */
 function readHeading(content: string, item: EditorOutlineItem) {
   const from = lineStart(content, item.from);

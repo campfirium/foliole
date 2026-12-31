@@ -2,7 +2,7 @@ import { presentableDiff } from '@codemirror/merge';
 
 import { collectMarkdownHeadingRanges } from '../../editor/model/markdownHeadingProjection';
 
-import { findSectionIndex, findSubtreeEnd, readLeadFrontmatter, type StructureOutline, type StructureSection } from './structureSections';
+import { findSectionIndex, findSubtreeEnd, isSectionHeading, readLeadFrontmatter, type StructureOutline, type StructureSection } from './structureSections';
 
 export interface StructureChange { from: number; insert?: string; to?: number }
 export interface StructureEditPlan {
@@ -117,13 +117,23 @@ function shiftHeadings(text: string, shift: number) {
   }));
 }
 
-const firstHeading = (text: string) => collectMarkdownHeadingRanges(text).find(heading => heading.from === 0);
+const readHeadings = (text: string) => collectMarkdownHeadingRanges(text).filter(heading => isSectionHeading(text, heading.contentFrom));
+
+/**
+ * The heading that `text` brings for the section. Text from elsewhere has to open with it; an in-place editor shows
+ * the section's heading, so there it may also stand below lines typed above it.
+ */
+function findOwnHeading(text: string, section: StructureSection, isPasted: boolean) {
+  const headings = readHeadings(text);
+  const opening = headings.find(heading => !text.slice(0, heading.from).trim());
+  return opening ?? (isPasted ? undefined : headings.find(heading => heading.level <= section.level));
+}
 
 /** Text brought back without a heading keeps the section's own; with one, its levels line up with the section. */
 function fitSectionText(outline: StructureOutline, section: StructureSection, text: string, alignLevels: boolean) {
   const next = text.replace(/\r\n?/g, '\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd();
   if (!section.marker) return alignLevels ? readLeadFrontmatter(outline, section) + next : next;
-  const heading = firstHeading(next);
+  const heading = findOwnHeading(next, section, alignLevels);
   if (heading) return alignLevels ? shiftHeadings(next, section.level - heading.level) : next;
   const own = outline.content.slice(section.from, section.headingTo);
   return next ? `${own}\n\n${next}` : own;
@@ -145,6 +155,8 @@ export function planSectionText(outline: StructureOutline, id: string, text: str
   if (!section) return null;
   const last = outline.sections[options.scope === 'own' ? index : findSubtreeEnd(outline, index) - 1]!;
   const next = fitSectionText(outline, section, text, options.alignLevels);
-  const selection = section.from + (next.includes('\n') ? next.indexOf('\n') : next.length);
+  const headingAt = section.marker ? findOwnHeading(next, section, options.alignLevels)?.from ?? 0 : 0;
+  const lineEnd = next.indexOf('\n', headingAt);
+  const selection = section.from + (lineEnd < 0 ? next.length : lineEnd);
   return planReplacement(outline.content, section.from, last.coreTo, next, selection);
 }

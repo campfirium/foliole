@@ -149,6 +149,51 @@ describe('giving opening text a title', () => {
   });
 });
 
+describe('writing back a section whose heading is not on the first line', () => {
+  const edit = (content: string, title: string, change: (text: string) => string) => {
+    const outline = outlineOf(content);
+    const id = idOf(content, title);
+    const draft = readSectionDraft(outline, id, false)!;
+    const plan = planSectionDraft(outline, id, { heading: draft.heading, text: change(draft.text), title: '' });
+    return { content: apply(content, plan).content, selection: plan!.selection };
+  };
+
+  it('writes a line typed above the heading as it stands, with the caret on the heading', () => {
+    const after = edit(ARTICLE, 'C', text => `Above.\n\n${text.replace('Body C.', 'New body.')}`);
+    expect(after.content).toBe(ARTICLE.replace('## C\n\nBody C.', 'Above.\n\n## C\n\nNew body.'));
+    expect(after.content.slice(0, after.selection).endsWith('\n## C')).toBe(true);
+  });
+
+  it.each(['## C', '#### C', '> ## C', '- ## C'])('puts the title back when only %s below it is left', line => {
+    const isOwnLevel = line === '## C';
+    const { content } = edit(ARTICLE, 'C', () => `Text.\n\n${line}`);
+    expect(content).toContain(isOwnLevel ? '# Two\n\nText.\n\n## C' : `# Two\n\n## C\n\nText.\n\n${line}`);
+  });
+
+  it.each([1, 2, 3])('keeps one heading through repeated edits when it is indented by %i', indent => {
+    const heading = `${' '.repeat(indent)}## C`;
+    let content = ARTICLE.replace('## C', heading);
+    for (const body of ['First edit.', 'Second edit.']) {
+      content = edit(content, 'C', text => `${text.slice(0, text.indexOf('C') + 1)}\n\n${body}`).content;
+      expect(content).toBe(ARTICLE.replace('## C\n\nBody C.', `${heading}\n\n${body}`));
+    }
+  });
+
+  it('keeps one indented chapter heading when its opening text is edited', () => {
+    const content = ARTICLE.replace('# One', '  # One');
+    const outline = outlineOf(content);
+    const id = idOf(content, 'One');
+    const draft = readSectionDraft(outline, id, true)!;
+    expect(apply(content, planSectionDraft(outline, id, { heading: draft.heading, text: 'New intro.', title: '' })).content)
+      .toBe(content.replace('Intro.', 'New intro.'));
+  });
+
+  it('lines up an indented heading in pasted text instead of adding one', () => {
+    expect(apply(ARTICLE, planSectionText(outlineOf(ARTICLE), idOf(ARTICLE, 'C'), '  # New C\n\nText', { alignLevels: true, scope: 'own' })).content)
+      .toBe(ARTICLE.replace('## C\n\nBody C.', '  ## New C\n\nText'));
+  });
+});
+
 function randomSource(seed: number) {
   let state = seed;
   return (limit: number) => { state = (state * 48271) % 2147483647; return state % limit; };
