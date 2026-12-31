@@ -96,6 +96,7 @@ vi.mock('@codemirror/state', () => ({
     allowMultipleSelections: {
       of: mockAllowMultipleSelectionsOf
     },
+    changeFilter: { of: vi.fn((value) => value) },
     readOnly: {
       of: mockReadOnlyOf
     },
@@ -127,6 +128,7 @@ vi.mock('@codemirror/view', () => ({
         of: mockEditableOf
       },
       decorations: {
+        compute: vi.fn(() => 'focused-range-hide'),
         from: vi.fn((field, value) => ({ field, value })),
         of: mockDecorationsOf
       },
