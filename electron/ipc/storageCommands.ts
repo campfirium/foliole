@@ -47,14 +47,20 @@ function nodeSubtreeScope(nodeId: string): WorkspaceRefreshScope {
   return { kind: 'nodes', nodeIds: [nodeId], structure: true };
 }
 
+/** `null` is an answer (a Dive without a target date); only `undefined` passes the command on. */
+function handleDiveOrFeedCommand(command: string, args: Record<string, unknown>, owner?: WebContents): unknown {
+  const diveResult = handleDiveCommand(command, args);
+  return diveResult !== undefined ? diveResult : handleFeedCommand(command, args, owner);
+}
+
 export async function handleStorageCommand(
   command: string,
   args: Record<string, unknown>,
   window: Parameters<typeof handleStorageAttachmentCommand>[2] = null,
   owner?: WebContents
 ): Promise<unknown> {
-  const diveResult = handleDiveCommand(command, args) ?? handleFeedCommand(command, args, owner);
-  if (diveResult !== undefined) return diveResult;
+  const diveOrFeedResult = handleDiveOrFeedCommand(command, args, owner);
+  if (diveOrFeedResult !== undefined) return diveOrFeedResult;
   if (command === NATIVE_COMMANDS.setNodeContentEditingSession) return handleContentEditingSession(args);
   if (command === NATIVE_COMMANDS.retainNodeEditorBase ||
       command === NATIVE_COMMANDS.releaseNodeEditorBase) {
