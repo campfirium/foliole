@@ -1,7 +1,8 @@
 export const EN_DESKTOP_STRUCTURE_VIEW_TRANSLATIONS = {
   'desktop.structureView.structure': 'Structure',
-  'desktop.structureView.text': 'Text',
-  'desktop.structureView.aide': 'Aide',
+  'desktop.structureView.leave': 'Leave Structure View',
+  'desktop.structureView.showText': 'Show text',
+  'desktop.structureView.showAide': 'Show Aide',
   'desktop.structureView.collapse': 'Collapse',
   'desktop.structureView.expand': 'Expand',
   'desktop.structureView.collapseAll': 'Collapse all',

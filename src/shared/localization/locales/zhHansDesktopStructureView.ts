@@ -2,8 +2,9 @@ import type { TranslationKey } from '../translations';
 
 export const ZH_HANS_DESKTOP_STRUCTURE_VIEW_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
   'desktop.structureView.structure': '结构',
-  'desktop.structureView.text': '正文',
-  'desktop.structureView.aide': 'Aide',
+  'desktop.structureView.leave': '退出结构视图',
+  'desktop.structureView.showText': '显示正文',
+  'desktop.structureView.showAide': '显示 Aide',
   'desktop.structureView.collapse': '折叠',
   'desktop.structureView.expand': '展开',
   'desktop.structureView.collapseAll': '全部折叠',

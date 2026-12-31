@@ -12,21 +12,30 @@
 [data-structure-view] > [data-workspace-document-focus-target] :is(.cm-md-image-cloze-regions, .cm-md-formula-cloze-overlay) { display: none; }
 [data-structure-view][data-structure-text='false'] > [data-workspace-document-focus-target] { display: none; }
 
-.structure-pane { grid-column: 1; grid-row: 1 / -1; min-width: 0; min-height: 0; background: var(--role-content-bg); }
-.structure-pane[data-full] { grid-row: 2; }
-.structure-aide { grid-column: 3; grid-row: 1 / -1; display: flex; min-width: 0; flex-direction: column; overflow: hidden; }
+.structure-pane { grid-column: 1; grid-row: 2; min-width: 0; min-height: 0; background: var(--role-content-bg); }
+.structure-aide { position: relative; grid-column: 3; grid-row: 1 / -1; display: flex; min-width: 0; flex-direction: column; overflow: hidden; }
 
 .structure-bar {
   -webkit-app-region: drag;
-  grid-column: 2; grid-row: 1; display: flex; min-width: 0; align-items: center; gap: 2px; padding: 0 8px;
+  grid-column: 2; grid-row: 1; display: flex; min-width: 0; align-items: center; gap: 2px; padding: 0 6px;
   border-bottom: 1px solid var(--structure-line); background: var(--role-content-bg);
 }
 .structure-bar[data-pane='board'] { grid-column: 1; }
 .structure-bar button { -webkit-app-region: no-drag; }
-.structure-bar button[aria-pressed='true'] { background: rgb(var(--structure-ink) / 0.07); color: rgb(var(--structure-ink)); }
-.structure-bar > i { width: 1px; height: 16px; margin: 0 6px; background: var(--structure-line); }
+.structure-bar button[aria-pressed='true'] { position: relative; color: rgb(var(--structure-ink)); }
+.structure-bar button[aria-pressed='true']::after { content: ''; position: absolute; inset: auto 5px 0; height: 2px; background: rgb(var(--structure-ink) / 0.55); }
+/* Aide's own title takes the top row at any panel scale, over the line that runs across all three columns. */
+.structure-aide::after {
+  content: ''; position: absolute; z-index: var(--z-surface-overlay); inset: 39px 0 auto; height: 1px; background: var(--structure-line); pointer-events: none;
+}
+.structure-aide [data-assistant-toolbar] {
+  -webkit-app-region: drag;
+  display: grid; height: calc(40px / var(--panel-scale, 1)); flex: none; align-items: center; padding-block: 0; background: var(--role-content-bg);
+}
+.structure-aide [data-assistant-toolbar] button { -webkit-app-region: no-drag; height: min(32px, calc(34px / var(--panel-scale, 1))); }
+.structure-aide [data-assistant-toolbar] > span { display: none; }
 .structure-bar-title {
-  flex: 1; min-width: 0; overflow: hidden; margin: 0; color: rgb(var(--structure-ink) / 0.5); font-size: 12px;
+  flex: 1; min-width: 0; overflow: hidden; margin: 0; padding: 0 6px; color: var(--window-titlebar-title-color); font-size: 12.5px;
   text-align: center; text-overflow: ellipsis; white-space: nowrap;
 }
 .structure-slider { display: flex; align-items: center; gap: 12px; padding: 6px 10px; font-size: 12px; }
@@ -38,6 +47,8 @@
   background: var(--structure-line); touch-action: none;
 }
 .structure-divider::before { content: ''; position: absolute; inset: 0 -6px; cursor: col-resize; }
+/* At the window edge the outer half cannot be reached, so all of it lies inside. */
+.structure-divider[data-window-edge]::before { inset: 0 0 0 -8px; }
 .structure-divider:is(:hover, :focus-visible, [data-dragging]) { outline: 0; background: rgb(var(--structure-ink) / 0.28); }
 
 .structure-board-scroll { position: relative; height: 100%; overflow: hidden auto; }

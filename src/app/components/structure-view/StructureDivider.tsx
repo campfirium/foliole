@@ -1,11 +1,11 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 
-import { moveStructureDivider } from './structureViewStore';
+import { moveStructureDivider, toggleStructureDividerPane } from './structureViewStore';
 
 const KEYBOARD_STEP = 40;
 
-/** `edge` is where the divider sits now; dragging it far enough closes the pane it squeezes. */
-export function StructureDivider({ divider, edge, label }: { divider: 'aide' | 'board'; edge: number; label: string }) {
+/** `edge` is where the divider sits now. Dragging it far enough closes the pane on its right, and dragging it back opens that pane again. */
+export function StructureDivider({ divider, edge, label, windowWidth }: { divider: 'aide' | 'board'; edge: number; label: string; windowWidth: number }) {
   const [isDragging, setIsDragging] = useState(false);
   const start = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
@@ -14,6 +14,11 @@ export function StructureDivider({ divider, edge, label }: { divider: 'aide' | '
     setIsDragging(true);
   };
   const press = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      toggleStructureDividerPane(divider);
+      return;
+    }
     const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
     if (!direction) return;
     event.preventDefault();
@@ -27,12 +32,13 @@ export function StructureDivider({ divider, edge, label }: { divider: 'aide' | '
       className="structure-divider"
       data-divider={divider}
       data-dragging={isDragging || undefined}
+      data-window-edge={edge >= windowWidth || undefined}
       onKeyDown={press}
       onLostPointerCapture={() => setIsDragging(false)}
       onPointerDown={start}
       onPointerMove={event => { if (isDragging) moveStructureDivider(divider, event.clientX); }}
       role="separator"
-      style={{ left: edge }}
+      style={{ left: Math.min(edge, windowWidth - 1) }}
       tabIndex={0}
     />
   );

@@ -15,7 +15,7 @@ import { FeedWorkspaceLayoutSync } from './feed/FeedWorkspaceLayout';
 import { selectImmersiveReadingModeSource } from './immersiveReadingModeSource';
 import { ImmersiveShortcutsOverlay } from './ImmersiveShortcutsOverlay';
 import { ImportSourceWorkspace } from './ImportSourceWorkspace';
-import { showStructureAide, isStructureViewOpen } from './structure-view/structureViewStore';
+import { isStructureViewOpen, setStructureAideShown } from './structure-view/structureViewStore';
 import { useStructureViewController } from './structure-view/useStructureViewController';
 import { useImmersiveReadingMode } from './useImmersiveReadingMode';
 import { useWorkspaceActivityNotice } from './useWorkspaceActivityNotice';
@@ -120,7 +120,7 @@ function useWorkspaceRightPanel(layoutChrome: WorkspaceLayoutProps['layoutChrome
   }, [activeRightPanelId]);
 
   const handleSelectRightPanel = useCallback((panelId: WorkspaceRightPanelId) => {
-    if (isStructureViewOpen() && panelId === 'assistant') return showStructureAide();
+    if (isStructureViewOpen() && panelId === 'assistant') return setStructureAideShown(true);
     setActiveRightPanelId(panelId);
     if (layoutChrome.isRightSidebarCollapsed) {
       layoutChrome.onToggleRightSidebarVisibility();

@@ -10,14 +10,13 @@ import { StructureBoard } from './StructureBoard';
 import { StructureDivider } from './StructureDivider';
 import { StructureReplaceDialog } from './StructureReplaceDialog';
 import { StructureViewBar } from './StructureViewBar';
-import { getStructureGridColumns, type StructureViewLayout } from './structureViewLayout';
+import { getStructureGridColumns, readStructureDividerEdge, type StructureViewLayout } from './structureViewLayout';
 import { useStructureLayout, useStructureViewStore } from './structureViewStore';
 
 export interface StructureViewColumnSource {
   connection: EditorAdapterConnection;
   layout: StructureViewLayout;
   nodeId: string;
-  onRunCommand?: ((commandId: string) => void) | undefined;
   title: string;
   windowWidth: number;
 }
@@ -29,7 +28,7 @@ export function useStructureViewColumns(props: WorkspaceLayoutProps): StructureV
   if (nodeId === null) return null;
   return {
     connection: props.document.editorAdapterRef, layout, nodeId,
-    onRunCommand: props.document.onRunDocumentCommand, title: props.nodeList.nodesById[nodeId]?.title ?? '', windowWidth
+    title: props.nodeList.nodesById[nodeId]?.title ?? '', windowWidth
   };
 }
 
@@ -45,8 +44,8 @@ function StructureDividers({ layout, windowWidth }: Pick<StructureViewColumnSour
   const t = useTranslation();
   return (
     <>
-      {layout.board && layout.text ? <StructureDivider divider="board" edge={layout.boardWidth} label={t('desktop.structureView.resizeStructure')} /> : null}
-      {layout.aide ? <StructureDivider divider="aide" edge={windowWidth - layout.aideWidth} label={t('desktop.structureView.resizeAide')} /> : null}
+      <StructureDivider divider="board" edge={readStructureDividerEdge(layout, 'board', windowWidth)} label={t('desktop.structureView.resizeStructure')} windowWidth={windowWidth} />
+      {layout.text ? <StructureDivider divider="aide" edge={readStructureDividerEdge(layout, 'aide', windowWidth)} label={t('desktop.structureView.resizeAide')} windowWidth={windowWidth} /> : null}
     </>
   );
 }
@@ -60,12 +59,10 @@ export function renderStructureViewColumns(source: StructureViewColumnSource, ar
   const { layout } = source;
   return [
     ...args.listColumns,
-    ...(layout.board ? [(
-      <div className="structure-pane" data-full={!layout.text || undefined} key="structure-board">
-        <StructureBoard connection={source.connection} />
-      </div>
-    )] : []),
-    <StructureViewBar connection={source.connection} key="structure-bar" nodeId={source.nodeId} onRunCommand={source.onRunCommand} title={source.title} />,
+    <div className="structure-pane" key="structure-board">
+      <StructureBoard connection={source.connection} />
+    </div>,
+    <StructureViewBar connection={source.connection} key="structure-bar" title={source.title} />,
     args.documentColumn,
     <WorkspaceSidebarFocusBoundary
       className="structure-aide"

@@ -5,7 +5,7 @@ import type { StructureOutline } from '../../../features/structure-view/model/st
 import { loadStructureCardWidth, readStructureCardWidth, saveStructureCardWidth } from './structureCardColumns';
 import {
   dragStructureDivider, fitStructureLayout, loadStructureFontSize, loadStructureLayout, loadStructureLines, saveStructureFontSize, saveStructureLayout,
-  saveStructureLines, toggleStructurePane, type StructureViewLayout, type StructureViewPane
+  saveStructureLines, setStructureTextShown, type StructureViewLayout
 } from './structureViewLayout';
 
 // Lives outside React: the workspace grid, the board and Aide sit in different columns and read the same state.
@@ -123,16 +123,33 @@ function changeLayout(change: (visible: StructureViewLayout, width: number) => S
   setState({ layout: next });
 }
 
-export function toggleStructureViewPane(pane: StructureViewPane) {
-  changeLayout((layout, width) => toggleStructurePane(layout, pane, width));
+/** Aide can push the text out of a narrow window; the text stays chosen and returns once there is room. */
+function changeAide(change: (visible: StructureViewLayout, width: number) => StructureViewLayout) {
+  const { layout } = getState();
+  changeLayout((visible, width) => {
+    const { aide, aideWidth } = change(visible, width);
+    return { ...layout, aide, aideWidth };
+  });
 }
 
-export function showStructureAide() {
-  changeLayout(layout => ({ ...layout, aide: true }));
+export function setStructureAideShown(aide: boolean) {
+  changeAide(layout => ({ ...layout, aide }));
+}
+
+export function setStructureTextVisible(text: boolean) {
+  changeLayout((layout, width) => setStructureTextShown(layout, text, width));
 }
 
 export function moveStructureDivider(divider: 'aide' | 'board', x: number) {
-  changeLayout((layout, width) => dragStructureDivider(layout, divider, x, width));
+  if (divider === 'aide') changeAide((layout, width) => dragStructureDivider(layout, divider, x, width));
+  else changeLayout((layout, width) => dragStructureDivider(layout, divider, x, width));
+}
+
+export function toggleStructureDividerPane(divider: 'aide' | 'board') {
+  const { layout, windowWidth } = getState();
+  const visible = fitStructureLayout(layout, windowWidth);
+  if (divider === 'aide') setStructureAideShown(!visible.aide);
+  else setStructureTextVisible(!visible.text);
 }
 
 export function setStructureWindowWidth(windowWidth: number) {

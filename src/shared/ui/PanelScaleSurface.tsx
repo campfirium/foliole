@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { useDisplayScale } from '../../features/settings/context/DisplayScaleProvider';
 import type { PanelScaleId } from '../../features/settings/model/displayScaleSettings';
@@ -59,7 +59,7 @@ export function PanelScaleSurface(props: {
       >
         <div
           className="flex h-full min-h-0 min-w-0 w-full flex-col origin-top-left"
-          style={{ height: '100%', width: '100%', zoom: scale }}
+          style={{ '--panel-scale': scale, height: '100%', width: '100%', zoom: scale } as CSSProperties}
         >
           {props.children}
         </div>

@@ -1,23 +1,20 @@
-import { ChevronsDownUp, ChevronsUpDown, FileText, Focus, LayoutGrid, MessageSquareText, Redo2, Undo2 } from 'lucide-react';
+import { ArrowLeft, ChevronsDownUp, ChevronsUpDown, FileText, Focus, MessageSquareText } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { EditorAdapterConnection } from '../../../features/editor/adapters/editorAdapterConnection';
-import { getEditorOperationSession } from '../../../features/editor/model/editorOperationHistory';
-import { APP_COMMAND_IDS } from '../../../shared/commands/ids';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 import { AppIconButton } from '../../../shared/ui';
-import { useWorkspaceStore } from '../../../store/workspaceStore';
 
 import { StructureCardsMenu } from './StructureCardsMenu';
+import { requestStructureViewToggle } from './structureViewAvailability';
 import { toggleStructureFocus } from './structureViewEditor';
+import { canShowStructureText } from './structureViewLayout';
 import {
-  readStructureChapterIds, toggleAllStructureFolds, toggleStructureViewPane, useStructureLayout, useStructureViewStore
+  readStructureChapterIds, setStructureAideShown, setStructureTextVisible, toggleAllStructureFolds, useStructureLayout, useStructureViewStore
 } from './structureViewStore';
 
 interface StructureViewBarProps {
   connection: EditorAdapterConnection;
-  nodeId: string;
-  onRunCommand?: ((commandId: string) => void) | undefined;
   title: string;
 }
 
@@ -66,32 +63,38 @@ function FocusButton({ connection }: Pick<StructureViewBarProps, 'connection'>) 
   );
 }
 
-/** Runs the shared commands, which save typed text before stepping through history. */
-function HistoryButtons({ nodeId, onRunCommand }: Pick<StructureViewBarProps, 'nodeId' | 'onRunCommand'>) {
+/** A pane that is closed leaves a button here; an open one is closed by dragging its divider. */
+function ClosedPaneButtons() {
   const t = useTranslation();
-  const canUndo = useWorkspaceStore(state => getEditorOperationSession(state.editorOperationHistory, nodeId).undoStack.length > 0);
-  const canRedo = useWorkspaceStore(state => getEditorOperationSession(state.editorOperationHistory, nodeId).redoStack.length > 0);
+  const layout = useStructureLayout();
+  const hasRoomForText = useStructureViewStore(state => canShowStructureText(state.windowWidth));
   return (
     <>
-      <BarButton disabled={!canUndo} icon={<Undo2 className="size-4" />} label={t('desktop.command.undo')} onClick={() => onRunCommand?.(APP_COMMAND_IDS.undo)} />
-      <BarButton disabled={!canRedo} icon={<Redo2 className="size-4" />} label={t('desktop.command.redo')} onClick={() => onRunCommand?.(APP_COMMAND_IDS.redo)} />
+      {layout.text || !hasRoomForText ? null : (
+        <BarButton icon={<FileText className="size-4" />} label={t('desktop.structureView.showText')} onClick={() => setStructureTextVisible(true)} />
+      )}
+      {layout.aide ? null : (
+        <BarButton icon={<MessageSquareText className="size-4" />} label={t('desktop.structureView.showAide')} onClick={() => setStructureAideShown(true)} />
+      )}
     </>
   );
 }
 
 export function StructureViewBar(props: StructureViewBarProps) {
   const t = useTranslation();
-  const layout = useStructureLayout();
+  const { text } = useStructureLayout();
+  const title = <p className="structure-bar-title" title={props.title}>{props.title}</p>;
   return (
-    <div className="structure-bar" data-pane={layout.text ? 'text' : 'board'} data-undo-history-owner="content">
-      {layout.board ? <><FoldAllButton /><StructureCardsMenu /></> : null}
-      <p className="structure-bar-title">{layout.text ? '' : props.title}</p>
-      {layout.text ? <FocusButton connection={props.connection} /> : null}
-      <HistoryButtons nodeId={props.nodeId} onRunCommand={props.onRunCommand} />
-      <i />
-      <BarButton icon={<LayoutGrid className="size-4" />} label={t('desktop.structureView.structure')} onClick={() => toggleStructureViewPane('board')} pressed={layout.board} />
-      <BarButton icon={<FileText className="size-4" />} label={t('desktop.structureView.text')} onClick={() => toggleStructureViewPane('text')} pressed={layout.text} />
-      <BarButton icon={<MessageSquareText className="size-4" />} label={t('desktop.structureView.aide')} onClick={() => toggleStructureViewPane('aide')} pressed={layout.aide} />
-    </div>
+    <>
+      <div className="structure-bar" data-pane="board" data-undo-history-owner="content">
+        <BarButton icon={<ArrowLeft className="size-4" />} label={t('desktop.structureView.leave')} onClick={requestStructureViewToggle} />
+        {text ? <span className="flex-1" /> : title}
+        {text ? <FocusButton connection={props.connection} /> : null}
+        <FoldAllButton />
+        <StructureCardsMenu />
+        {text ? null : <ClosedPaneButtons />}
+      </div>
+      {text ? <div className="structure-bar" data-pane="text" data-undo-history-owner="content">{title}<ClosedPaneButtons /></div> : null}
+    </>
   );
 }
