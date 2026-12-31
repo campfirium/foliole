@@ -21,8 +21,9 @@
 読書を本当に完了できるものにする。<br>
 親しみやすいインクリメンタルリーディングアプリです。
 
-Foliole はベータ版として、macOS、Windows、Linux（実験版）、iOS、Android で利用できます。<br>
-[Web デモ](https://foliole.app/ja/demo/)で Foliole を体験することもできます。
+Foliole はベータ版として、macOS、Windows、Linux（実験版）、iOS、Android で利用できます。
+
+[Web デモ](https://foliole.app/ja/demo/) · [紹介動画](https://youtu.be/sEyy2Gu6oUc) · [クイックガイド](https://foliole.app/ja/guides/welcome-to-foliole/)
 
 <p align="center">
   <picture>
@@ -30,16 +31,6 @@ Foliole はベータ版として、macOS、Windows、Linux（実験版）、iOS�
     <img src="https://foliole.app/assets/readme/hero-light.png" alt="ドキュメントライブラリ、読書ペイン、復習スケジュールパネルを表示した Foliole のデスクトップアプリ。" width="900">
   </picture>
 </p>
-
-## Web デモ
-
-[Web デモを開く](https://foliole.app/ja/demo/)
-
-インストール不要で Foliole を試せる、ブラウザ内でローカルに動作するインタラクティブなデモです。
-
-## デモ動画
-
-[YouTube でデモ動画を見る](https://youtu.be/sEyy2Gu6oUc)
 
 ## Foliole のインクリメンタルリーディング
 

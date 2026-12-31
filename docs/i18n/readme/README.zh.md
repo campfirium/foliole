@@ -21,8 +21,9 @@
 让阅读真正完成。<br>
 一款现代的渐进阅读软件。
 
-Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、iOS 和 Android。<br>
-也可以先通过[网页 Demo](https://foliole.app/zh-hans/demo/) 体验 Foliole。
+Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、iOS 和 Android。
+
+[网页 Demo](https://foliole.app/zh-hans/demo/) · [介绍视频](https://youtu.be/sEyy2Gu6oUc) · [快速指南](https://foliole.app/zh-hans/guides/welcome-to-foliole/)
 
 <p align="center">
   <picture>
@@ -30,16 +31,6 @@ Foliole 现处于 beta 阶段，支持 macOS、Windows、Linux（实验版）、
     <img src="https://foliole.app/assets/readme/hero-light.png" alt="Foliole 桌面应用，显示文档库、阅读区和复习调度面板。" width="900">
   </picture>
 </p>
-
-## 网页 Demo
-
-[打开网页 Demo](https://foliole.app/zh-hans/demo/)
-
-一个在浏览器本地运行的交互式 Demo，无需安装即可体验 Foliole。
-
-## 演示视频
-
-[在 YouTube 上观看演示视频](https://youtu.be/sEyy2Gu6oUc)
 
 ## 我们的渐进阅读实现
 

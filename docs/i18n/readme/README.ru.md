@@ -21,8 +21,9 @@
 Доводите чтение до настоящего завершения.<br>
 Доступное приложение для инкрементального чтения.
 
-Foliole находится в стадии бета-тестирования и доступен для macOS, Windows, Linux (экспериментальная версия), iOS и Android.<br>
-Вы также можете познакомиться с Foliole в [веб-демо](https://foliole.app/ru/demo/).
+Foliole находится в стадии бета-тестирования и доступен для macOS, Windows, Linux (экспериментальная версия), iOS и Android.
+
+[Веб-демо](https://foliole.app/ru/demo/) · [Видеопрезентация](https://youtu.be/sEyy2Gu6oUc) · [Краткое руководство](https://foliole.app/ru/guides/welcome-to-foliole/)
 
 <p align="center">
   <picture>
@@ -30,16 +31,6 @@ Foliole находится в стадии бета-тестирования и 
     <img src="https://foliole.app/assets/readme/hero-light.png" alt="Приложение Foliole для компьютера с библиотекой документов, областью чтения и панелью планирования." width="900">
   </picture>
 </p>
-
-## Веб-демо
-
-[Открыть веб-демо](https://foliole.app/ru/demo/)
-
-Интерактивное локальное демо в браузере, чтобы попробовать Foliole без установки.
-
-## Демо-видео
-
-[Посмотреть демо-видео на YouTube](https://youtu.be/sEyy2Gu6oUc)
 
 ## Наш подход к инкрементальному чтению
 

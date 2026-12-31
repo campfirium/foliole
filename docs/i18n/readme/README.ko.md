@@ -21,8 +21,9 @@
 읽기를 정말로 끝까지 완성하게 합니다.<br>
 접근하기 쉬운 점진적 읽기 앱입니다.
 
-Foliole은 베타 버전으로, macOS, Windows, Linux(실험 버전), iOS 및 Android에서 사용할 수 있습니다.<br>
-[웹 데모](https://foliole.app/ko/demo/)로도 Foliole을 살펴볼 수 있습니다.
+Foliole은 베타 버전으로, macOS, Windows, Linux(실험 버전), iOS 및 Android에서 사용할 수 있습니다.
+
+[웹 데모](https://foliole.app/ko/demo/) · [소개 영상](https://youtu.be/sEyy2Gu6oUc) · [빠른 시작 가이드](https://foliole.app/ko/guides/welcome-to-foliole/)
 
 <p align="center">
   <picture>
@@ -30,16 +31,6 @@ Foliole은 베타 버전으로, macOS, Windows, Linux(실험 버전), iOS 및 An
     <img src="https://foliole.app/assets/readme/hero-light.png" alt="문서 라이브러리, 읽기 창, 복습 일정 패널이 표시된 Foliole 데스크톱 앱." width="900">
   </picture>
 </p>
-
-## 웹 데모
-
-[웹 데모 열기](https://foliole.app/ko/demo/)
-
-설치 없이 Foliole을 사용해 볼 수 있는, 브라우저에서 로컬로 실행되는 인터랙티브 데모입니다.
-
-## 데모 영상
-
-[YouTube에서 데모 영상 보기](https://youtu.be/sEyy2Gu6oUc)
 
 ## 우리의 점진적 읽기 방식
 

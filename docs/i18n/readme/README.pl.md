@@ -21,8 +21,9 @@
 Spraw, aby czytanie naprawdę prowadziło do ukończenia.<br>
 Przystępna aplikacja do czytania inkrementalnego.
 
-Foliole jest w fazie beta i jest dostępne na macOS, Windows, Linux (wersja eksperymentalna), iOS i Android.<br>
-Możesz też poznać Foliole dzięki [demo webowemu](https://foliole.app/pl/demo/).
+Foliole jest w fazie beta i jest dostępne na macOS, Windows, Linux (wersja eksperymentalna), iOS i Android.
+
+[Demo webowe](https://foliole.app/pl/demo/) · [Film wprowadzający](https://youtu.be/sEyy2Gu6oUc) · [Krótki przewodnik](https://foliole.app/pl/guides/welcome-to-foliole/)
 
 <p align="center">
   <picture>
@@ -30,16 +31,6 @@ Możesz też poznać Foliole dzięki [demo webowemu](https://foliole.app/pl/demo
     <img src="https://foliole.app/assets/readme/hero-light.png" alt="Aplikacja komputerowa Foliole z biblioteką dokumentów, panelem czytania i panelem planowania powtórek." width="900">
   </picture>
 </p>
-
-## Demo webowe
-
-[Otwórz demo webowe](https://foliole.app/pl/demo/)
-
-Interaktywne lokalne demo w przeglądarce do wypróbowania Foliole bez instalacji.
-
-## Wideo demo
-
-[Obejrzyj wideo demo na YouTube](https://youtu.be/sEyy2Gu6oUc)
 
 ## Nasze podejście do czytania inkrementalnego
 

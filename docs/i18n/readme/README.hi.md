@@ -21,8 +21,9 @@
 पढ़ने को सचमुच पूरा करें।<br>
 क्रमिक पठन का एक आसान ऐप।
 
-Foliole अभी बीटा में है और macOS, Windows, Linux (प्रायोगिक), iOS और Android पर उपलब्ध है।<br>
-आप [वेब डेमो](https://foliole.app/hi/demo/) में भी Foliole आज़मा सकते हैं।
+Foliole अभी बीटा में है और macOS, Windows, Linux (प्रायोगिक), iOS और Android पर उपलब्ध है।
+
+[वेब डेमो](https://foliole.app/hi/demo/) · [परिचय वीडियो](https://youtu.be/sEyy2Gu6oUc) · [शुरुआत की छोटी गाइड](https://foliole.app/hi/guides/welcome-to-foliole/)
 
 <p align="center">
   <picture>
@@ -30,16 +31,6 @@ Foliole अभी बीटा में है और macOS, Windows, Linux (�
     <img src="https://foliole.app/assets/readme/hero-light.png" alt="Foliole डेस्कटॉप ऐप में दस्तावेज़ों की लाइब्रेरी, पठन पैनल और दोहराव की समय-सारणी।" width="900">
   </picture>
 </p>
-
-## वेब डेमो
-
-[वेब डेमो खोलें](https://foliole.app/hi/demo/)
-
-यह इंटरैक्टिव डेमो आपके ब्राउज़र में स्थानीय रूप से चलता है। Foliole आज़माने के लिए कुछ भी इंस्टॉल करने की ज़रूरत नहीं है।
-
-## डेमो वीडियो
-
-[YouTube पर डेमो वीडियो देखें](https://youtu.be/sEyy2Gu6oUc)
 
 ## क्रमिक पठन का हमारा तरीका
 

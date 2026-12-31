@@ -21,8 +21,9 @@
 Portare davvero a termine la lettura.<br>
 Un'app accessibile per la lettura incrementale.
 
-Foliole è in fase beta ed è disponibile per macOS, Windows, Linux (sperimentale), iOS e Android.<br>
-Puoi anche esplorare Foliole con la [demo web](https://foliole.app/it/demo/).
+Foliole è in fase beta ed è disponibile per macOS, Windows, Linux (sperimentale), iOS e Android.
+
+[Demo web](https://foliole.app/it/demo/) · [Video di presentazione](https://youtu.be/sEyy2Gu6oUc) · [Guida rapida](https://foliole.app/it/guides/welcome-to-foliole/)
 
 <p align="center">
   <picture>
@@ -30,16 +31,6 @@ Puoi anche esplorare Foliole con la [demo web](https://foliole.app/it/demo/).
     <img src="https://foliole.app/assets/readme/hero-light.png" alt="App desktop di Foliole con la libreria dei documenti, il riquadro di lettura e il pannello di pianificazione." width="900">
   </picture>
 </p>
-
-## Demo web
-
-[Apri la demo web](https://foliole.app/it/demo/)
-
-Una demo interattiva locale nel browser per provare Foliole senza installazione.
-
-## Video demo
-
-[Guarda il video demo su YouTube](https://youtu.be/sEyy2Gu6oUc)
 
 ## Il nostro approccio alla lettura incrementale
 
