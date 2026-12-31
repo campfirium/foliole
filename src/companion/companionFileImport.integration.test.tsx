@@ -97,12 +97,12 @@ it('uses the desktop filename title and collision suffix for files without a hea
 });
 
 it.each([
-  ['unsupported format', 'Readable body', 'source.bin'],
-  ['empty file', '', 'source.txt'],
-  ['invalid declared UTF-8', new Uint8Array([0xef, 0xbb, 0xbf, 0xff]), 'source.txt']
-])('rejects %s without saving a topic or clearing the draft', async (_label, body, name) => {
+  ['unsupported format', 'Readable body', 'source.bin', 'supported format first: Markdown, HTML, TXT, EPUB, PDF, ZIP'],
+  ['empty file', '', 'source.txt', 'Could not save'],
+  ['invalid declared UTF-8', new Uint8Array([0xef, 0xbb, 0xbf, 0xff]), 'source.txt', 'Could not save']
+])('rejects %s without saving a topic or clearing the draft', async (_label, body, name, message) => {
   await openCapture(); choose(body, name);
-  expect(await screen.findByRole('alert')).toHaveTextContent('Could not save');
+  expect(await screen.findByRole('alert')).toHaveTextContent(message);
   expect(runs()).toEqual([]);
   expect(screen.getByLabelText('Capture text')).toHaveValue('Draft stays here');
   expect(screen.queryByTestId('imported-topic')).toBeNull();
@@ -237,7 +237,7 @@ it('keeps the readable files of a batch and reports the one that failed', async 
   await openCapture();
   fireEvent.change(screen.getByLabelText('Upload File'), { target: { files: [
     new File(['# Kept pick\n\nBody'], 'kept.md'), new File(['Binary'], 'broken.bin')] } });
-  expect(await screen.findByRole('alert')).toHaveTextContent('Could not save');
+  expect(await screen.findByRole('alert')).toHaveTextContent('This file format is not supported');
   expect(runs().map(run => run.source_name)).toEqual(['kept.md']);
   expect(screen.queryByTestId('imported-topic')).toBeNull();
   expect(screen.getByLabelText('Capture text')).toHaveValue('Draft stays here');
