@@ -183,7 +183,9 @@ and reports each one; a refused one stays open for review.
 
 ## Pending centralized QA
 
-No update waits for a hosted run. Held back: #447 (jsdom 31.3.0, reviewed head `33ac27d3d`). That release renames
+#475 (head `e1688fdee`): eslint-plugin-import-x 4.20.4 passed local lint and npm ls. Pending full QA including dependency hardening.
+
+Held back: #447 (jsdom 31.3.0, reviewed head `33ac27d3d`). That release renames
 the generated binding helper that Vitest 5.1.2, the latest version, uses to read
 the bytes of a jsdom Blob, so `URL.createObjectURL` throws in every jsdom test.
 Keep 31.2.0 and leave the proposal open until a Vitest release supports it.
