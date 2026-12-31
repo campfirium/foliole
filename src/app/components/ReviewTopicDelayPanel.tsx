@@ -2,7 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
-import { onWindowKeydown } from '../../shared/platform/keyboard';
+import { onWindowKeydownCapture } from '../../shared/platform/keyboard';
 import {
   AppButton, AppDropdownMenu, AppDropdownMenuCheckItem, AppDropdownMenuContent,
   AppDropdownMenuTrigger, appFloatingSurfaceClassName
@@ -24,12 +24,14 @@ function useReviewTopicDelayPanelKeys(
   useEffect(() => {
     if (!props.isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (!menuOpen && props.unit === 'weeks' && isDigitKey(event.key)) {
         event.preventDefault();
         void props.submit(Number(event.key));
       }
     };
-    const unlistenKeydown = onWindowKeydown(handleKeyDown);
+    // Flow binds the same digits to its own actions, so the panel has to take them first.
+    const unlistenKeydown = onWindowKeydownCapture(handleKeyDown);
     return () => {
       unlistenKeydown();
     };

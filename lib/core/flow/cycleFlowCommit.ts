@@ -17,7 +17,8 @@ import { acceptsRebuiltFlowSource } from './dailyFlowRebuildSource.js';
 import { currentFlowLearning, readCurrentFlowLearning } from './dailyFlowReceipt.js';
 import type { DailyFlowSession } from './dailyFlowSession.js';
 import type { DailyFlowStore } from './dailyFlowStore.js';
-import { assertDiveCurrent, displayDiveSession, selectDiveCurrent } from './diveCycleFlow.js';
+import { assertDiveCurrent, displayDiveSession } from './diveCycleFlow.js';
+import { showDiveAfterCommit } from './diveKeepCurrent.js';
 import { resolveEarliestReviewDueAt } from './flowSessionProgress.js';
 import { timeFlow } from './flowTiming.js';
 
@@ -43,12 +44,13 @@ export async function commitCycleFlow(db: DailyFlowStore, args: DailyFlowCommitA
   const invalidated = stored.invalidated || stored.settings_key !== JSON.stringify(settings);
   const base = invalidated
     ? await timeFlow(db.timing, 'queue-reconcile', () => reconcilePendingCycle(db, stored, args.now, settings)) : stored.session;
-  if (dive && (args.historyMode || args.navigation || args.nextReadingNodeId || (!args.grade && !args.readingAction))) {
+  if (dive && (args.historyMode || args.navigation || args.nextReadingNodeId || (!args.grade && !args.readings?.length))) {
     throw new Error('daily_flow_learning_changed');
   }
   const sourceSession = await resolveCommitSource(db, base, args, mode, settings, Boolean(invalidated));
   const snapshot = await db.scopedLearningSnapshot(ids);
-  if (dive) await assertDiveCurrent(db, sourceSession, snapshot, args.now, settings);
+  // Postponing a Topic needs no current card: it also works from the list and at the end of a part.
+  if (dive && (args.grade || args.readingAction)) await assertDiveCurrent(db, sourceSession, snapshot, args.now, settings);
   assertCycleLearningFacts(snapshot, args, db.readingPreservesPosition);
   if (args.readingAction && (sourceSession.currentNodeId !== args.readings?.[0]?.nodeId ||
     !isReadingReviewItemNode(snapshot.nodesById[sourceSession.currentNodeId ?? '']) ||
@@ -71,7 +73,7 @@ export async function commitCycleFlow(db: DailyFlowStore, args: DailyFlowCommitA
     now: args.now, revision: stored.revision + 1, session });
   await db.saveOperation(args.opId, { input_hash: hash, revision: saved.daily!.revision,
     card_json: result.card === undefined ? null : JSON.stringify(result.card), source_session_json: JSON.stringify(sourceSession) });
-  const displayed = dive ? await timeFlow(db.timing, 'dive-choose-next', () => selectDiveCurrent(db, saved, dive, args.now, settings)) : saved;
+  const displayed = dive ? await timeFlow(db.timing, 'dive-choose-next', () => showDiveAfterCommit(db, saved, args, settings)) : saved;
   return { mode: dive?.mode ?? mode, sourceSession,
     mutationTimestamp: args.now, session: displayed, ...result,
     learning: !dive && db.preparedNavigation?.valid() && db.preparedNavigation.snapshot &&
@@ -105,7 +107,7 @@ async function replayOperation(db: DailyFlowStore, stored: Awaited<ReturnType<Da
     if (previous.input_hash !== hash) throw new Error('daily_flow_operation_mismatch');
     if (!stored || stored.invalidated || stored.revision !== previous.revision) throw new Error('daily_flow_ack_superseded');
     const dive = args.sourceSession?.dive;
-    const session = dive ? await selectDiveCurrent(db, stored.session, dive, args.now, settings) : stored.session;
+    const session = dive ? await showDiveAfterCommit(db, stored.session, args, settings) : stored.session;
     const readings = args.readingAction === 'soon' ? undefined : args.readings;
     const snapshot = readings?.length
       ? await db.learningSnapshot([session.currentNodeId, ...readings.map(value => value.nodeId)].filter((id): id is string => Boolean(id)))

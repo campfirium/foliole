@@ -9,13 +9,14 @@ import { dailyFlowCommitSchema, type DailyFlowCommitArgs, type DailyFlowSettings
 import { readDailyFlowFact } from './dailyFlowFactStorage.js';
 import { applyLocalDailyFlowOperations, readLocalDailyFlowFacts } from './dailyFlowLocalApplication.js';
 import type { DailyFlowPersistence } from './dailyFlowService.js';
-import type { DailyFlowSession, DiveFlowCursor } from './dailyFlowSession.js';
+import type { DailyFlowSession } from './dailyFlowSession.js';
 import { createSqliteDailyFlowStore } from './dailyFlowSqliteStore.js';
 import { readDailyFlow, saveCycleFlow } from './dailyFlowStorage.js';
 import type { DailyFlowSyncFact } from './dailyFlowSyncFact.js';
 import { effectiveFlowActions } from './dailyFlowSyncMerge.js';
 import { recordDailyFlowSync } from './dailyFlowSyncRecord.js';
-import { displayDiveSession, isDiveCurrentReady, rewindDiveCurrent, selectDiveCurrent } from './diveCycleFlow.js';
+import { rewindDiveCurrent, selectDiveCurrent } from './diveCycleFlow.js';
+import { keepDiveCurrent } from './diveKeepCurrent.js';
 
 async function persistTargetLearning(db: DbPort, args: DailyFlowCommitArgs, facts: DailyFlowSyncFact[],
   target: DailyFlowSyncFact, persistence: DailyFlowPersistence) {
@@ -147,26 +148,11 @@ async function historyDisplay(store: ReturnType<typeof createSqliteDailyFlowStor
     (before.phase !== 'deep' && current.limit !== before.limit)) {
     return selectDiveCurrent(store, global, rewindDiveCurrent(current, args.sourceSession?.currentNodeId), now, settings);
   }
-  const undone = args.historyMode === 'undo' ? prior?.currentNodeId : null;
-  const restored = undone ? await restoreUndoneDiveCard(store, global, before, undone, now, settings) : null;
-  if (restored) return restored;
+  // Undo shows the card it undid. Redo keeps the card that the original action did not move past.
+  const kept = args.historyMode === 'undo' || args.nextSession?.currentNodeId === prior?.currentNodeId
+    ? prior?.currentNodeId : null;
+  const shown = kept ? await keepDiveCurrent(store, global, before, kept, now, settings) : null;
+  if (shown) return shown;
   const cursor = args.historyMode === 'undo' ? rewindDiveCurrent(before, prior?.currentNodeId) : before;
   return selectDiveCurrent(store, global, { ...cursor, stop: null }, now, settings);
-}
-
-// Undo shows the card it undid, even when another entry has become due or the card now sits elsewhere in the list.
-async function restoreUndoneDiveCard(store: ReturnType<typeof createSqliteDailyFlowStore>,
-  global: DailyFlowSession, before: DiveFlowCursor, nodeId: string, now: string,
-  settings: DailyFlowSettings) {
-  // A deep dive cursor already points at the card within its batch and does not follow the daily list.
-  let dive = before;
-  if (before.phase !== 'deep') {
-    const [row] = await store.readRows([nodeId]);
-    if (!row?.active) return null;
-    if (row.order_key !== before.position) dive = { ...before, position: row.order_key,
-      timedResume: { key: row.order_key, after: before.timedResume?.after ?? Math.max(0, before.position - 1) } };
-  }
-  const session = displayDiveSession(global, { ...dive, stop: null }, nodeId, now);
-  const snapshot = await store.scopedLearningSnapshot([nodeId]);
-  return await isDiveCurrentReady(store, session, snapshot, now, settings) ? session : null;
 }

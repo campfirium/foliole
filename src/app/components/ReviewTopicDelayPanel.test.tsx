@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
+import { ReviewShortcutHarness } from '../hooks/useReviewKeyboardShortcuts.testUtils';
 
 import { ReviewTopicDelayPanel } from './ReviewTopicDelayPanel';
 
@@ -48,6 +49,20 @@ it('closes with Escape and applies digit keys immediately', () => {
 
   fireEvent.keyDown(window, { key: '7' });
   expect(props.submit).toHaveBeenCalledWith(7);
+});
+
+it.each([true, false])('keeps digit keys from Flow shortcuts registered before the panel (current card visible: %s)', visible => {
+  const readReviewTopic = vi.fn(async () => true);
+  const resumeReviewItem = vi.fn();
+  renderWithLocalization(<ReviewShortcutHarness isCurrentReviewItemVisible={visible} readReviewTopic={readReviewTopic}
+    readingReadShortcuts={{ primary: { key: 'f' }, secondary: { key: '3' } }} resumeReviewItem={resumeReviewItem} />);
+  const props = renderPanel();
+
+  fireEvent.keyDown(document.body, { key: '3' });
+
+  expect(props.submit).toHaveBeenCalledExactlyOnceWith(3);
+  expect(readReviewTopic).not.toHaveBeenCalled();
+  expect(resumeReviewItem).not.toHaveBeenCalled();
 });
 
 it('closes from the Cancel button', () => {
