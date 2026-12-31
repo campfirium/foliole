@@ -35,6 +35,8 @@ interface StructureViewState {
   /** The section shown alone in the text column. */
   focusedId: string | null;
   foldedIds: ReadonlySet<string>;
+  /** Whether the current section was chosen on the board rather than by the caret in the text. */
+  isPicked: boolean;
   layout: StructureViewLayout;
   /** Of titles and text on the board, read or edited. */
   fontSize: number;
@@ -49,7 +51,7 @@ interface StructureViewState {
 }
 
 const FLASH_DURATION = 1100;
-const CLOSED = { currentId: null, editing: null, flashId: null, focusedId: null, outline: null, replacing: null, unlinkedId: null };
+const CLOSED = { currentId: null, editing: null, flashId: null, focusedId: null, isPicked: false, outline: null, replacing: null, unlinkedId: null };
 
 export const useStructureViewStore = create<StructureViewState>(() => ({
   ...CLOSED, boardWidth: 0, canOpen: false, cardWidth: loadStructureCardWidth(), foldedIds: new Set(),
@@ -85,11 +87,11 @@ export function setStructureOutline(outline: StructureOutline | null) {
 }
 
 export function setCurrentStructureSection(currentId: string | null) {
-  if (getState().currentId !== currentId) setState({ currentId, unlinkedId: null });
+  if (getState().currentId !== currentId) setState({ currentId, isPicked: false, unlinkedId: null });
 }
 
 export function pickStructureSection(currentId: string) {
-  setState({ currentId, unlinkedId: null });
+  setState({ currentId, isPicked: true, unlinkedId: null });
 }
 
 export function unlinkStructureSection() {

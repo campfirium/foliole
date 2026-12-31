@@ -7,12 +7,13 @@ import { useTranslation } from '../../../shared/localization/LocalizationProvide
 import type { StructureCardProps } from './StructureCard';
 import { fitStructureColumns } from './structureCardColumns';
 import { shareStructureCardLines } from './structureCardLines';
+import { showCurrentStructureCard } from './structureCurrentCard';
 import { StructureLaneSection } from './StructureLaneSection';
 import { StructureSectionEditor } from './StructureSectionEditor';
-import { openStructureSection, revealStructureSection } from './structureViewEditor';
+import { revealStructureSection } from './structureViewEditor';
 import { readStructureMarkdown } from './structureViewEdits';
 import { readStructureLineHeight } from './structureViewLayout';
-import { setStructureBoardWidth, setStructureEditing, useStructureLayout, useStructureViewStore } from './structureViewStore';
+import { setStructureBoardWidth, setStructureEditing, useStructureViewStore } from './structureViewStore';
 import { useStructureBoardDrag } from './useStructureBoardDrag';
 import { useStructureBoardMotion } from './useStructureBoardMotion';
 import { useStructureNumbersHeld } from './useStructureNumbersHeld';
@@ -32,13 +33,11 @@ function useBoardColumns(board: React.RefObject<HTMLDivElement | null>) {
   return { columns: fitStructureColumns(width, cardWidth), width };
 }
 
-/** With the text beside it, a card leads there; on its own, it opens an editor in its place. A missing title is always written in place. */
+/** A card opens an editor in its place. The text beside it shows the same section, but only a click there moves the caret into it. */
 function useBoardActions(connection: EditorAdapterConnection) {
-  const hasText = useStructureLayout().text;
   const open = useCallback((id: string, kind: StructureCardProps['kind'], inTitle = false) => {
-    if (hasText && !inTitle) openStructureSection(connection, id);
-    else if (revealStructureSection(connection, id)) setStructureEditing({ id, inTitle, kind: kind === 'intro' ? 'intro' : 'text' });
-  }, [connection, hasText]);
+    if (revealStructureSection(connection, id)) setStructureEditing({ id, inTitle, kind: kind === 'intro' ? 'intro' : 'text' });
+  }, [connection]);
   const editTitle = useCallback((id: string, caret: number) => {
     if (revealStructureSection(connection, id)) setStructureEditing({ caret, id, kind: 'title' });
   }, [connection]);
@@ -70,7 +69,7 @@ export function StructureBoard({ connection }: { connection: EditorAdapterConnec
   }, [columns, foldedIds, lanes, lineHeight, lines, width]);
   useStructureBoardMotion(board, outline, `${columns}:${width}:${lines}:${fontSize}:${foldedIds.size}`);
   useEffect(() => {
-    if (currentId) board.current?.querySelector('.structure-card[aria-current], .structure-chapter[data-current]')?.scrollIntoView({ block: 'nearest' });
+    if (currentId && board.current) showCurrentStructureCard(board.current, useStructureViewStore.getState().isPicked);
   }, [currentId]);
 
   return (
