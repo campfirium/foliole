@@ -104,12 +104,12 @@ function createCaptureCompletion(props: CaptureDraftProps, state: ReturnType<typ
 }) {
   const { draft, attempt, preserveOnClose, setError, setRetryRefresh } = state;
   return (result: Extract<CompanionCaptureTextSaveResult, { nodeId: string }>) => {
-    const { nodeId, importWarning: warning, epubReadingModes: choices, failedFileCount = 0 } = result;
+    const { nodeId, importWarning: warning, epubReadingModes: choices, failedFileCount = 0, failedFileError } = result;
     if (options.session !== attempt.current.session) return;
     if (failedFileCount) {
       // Keep the sheet open so a partly failed batch is not mistaken for a complete import.
       setRetryRefresh(null);
-      setError('save-failed');
+      setError(failedFileError ?? 'save-failed');
       return;
     }
     if (warning) state.setImportWarning(warning);

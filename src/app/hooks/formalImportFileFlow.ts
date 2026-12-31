@@ -9,6 +9,7 @@ import { refreshWorkspaceState } from '../../store/workspaceRefreshScheduler';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { requestEpubImportChoice, requestEpubImportReleaseMode, type EpubImportChoice } from './epubImportReleaseModeDialogStore';
+import { notifyFormalImportUnsupported } from './formalImportUnsupportedNotice';
 import { applyImportWorkspacePatch, refreshImportWorkspaceOnce } from './formalImportWorkspacePatch';
 
 export interface FormalImportFileFlowOptions {
@@ -35,10 +36,18 @@ async function applyImportedFile(
 }
 
 export async function runFormalImportFileFlow(options: FormalImportFileFlowOptions = {}): Promise<RuntimeTextImportResult | null> {
-  const selectedFiles = await selectRuntimeImportTextFile();
-  if (!selectedFiles?.length) {
-    return null;
+  const selection = await selectRuntimeImportTextFile() ?? [];
+  const selectedFiles = selection.filter((file): file is RuntimeImportedTextFile => !('unsupported' in file));
+  const unsupportedNames = selection.filter(file => 'unsupported' in file).map(file => file.fileName);
+  try {
+    return selectedFiles.length ? await importSelectedFiles(selectedFiles, options) : null;
+  } finally {
+    // The other files keep importing; the refused ones are named once nothing else is being asked.
+    notifyFormalImportUnsupported('file', unsupportedNames);
   }
+}
+
+async function importSelectedFiles(selectedFiles: RuntimeImportedTextFile[], options: FormalImportFileFlowOptions) {
   options.onImportStarted?.();
   let lastResult: RuntimeTextImportResult | null = null;
   let failedResult: RuntimeTextImportResult | null = null;

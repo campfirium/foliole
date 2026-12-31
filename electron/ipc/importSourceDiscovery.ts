@@ -29,6 +29,14 @@ const PDF_EXTENSIONS = new Set(['.pdf']);
 const TEXT_EXTENSIONS = new Set(['.txt']);
 const SKIPPED_DIRECTORY_NAMES = new Set(['.git', '.obsidian', 'node_modules']);
 
+// Images, styles and scripts sit beside the Markdown and HTML files that use them; they are not documents to import.
+const PAGE_ASSET_EXTENSIONS = new Set(['.css', '.js', '.map', '.woff', '.woff2', '.ttf', '.otf', '.ico']);
+
+function isCompanionFile(entryName: string) {
+  return entryName.startsWith('.') || PAGE_ASSET_EXTENSIONS.has(path.extname(entryName).toLowerCase()) ||
+    resolveLocalImageInboxImportMode(entryName) !== null;
+}
+
 export const MANAGED_INBOX_SUPPORTED_KINDS: ImportSourceKind[] = ['epub', 'html', 'markdown', 'pdf', 'text'];
 
 function resolveDirectoryAdapter(
@@ -50,6 +58,15 @@ export function resolveImportKind(filePath: string): ImportSourceKind {
   return resolveImportFileKind(path.extname(filePath));
 }
 
+export function canImportFileKind(filePath: string) {
+  try {
+    resolveImportKind(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function detectObsidianVaultRoot(rootDir: string) {
   try {
     return (await fs.stat(path.join(rootDir, '.obsidian'))).isDirectory();
@@ -63,6 +80,7 @@ function shouldSkipDirectory(name: string, entryPath: string, excludedPaths: rea
 }
 
 async function collectFileSource(args: {
+  onUnsupportedFile?: ((sourceName: string) => void) | undefined;
   collected: DirectoryImportSourceDescriptor[];
   includeLocalImages: boolean;
   rootDir: string;
@@ -75,7 +93,10 @@ async function collectFileSource(args: {
   const sourceName = args.sourceNameMode === 'basename' ? path.basename(filePath) : path.relative(args.rootDir, filePath);
   if (!adapterId) {
     const importMode = args.includeLocalImages ? resolveLocalImageInboxImportMode(filePath) : null;
-    if (!importMode) return;
+    if (!importMode) {
+      if (!isCompanionFile(entryName)) args.onUnsupportedFile?.(sourceName);
+      return;
+    }
     args.collected.push({
       adapterId: 'markdown_directory',
       filePath,
@@ -98,6 +119,7 @@ async function collectFileSource(args: {
 }
 
 async function collectDirectorySources(args: {
+  onUnsupportedFile?: ((sourceName: string) => void) | undefined;
   collected: DirectoryImportSourceDescriptor[];
   currentDir: string;
   excludedPaths: readonly string[];
@@ -125,6 +147,8 @@ export async function discoverDirectoryImportSources(
   options?: {
     excludedPaths?: string[];
     includeLocalImages?: boolean;
+    /** Called for each file left out because of its format, except hidden files and the assets of a page. */
+    onUnsupportedFile?: (sourceName: string) => void;
     sourceNameMode?: 'basename' | 'relative';
     supportedKinds?: ImportSourceKind[];
   }
@@ -135,6 +159,7 @@ export async function discoverDirectoryImportSources(
     currentDir: rootDir,
     excludedPaths: options?.excludedPaths ?? [],
     includeLocalImages: options?.includeLocalImages ?? false,
+    onUnsupportedFile: options?.onUnsupportedFile,
     rootDir,
     rootIsObsidianVault: await detectObsidianVaultRoot(rootDir),
     sourceNameMode: options?.sourceNameMode ?? 'relative',

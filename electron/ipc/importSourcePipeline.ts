@@ -15,6 +15,7 @@ import { buildPreparedImportRecord, type LoadPreparedImportOptions } from './imp
 export {
   discoverDirectoryImportSources,
   MANAGED_INBOX_SUPPORTED_KINDS,
+  canImportFileKind,
   resolveImportKind,
   type DirectoryImportSourceDescriptor,
   type ImportSourceDescriptor

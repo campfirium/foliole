@@ -47,7 +47,7 @@ async function chooseZip(entries: Parameters<typeof createTestZip>[0]) {
   mocks.showOpenDialog.mockResolvedValue({ canceled: false, filePaths: [zipPath] });
   const selected = await selectImportTextFile();
   expect(selected).toEqual([expect.objectContaining({ file_name: 'book.zip' })]);
-  return selected![0]!.file_path;
+  return zipPath;
 }
 
 it('returns a tree patch covering every topic of a chosen package', async () => {

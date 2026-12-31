@@ -7,7 +7,8 @@ import {
   toRuntimeTextImportResult,
   type RuntimeDirectoryImportResult,
   type RuntimeImportedTextFile,
-  type RuntimeTextImportResult
+  type RuntimeTextImportResult,
+  type RuntimeUnsupportedImportFile
 } from './importRuntimePayloads';
 import { getRuntimeInvoke } from './runtimeInvoke';
 import { logRuntimeWarning } from './runtimeLogging';
@@ -23,7 +24,9 @@ export interface RuntimeTextImportOptions {
   /** The clipboard import downloads this paper's PDF, whatever its size, instead of reading the clipboard. */
   webLinkPdfUrl?: string;
 }
-export type { RuntimeDirectoryImportResult, RuntimeImportedTextFile, RuntimeTextImportResult } from './importRuntimePayloads';
+export type {
+  RuntimeDirectoryImportResult, RuntimeImportedTextFile, RuntimeTextImportResult, RuntimeUnsupportedImportFile
+} from './importRuntimePayloads';
 
 function toImportArgs(
   highlightPolicy?: ImportHighlightPolicy,
@@ -44,7 +47,7 @@ function toImportArgs(
 export async function selectRuntimeImportTextFile(
   highlightPolicy?: ImportHighlightPolicy,
   titleStrategy?: ImportNodeTitleStrategy
-): Promise<RuntimeImportedTextFile[] | null> {
+): Promise<(RuntimeImportedTextFile | RuntimeUnsupportedImportFile)[] | null> {
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) {
     return null;
@@ -57,7 +60,7 @@ export async function selectRuntimeImportTextFile(
     }
     const importedFiles = Array.isArray(result) ? result.map(toRuntimeImportedTextFile) : null;
     const importedFile = importedFiles?.length && importedFiles.every((file) => file !== null)
-      ? importedFiles as RuntimeImportedTextFile[]
+      ? importedFiles as (RuntimeImportedTextFile | RuntimeUnsupportedImportFile)[]
       : null;
     if (!importedFile) {
       logRuntimeWarning('native import file payload invalid', {

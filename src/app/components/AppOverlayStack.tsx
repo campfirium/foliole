@@ -7,6 +7,7 @@ import type { useAppController } from '../hooks/useAppController';
 import { EpubImportReleaseModeDialog } from './EpubImportReleaseModeDialog';
 import { FormalImportAccessDialog } from './FormalImportAccessDialog';
 import { FormalImportSkippedImagesDialog } from './FormalImportSkippedImagesDialog';
+import { FormalImportUnsupportedDialog } from './FormalImportUnsupportedDialog';
 import { ReadwiseFolderImportNotice } from './ReadwiseFolderImportNotice';
 import { ReadwiseImportDeviceDialog } from './ReadwiseImportDeviceDialog';
 import { SyncGroupJoinRequestsDialog } from './SyncGroupJoinRequestsDialog';
@@ -124,6 +125,7 @@ export function AppOverlayStack({
       <FormalImportAccessDialog />
       <HighlightImportDialog />
       <FormalImportSkippedImagesDialog />
+      <FormalImportUnsupportedDialog />
       <Suspense fallback={null}>
         {controller.paletteState.isOpen ? (
           <CommandPalette

@@ -253,6 +253,16 @@ it('does not show file import progress when file selection is cancelled', async 
   expect(screen.queryByRole('status')).not.toBeInTheDocument();
 });
 
+it('shows why a selected file could not be opened before its import started', async () => {
+  getFormalImportFailureMessage.mockReturnValue('The EPUB is damaged');
+  renderWithLocalization(<WorkspaceLayoutMain {...createProps({ onRunImportFile: vi.fn(async () => false) })} />);
+
+  requestFileImport();
+
+  expect(await screen.findByRole('status')).toHaveTextContent('The EPUB is damaged');
+  getFormalImportFailureMessage.mockReturnValue(null);
+});
+
 it('shows an empty file import notice after a selected file imports no topic', async () => {
   const importResult = createDeferred<boolean>();
   const onRunImportFile = vi.fn((options?: { onImportStarted?: () => void }) => {

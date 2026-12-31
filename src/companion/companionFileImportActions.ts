@@ -1,5 +1,6 @@
 import { completeFolderAttachmentCopy } from '../../lib/core/database/companionFolderAttachmentWork';
 import { recordFramedSyncResourceAvailability } from '../../lib/core/database/framedSyncResourceAvailability';
+import { UnsupportedImportFormatError } from '../../lib/core/import/importFileKind';
 import { isZipImportName } from '../../lib/core/import/zipImportEntries';
 import { INBOX_NODE_ID } from '../features/nodes/model/specialNodes';
 import { invalidateAttachmentResourceResolution } from '../shared/platform/attachmentResources';
@@ -52,7 +53,8 @@ export function createCompanionFileImportHandler(workspace: { refreshAfterMutati
     const skippedImages = imported.flatMap(item => item.skippedImages ?? []);
     const result = { nodeId: last.nodeId, ...(importWarning ? { importWarning } : {}),
       ...(skippedImages.length ? { skippedImages } : {}),
-      ...(epubReadingModes.length ? { epubReadingModes } : {}), ...(failedFileCount ? { failedFileCount } : {}) };
+      ...(epubReadingModes.length ? { epubReadingModes } : {}), ...(failedFileCount ? { failedFileCount } : {}),
+      ...(firstError ? { failedFileError: firstError } : {}) };
     // A file that committed but failed afterwards leaves the refresh to the user's explicit retry.
     if (imported.some(item => item.interrupted)) return { ...result, retryRefresh: refresh };
     try { await refresh(); }
@@ -96,6 +98,7 @@ async function importSelectedFile(file: SelectedImportFile, parentNodeId: string
   } catch (error) {
     if (error instanceof SelectedImportCancelled) return { cancelled: true };
     if (committed.nodeId) return { ...outcome(), interrupted: true };
+    if (error instanceof UnsupportedImportFormatError) return { error: 'unsupported-format' };
     return { error: getCompanionCaptureTextErrorCode(error) ?? 'save-failed' };
   }
 }

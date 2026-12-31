@@ -120,11 +120,12 @@ export async function runDirectoryImport(
         mirrorPath: libraryPaths.mirror
       });
     }
+    const unsupportedFiles: string[] = [];
     const sources = await discoverDirectoryImportSources(
       rootPath,
       sourceAdapter === 'foliole_managed_inbox_folder'
         ? { excludedPaths: [libraryPaths.mirror], includeLocalImages: true, supportedKinds: MANAGED_INBOX_SUPPORTED_KINDS }
-        : { excludedPaths: [libraryPaths.mirror] }
+        : { excludedPaths: [libraryPaths.mirror], onUnsupportedFile: (name) => unsupportedFiles.push(name) }
     );
     const imported = await runDirectoryImportBatch({
       consumePolicy,
@@ -140,7 +141,7 @@ export async function runDirectoryImport(
       notifyManagedInboxUpdated(latestImportId, result.node_mutation_patch);
     }
     void logDirectoryImportCompleted(result).catch(() => undefined);
-    return result;
+    return unsupportedFiles.length ? { ...result, unsupported_files: unsupportedFiles } : result;
   } catch (error) {
     void logDirectoryImportFailed(sourceAdapter, error).catch(() => undefined);
     throw error;

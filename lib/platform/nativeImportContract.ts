@@ -106,6 +106,12 @@ export interface NativeImportedTextFile {
   kind: 'epub' | 'html' | 'markdown' | 'pdf' | 'text';
 }
 
+/** A selected file whose format cannot be imported; reported so the user learns why nothing came of it. */
+export interface NativeUnsupportedImportFile {
+  file_name: string;
+  unsupported: true;
+}
+
 export interface NativeSkippedImportImages {
   source_name: string;
   /** The images could not be read from a single file, so packing them with it would help. */
@@ -132,6 +138,8 @@ export interface NativeWebLinkFallback {
 
 export interface NativeTextImportResult {
   skipped_images?: NativeSkippedImportImages[];
+  /** Names of files left out because their format is not supported. */
+  unsupported_files?: string[];
   /** Present when a single link could not be imported as an article; see `NativeWebLinkFallback`. */
   web_link_fallback?: NativeWebLinkFallback;
   import_id: string;
@@ -164,6 +172,8 @@ export interface NativeDirectoryImportResult {
   imported_count: number;
   failed_count: number;
   entries: NativeDirectoryImportEntry[];
+  /** Names of files left out because folder import does not take their format. */
+  unsupported_files?: string[];
   node_mutation_patch?: import('./nativeNodeMutationContract.js').NativeNodeMutationPatchResult | null;
 }
 

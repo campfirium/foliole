@@ -9,6 +9,7 @@ vi.mock('./ReadwiseImportDeviceDialog', () => ({ ReadwiseImportDeviceDialog: () 
 vi.mock('./EpubImportReleaseModeDialog', () => ({ EpubImportReleaseModeDialog: () => null }));
 vi.mock('./FormalImportAccessDialog', () => ({ FormalImportAccessDialog: () => null }));
 vi.mock('./FormalImportSkippedImagesDialog', () => ({ FormalImportSkippedImagesDialog: () => null }));
+vi.mock('./FormalImportUnsupportedDialog', () => ({ FormalImportUnsupportedDialog: () => null }));
 vi.mock('./SearchResultPreviewPanel', () => ({ SearchResultPreviewPanel: () => null }));
 
 const closed = { isOpen: false };

@@ -30,6 +30,7 @@ import {
   buildStatusFromOverview,
   DEFAULT_FORMAL_IMPORT_STATUS
 } from './formalImportStatus';
+import { useFormalImportUnsupportedNotice } from './formalImportUnsupportedNotice';
 import {
   refreshImportWorkspaceOnce,
   resetAppliedImportWorkspacePatches
@@ -85,6 +86,7 @@ async function refreshFormalImportOverview(
 export function resetFormalImportState() {
   useFormalImportAccessNotice.setState({ notice: null });
   useFormalImportSkippedImagesNotice.setState({ documents: [] });
+  useFormalImportUnsupportedNotice.setState({ names: [] });
   managedInboxRefreshInFlight = null;
   managedInboxQueuedRefreshImportId = null;
   resetAppliedImportWorkspacePatches();

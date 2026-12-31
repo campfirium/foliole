@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ComponentProps, type RefObject } from
 
 import './companionCaptureViewport.css';
 
+import { IMPORT_FORMATS } from '../../lib/core/import/importFileKind';
 import { EpubImportReleaseModeChoice } from '../features/import/components/EpubImportReleaseModeChoice';
 import { cn } from '../shared/lib/utils';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
@@ -137,6 +138,7 @@ function resolveCaptureErrorLabel(error: CompanionCaptureTextSaveError | null, t
   if (!error) return null;
   if (error === 'inbox-unavailable') return t('companion.capture.error.inboxUnavailable');
   if (error === 'target-unavailable') return t('companion.capture.error.targetUnavailable');
+  if (error === 'unsupported-format') return t('companion.capture.error.unsupportedFormat', { formats: IMPORT_FORMATS.file });
   if (error === 'zip-no-markdown') return t('companion.capture.error.zipNoMarkdown');
   if (error === 'zip-unreadable') return t('companion.capture.error.zipUnreadable');
   return t('companion.capture.error.saveFailed');

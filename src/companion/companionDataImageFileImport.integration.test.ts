@@ -99,6 +99,10 @@ it.each(['broken.md', 'broken.txt'])('keeps an unreadable inline image in %s and
   expect(await published()).toEqual([]);
 });
 
+it('says that the format is unsupported instead of asking to try again', async () => {
+  expect(await importFile('x', 'book.azw3')).toEqual({ error: 'unsupported-format' });
+});
+
 it('does not commit the topic when an inline image file cannot be published', async () => {
   native.fail = true;
   expect(await importFile(`![One](${url(SMALL_PNG)})`, 'images.md')).toEqual({ error: 'save-failed' });

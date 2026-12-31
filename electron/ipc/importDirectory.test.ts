@@ -272,3 +272,16 @@ it('classifies vault markdown as obsidian imports and skips the .obsidian contro
   );
   expect(notifyManagedInboxUpdated.mock.calls[0]?.[0]).toEqual(expect.any(String));
 });
+
+it('names the documents a folder import leaves out, but not hidden files or page assets', async () => {
+  const root = await createGenericImportRoot();
+  for (const name of ['book.azw3', '.DS_Store', 'cover.png', 'b-web/style.css', 'b-web/paper.pdf']) {
+    await fs.writeFile(path.join(root, name), 'x');
+  }
+  await authorizeSelectedImportDirectoryPath(root);
+
+  const result = await runDirectoryImport(null, { directory_path: root });
+
+  expect(result?.imported_count).toBe(2);
+  expect(result?.unsupported_files).toEqual([path.join('b-web', 'paper.pdf'), 'book.azw3']);
+});

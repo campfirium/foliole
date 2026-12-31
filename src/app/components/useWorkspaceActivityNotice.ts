@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 
+import { readUnsupportedImportFiles } from '../../../lib/core/import/unsupportedImportFiles';
 import { articleRepairTarget, requestWebPageRepair, type WebPageRepairTarget } from '../../features/webPageRepair/webPageRepairRequest';
 import { useLocalization, type Translate } from '../../shared/localization/LocalizationProvider';
 import { resolveSystemEntryDisplayName } from '../../shared/localization/systemEntryNames';
@@ -41,6 +42,7 @@ function formatLoadingMessage(kind: ImportNoticeKind, t: Translate) {
 
 function formatFailureMessage(message: string | null, t: Translate) {
   if (isImportAccessDenied(message)) return t('desktop.importAccess.title');
+  if (readUnsupportedImportFiles(message)) return t('desktop.importUnsupported.title');
   return message === 'Unknown import failure'
     ? t('desktop.importOverview.unknownFailure')
     : message;
@@ -227,7 +229,8 @@ export function useWorkspaceActivityNotice(
         setNotice({ id, message: formatLoadingMessage('file', t), nodeId: null, tone: 'loading' });
       }
     });
-    if (didStartImport || imported) {
+    // A selected file that cannot be read fails before the import starts; only a cancelled choice stays quiet.
+    if (didStartImport || imported || getFormalImportFailureMessage()) {
       const nextNotice = resolveImportNotice(id, 'file', imported, inboxTitle, t);
       applyWorkspaceImportNoticeResolution(nextNotice, onOpenImportedTopic, setNotice);
     }

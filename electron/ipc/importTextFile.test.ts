@@ -220,3 +220,12 @@ it('imports every selected file and returns the last import result', async () =>
   expect(notifyManagedInboxUpdated).toHaveBeenCalledTimes(1);
   expect(notifyManagedInboxUpdated.mock.calls[0]?.[0]).toBe('import-2');
 });
+
+it('names an unsupported file and still offers the supported ones chosen with it', async () => {
+  showOpenDialog.mockResolvedValue({ canceled: false, filePaths: ['/tmp/book.azw3', '/tmp/first.md', '/tmp/no-extension'] });
+  await expect(selectImportTextFile()).resolves.toEqual([
+    { file_name: 'book.azw3', unsupported: true },
+    { content: '', file_name: 'first.md', file_path: '/tmp/first.md', kind: 'markdown' },
+    { file_name: 'no-extension', unsupported: true }
+  ]);
+});

@@ -197,9 +197,21 @@ it('reports unsupported copied file formats instead of falling back to clipboard
   );
   clipboard.readText.mockReturnValue('C:\\Users\\me\\Desktop\\archive.zip');
 
-  await expect(runClipboardImport()).rejects.toThrow('Clipboard file format is not supported');
+  await expect(runClipboardImport()).rejects.toThrow('import_format_unsupported:');
 
   expect(runPreparedImport).not.toHaveBeenCalled();
+});
+
+it('imports the supported copied files and names the others', async () => {
+  clipboard.availableFormats.mockReturnValue(['FileNameW']);
+  clipboard.readBuffer.mockImplementation((format?: string) =>
+    format === 'FileNameW' ? Buffer.from('"/tmp/document.pdf" "/tmp/scan.heic" "/tmp/book.azw3"\u0000', 'utf16le') : Buffer.alloc(0)
+  );
+
+  await expect(runClipboardImport()).resolves.toMatchObject({
+    source_name: 'document.pdf',
+    unsupported_files: ['scan.heic', 'book.azw3']
+  });
 });
 
 it('imports clipboard image bytes as a topic with an attachment markdown link', async () => {

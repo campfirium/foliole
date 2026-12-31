@@ -34,6 +34,7 @@ vi.mock('../../store/workspaceStore', () => ({
 }));
 
 import { runFormalImportFileFlow } from './formalImportFileFlow';
+import { useFormalImportUnsupportedNotice } from './formalImportUnsupportedNotice';
 import { resetAppliedImportWorkspacePatches } from './formalImportWorkspacePatch';
 
 beforeEach(() => {
@@ -228,4 +229,20 @@ it('carries the skipped images of every selected file on the returned result', a
   await expect(runFormalImportFileFlow()).resolves.toMatchObject({
     importId: 'b', skippedImages: [...skipped('first.md'), ...skipped('second.md')]
   });
+});
+
+it('names the unsupported files and still imports the others', async () => {
+  const onImportStarted = vi.fn();
+  selectRuntimeImportTextFile.mockResolvedValue([{ fileName: 'book.azw3', unsupported: true }]);
+  await expect(runFormalImportFileFlow({ onImportStarted })).resolves.toBeNull();
+  expect(onImportStarted).not.toHaveBeenCalled();
+  expect(useFormalImportUnsupportedNotice.getState()).toMatchObject({ entry: 'file', names: ['book.azw3'] });
+
+  selectRuntimeImportTextFile.mockResolvedValue([
+    { fileName: 'book.mobi', unsupported: true },
+    { content: '', fileName: 'note.md', filePath: '/tmp/note.md', kind: 'markdown' }
+  ]);
+  await runFormalImportFileFlow();
+  expect(runRuntimeTextFileImport).toHaveBeenCalledTimes(1);
+  expect(useFormalImportUnsupportedNotice.getState().names).toEqual(['book.mobi']);
 });

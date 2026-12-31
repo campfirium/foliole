@@ -7,7 +7,8 @@ import { EPUB_SPLIT_DEPTHS } from '../../lib/core/import/epub/epubSplitDepth.js'
 import type {
   NativeImportedTextFile,
   NativeTextImportArgs,
-  NativeTextImportResult
+  NativeTextImportResult,
+  NativeUnsupportedImportFile
 } from '../../lib/platform/nativeContract.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadExternalSearchMirrorImportSource } from '../database/externalSearchMirrorRead.js';
@@ -25,6 +26,7 @@ import {
 import { suggestImagePackage, withBatchSkippedImages } from './importSkippedImages.js';
 import {
   buildPreparedImportRecord,
+  canImportFileKind,
   importTargetParentNodeProps,
   loadPreparedImportRecord,
   resolveImportHighlightPolicy,
@@ -59,18 +61,28 @@ const SOURCE_FILE_FILTER = { name: 'Markdown / HTML / Text / EPUB / PDF',
 const IMPORT_FILE_FILTER = { name: 'Markdown / HTML / Text / EPUB / PDF / ZIP',
   extensions: [...SOURCE_FILE_FILTER.extensions, 'zip'] };
 
-function getImportFileDialogOptions(filter: typeof SOURCE_FILE_FILTER) {
+const ALL_FILES_FILTER = { name: 'All Files', extensions: ['*'] };
+
+/**
+ * Lets the user pick any file, so an unsupported one is answered with the supported formats. macOS would otherwise
+ * grey it out without a reason; other systems list the supported files first.
+ */
+function anyFileFilters() {
+  return process.platform === 'darwin' ? [] : [IMPORT_FILE_FILTER, ALL_FILES_FILTER];
+}
+
+function getImportFileDialogOptions(filters: (typeof SOURCE_FILE_FILTER)[]) {
   return {
-    filters: [filter],
+    filters,
     properties: ['openFile', 'multiSelections'],
     ...(shouldRequestSecurityScopedBookmarks() ? { securityScopedBookmarks: true } : {})
   } satisfies OpenDialogOptions;
 }
 
-async function selectImportFilePaths(window?: BrowserWindow | null, filter = IMPORT_FILE_FILTER) {
+async function selectImportFilePaths(window?: BrowserWindow | null, filters = [IMPORT_FILE_FILTER]) {
   const selection = window
-    ? await dialog.showOpenDialog(window, getImportFileDialogOptions(filter))
-    : await dialog.showOpenDialog(getImportFileDialogOptions(filter));
+    ? await dialog.showOpenDialog(window, getImportFileDialogOptions(filters))
+    : await dialog.showOpenDialog(getImportFileDialogOptions(filters));
 
   if (selection.canceled || selection.filePaths.length === 0) {
     return null;
@@ -81,7 +93,7 @@ async function selectImportFilePaths(window?: BrowserWindow | null, filter = IMP
 }
 
 export async function selectImportFilePath(window?: BrowserWindow | null) {
-  const filePaths = await selectImportFilePaths(window, SOURCE_FILE_FILTER);
+  const filePaths = await selectImportFilePaths(window, [SOURCE_FILE_FILTER]);
   return filePaths?.[0] ?? null;
 }
 
@@ -176,15 +188,21 @@ export function runImportForMirrorDocument(documentId: string, args?: NativeText
   });
 }
 
-export async function selectImportTextFile(window?: BrowserWindow | null): Promise<NativeImportedTextFile[] | null> {
-  const filePaths = await selectImportFilePaths(window);
+export async function selectImportTextFile(
+  window?: BrowserWindow | null
+): Promise<(NativeImportedTextFile | NativeUnsupportedImportFile)[] | null> {
+  const filePaths = await selectImportFilePaths(window, anyFileFilters());
   if (!filePaths) {
     return null;
   }
-  const files: NativeImportedTextFile[] = [];
+  const files: (NativeImportedTextFile | NativeUnsupportedImportFile)[] = [];
   for (const filePath of filePaths) {
     if (isZipImportPath(filePath)) {
       files.push({ content: '', file_name: path.basename(filePath), file_path: filePath, kind: 'markdown' });
+      continue;
+    }
+    if (!canImportFileKind(filePath)) {
+      files.push({ file_name: path.basename(filePath), unsupported: true });
       continue;
     }
     const source = resolveSingleFileImportSource(filePath);

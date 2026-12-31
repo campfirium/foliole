@@ -3,6 +3,7 @@ import path from 'node:path';
 import { decideClipboardPasteSource } from '../../lib/clipboard/clipboardPasteSource.js';
 import { writeNodeBody } from '../../lib/core/database/nodeBodyMutation.js';
 import { toTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
+import { formatUnsupportedImportFiles } from '../../lib/core/import/unsupportedImportFiles.js';
 import { readSingleWebLink } from '../../lib/core/import/webLinkDetection.js';
 import { buildAssetMarkdownUrl } from '../../lib/platform/assetMarkdownUrl.js';
 import type { NativeTextImportArgs, NativeTextImportResult } from '../../lib/platform/nativeContract.js';
@@ -17,7 +18,6 @@ import { runPreparedImport } from '../database/importPipeline.js';
 import { buildImportNodeMutationPatch, withTextImportNodeMutationPatch } from '../import/importNodeMutationPatch.js';
 import {
   createLocalImageInboxMarkdown,
-  createUnsupportedLocalImageMessage,
   resolveLocalImageInboxImportMode,
   validateLocalImageInboxFile
 } from '../import/localImageInboxSource.js';
@@ -26,25 +26,12 @@ import { runWebLinkImport, runWebLinkLargePdfImport } from '../import/webLinkImp
 
 import { collectClipboardFilePaths } from './clipboardFilePaths.js';
 import { resolveClipboardTextSourceName } from './clipboardTextSourceName.js';
-import { buildPreparedImportRecord, importTargetParentNodeProps, resolveImportHighlightPolicy, resolveImportKind, resolveImportNodeTitleStrategy } from './importSourcePipeline.js';
+import { buildPreparedImportRecord, canImportFileKind, importTargetParentNodeProps, resolveImportHighlightPolicy, resolveImportNodeTitleStrategy } from './importSourcePipeline.js';
 import { runImportForFilePath, toNativeTextImportResult } from './importTextFile.js';
-
-function canImportTextFilePath(filePath: string) {
-  try {
-    resolveImportKind(filePath);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 async function runLocalImageFileImport(filePath: string, args?: NativeTextImportArgs) {
   const importedAt = new Date().toISOString();
-  const importMode = resolveLocalImageInboxImportMode(filePath);
-  if (importMode === 'unsupported_local_image') {
-    throw new Error(createUnsupportedLocalImageMessage());
-  }
-  if (importMode !== 'local_image') {
+  if (resolveLocalImageInboxImportMode(filePath) !== 'local_image') {
     return null;
   }
   const imageValidationFailure = await validateLocalImageInboxFile(filePath);
@@ -71,23 +58,20 @@ async function runLocalImageFileImport(filePath: string, args?: NativeTextImport
 }
 
 async function runClipboardFileImport(filePaths: string[], args?: NativeTextImportArgs) {
-  let lastResult: NativeTextImportResult | null = null;
   const results: NativeTextImportResult[] = [];
+  const unsupportedFiles: string[] = [];
   for (const filePath of filePaths) {
-    if (canImportTextFilePath(filePath)) {
-      lastResult = await runImportForFilePath(filePath, args);
-    } else {
-      lastResult = await runLocalImageFileImport(filePath, args);
-    }
-    if (lastResult) {
-      results.push(lastResult);
-    }
+    const result = canImportFileKind(filePath)
+      ? await runImportForFilePath(filePath, args)
+      : await runLocalImageFileImport(filePath, args);
+    if (result) results.push(result);
+    else unsupportedFiles.push(path.basename(filePath));
   }
-  if (!lastResult) {
-    throw new Error(
-      'Clipboard file format is not supported. Supported formats: PDF, EPUB, Markdown, HTML, text, png, jpg, jpeg, webp, gif, avif, bmp, and svg.'
-    );
+  const importedResult = results.at(-1);
+  if (!importedResult) {
+    throw new Error(formatUnsupportedImportFiles(unsupportedFiles));
   }
+  const lastResult = unsupportedFiles.length ? { ...importedResult, unsupported_files: unsupportedFiles } : importedResult;
   const nodeMutationPatch = await runWithDatabaseConnectionOwner(() => buildImportNodeMutationPatch(results));
   const patchedResult = nodeMutationPatch ? { ...lastResult, node_mutation_patch: nodeMutationPatch } : lastResult;
   notifyManagedInboxUpdated(patchedResult.import_id, patchedResult.node_mutation_patch);

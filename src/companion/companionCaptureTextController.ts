@@ -16,7 +16,7 @@ import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
 type CompanionWorkspaceSyncApi = ReturnType<typeof useCompanionWorkspaceSync>;
 
 export type CompanionCaptureTextSaveError = 'empty' | 'inbox-unavailable' | 'target-unavailable' | 'save-failed'
-  | 'zip-no-markdown' | 'zip-unreadable';
+  | 'unsupported-format' | 'zip-no-markdown' | 'zip-unreadable';
 
 export type CompanionCaptureTextSaveResult =
   | { error: CompanionCaptureTextSaveError }
@@ -30,6 +30,8 @@ export type CompanionCaptureTextSaveResult =
     epubReadingModes?: readonly CompanionEpubReadingModeChoice[];
     /** Files of a multi-file import that could not be imported while the others were saved. */
     failedFileCount?: number;
+    /** Why the first of them failed. */
+    failedFileError?: CompanionCaptureTextSaveError;
     /** What a pasted web address became, when that needs saying. */
     webLinkNotice?: CompanionWebLinkNotice;
     /** The pasted paper's PDF passed the prompt size: its link was saved, and the user decides on the download. */

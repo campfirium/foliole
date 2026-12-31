@@ -11,6 +11,7 @@ import {
   applyImportFailureStatus,
   useFormalImportState
 } from './formalImportState';
+import { notifyFormalImportErrorUnsupported, notifyFormalImportResultUnsupported } from './formalImportUnsupportedNotice';
 import { applyImportWorkspacePatch, refreshImportWorkspaceOnce } from './formalImportWorkspacePatch';
 
 export function shouldRehydrateWorkspace(result: RuntimeTextImportResult) {
@@ -57,10 +58,12 @@ export async function runImportFlow<Result extends RuntimeTextImportResult | Run
     useFormalImportState.setState({ isImporting: false });
     notifyFormalImportResultAccessDenied(importResult, chooseAgain);
     notifyFormalImportSkippedImages(importResult);
+    notifyFormalImportResultUnsupported(importResult);
     return true;
   } catch (error) {
     applyImportFailureStatus(error instanceof Error ? error.message : 'Unknown import failure');
     notifyFormalImportAccessDenied(error, chooseAgain);
+    notifyFormalImportErrorUnsupported(error);
     return false;
   }
 }

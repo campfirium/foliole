@@ -13,6 +13,11 @@ export interface RuntimeImportedTextFile {
   kind: 'epub' | 'html' | 'markdown' | 'pdf' | 'text';
 }
 
+export interface RuntimeUnsupportedImportFile {
+  fileName: string;
+  unsupported: true;
+}
+
 export interface RuntimeSkippedImportImages {
   images: SkippedImportImage[];
   sourceName: string;
@@ -30,6 +35,8 @@ export interface RuntimeWebLinkLargePdf {
 
 export interface RuntimeTextImportResult {
   skippedImages?: RuntimeSkippedImportImages[];
+  /** Names of files left out because their format is not supported. */
+  unsupportedFiles?: string[];
   /** A single link kept as a plain link note because its page gave no article. */
   webLinkFallback?: RuntimeWebLinkFallbackReason;
   /** The link itself, to fix how its page is read. */
@@ -62,6 +69,7 @@ export interface RuntimeDirectoryImportResult {
   consumedCount: number;
   discoveredCount: number;
   entries: RuntimeDirectoryImportEntry[];
+  unsupportedFiles?: string[];
   failedCount: number;
   importedCount: number;
   nodeMutationPatch?: WorkspaceNodeMutationPatchResult | null;
@@ -99,11 +107,14 @@ function isDirectoryImportEntryAdapter(value: unknown): value is RuntimeDirector
   return value === 'html_directory' || value === 'markdown_directory' || value === 'obsidian_vault' || value === 'text_directory';
 }
 
-export function toRuntimeImportedTextFile(value: unknown): RuntimeImportedTextFile | null {
+export function toRuntimeImportedTextFile(value: unknown): RuntimeImportedTextFile | RuntimeUnsupportedImportFile | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return null;
   }
   const payload = value as Record<string, unknown>;
+  if (payload.unsupported === true && typeof payload.file_name === 'string') {
+    return { fileName: payload.file_name, unsupported: true };
+  }
   if (
     typeof payload.file_name !== 'string' ||
     typeof payload.file_path !== 'string' ||
@@ -119,6 +130,10 @@ export function toRuntimeImportedTextFile(value: unknown): RuntimeImportedTextFi
     filePath: payload.file_path,
     kind: payload.kind
   };
+}
+
+function toRuntimeUnsupportedFiles(value: unknown) {
+  return Array.isArray(value) && value.length ? { unsupportedFiles: value.map(String) } : {};
 }
 
 function toRuntimeSkippedImages(value: unknown): RuntimeSkippedImportImages[] {
@@ -155,6 +170,7 @@ export function toRuntimeTextImportResult(value: unknown): RuntimeTextImportResu
   const webLinkLargePdf = webLinkFallback === 'too_large' ? toRuntimeWebLinkLargePdf(payload.web_link_fallback) : null;
   return {
     ...(skippedImages.length ? { skippedImages } : {}),
+    ...toRuntimeUnsupportedFiles(payload.unsupported_files),
     ...(webLinkFallback ? { webLinkFallback } : {}),
     ...(webLinkFallback ? toRuntimeWebLinkUrl(payload.web_link_fallback) : {}),
     ...(webLinkLargePdf ? { webLinkLargePdf } : {}),
@@ -229,6 +245,7 @@ export function toRuntimeDirectoryImportResult(value: unknown): RuntimeDirectory
     return null;
   }
   return {
+    ...toRuntimeUnsupportedFiles(payload.unsupported_files),
     archiveRootPath: payload.archive_root_path,
     consumePolicy: payload.consume_policy,
     consumedCount: payload.consumed_count,

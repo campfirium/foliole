@@ -11,7 +11,8 @@ import type {
   NativeNodeSourceDetails,
   NativePdfImportsInventory,
   NativeTextImportArgs,
-  NativeTextImportResult
+  NativeTextImportResult,
+  NativeUnsupportedImportFile
 } from './nativeImportContract.js';
 import type { NativeKeepImportPreviewArgs, NativeKeepImportPreviewResult } from './nativeKeepImportContract.js';
 import type { NativeRestoreRemovedSourceArgs, NativeRestoreRemovedSourceResult, NativeRemovedSourceDocument, NativeRemovedSourcesResult } from './nativeRemovedSourcesContract.js';
@@ -175,7 +176,7 @@ export type NativeImportCommandMap = NativeHighlightImportCommandMap & {
   };
   [NATIVE_COMMANDS.selectImportTextFile]: {
     args: NativeTextImportArgs;
-    result: NativeImportedTextFile[] | null;
+    result: (NativeImportedTextFile | NativeUnsupportedImportFile)[] | null;
   };
   [NATIVE_COMMANDS.selectImportDirectory]: {
     args: { default_path?: string };
