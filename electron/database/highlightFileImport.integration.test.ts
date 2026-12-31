@@ -113,12 +113,20 @@ it('skips highlights in Trash and brings back permanently deleted ones once', ()
   expect(excerpts(peer)).toEqual([again]);
 });
 
-it('keeps highlights of two books with the same title apart', () => {
-  importFile(peer, RIVER);
-  addTopic(peer, 'other', BODY);
-  importFile(peer, clipping('Highlight', '10-11', 'The river froze early that year.', 'The Long Winter (John Roe)'), { topic: 'other' });
-  expect(excerpts(peer)).toHaveLength(1);
-  expect(excerpts(peer, 'other')).toHaveLength(1);
+it('only looks at the topic it imports into, so another topic can take the same highlights', () => {
+  addTopic(peer, 'wrong', BODY);
+  importFile(peer, RIVER + MISSING, { topic: 'wrong' });
+  const wrong = excerpts(peer, 'wrong');
+  expect(importFile(peer, RIVER + MISSING).plan).toMatchObject({ alreadyImportedCount: 0, trashedCount: 0 });
+  expect(contents()).toEqual(['The river froze early that year.', 'A sentence from another edition.']);
+  expect(excerpts(peer, 'wrong')).toEqual(wrong);
+
+  // What one topic has in Trash holds nothing back in another.
+  addTopic(peer, 'third', BODY);
+  softDeleteNodes(peer.driver, { deletedAt: '2026-10-03T00:00:00.000Z', nodeIds: wrong.map(({ id }) => id) });
+  expect(importFile(peer, RIVER + MISSING, { topic: 'third' }).plan).toMatchObject({ alreadyImportedCount: 0, trashedCount: 0 });
+  expect(excerpts(peer, 'third')).toHaveLength(2);
+  expect(importFile(peer, RIVER + MISSING).plan).toMatchObject({ alreadyImportedCount: 2, highlights: [] });
 });
 
 it('writes nothing when the text changed after the preview', () => {

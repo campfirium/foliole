@@ -41,16 +41,18 @@ interface ChildHighlight {
   to: number;
 }
 
-const importedNodeId = (identity: string, attempt: number) => (
-  `node-source-highlight-${identity.slice(0, 40)}${attempt === 0 ? '' : `-${attempt + 1}`}`
-);
+/** The topic is part of the id, so what was imported into one topic never counts as imported into another. */
+function importedNodeIds(targetNodeId: string, identity: string) {
+  const base = `node-source-highlight-${hashTextBody(JSON.stringify([targetNodeId, identity])).slice(0, 40)}`;
+  return Array.from({ length: ID_ATTEMPTS }, (_, attempt) => (attempt === 0 ? base : `${base}-${attempt + 1}`));
+}
 
-function readEntryState(driver: DatabaseDriver, identity: string): EntryState {
-  const ids = Array.from({ length: ID_ATTEMPTS }, (_, attempt) => importedNodeId(identity, attempt));
+function readEntryState(driver: DatabaseDriver, targetNodeId: string, identity: string): EntryState {
+  const ids = importedNodeIds(targetNodeId, identity);
   const list = JSON.stringify(ids);
   const rows = driver.queryAll<{ deleted_at: string | null; id: string }>(
     'SELECT id, deleted_at FROM nodes WHERE id IN (SELECT value FROM json_each(?))', [list]);
-  // Any copy still in the library counts, including one made after an earlier copy was permanently deleted.
+  // Any copy still there counts, including one made after an earlier copy was permanently deleted.
   const live = rows.find((row) => row.deleted_at === null);
   if (live) return { nodeId: live.id, status: 'existing' };
   if (rows[0]) return { nodeId: rows[0].id, status: 'trashed' };
@@ -120,7 +122,7 @@ export function planHighlightImport(driver: DatabaseDriver, input: { book: Highl
   };
   const candidates: PlannedHighlight[] = [];
   for (const entry of input.book.entries) {
-    const state = readEntryState(driver, entry.identity);
+    const state = readEntryState(driver, input.targetNodeId, entry.identity);
     if (state.status === 'trashed') plan.trashedCount += 1;
     if (state.status === 'new') candidates.push({ anchored: null, entry, nodeId: state.nodeId });
     if (state.status !== 'existing') continue;
