@@ -183,8 +183,6 @@ and reports each one; a refused one stays open for review.
 
 ## Pending centralized QA
 
-#475 (head `e1688fdee`): eslint-plugin-import-x 4.20.4 passed local lint and npm ls. Pending full QA including dependency hardening.
-
 Held back: #447 (jsdom 31.3.0, reviewed head `33ac27d3d`). That release renames
 the generated binding helper that Vitest 5.1.2, the latest version, uses to read
 the bytes of a jsdom Blob, so `URL.createObjectURL` throws in every jsdom test.
@@ -196,6 +194,13 @@ that moves formulas, the hand-drawn look and icons into separate plugins) under
 task S1107.
 
 Completed batches follow.
+
+### Completed December 31 batch
+
+Renovate #475 (head `e1688fdee`) was superseded by `8ee24967f` after local lint
+and npm ls. Full QA [52982640272](https://github.com/campfirium/foliole/actions/runs/52982640272)
+including dependency hardening passed on `6d39adf29`. Verified `efa4aa914` on dev,
+closed the proposal and deleted its source branch.
 
 ### Completed December 26 batch
 
