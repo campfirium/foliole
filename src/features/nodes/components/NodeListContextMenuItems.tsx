@@ -17,6 +17,7 @@ import { FOLDER_TOPIC_ITEM_APP_COMMAND_IDS } from '../../../../lib/core/nodes/fo
 import { useTranslation, type Translate } from '../../../shared/localization/LocalizationProvider';
 import { resolveCopyableNodeLink } from '../nodeLinkCopy';
 
+import { HighlightImportMenuItem } from './HighlightImportMenuItem';
 import { NodeCopyLinkContextMenuItem } from './NodeCopyLinkContextMenuItem';
 import { NODE_LIST_CONTEXT_ACTION_HELP, resolveNodeListActionHelp } from './nodeListContextActionHelp';
 import type { NodeListContextMenuProps } from './NodeListContextMenu';
@@ -181,6 +182,7 @@ function NoteMenuItems(props: NoteMenuItemsProps) {
       {hasEditGroup ? renderEditItems(t, props, helpEnabled) : null}
       {(hasCreateGroup || hasEditGroup) && hasReviewGroup ? <NodeContextMenuSeparator /> : null}
       {hasReviewGroup ? renderReviewItems(t, props, helpEnabled) : null}
+      <HighlightImportMenuItem hasPreviousGroup={hasAnyPrimaryGroup} nodeId={props.pdfExportTargetId ?? null} />
       <PdfSourceMenuItems
         hasPreviousGroup={hasAnyPrimaryGroup}
         nodeId={props.pdfExportTargetId ?? null}

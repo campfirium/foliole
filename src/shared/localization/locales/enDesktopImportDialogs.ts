@@ -1,4 +1,5 @@
 import { EN_DESKTOP_EPUB_IMPORT_TRANSLATIONS } from './enDesktopEpubImport';
+import { EN_DESKTOP_HIGHLIGHT_IMPORT_TRANSLATIONS } from './enDesktopHighlightImport';
 
 export const EN_DESKTOP_IMPORT_DIALOG_TRANSLATIONS = {
   'desktop.superMemoDrafts.title': 'SuperMemo import',
@@ -246,6 +247,7 @@ export const EN_DESKTOP_IMPORT_DIALOG_TRANSLATIONS = {
   'desktop.superMemoDrafts.importFailedTitle': 'Import failed',
   'desktop.superMemoDrafts.importResult': 'Imported {imported} · skipped {skipped} · {unresolvedImages} unresolved image references',
   'desktop.superMemoDrafts.close': 'Close',
+  ...EN_DESKTOP_HIGHLIGHT_IMPORT_TRANSLATIONS,
   ...EN_DESKTOP_EPUB_IMPORT_TRANSLATIONS,
   'desktop.readwise.previewSample.highlightMissing': 'This highlight was not found in the source topic.'
 } as const;

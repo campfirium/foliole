@@ -933,10 +933,21 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Sources",
     "id": "sources.readwise-highlights",
-    "keywords": "import highlights, kindle, reader notes, book highlights",
+    "keywords": "import highlights, reader notes, book highlights",
     "platforms": "desktop",
-    "text": "Highlights and notes made in Reader are imported together with their documents.\n\n- **Where**: the same connection as Readwise Reader in settings. Nothing else to turn on.\n- Highlights are placed at their original position in the text where possible.\n- New highlights are added when syncing, and existing ones are not repeated.\n\n**Questions**\n\n- **Can I import highlights from Kindle and other sources?** Not at present. Only highlights that belong to Reader documents are imported.",
+    "related": [
+      "sources.kindle-highlights"
+    ],
+    "text": "Highlights and notes made in Reader are imported together with their documents.\n\n- **Where**: the same connection as Readwise Reader in settings. Nothing else to turn on.\n- Highlights are placed at their original position in the text where possible.\n- New highlights are added when syncing, and existing ones are not repeated.\n\n**Questions**\n\n- **Can I import highlights from other sources?** This connection only brings in highlights that belong to Reader documents. For Kindle, see Kindle highlights below.",
     "title": "Readwise highlights"
+  },
+  {
+    "group": "Sources",
+    "id": "sources.kindle-highlights",
+    "keywords": "import highlights, kindle, my clippings, clippings.txt, book notes",
+    "platforms": "desktop",
+    "text": "Add the highlights and notes you made on a Kindle to a book that is already in Foliole.\n\n- **Where**: right-click the topic that holds the book → [[ui:desktop.highlightImport.action]], or open the topic and use the same command in the command palette. Choose `My Clippings.txt` from the `documents` folder of the Kindle.\n- The file holds every book. Pick the one for this topic if it is not selected yet, and check how many highlights were found in the text. Nothing is written until you choose to import.\n- Highlights are placed where their text is found. The ones not found can still be imported; they go after the others.\n- Repeated copies that the Kindle keeps in the file after you adjust a highlight are merged.\n- It works on a topic that holds the whole text. It is not offered on PDFs, on a book split into chapters, or on the chapters themselves.\n\n**Questions**\n\n- **Can I import again after highlighting more?** Yes. Only new highlights are added. Existing ones stay as they are, the ones in Trash are skipped, and a note is added only where you have none.\n- **Why were many highlights not found?** The text in Foliole may be a different edition from the one on your Kindle, or another book may be selected.",
+    "title": "Kindle highlights"
   },
   {
     "group": "Sources",

@@ -11,8 +11,8 @@ import { readParentChildOrder } from './parentChildOrder.js';
 import { applyParentContentChange } from './parentContentMutation.js';
 
 export type HighlightImportResult =
-  /** `budgetMessages` says which highlights were left out or shortened for being too long. */
-  | { addedNodeIds: string[]; budgetMessages: string[]; notedNodeIds: string[]; status: 'imported' }
+  /** `tooLongCount` is how many highlights exceed what one text can hold and were left out. */
+  | { addedNodeIds: string[]; notedNodeIds: string[]; status: 'imported'; tooLongCount: number }
   | { status: 'target_changed' };
 
 function toHighlightRecord({ anchored, entry, nodeId }: PlannedHighlight) {
@@ -66,15 +66,15 @@ export function applyHighlightImport(driver: DatabaseDriver, input: {
     const placed = plan.highlights.filter(({ anchored }) => anchored)
       .sort((left, right) => left.anchored!.from! - right.anchored!.from!);
     const added = input.includeUnplaced ? [...placed, ...plan.highlights.filter(({ anchored }) => !anchored)] : placed;
-    const budgetMessages: string[] = [];
     if (added.length > 0) {
-      insertImportedHighlightNodes({ budgetFailures: budgetMessages, driver, highlights: added.map(toHighlightRecord), importedAt: input.importedAt,
+      insertImportedHighlightNodes({ budgetFailures: [], driver, highlights: added.map(toHighlightRecord), importedAt: input.importedAt,
         parentContent: plan.content, parentNodeId: input.targetNodeId });
       orderAddedHighlights(driver, input.targetNodeId, added);
     }
     addNotes(driver, plan, input.importedAt);
     const childIds = new Set(readParentChildOrder(driver, input.targetNodeId).childIds);
-    return { addedNodeIds: added.map(({ nodeId }) => nodeId).filter((id) => childIds.has(id)), budgetMessages,
-      notedNodeIds: plan.notes.map(({ nodeId }) => nodeId), status: 'imported' };
+    const addedNodeIds = added.map(({ nodeId }) => nodeId).filter((id) => childIds.has(id));
+    return { addedNodeIds, notedNodeIds: plan.notes.map(({ nodeId }) => nodeId), status: 'imported',
+      tooLongCount: added.length - addedNodeIds.length };
   });
 }

@@ -66,6 +66,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     previewReadwiseSourceCutover runReadwiseSourceCutover runReadwiseReaderImport runReadwiseApiReconcile
     cancelReadwiseApiReconcile loadReadwiseOriginalEpubActionState useReadwiseOriginalEpub exportReadwiseOriginalEpub
     loadReadwiseSourceResyncActionState resyncReadwiseSource loadReadwisePdfOriginalActionState getReadwisePdfOriginal
+    loadHighlightImportActionState pickHighlightImportSource previewHighlightImport runHighlightImport releaseHighlightImportSource
     previewKeepImportRule pickSuperMemoSource readSuperMemoSource getSuperMemoSourceSelection
     selectSuperMemoCollection listSuperMemoImports previewSuperMemoAdjustment previewSuperMemoImport
     activateSavedSuperMemoSource clearSuperMemoSourceSelection adjustSuperMemoImport runSuperMemoImport

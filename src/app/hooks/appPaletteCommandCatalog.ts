@@ -35,6 +35,7 @@ export interface BuildAppPaletteItemsOptions extends ReviewPaletteCommandOptions
   canPublishToDiscourse?: boolean;
   canPublishToWordPress?: boolean;
   canSplitCurrentTopic?: boolean;
+  canImportHighlights?: boolean;
   canImportFile: boolean;
   canImportFolder: boolean;
   canRepairTable: boolean;
@@ -147,6 +148,7 @@ function isEditorCommandEnabled(id: string, options: BuildAppPaletteItemsOptions
   if (id === APP_COMMAND_IDS.publishToWordPress) {
     return Boolean(options.canPublishToWordPress);
   }
+  if (id === APP_COMMAND_IDS.importHighlights) return Boolean(options.canImportHighlights);
   if (id === APP_COMMAND_IDS.splitTopic) {
     return Boolean(options.canSplitCurrentTopic);
   }
@@ -226,7 +228,7 @@ export function getAppPaletteCommands(options: BuildAppPaletteItemsOptions) {
   return APP_PALETTE_COMMANDS.filter(({ id }) => {
     if (id === APP_COMMAND_IDS.toggleDevTools) return options.canToggleDevTools;
     if (id === APP_COMMAND_IDS.copyNodeLink) return !getDemoRuntimeState().isDemo;
-    if (id === APP_COMMAND_IDS.importSuperMemo) return isDesktopRuntime();
+    if (id === APP_COMMAND_IDS.importSuperMemo || id === APP_COMMAND_IDS.importHighlights) return isDesktopRuntime();
     if (id === APP_COMMAND_IDS.toggleFeedView || id === APP_COMMAND_IDS.goToFeed) return isDesktopRuntime();
     return true;
   }).map((command) => ({

@@ -30,7 +30,7 @@ const contents = () => excerpts(peer).map(({ content }) => content);
 it('places highlights in reading order, keeps unplaced ones last and survives reopening', () => {
   const { plan, result } = importFile(peer, CHILDREN + MISSING + RIVER + clipping('Note', '11', 'Cold'));
   expect(plan.highlights.filter(({ anchored }) => !anchored)).toHaveLength(1);
-  expect(result).toMatchObject({ budgetMessages: [], status: 'imported' });
+  expect(result).toMatchObject({ status: 'imported', tooLongCount: 0 });
   expect(excerpts(peer)).toMatchObject([
     { content: 'The river froze early that year.\n※ Cold', place: 'The river froze early that year.', sourceText: null },
     { content: 'Children crossed it on the way to school.', place: 'Children crossed it on the way to school.' },

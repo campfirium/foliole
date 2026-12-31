@@ -18,6 +18,7 @@ import {
 import { asString } from './commandParsers.js';
 import type { InvokeContext } from './commands.js';
 import type { InvokeRequest } from './contracts.js';
+import { handleHighlightImportCommand } from './highlightImportCommands.js';
 import { rethrowImportAccessError } from './importAccessError.js';
 import { runClipboardImport } from './importClipboard.js';
 import { runDirectoryImport } from './importDirectory.js';
@@ -111,6 +112,8 @@ export async function handleImportCommand(request: InvokeRequest, context?: Invo
     }
     return draftResult;
   }
+  const highlightResult = await handleHighlightImportCommand(request, args, resolveTargetWindow(context));
+  if (highlightResult !== undefined) return highlightResult;
   const readwiseResult = await handleReadwiseImportCommand(request, args, context);
   if (readwiseResult !== undefined) {
     return readwiseResult;

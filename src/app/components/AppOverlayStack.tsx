@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react';
 
+import { HighlightImportDialog } from '../../features/highlightImport/HighlightImportDialog';
 import { APP_FEEDBACK_ENDPOINT } from '../../shared/feedback/feedbackEndpoint';
 import type { useAppController } from '../hooks/useAppController';
 
@@ -121,6 +122,7 @@ export function AppOverlayStack({
       ) : null}
       <EpubImportReleaseModeDialog />
       <FormalImportAccessDialog />
+      <HighlightImportDialog />
       <FormalImportSkippedImagesDialog />
       <Suspense fallback={null}>
         {controller.paletteState.isOpen ? (

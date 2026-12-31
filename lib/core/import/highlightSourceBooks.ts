@@ -150,3 +150,17 @@ export function groupHighlightSourceBooks(records: HighlightSourceRecord[]): Hig
   }
   return [...books].map(([bookLine, bookRecords]) => buildBook(bookLine, bookRecords));
 }
+
+/** Leaves out what shops add in brackets, and how a title happens to be spaced, cased or punctuated. */
+function comparableTitle(title: string) {
+  const plain = (value: string) => value.toLowerCase().replace(/[\p{P}\p{S}\s]+/gu, '');
+  const normalized = title.normalize('NFKC');
+  return plain(normalized.replace(/\([^()]*\)|\[[^[\]]*\]|【[^【】]*】/gu, ' ')) || plain(normalized);
+}
+
+/** The one book with this title, or null when none or several have it. */
+export function findHighlightSourceBookByTitle(books: HighlightSourceBook[], title: string) {
+  const wanted = comparableTitle(title);
+  const matches = wanted ? books.flatMap((book, index) => (comparableTitle(book.title) === wanted ? [index] : [])) : [];
+  return matches.length === 1 ? matches[0]! : null;
+}

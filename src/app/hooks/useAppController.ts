@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { useHighlightImportPicker } from '../../features/highlightImport/useHighlightImportPicker';
 import { useAppearanceSettings } from '../../features/settings/context/AppearanceSettingsProvider';
 import { useReviewSchedulerSettings } from '../../features/settings/context/ReviewSchedulerSettingsProvider';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
@@ -198,6 +199,7 @@ export function useAppController(args: AppControllerOptions): AppControllerResul
   const canOfferReadingResume = !isFeedOpen && !controller.trash.isTrashViewOpen && !controller.externalView.isExternalViewOpen &&
     !controller.virtualView.isVirtualViewOpen;
   useReadingResumeOffer(canOfferReadingResume ? ws.activeNodeId : null, controller.runtime);
+  useHighlightImportPicker(controller.runtime.flushPendingEditorDraftImmediately);
   const { priorityQuickSet, reviewTopicDelayPanel } = useControllerQuickEntryState({ controller, hotkeys, isStudyMode, ws });
   const reviewPreview = useReviewSessionRuntime({ isStudyMode, reviewSettings, ws });
   useControllerStartupEffects({ controller, startupRouteNodeId: args.startupRouteNodeId, isReviewSchedulerSettingsReady: reviewSettings.isReviewSchedulerSettingsReady, isStudyMode, isWorkspaceHydrated, startStudyMode, ws });

@@ -11,10 +11,8 @@ import type { CommandPaletteItem } from '../../shared/commands/types';
 import { definedProps } from '../../shared/lib/definedProps';
 import { toggleFeedView } from '../components/feed/feedViewStore';
 
-import {
-  getAppPaletteCommands,
-  type BuildAppPaletteItemsOptions
-} from './appPaletteCommandCatalog';
+import { getAppPaletteCommands, type BuildAppPaletteItemsOptions } from './appPaletteCommandCatalog';
+import { requestHighlightImportForActiveTopic } from './appPaletteHighlightImportCommand';
 
 interface RunAppCommandActions {
   cleanFormatting?: () => void;
@@ -190,6 +188,7 @@ function createWorkspaceCommandHandlers(
 function createOptionalWorkspaceCommandHandlers(actions: RunAppCommandActions) {
   return {
     [APP_COMMAND_IDS.importSuperMemo]: requestSuperMemoImportOpen,
+    [APP_COMMAND_IDS.importHighlights]: requestHighlightImportForActiveTopic,
     [APP_COMMAND_IDS.openReviewCalendar]: requestReviewCalendarOpen,
     [APP_COMMAND_IDS.toggleFeedView]: actions.toggleFeedView ?? toggleFeedView,
     [APP_COMMAND_IDS.goToFlow]: actions.goToFlow ?? (() => false),

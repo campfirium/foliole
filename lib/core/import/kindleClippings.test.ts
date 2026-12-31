@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { groupHighlightSourceBooks, splitBookLine } from './highlightSourceBooks.js';
+import { findHighlightSourceBookByTitle, groupHighlightSourceBooks, splitBookLine } from './highlightSourceBooks.js';
 import { isKindleClippings, parseKindleClippings } from './kindleClippings.js';
 
 const BOOK = 'The Long Road (Jane Doe)';
@@ -54,12 +54,23 @@ describe('reading one clipping', () => {
       clip('Your Bookmark on Location 5'), highlight('6-7', '<You have reached the clipping limit for this item>'),
       'half a section\n==========\n', highlight('8-9', 'x <b>y</b> z'), highlight('10-11', 'Kept')
     ].join(''));
-    expect(parsed).toMatchObject({ limitReachedCount: 1, unreadableCount: 1 });
+    expect(parsed).toMatchObject({ limitReachedByBook: new Map([[BOOK, 1]]), unreadableCount: 1 });
     expect(parsed.records.map(({ text }) => text)).toEqual(['x <b>y</b> z', 'Kept']);
   });
 
   it('keeps the paragraphs of a highlight', () => {
     expect(entries(highlight('1-3', 'First\r\n\r\nSecond'))[0]!.text).toBe('First\n\nSecond');
+  });
+});
+
+describe('finding the book of a topic', () => {
+  const books = read(highlight('1-2', 'One', '漫长的冬天（全新修订版） (张三)'), highlight('1-2', 'Two', 'Rivers: A History (Lee)'),
+    highlight('1-2', 'Three', 'Letters (Ann)'), highlight('1-2', 'Four', 'Letters (Bob)'));
+
+  it.each([
+    ['漫长的冬天', 0], ['rivers a history', 1], ['Rivers', null], ['Letters', null], ['', null]
+  ])('for "%s" suggests %s', (title, index) => {
+    expect(findHighlightSourceBookByTitle(books, title)).toBe(index);
   });
 });
 

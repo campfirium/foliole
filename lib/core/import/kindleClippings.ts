@@ -11,7 +11,8 @@ const UNLABELLED_RANGE = /(\d+)\s*[-–]\s*(\d+)/u;
 const PAGE = /(?:page|seite|p[aá]gina|страниц\p{L}*)\s*([ivxlcdm]+\b|\d+)|(\d+)\s*(?:页|頁|ページ)/iu;
 
 export interface ParsedClippings {
-  limitReachedCount: number;
+  /** How many highlights of each book, by its line in the file, the publisher's limit left without text. */
+  limitReachedByBook: Map<string, number>;
   records: HighlightSourceRecord[];
   unreadableCount: number;
 }
@@ -92,7 +93,7 @@ export function isKindleClippings(text: string) {
 }
 
 export function parseKindleClippings(text: string): ParsedClippings {
-  const result: ParsedClippings = { limitReachedCount: 0, records: [], unreadableCount: 0 };
+  const result: ParsedClippings = { limitReachedByBook: new Map(), records: [], unreadableCount: 0 };
   readSections(text).sections.forEach((lines, order) => {
     const section = readSection(lines);
     if (!section) {
@@ -105,7 +106,7 @@ export function parseKindleClippings(text: string): ParsedClippings {
     const kind = readKind(detail) ?? (section.body ? 'highlight' : 'bookmark');
     if (kind === 'bookmark') return;
     if (isLimitNotice(section.body)) {
-      result.limitReachedCount += 1;
+      result.limitReachedByBook.set(section.bookLine, (result.limitReachedByBook.get(section.bookLine) ?? 0) + 1);
       return;
     }
     if (!section.body) {

@@ -1,6 +1,7 @@
 import type { ImportManagerSettings } from '../core/import/importManagerSettings.js';
 
 import { NATIVE_COMMANDS } from './nativeCommands.js';
+import type { NativeHighlightImportCommandMap } from './nativeHighlightImportContract.js';
 import type {
   NativeDirectoryImportArgs,
   NativeDirectoryImportResult,
@@ -21,7 +22,7 @@ import type {
   NativeWatchedFolderMatchPreview
 } from './nativeWatchedFolderContract.js';
 
-export type NativeImportCommandMap = {
+export type NativeImportCommandMap = NativeHighlightImportCommandMap & {
   [NATIVE_COMMANDS.pickSuperMemoSource]: { args: undefined; result: string | null };
   [NATIVE_COMMANDS.readSuperMemoSource]: {
     args: { filePath?: string; collectionDirectory?: string | null } | { action: 'restore'; xmlOnly?: boolean } | { action: 'check' | 'reload' } |

@@ -17,6 +17,7 @@
   "lib/platform/nativeFeedContract.ts",
   "lib/platform/nativeFoliolePublishContract.ts",
   "lib/platform/nativeGuidedSampleContract.ts",
+  "lib/platform/nativeHighlightImportContract.ts",
   "lib/platform/nativeImportCommandMap.ts",
   "lib/platform/nativeInitialLibrarySetupContract.ts",
   "lib/platform/nativeLocalFileCommandMap.ts",

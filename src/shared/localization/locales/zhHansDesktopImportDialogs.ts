@@ -1,6 +1,7 @@
 import type { TranslationKey } from '../translations';
 
 import { ZH_HANS_DESKTOP_EPUB_IMPORT_TRANSLATIONS } from './zhHansDesktopEpubImport';
+import { ZH_HANS_DESKTOP_HIGHLIGHT_IMPORT_TRANSLATIONS } from './zhHansDesktopHighlightImport';
 
 
 export const ZH_HANS_DESKTOP_IMPORT_DIALOG_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
@@ -249,6 +250,7 @@ export const ZH_HANS_DESKTOP_IMPORT_DIALOG_TRANSLATIONS: Partial<Record<Translat
   'desktop.superMemoDrafts.importFailedTitle': '导入失败',
   'desktop.superMemoDrafts.importResult': '已导入 {imported} 条 · 跳过 {skipped} 条 · 未找到图片 {unresolvedImages} 处',
   'desktop.superMemoDrafts.close': '关闭',
+  ...ZH_HANS_DESKTOP_HIGHLIGHT_IMPORT_TRANSLATIONS,
   ...ZH_HANS_DESKTOP_EPUB_IMPORT_TRANSLATIONS,
   'desktop.readwise.previewSample.highlightMissing': '这条高亮没有在源主题正文中找到。'
 };

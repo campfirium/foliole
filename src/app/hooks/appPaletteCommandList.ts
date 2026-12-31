@@ -34,6 +34,7 @@ export const APP_PALETTE_COMMANDS: AppPaletteCommandMeta[] = [
   { id: APP_COMMAND_IDS.importSingleFile, title: 'Import Files', section: 'Import', keywords: ['import', 'inbox', 'file', 'files'] },
   { id: APP_COMMAND_IDS.importFolder, title: 'Import Folder', section: 'Import', keywords: ['import', 'folder', 'directory', 'inbox'] },
   { id: APP_COMMAND_IDS.importSuperMemo, title: 'Import from SuperMemo', section: 'Import', keywords: ['migration', 'xml'] },
+  { id: APP_COMMAND_IDS.importHighlights, title: 'Import Highlights…', section: 'Import', keywords: ['kindle', 'clippings', 'annotations'] },
   { id: APP_COMMAND_IDS.clipboardImport, title: 'Import from Clipboard', section: 'Import', keywords: ['import', 'clipboard', 'paste', 'url', 'link', 'web page', 'webpage', 'website', 'article', 'blog', 'arxiv'] },
   ...DEVELOPER_PALETTE_COMMANDS,
   { id: APP_COMMAND_IDS.openReviewCalendar, title: 'Open Review Statistics', section: 'Workspace', keywords: ['calendar', 'review', 'items', 'topics', 'statistics'] },

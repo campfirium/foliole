@@ -92,10 +92,20 @@ function planNote(driver: DatabaseDriver, plan: HighlightImportPlan, nodeId: str
   else if (current !== note) plan.keptNoteCount += 1;
 }
 
+/** Chapters, books made of chapters and PDFs show their text elsewhere than in this topic's own body. */
+function isSingleTextTopic(driver: DatabaseDriver, nodeId: string) {
+  return !driver.queryOne(
+    `SELECT 1 FROM nodes n JOIN nodes parent ON parent.id = n.parent_id WHERE n.id = ? AND parent.kind = 'topic'
+     UNION ALL
+     SELECT 1 FROM nodes WHERE parent_id = ? AND kind = 'topic' AND anchor_link IS NULL AND deleted_at IS NULL
+     UNION ALL
+     SELECT 1 FROM import_sources WHERE latest_node_id = ? AND lower(source_kind) = 'pdf' LIMIT 1`, [nodeId, nodeId, nodeId]);
+}
+
 export function readHighlightImportTarget(driver: DatabaseDriver, nodeId: string) {
   const row = driver.queryOne<{ anchor_link: string | null; kind: string }>(
     'SELECT kind, anchor_link FROM nodes WHERE id = ? AND deleted_at IS NULL', [nodeId]);
-  if (row?.kind !== 'topic' || row.anchor_link) return null;
+  if (row?.kind !== 'topic' || row.anchor_link || !isSingleTextTopic(driver, nodeId)) return null;
   // Highlights belong to the part that shows them, which a long book needs its own lookup for.
   if (readBodyPartIds(driver, nodeId).length > 0) return null;
   const content = loadNodeBodyResolution(driver, nodeId)?.content;

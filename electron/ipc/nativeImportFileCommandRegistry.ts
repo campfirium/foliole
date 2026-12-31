@@ -20,4 +20,9 @@ export const NATIVE_IMPORT_FILE_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.previewSuperMemoImport, route: 'import', capability: 'read' },
   { command: NATIVE_COMMANDS.selectImportDirectory, route: 'import', capability: 'read' },
   { command: NATIVE_COMMANDS.selectImportTextFile, route: 'import', capability: 'read' },
+  { command: NATIVE_COMMANDS.loadHighlightImportActionState, route: 'import', capability: 'read' },
+  { command: NATIVE_COMMANDS.pickHighlightImportSource, route: 'import', capability: 'read' },
+  { command: NATIVE_COMMANDS.previewHighlightImport, route: 'import', capability: 'read' },
+  { command: NATIVE_COMMANDS.runHighlightImport, route: 'import', capability: 'importMutation' },
+  { command: NATIVE_COMMANDS.releaseHighlightImportSource, route: 'import', capability: 'read' },
 ] as const satisfies readonly NativeCommandRegistryEntry[];

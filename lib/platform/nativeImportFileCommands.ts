@@ -16,4 +16,9 @@ export const NATIVE_IMPORT_FILE_COMMANDS = {
   previewSuperMemoImport: 'preview_supermemo_import',
   selectImportDirectory: 'select_import_directory',
   selectImportTextFile: 'select_import_text_file',
+  loadHighlightImportActionState: 'load_highlight_import_action_state',
+  pickHighlightImportSource: 'pick_highlight_import_source',
+  previewHighlightImport: 'preview_highlight_import',
+  runHighlightImport: 'run_highlight_import',
+  releaseHighlightImportSource: 'release_highlight_import_source',
 } as const;

@@ -526,6 +526,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Remove indentation",
     "english": "Remove indentation"
   },
+  "ui:desktop.highlightImport.action": {
+    "current": "Import Highlights",
+    "english": "Import Highlights"
+  },
   "ui:desktop.highlightToolbar.close": {
     "current": "Close Highlight",
     "english": "Close Highlight"

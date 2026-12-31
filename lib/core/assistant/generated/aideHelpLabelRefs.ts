@@ -124,6 +124,7 @@ export const AIDE_HELP_COPY_KEYS = [
   "desktop.formatCleanup.customRules",
   "desktop.formatCleanup.preview",
   "desktop.formatCleanup.removeIndentation",
+  "desktop.highlightImport.action",
   "desktop.highlightToolbar.close",
   "desktop.importSource.add",
   "desktop.linkPanels.openInBrowser",

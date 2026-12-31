@@ -5,6 +5,7 @@ import { canOpenStructureView } from '../components/structure-view/structureView
 import { getSplitTopicUnavailableReason } from '../splitTopicAvailability';
 
 import type { useWorkspaceSelectors } from './appControllerState';
+import { canImportHighlightsIntoNode } from './appPaletteHighlightImportCommand';
 import { canSendCurrentTopicToEdge } from './sendToEdgeEligibility';
 
 interface EditorPaletteSource {
@@ -83,6 +84,7 @@ export function buildEditorPaletteOptions(args: EditorPaletteSource) {
       canPublishToDiscourse: false,
       canPublishToWordPress: false,
       canSplitCurrentTopic: false,
+      canImportHighlights: false,
       canRepairTable: false,
       canCleanFormatting: false,
       canScrollCurrentDocument: Boolean(args.canScrollCurrentDocument),
@@ -116,6 +118,7 @@ export function buildEditorPaletteOptions(args: EditorPaletteSource) {
       inTrash: args.isViewingTrashNode || Boolean(args.activeNodeId && args.ws.trashedNodeIds.includes(args.activeNodeId)),
       readOnly: args.isEditorReadOnly ?? false
     }),
+    canImportHighlights: canUseCurrentTopic && !args.isExternalViewOpen && canImportHighlightsIntoNode(args.ws.nodesById, args.activeNodeId),
     canRepairTable: canAnnotateSelection(args),
     canCleanFormatting: canAnnotateSelection(args) && !args.isEditorReadOnly && !args.isExternalViewOpen && !args.isReviewOnly,
     canScrollCurrentDocument:

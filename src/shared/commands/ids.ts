@@ -90,6 +90,7 @@ export const APP_COMMAND_IDS = {
   openLocalFile: 'localFile.open',
   importFolder: 'import.folderToInbox',
   importSuperMemo: 'import.superMemo',
+  importHighlights: 'import.highlights',
   clipboardImport: 'import.clipboard',
   globalCaptureToInbox: GLOBAL_CAPTURE_COMMAND_ID,
   resetImportData: 'dev.resetImportData',
