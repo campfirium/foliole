@@ -97,3 +97,16 @@ it('refreshes the preview facts after a failed save before allowing a retry', as
   await act(async () => { expect(await app.result.current.submit(0)).toBe(true); });
   expect(app.ws.setReviewTopicDelay).toHaveBeenLastCalledWith('a', 0, now, latest);
 });
+
+it('reports a postponement that was not saved until the next attempt succeeds', async () => {
+  invoke.mockResolvedValue([{ nodeId: 'a', reading, review: null }]);
+  const app = setup();
+  app.ws.setReviewTopicDelay.mockResolvedValueOnce(false);
+  act(() => { app.result.current.open(); });
+  await waitFor(() => expect(app.result.current.isSubmitting).toBe(false));
+  await act(async () => { await app.result.current.submit(2); });
+  expect(app.result.current).toMatchObject({ isOpen: true, saveFailed: true });
+  await waitFor(() => expect(app.result.current.isSubmitting).toBe(false));
+  await act(async () => { await app.result.current.submit(2); });
+  expect(app.result.current).toMatchObject({ isOpen: false, saveFailed: false });
+});

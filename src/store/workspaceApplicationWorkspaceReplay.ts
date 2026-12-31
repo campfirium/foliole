@@ -4,6 +4,7 @@ import type { WorkspaceActionHistoryEntry } from './workspaceActionHistoryEntry'
 import { moveWorkspaceHistoryCursor } from './workspaceActionHistoryState';
 import type { HistoryDirection } from './workspaceApplicationHistory';
 import { publishWorkspaceApplicationPayloads } from './workspaceApplicationWorkspaceHistory';
+import { renewFlowAfterRemovalReplay } from './workspaceDailyFlowSessionActions';
 import { applyWorkspaceHistoryEntry } from './workspaceHistoryEntryApply';
 import type { WorkspaceState } from './workspaceStoreTypes';
 
@@ -35,5 +36,6 @@ export async function replayApplicationWorkspace(args: {
     }
     return { ...patch, appActionHistory: history };
   });
+  if (result.status === 'applied' && args.isCurrent()) void renewFlowAfterRemovalReplay(args.set, args.get, entry);
   return compactFlowHistoryEntry(entry);
 }

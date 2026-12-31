@@ -96,8 +96,8 @@ export function ReviewTopicDelayPanel(props: ReviewTopicDelayPanelProps) {
         </div>
 
         <ReviewTopicPostponeForm key={props.unit} {...props} />
+        {props.saveFailed ? <p className="text-sm text-destructive" role="alert">{t('companion.selection.saveError')}</p> : null}
       </section>
-      {props.errorMessage ? <p className="sr-only">{props.errorMessage}</p> : null}
     </div>
   );
 }

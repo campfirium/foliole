@@ -2,6 +2,7 @@ import { readWorkspaceOperationLearning } from '../shared/platform/runtime/works
 
 import { buildTopicDelayReading, canDelayTopic } from './topicDelayReading';
 import { isSameReadingProfile } from './workspaceActionHistoryReading';
+import { catchUpWorkspaceFlowDay } from './workspaceFlowDayAction';
 import { persistAndApplyReadingReviewPatch, type ReadingReviewPatchResult, type ReadingReviewPendingNodeIds } from './workspaceReadingReviewHistoryCommit';
 import { runtimeWorkspaceReviewPersistence, type WorkspaceReviewPersistenceAdapter } from './workspaceReviewPersistence';
 import type { WorkspaceState } from './workspaceStore';
@@ -56,6 +57,7 @@ export function createSetReviewTopicDelayActionWithPending(
   persistence: WorkspaceReviewPersistenceAdapter = runtimeWorkspaceReviewPersistence
 ): WorkspaceState['setReviewTopicDelay'] {
   return async (nodeId, level, now = new Date().toISOString(), expectedReading, unit = 'weeks') => {
+    await catchUpWorkspaceFlowDay(set, get, now);
     const snapshot = get();
     if (!canDelayTopic(snapshot.nodesById[nodeId]) || pendingNodeIds.has(nodeId)) return false;
     const committed = await persistAndApplyReadingReviewPatch({ currentNodeId: nodeId, get, set, pendingNodeIds, persistence,

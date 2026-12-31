@@ -3,7 +3,7 @@ import type { ReviewSessionMode } from '../review/queue/reviewQueueTypes.js';
 import { isReadingReviewItemNode } from '../review/reviewItemKind.js';
 
 import { advanceCycleFlow } from './cycleFlowAdvance.js';
-import { replayCycleHistory } from './cycleFlowHistory.js';
+import { replayCycleHistory, replayDiveCycleHistory } from './cycleFlowHistory.js';
 import { assertCycleLearningFacts, persistCycleLearning } from './cycleFlowLearning.js';
 import { replayLegacyCycle } from './cycleFlowLegacy.js';
 import { chooseCycleCurrent, isCycleCurrentReady, reconcilePendingCycle } from './cycleFlowOpen.js';
@@ -18,7 +18,8 @@ import { currentFlowLearning, readCurrentFlowLearning } from './dailyFlowReceipt
 import type { DailyFlowSession } from './dailyFlowSession.js';
 import type { DailyFlowStore } from './dailyFlowStore.js';
 import { assertDiveCurrent, displayDiveSession } from './diveCycleFlow.js';
-import { showDiveAfterCommit } from './diveKeepCurrent.js';
+import { showDiveAfterHistory } from './diveHistoryDisplay.js';
+import { followDiveCurrent, showDiveAfterCommit } from './diveKeepCurrent.js';
 import { resolveEarliestReviewDueAt } from './flowSessionProgress.js';
 import { timeFlow } from './flowTiming.js';
 
@@ -44,7 +45,7 @@ export async function commitCycleFlow(db: DailyFlowStore, args: DailyFlowCommitA
   const invalidated = stored.invalidated || stored.settings_key !== JSON.stringify(settings);
   const base = invalidated
     ? await timeFlow(db.timing, 'queue-reconcile', () => reconcilePendingCycle(db, stored, args.now, settings)) : stored.session;
-  if (dive && (args.historyMode || args.navigation || args.nextReadingNodeId || (!args.grade && !args.readings?.length))) {
+  if (dive && !args.historyMode && (args.nextReadingNodeId || (!args.grade && !args.readings?.length))) {
     throw new Error('daily_flow_learning_changed');
   }
   const sourceSession = await resolveCommitSource(db, base, args, mode, settings, Boolean(invalidated));
@@ -61,7 +62,8 @@ export async function commitCycleFlow(db: DailyFlowStore, args: DailyFlowCommitA
     throw new Error('daily_flow_learning_changed');
   }
   const historySession = args.historyMode ? args.historySourceSession?.flowFormat === 'legacy-queue-v1'
-    ? await replayLegacyCycle(db, base, args, settings) : await replayCycleHistory(db, base, args) : null;
+    ? await replayLegacyCycle(db, base, args, settings)
+    : await (dive ? replayDiveCycleHistory : replayCycleHistory)(db, base, args) : null;
   const { learningChanged, ...result } = await timeFlow(db.timing, 'write-cycle', () => persistCycleLearning(db, args));
   const updated = learningChanged ? await db.scopedLearningSnapshot(ids) : snapshot;
   let session: DailyFlowSession = historySession ?? await advanceCycleFlow(db, sourceSession, args, updated, settings, dive?.mode ?? mode, dive ? base : undefined);
@@ -73,7 +75,7 @@ export async function commitCycleFlow(db: DailyFlowStore, args: DailyFlowCommitA
     now: args.now, revision: stored.revision + 1, session });
   await db.saveOperation(args.opId, { input_hash: hash, revision: saved.daily!.revision,
     card_json: result.card === undefined ? null : JSON.stringify(result.card), source_session_json: JSON.stringify(sourceSession) });
-  const displayed = dive ? await timeFlow(db.timing, 'dive-choose-next', () => showDiveAfterCommit(db, saved, args, settings)) : saved;
+  const displayed = dive ? await timeFlow(db.timing, 'dive-choose-next', () => showDive(db, saved, { ...args, sourceSession }, settings)) : saved;
   return { mode: dive?.mode ?? mode, sourceSession,
     mutationTimestamp: args.now, session: displayed, ...result,
     learning: !dive && db.preparedNavigation?.valid() && db.preparedNavigation.snapshot &&
@@ -82,6 +84,15 @@ export async function commitCycleFlow(db: DailyFlowStore, args: DailyFlowCommitA
       : await readCurrentFlowLearning(db, displayed.currentNodeId),
     ...(args.readings && args.readingAction !== 'soon' ? { readings: args.readings.map(value => ({ nodeId: value.nodeId,
       reading: updated.nodesById[value.nodeId]?.reading ?? null })) } : {}) };
+}
+
+async function showDive(db: DailyFlowStore, global: DailyFlowSession, args: DailyFlowCommitArgs, settings: DailyFlowSettings) {
+  if (!args.historyMode) return showDiveAfterCommit(db, global, args, settings);
+  const shown = await showDiveAfterHistory(db, args, global, settings);
+  const target = args.nextSession;
+  // Strict replay returns to the recorded context, so the same card also gets its start time back.
+  return target && target.currentNodeId === shown.currentNodeId
+    ? { ...shown, currentItemStartedAt: target.currentItemStartedAt ?? null } : shown;
 }
 
 async function resolveCommitSource(db: DailyFlowStore, base: DailyFlowSession, args: DailyFlowCommitArgs,
@@ -96,7 +107,9 @@ async function resolveCommitSource(db: DailyFlowStore, base: DailyFlowSession, a
     cycle: { ...base.cycle! } };
   delete source.cycle.change;
   if (!displayed?.dive) return source;
-  return { ...displayDiveSession(source, displayed.dive, displayed.currentNodeId, displayed.currentItemStartedAt ?? null),
+  const shown = displayed.currentNodeId;
+  const dive = shown && !args.historyMode ? await followDiveCurrent(db, displayed.dive, shown) : null;
+  return { ...displayDiveSession(source, dive ?? displayed.dive, displayed.currentNodeId, displayed.currentItemStartedAt ?? null),
     isAnswerRevealed: source.isAnswerRevealed };
 }
 
@@ -107,7 +120,7 @@ async function replayOperation(db: DailyFlowStore, stored: Awaited<ReturnType<Da
     if (previous.input_hash !== hash) throw new Error('daily_flow_operation_mismatch');
     if (!stored || stored.invalidated || stored.revision !== previous.revision) throw new Error('daily_flow_ack_superseded');
     const dive = args.sourceSession?.dive;
-    const session = dive ? await showDiveAfterCommit(db, stored.session, args, settings) : stored.session;
+    const session = dive ? await showDive(db, stored.session, args, settings) : stored.session;
     const readings = args.readingAction === 'soon' ? undefined : args.readings;
     const snapshot = readings?.length
       ? await db.learningSnapshot([session.currentNodeId, ...readings.map(value => value.nodeId)].filter((id): id is string => Boolean(id)))

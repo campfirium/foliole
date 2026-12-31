@@ -3,17 +3,25 @@ import type { DailyFlowSession, DiveFlowCursor } from './dailyFlowSession.js';
 import type { DailyFlowStore } from './dailyFlowStore.js';
 import { displayDiveSession, isDiveCurrentReady, selectDiveCurrent } from './diveCycleFlow.js';
 
+/**
+ * Points a Dive at the place its shown card now has in the shared list. Rebuilding the list after an undone dismiss,
+ * for example, moves the card or leaves it outside the first round, and neither may block an action on it.
+ */
+export async function followDiveCurrent(db: DailyFlowStore, dive: DiveFlowCursor, nodeId: string): Promise<DiveFlowCursor | null> {
+  // The deep and unread parts point into their own member list and do not follow the daily list.
+  if (dive.phase === 'deep' || dive.phase === 'topics') return dive;
+  const [row] = await db.readRows([nodeId]);
+  if (!row?.active) return null;
+  const inPlace = row.order_key === dive.position && (dive.phase !== 'initial' || Boolean(row.initial_task));
+  return inPlace ? dive : { ...dive, position: row.order_key,
+    timedResume: { key: row.order_key, after: dive.timedResume?.after ?? Math.max(0, dive.position - 1) } };
+}
+
 // Shows one card of the Dive again, even when another entry has become due or the card now sits elsewhere in the list.
 export async function keepDiveCurrent(db: DailyFlowStore, global: DailyFlowSession, before: DiveFlowCursor,
   nodeId: string, now: string, settings: DailyFlowSettings) {
-  let dive = before;
-  // The deep and unread parts point into their own member list and do not follow the daily list.
-  if (before.phase !== 'deep' && before.phase !== 'topics') {
-    const [row] = await db.readRows([nodeId]);
-    if (!row?.active) return null;
-    if (row.order_key !== before.position) dive = { ...before, position: row.order_key,
-      timedResume: { key: row.order_key, after: before.timedResume?.after ?? Math.max(0, before.position - 1) } };
-  }
+  const dive = await followDiveCurrent(db, before, nodeId);
+  if (!dive) return null;
   const session = displayDiveSession(global, { ...dive, stop: null }, nodeId, now);
   const snapshot = await db.scopedLearningSnapshot([nodeId]);
   return await isDiveCurrentReady(db, session, snapshot, now, settings) ? session : null;

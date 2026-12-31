@@ -1,5 +1,6 @@
-import type { Page } from '@playwright/test';
+import type { ElectronApplication, Page } from '@playwright/test';
 
+import { undoShortcut } from './harness/contextualContentHistory';
 import { resetDailyFlowGeneration } from './harness/dailyFlowGeneration';
 import { expect, test } from './harness/fixtures';
 import { expectWorkspaceShell } from './harness/settings';
@@ -34,7 +35,7 @@ async function startDive(page: Page) {
   await page.getByRole('menuitem', { name: 'Start Dive', exact: true }).click();
 }
 
-test('postpones the current Topic in a Dive with the shortcut and moves on', async ({ desktopApp, desktopWindow: page }) => {
+async function openDive(desktopApp: ElectronApplication, page: Page) {
   await expectWorkspaceShell(page);
   await seedDive(page);
   await resetDailyFlowGeneration(desktopApp);
@@ -42,8 +43,13 @@ test('postpones the current Topic in a Dive with the shortcut and moves on', asy
   await expectWorkspaceShell(page);
   await page.waitForFunction(() => window.__folioleWorkspaceDebug?.isHydrated());
   await startDive(page);
+}
 
-  const current = () => page.evaluate(() => window.__folioleWorkspaceDebug!.getReviewSession().currentNodeId);
+const currentCard = (page: Page) => page.evaluate(() => window.__folioleWorkspaceDebug!.getReviewSession().currentNodeId);
+
+test('postpones the current Topic in a Dive with the shortcut and moves on', async ({ desktopApp, desktopWindow: page }) => {
+  await openDive(desktopApp, page);
+  const current = () => currentCard(page);
   const nextAt = (id: string) => page.evaluate(async nodeId =>
     (await window.electronAPI.invoke('load_workspace_snapshot', {})).nodesById[nodeId]?.reading?.nextAt ?? null, id);
   await expect.poll(current).toMatch(/^dive-(one|two)$/);
@@ -66,3 +72,23 @@ test('postpones the current Topic in a Dive with the shortcut and moves on', asy
   await expect(page.getByRole('heading', { name: 'Dive Queue Clear' })).toBeVisible();
   expect(Date.parse((await nextAt(second))!)).toBeGreaterThan(Date.now() + 13 * 86_400_000);
 });
+
+for (const [name, state] of [['Dismiss topic', 'dismissed'], [/^Shelve/, 'shelved']] as const) {
+  test(`leaves a Dive Topic ${state} from the menu and returns to it on undo`, async ({ desktopApp, desktopWindow: page }) => {
+    await openDive(desktopApp, page);
+    const current = () => currentCard(page);
+    await expect.poll(current).toMatch(/^dive-(one|two)$/);
+    const first = (await current())!;
+    const title = first === 'dive-one' ? 'Dive one' : 'Dive two';
+
+    await page.getByRole('treeitem', { name: title }).first().click({ button: 'right' });
+    await page.getByRole('menuitem', { name }).click();
+    await expect.poll(current).toBe(first === 'dive-one' ? 'dive-two' : 'dive-one');
+
+    await page.keyboard.press(undoShortcut());
+    await expect.poll(current).toBe(first);
+    await page.getByRole('button', { name: 'Read', exact: true }).click();
+    await expect.poll(current).toBe(first === 'dive-one' ? 'dive-two' : 'dive-one');
+    expect(await page.evaluate(() => window.__folioleWorkspaceDebug!.getReviewSession().readTopicCount)).toBe(1);
+  });
+}

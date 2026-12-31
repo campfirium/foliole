@@ -9,14 +9,12 @@ import { dailyFlowCommitSchema, type DailyFlowCommitArgs, type DailyFlowSettings
 import { readDailyFlowFact } from './dailyFlowFactStorage.js';
 import { applyLocalDailyFlowOperations, readLocalDailyFlowFacts } from './dailyFlowLocalApplication.js';
 import type { DailyFlowPersistence } from './dailyFlowService.js';
-import type { DailyFlowSession } from './dailyFlowSession.js';
 import { createSqliteDailyFlowStore } from './dailyFlowSqliteStore.js';
 import { readDailyFlow, saveCycleFlow } from './dailyFlowStorage.js';
 import type { DailyFlowSyncFact } from './dailyFlowSyncFact.js';
 import { effectiveFlowActions } from './dailyFlowSyncMerge.js';
 import { recordDailyFlowSync } from './dailyFlowSyncRecord.js';
-import { rewindDiveCurrent, selectDiveCurrent } from './diveCycleFlow.js';
-import { keepDiveCurrent } from './diveKeepCurrent.js';
+import { showDiveAfterHistory } from './diveHistoryDisplay.js';
 
 async function persistTargetLearning(db: DbPort, args: DailyFlowCommitArgs, facts: DailyFlowSyncFact[],
   target: DailyFlowSyncFact, persistence: DailyFlowPersistence) {
@@ -74,7 +72,7 @@ export async function commitTargetedFlowHistory(db: DbPort, args: DailyFlowCommi
   if (previous) {
     if (previous.input_hash !== hash) throw new Error('daily_flow_operation_mismatch');
     if (stored.invalidated || previous.revision !== stored.revision) throw new Error('daily_flow_ack_superseded');
-    return historyReceipt(db, persistence, args, { session: await historyDisplay(store, args, stored.session, settings), replayed: true,
+    return historyReceipt(db, persistence, args, { session: await showDiveAfterHistory(store, args, stored.session, settings), replayed: true,
       ...(previous.card_json === null ? {} : { card: JSON.parse(previous.card_json) }) });
   }
   const facts = await readLocalDailyFlowFacts(db, stored.session.dayWindow!.start, stored.session.dayWindow!.end);
@@ -134,25 +132,5 @@ async function reconcileDiveHistory(store: ReturnType<typeof createSqliteDailyFl
   const reconciled = await reconcileCycle(store, stored, now, settings, false, store.reconcileScope);
   const global = await store.saveState({ dayKey: stored.day_key, mode: stored.mode, settingsKey: JSON.stringify(settings),
     now, revision: stored.revision, session: reconciled });
-  return { session: await historyDisplay(store, args, global, settings, now) };
-}
-
-async function historyDisplay(store: ReturnType<typeof createSqliteDailyFlowStore>, args: DailyFlowCommitArgs,
-  global: DailyFlowSession, settings: DailyFlowSettings, now = args.now) {
-  const current = args.sourceSession?.dive;
-  const prior = args.historyMode === 'undo' ? args.nextSession : args.historySourceSession;
-  const before = prior?.dive;
-  if (!current) return global;
-  // A deep dive limit is only the length of its batch, which changes as batches follow one another.
-  if (!before || current.id !== before.id || current.phase !== before.phase ||
-    (before.phase !== 'deep' && current.limit !== before.limit)) {
-    return selectDiveCurrent(store, global, rewindDiveCurrent(current, args.sourceSession?.currentNodeId), now, settings);
-  }
-  // Undo shows the card it undid. Redo keeps the card that the original action did not move past.
-  const kept = args.historyMode === 'undo' || args.nextSession?.currentNodeId === prior?.currentNodeId
-    ? prior?.currentNodeId : null;
-  const shown = kept ? await keepDiveCurrent(store, global, before, kept, now, settings) : null;
-  if (shown) return shown;
-  const cursor = args.historyMode === 'undo' ? rewindDiveCurrent(before, prior?.currentNodeId) : before;
-  return selectDiveCurrent(store, global, { ...cursor, stop: null }, now, settings);
+  return { session: await showDiveAfterHistory(store, args, global, settings, now) };
 }

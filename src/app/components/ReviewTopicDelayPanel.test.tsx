@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
@@ -11,10 +11,10 @@ function renderPanel(overrides: Partial<Parameters<typeof ReviewTopicDelayPanel>
     changeUnit: vi.fn(),
     close: vi.fn(),
     dueDateLabel: 'Jun 22, 2026',
-    errorMessage: null,
     isOpen: true,
     isSubmitting: false,
     open: vi.fn(),
+    saveFailed: false,
     previewDays: (days: number) => days >= 0 ? `Jun ${days}, 2026` : null,
     selectedLevel: 4,
     setSelectedLevel: vi.fn(),
@@ -39,6 +39,14 @@ it('shows the compact centered postpone layout without trigger shortcut text', (
   expect(screen.getByText('Jun 22, 2026')).toBeInTheDocument();
   expect(screen.getByText('0W')).toBeInTheDocument();
   expect(screen.getByText('9W')).toBeInTheDocument();
+});
+
+it('says inside the dialog that the postponement was not saved', () => {
+  renderPanel({ saveFailed: true });
+
+  const alert = within(screen.getByRole('dialog', { name: 'Postpone Topic' })).getByRole('alert');
+  expect(alert).toHaveTextContent('Changes could not be saved. Please try again.');
+  expect(alert).not.toHaveClass('sr-only');
 });
 
 it('closes with Escape and applies digit keys immediately', () => {

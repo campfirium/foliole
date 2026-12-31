@@ -10,12 +10,20 @@ export async function prepareWorkspaceFlowDay(set: Set, get: () => WorkspaceStat
   const before = get();
   if (!hasDailyFlowRuntime()) return false;
   if (before.reviewSession.daily && !hasFlowDayChanged(before.reviewSession, now)) return true;
-  if (before.reviewSession.dive) return false;
   const target = before.reviewSession.currentNodeId;
   const node = target ? before.nodesById[target] : undefined;
-  const opened = await openWorkspaceDailyFlow(set, get, { now, mode: before.reviewSessionMode }, undefined, true);
+  const dive = before.reviewSession.dive;
+  const opened = await openWorkspaceDailyFlow(set, get, dive
+    ? { now, mode: dive.mode, dive: { id: dive.id, topicIds: dive.topicIds }, seed: before.reviewSession }
+    : { now, mode: before.reviewSessionMode }, undefined, true);
   const current = get();
   return Boolean(opened && target && current.libraryScope === before.libraryScope &&
     current.reviewSessionMode === before.reviewSessionMode && current.reviewSession.currentNodeId === target &&
     isSameFlowActionTarget(node, current.nodesById[target]));
+}
+
+/** Postponing names its own Topic, so it only needs an open Flow to have reached the day it is saved in. */
+export async function catchUpWorkspaceFlowDay(set: Set, get: () => WorkspaceState, now: string) {
+  const { daily } = get().reviewSession;
+  if (daily && hasDailyFlowRuntime() && hasFlowDayChanged(get().reviewSession, now)) await prepareWorkspaceFlowDay(set, get, now);
 }

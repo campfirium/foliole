@@ -37,3 +37,10 @@ export async function replayCycleHistory(db: DailyFlowStore, source: DailyFlowSe
   return { ...target, cycle: { ...destination, tailKey: Math.max(source.cycle.tailKey, destination.tailKey),
     ...(undo ? {} : { change }) } };
 }
+
+/** Undo and redo in a Dive move only the shared list and its totals; the daily list keeps its own current card. */
+export async function replayDiveCycleHistory(db: DailyFlowStore, source: DailyFlowSession, args: DailyFlowCommitArgs) {
+  const { cycle, readingElapsedMs, reviewElapsedMs, readTopicCount, reviewedItemCount, nextReviewDueAt } =
+    await replayCycleHistory(db, source, args);
+  return { ...source, cycle, readingElapsedMs, reviewElapsedMs, readTopicCount, reviewedItemCount, nextReviewDueAt } as DailyFlowSession;
+}

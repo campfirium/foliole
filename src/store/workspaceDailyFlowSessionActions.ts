@@ -1,10 +1,15 @@
 import type { DailyFlowOpenArgs } from '../../lib/core/flow/dailyFlowContract';
 import { dailyFlowOperationId } from '../../lib/core/flow/dailyFlowRetry';
+import { compactFlowHistoryEntry } from '../../lib/core/flow/flowHistoryEntry';
+import { nodeReadingSummary } from '../../lib/core/nodes/nodeLearningSummary';
+import { hasShelvedAncestor } from '../../lib/core/review/queue/reviewQueuePlannerHelpers';
 import type { ReviewSessionMode } from '../features/review/model/reviewSessionMode';
 import { commitDailyFlowRuntime, hasDailyFlowRuntime, openDailyFlowRuntime } from '../shared/platform/runtime/dailyFlowRuntimeRepository';
 import { getDemoRuntimeNowIso } from '../shared/platform/runtime/demoRuntime';
 import { logRuntimeError, logRuntimeWarning } from '../shared/platform/runtimeLogging';
 
+import type { WorkspaceActionHistoryEntry } from './workspaceActionHistoryEntry';
+import { publishWorkspaceApplicationPayloads } from './workspaceApplicationWorkspaceHistory';
 import { hasWorkspaceBrowserCommit } from './workspaceBrowserCommit';
 import { mergeDailyFlowReceiptNodes } from './workspaceDailyFlowReceipt';
 import { loadFlowTargetDocument, withFlowTargetDocument } from './workspaceFlowTargetDocument';
@@ -27,13 +32,13 @@ export function openWorkspaceDailyFlow(set: Set, get: () => WorkspaceState,
   return openDailyFlowRuntime(args, before.nodesById).then(async ({ session, nodes, learning, mode }) => {
     const superseded = () => openRequests.get(get) !== request || get().libraryScope !== before.libraryScope || get().reviewSession !== source;
     if (superseded()) return false;
-    if (onlyIfNewer && !nodes && session.daily?.revision === source.daily?.revision && session.daily?.dayKey === source.daily?.dayKey && session.daily?.scope === source.daily?.scope) return source.currentNodeId ?? false;
+    if (onlyIfNewer && !args.dive && !nodes && session.daily?.revision === source.daily?.revision && session.daily?.dayKey === source.daily?.dayKey && session.daily?.scope === source.daily?.scope) return source.currentNodeId ?? false;
     const switches = Boolean(session.currentNodeId && (!onlyIfNewer || session.currentNodeId !== source.currentNodeId));
     const target = switches ? await loadFlowTargetDocument(get().nodesById, session.currentNodeId) : null;
     if (superseded()) return false;
     set(state => ({ nodesById: withFlowTargetDocument(mergeDailyFlowReceiptNodes(state.nodesById, before.nodesById, nodes, learning), target),
       ...(switches ? buildReviewActiveNodeContext(state, session.currentNodeId) : {}),
-      ...(onlyIfNewer ? { appActionHistory: reconcileShelveHistory(state.appActionHistory, source, session) } : {}),
+      ...(onlyIfNewer ? { appActionHistory: reconcileRemovalHistory(state.appActionHistory, source, session) } : {}),
       reviewSession: { ...session, isAnswerRevealed: onlyIfNewer && session.currentNodeId === source.currentNodeId && source.isAnswerRevealed }, ...preference, ...(preference && session.daily && args.startup ? createReviewSessionModePreference(mode ?? args.mode, args.now) : {}) }));
     if (!onlyIfNewer && session.currentNodeId) void persistNodeOpened(set, session.currentNodeId, args.now);
     return session.currentNodeId ?? session.dive?.id ?? false;
@@ -81,19 +86,21 @@ export function installDailyFlowExternalRefresh(store: { getState(): WorkspaceSt
 }
 
 function isStrandedDive(state: WorkspaceState) {
-  const id = state.reviewSession.currentNodeId;
-  return Boolean(state.reviewSession.dive && id && state.trashedNodeIds.includes(id) &&
-    !state.appActionHistory.applying && !state.appActionHistory.pendingAction);
+  const { currentNodeId: id, dive } = state.reviewSession;
+  const node = id ? state.nodesById[id] : undefined;
+  return Boolean(dive && id && !state.appActionHistory.applying && !state.appActionHistory.pendingAction &&
+    (state.trashedNodeIds.includes(id) || nodeReadingSummary(node)?.state === 'dismissed' || (node && hasShelvedAncestor(node, state.nodesById))));
 }
 
-// A Dive keeps its cursor through ordinary changes and moves on only once its current card is settled in Trash,
-// whether a delete, a redo or sync put it there.
+// A Dive keeps its cursor through ordinary changes and moves on only once its current card is settled out of
+// learning: in Trash, dismissed or shelved, whether a menu, a redo or sync put it there.
 function refreshStrandedDive(store: { getState(): WorkspaceState; setState: Set }, state: WorkspaceState, previous: WorkspaceState) {
   const session = state.reviewSession;
-  if (!hasDailyFlowRuntime() || !isStrandedDive(state) || (isStrandedDive(previous) && previous.reviewSession === session)) return;
+  if (!hasDailyFlowRuntime() || !isStrandedDive(state) ||
+    (isStrandedDive(previous) && previous.reviewSession.currentNodeId === session.currentNodeId)) return;
   const { id, topicIds, mode } = session.dive!;
   void openWorkspaceDailyFlow(store.setState, store.getState, { now: getDemoRuntimeNowIso(), mode,
-    dive: { id, topicIds }, seed: session });
+    dive: { id, topicIds }, seed: session }, undefined, true);
 }
 
 export async function recoverWorkspaceDailyFlow(set: Set, get: () => WorkspaceState, error: unknown, now: string) {
@@ -114,15 +121,29 @@ export async function recoverWorkspaceDailyFlow(set: Set, get: () => WorkspaceSt
     preferredNodeId: source.currentNodeId, seed: source, refresh: true }, undefined, true);
 }
 
+const isMenuRemoval = (entry: WorkspaceActionHistoryEntry) =>
+  entry.type === 'topic.shelve' || (entry.type === 'topic.dismiss' && Boolean(entry.standalone));
+
+/** Replaying a menu dismiss or shelve restores an older Flow session, so its token has to be renewed before the next action. */
+export async function renewFlowAfterRemovalReplay(set: Set, get: () => WorkspaceState, entry: WorkspaceActionHistoryEntry) {
+  const { reviewSession: session, reviewSessionMode: mode } = get();
+  if (!isMenuRemoval(entry) || !hasDailyFlowRuntime() || !session.daily || session.dive) return;
+  await openWorkspaceDailyFlow(set, get, { now: getDemoRuntimeNowIso(), mode, seed: session,
+    preferredNodeId: session.currentNodeId, preserveCurrent: !hasWorkspaceBrowserCommit() }, undefined, true);
+}
+
 // Metadata history records the reconciled service context, never a private successor guess.
-function reconcileShelveHistory(history: WorkspaceState['appActionHistory'], source: WorkspaceState['reviewSession'],
+function reconcileRemovalHistory(history: WorkspaceState['appActionHistory'], source: WorkspaceState['reviewSession'],
   session: WorkspaceState['reviewSession']) {
   const update = (entries: typeof history.undoStack, context: 'beforeContext' | 'afterContext') => {
     const entry = entries.at(-1);
-    if (entry?.type !== 'topic.shelve' || !isSameWorkspaceReviewSession(entry[context].reviewSession, source)) return entries;
+    if (!entry || !('beforeContext' in entry) || !isMenuRemoval(entry) || !isSameWorkspaceReviewSession(entry[context].reviewSession, source)) return entries;
     return [...entries.slice(0, -1), { ...entry, [context]: { ...entry[context], reviewSession: session } }];
   };
   const undoStack = update(history.undoStack, 'afterContext');
   const redoStack = update(history.redoStack, 'beforeContext');
-  return undoStack === history.undoStack && redoStack === history.redoStack ? history : { ...history, undoStack, redoStack };
+  if (undoStack === history.undoStack && redoStack === history.redoStack) return history;
+  const reconciled = { ...history, undoStack: undoStack.map(compactFlowHistoryEntry), redoStack: redoStack.map(compactFlowHistoryEntry) };
+  // The application history holds the entries that Undo reads; the stacks are only its projection.
+  return history.application ? publishWorkspaceApplicationPayloads(history, reconciled) : reconciled;
 }

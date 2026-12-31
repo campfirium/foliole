@@ -110,7 +110,8 @@ async function canKeepDisplayedCurrent(db: DailyFlowStore, session: DailyFlowSes
   if (!id) return false;
   const snapshot = await db.scopedLearningSnapshot([id]);
   const node = snapshot.nodesById[id];
-  return Boolean(node && !snapshot.trashedNodeIds.includes(id) && !hasDeletedAncestor(node, snapshot.nodesById) && !hasShelvedAncestor(node, snapshot.nodesById));
+  return Boolean(node && node.reading?.state !== 'dismissed' && !snapshot.trashedNodeIds.includes(id) &&
+    !hasDeletedAncestor(node, snapshot.nodesById) && !hasShelvedAncestor(node, snapshot.nodesById));
 }
 
 export async function chooseCycleCurrent(db: Pick<DailyFlowStore, 'scanRows' | 'timedRows' | 'scopedLearningSnapshot' | 'writeRows' | 'timing'>, session: DailyFlowSession, mode: ReviewSessionMode,

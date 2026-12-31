@@ -25,30 +25,31 @@ export function useReviewTopicDelayPanel(args: {
   }, []);
   const [selectedLevel, setSelectedLevel] = useState(DEFAULT_DELAY_LEVEL);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
   const close = useCallback(() => {
     closeTarget();
-    setErrorMessage(null);
+    setSaveFailed(false);
     setIsSubmitting(false);
   }, [closeTarget]);
   const open = useCallback((nodeId?: string | null) => {
     if (!openTarget(nodeId)) return false;
     setUnit(readTopicPostponeUnit());
     setSelectedLevel(DEFAULT_DELAY_LEVEL);
-    setErrorMessage(null);
+    setSaveFailed(false);
     setIsSubmitting(false);
     return true;
   }, [openTarget]);
   const submit = useCallback(async (level: number) => {
     if (!target || isSubmitting || !learningNode) return false;
     setIsSubmitting(true);
+    setSaveFailed(false);
     const params = [target.nodeId, level, target.openedAt, learningNode.reading ?? null] as const;
     const saved = unit === 'days'
       ? await args.ws.setReviewTopicDelay(...params, 'days')
       : await args.ws.setReviewTopicDelay(...params);
     if (!isCurrent(target)) return false;
     if (!saved) {
-      setErrorMessage('Failed to save postpone. Please retry.');
+      setSaveFailed(true);
       setIsSubmitting(false);
       refresh(target);
       return false;
@@ -65,7 +66,7 @@ export function useReviewTopicDelayPanel(args: {
     const nextAt = resolveTopicPostponeDaysNextAt(days, target.openedAt, reading);
     return nextAt ? DATE_FORMATTER.format(new Date(nextAt)) : null;
   }, [learningNode, target]);
-  return useMemo(() => ({ changeUnit, close, dueDateLabel, errorMessage, isOpen: Boolean(target),
+  return useMemo(() => ({ changeUnit, close, dueDateLabel, saveFailed, isOpen: Boolean(target),
     isSubmitting: isSubmitting || Boolean(target && !learningNode), open, previewDays, selectedLevel, setSelectedLevel, submit, unit
-  }), [changeUnit, close, dueDateLabel, errorMessage, isSubmitting, learningNode, open, previewDays, selectedLevel, submit, target, unit]);
+  }), [changeUnit, close, dueDateLabel, saveFailed, isSubmitting, learningNode, open, previewDays, selectedLevel, submit, target, unit]);
 }
