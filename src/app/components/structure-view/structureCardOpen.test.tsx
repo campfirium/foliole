@@ -1,11 +1,13 @@
+import { EditorView } from '@codemirror/view';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { CodeMirrorEditorAdapter } from '../../../features/editor/adapters/CodeMirrorEditorAdapter';
 
 import { StructureBoard } from './StructureBoard';
 import { followEditorCaret, followEditorStructure } from './structureViewEditor';
-import { closeStructureView, openStructureView, setStructureTextVisible, setStructureWindowWidth, useStructureViewStore } from './structureViewStore';
+import { closeStructureView, openStructureView, setStructureEditing, setStructureTextVisible, setStructureWindowWidth, useStructureViewStore } from './structureViewStore';
 
 vi.stubGlobal('ResizeObserver', class { disconnect() {} observe() {} });
 
@@ -23,7 +25,7 @@ beforeEach(() => {
   setStructureWindowWidth(1500);
   setStructureTextVisible(true);
   unfollow = followEditorStructure(adapter);
-  render(<StructureBoard connection={{ current: adapter }} />);
+  render(<StrictMode><StructureBoard connection={{ current: adapter }} /></StrictMode>);
   scrollIntoView.mockClear();
 });
 afterEach(() => { act(closeStructureView); unfollow(); adapter.destroy(); });
@@ -34,6 +36,33 @@ it('edits a section in its card while the text is open, and brings the text to i
   fireEvent.click(card('Second'));
   expect(document.querySelector('.structure-editor .cm-content')).toHaveFocus();
   expect(adapter.getSelection().from).toBe(CONTENT.indexOf('Second') + 'Second'.length);
+});
+
+it('puts the caret where the card was clicked, and at the end when it was opened from the keyboard', () => {
+  const posAtCoords = vi.spyOn(EditorView.prototype, 'posAtCoords').mockReturnValue(3);
+  const caret = () => EditorView.findFromDOM(document.querySelector<HTMLElement>('.structure-editor .cm-content')!)!.state;
+  fireEvent.click(card('Second'), { clientX: 40, clientY: 60 });
+  expect(posAtCoords).toHaveBeenCalledWith({ x: 40, y: 60 }, false);
+  expect(caret().selection.main.head).toBe(3);
+  posAtCoords.mockReturnValue(1);
+  act(() => setStructureEditing(null));
+  const body = card('First').querySelector('.structure-card-lead')!.firstChild!;
+  document.caretPositionFromPoint = () => ({ getClientRect: () => null, offset: 1, offsetNode: body });
+  fireEvent.click(card('First'));
+  expect(caret().sliceDoc(caret().selection.main.head)).toBe('ody');
+  Reflect.deleteProperty(document, 'caretPositionFromPoint');
+  posAtCoords.mockRestore();
+  act(() => setStructureEditing(null));
+  fireEvent.keyDown(card('First'), { key: 'Enter' });
+  expect(caret().selection.main.head).toBe(caret().doc.length);
+});
+
+it.each([false, true])('stays in the section on Tab instead of moving on to the buttons (shift=%s)', shiftKey => {
+  fireEvent.click(card('Second'));
+  const content = document.querySelector<HTMLElement>('.structure-editor .cm-content')!;
+  expect(fireEvent.keyDown(content, { key: 'Tab', shiftKey })).toBe(false);
+  expect(content).toHaveFocus();
+  expect(useStructureViewStore.getState().editing).not.toBeNull();
 });
 
 it('lines a section out of view up with the top when the caret in the text reaches it, and leaves one in view alone', () => {

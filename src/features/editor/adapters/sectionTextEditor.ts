@@ -14,11 +14,29 @@ import { createLiveMarkdownExtensions } from './liveMarkdown';
 import { createLiveMarkdownStateExtensions } from './liveMarkdownState';
 import { markdownInputAssist } from './markdownInputAssist';
 
+/** A place in the window and the words that were shown right after it. */
+export interface TextPoint { words: string; x: number; y: number }
+
 export interface SectionTextEditor {
   destroy(): void;
   focus(): void;
   getText(): string;
   isComposing(): boolean;
+  /** Puts the caret before the point's words, or at the character nearest to it when they read differently here. */
+  placeCaret(point: TextPoint): void;
+}
+
+/** Marks inside the words can cut them short here, so fewer of them are tried until some match. */
+function findNearestWords(text: string, words: string, near: number) {
+  for (let length = words.length; length > 1; length -= 1) {
+    const part = words.slice(0, length);
+    let nearest: number | null = null;
+    for (let at = text.indexOf(part); at >= 0; at = text.indexOf(part, at + 1)) {
+      if (nearest === null || Math.abs(at - near) < Math.abs(nearest - near)) nearest = at;
+    }
+    if (nearest !== null) return nearest;
+  }
+  return null;
 }
 
 /** A small editor for one part of a text, with its own undo; whoever opens it writes the result back in one step. */
@@ -50,6 +68,10 @@ export function createSectionTextEditor(host: HTMLElement, options: {
     destroy: () => view.destroy(),
     focus: () => view.focus(),
     getText: () => view.state.doc.toString(),
-    isComposing: () => view.composing
+    isComposing: () => view.composing,
+    placeCaret: ({ words, x, y }) => {
+      const near = view.posAtCoords({ x, y }, false);
+      view.dispatch({ selection: { anchor: findNearestWords(view.state.doc.toString(), words, near) ?? near } });
+    }
   };
 }

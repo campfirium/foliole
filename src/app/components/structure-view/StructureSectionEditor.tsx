@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 
 import type { EditorAdapterConnection } from '../../../features/editor/adapters/editorAdapterConnection';
-import { createSectionTextEditor, type SectionTextEditor } from '../../../features/editor/adapters/sectionTextEditor';
+import { createSectionTextEditor, type SectionTextEditor, type TextPoint } from '../../../features/editor/adapters/sectionTextEditor';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 
 import { placeStructureSectionEditor } from './structureSectionEditorPlace';
@@ -32,14 +32,15 @@ function StructureNewTitle({ field, onLeave }: { field: RefObject<HTMLTextAreaEl
 }
 
 /** Edits one section over its card, so nothing else on the board moves while typing. */
-export function StructureSectionEditor({ connection, id, inTitle = false, isIntro, width }: {
-  connection: EditorAdapterConnection; id: string; inTitle?: boolean | undefined; isIntro: boolean; width: number;
+export function StructureSectionEditor({ connection, id, inTitle = false, isIntro, point, width }: {
+  connection: EditorAdapterConnection; id: string; inTitle?: boolean | undefined; isIntro: boolean; point?: TextPoint | undefined; width: number;
 }) {
   const t = useTranslation();
   const surface = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const newTitle = useRef<HTMLTextAreaElement>(null);
   const editor = useRef<SectionTextEditor | null>(null);
+  const isCaretPlaced = useRef(false);
   const [draft] = useState(() => readStructureDraft(connection, id, isIntro));
   const isFullText = useStructureViewStore(state => state.lines === STRUCTURE_LINES_ALL);
   const hasTitleLine = useStructureViewStore(state => isIntro && state.lines !== 0);
@@ -62,6 +63,7 @@ export function StructureSectionEditor({ connection, id, inTitle = false, isIntr
     if (!host.current || !draft) return undefined;
     const { nodeId } = useStructureViewStore.getState();
     editor.current = createSectionTextEditor(host.current, { label, nodeId, text: draft.text });
+    isCaretPlaced.current = false;
     if (inTitle) newTitle.current?.focus({ preventScroll: true });
     return () => {
       editor.current?.destroy();
@@ -69,11 +71,22 @@ export function StructureSectionEditor({ connection, id, inTitle = false, isIntr
     };
   }, [draft, inTitle, label]);
   useLayoutEffect(() => {
-    if (surface.current) placeStructureSectionEditor(surface.current, id);
-  }, [id, width]);
+    if (surface.current) placeStructureSectionEditor(surface.current, id, () => {
+      if (point && !inTitle && !isCaretPlaced.current) editor.current?.placeCaret(point);
+      isCaretPlaced.current = true;
+    });
+  }, [id, inTitle, point, width]);
+
+  // Leaving would end the edit and land on the button that closes the view. Escape is the way out; lists indent first.
+  const keepTabInside = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Tab' || event.defaultPrevented) return;
+    event.preventDefault();
+    if (event.shiftKey) newTitle.current?.focus();
+    else editor.current?.focus();
+  };
 
   return (
-    <div className="structure-editor" data-full-text={isFullText || undefined} data-note-editing="false" ref={surface}>
+    <div className="structure-editor" data-full-text={isFullText || undefined} data-note-editing="false" onKeyDown={keepTabInside} ref={surface}>
       {hasTitleLine ? <StructureNewTitle field={newTitle} onLeave={() => editor.current?.focus()} /> : null}
       <div className="structure-editor-text" ref={host} />
     </div>

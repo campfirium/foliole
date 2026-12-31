@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import type { TextPoint } from '../../../features/editor/adapters/sectionTextEditor';
 import type { StructureOutline } from '../../../features/structure-view/model/structureSections';
 
 import { loadStructureCardWidth, readStructureCardWidth, saveStructureCardWidth } from './structureCardColumns';
@@ -10,7 +11,7 @@ import {
 
 // Lives outside React: the workspace grid, the board and Aide sit in different columns and read the same state.
 /** The section being changed right on the board: its title in the chapter line, or its text in an editor over its card. */
-export type StructureEditing = { caret: number; id: string; kind: 'title' } | { id: string; inTitle?: boolean; kind: 'intro' | 'text' };
+export type StructureEditing = { caret: number; id: string; kind: 'title' } | { id: string; inTitle?: boolean; kind: 'intro' | 'text'; point?: TextPoint | undefined };
 
 /** Which part of a section the side-by-side dialog replaces, and the text it starts with. */
 export interface StructureReplacing {

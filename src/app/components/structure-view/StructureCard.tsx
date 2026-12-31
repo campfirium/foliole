@@ -1,10 +1,12 @@
 import { ClipboardPaste } from 'lucide-react';
 import { memo, type KeyboardEvent, type MouseEvent } from 'react';
 
+import type { TextPoint } from '../../../features/editor/adapters/sectionTextEditor';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 import { AppIconButton } from '../../../shared/ui';
 import { WorkspaceRightSidebarAssistantMarkdown } from '../WorkspaceRightSidebarAssistantMarkdown';
 
+import { readStructureClickPoint } from './structureClickPoint';
 import { StructureCopyButton } from './StructureCopyButton';
 import { STRUCTURE_LINES_ALL } from './structureViewLayout';
 import { setStructureReplacing } from './structureViewStore';
@@ -19,7 +21,7 @@ export interface StructureCardProps {
   kind: 'intro' | 'section' | 'sub';
   lines: number;
   number: string;
-  onOpen: (id: string, kind: StructureCardProps['kind'], inTitle?: boolean) => void;
+  onOpen: (id: string, kind: StructureCardProps['kind'], at?: { inTitle: boolean; point: TextPoint }) => void;
   onReadText: (id: string) => string | null;
   title: string;
 }
@@ -82,7 +84,7 @@ export const StructureCard = memo(function StructureCard(props: StructureCardPro
       data-number={props.number}
       data-structure-drag={isIntro ? undefined : props.kind}
       data-structure-id={props.id}
-      onClick={event => props.onOpen(props.id, props.kind, isInEmptyTitle(event))}
+      onClick={event => props.onOpen(props.id, props.kind, { inTitle: isInEmptyTitle(event), point: readStructureClickPoint(event) })}
       onKeyDown={press}
       role="button"
       tabIndex={0}

@@ -35,8 +35,8 @@ function useBoardColumns(board: React.RefObject<HTMLDivElement | null>) {
 
 /** A card opens an editor in its place. The text beside it shows the same section, but only a click there moves the caret into it. */
 function useBoardActions(connection: EditorAdapterConnection) {
-  const open = useCallback((id: string, kind: StructureCardProps['kind'], inTitle = false) => {
-    if (revealStructureSection(connection, id)) setStructureEditing({ id, inTitle, kind: kind === 'intro' ? 'intro' : 'text' });
+  const open = useCallback<StructureCardProps['onOpen']>((id, kind, at) => {
+    if (revealStructureSection(connection, id)) setStructureEditing({ id, inTitle: at?.inTitle ?? false, kind: kind === 'intro' ? 'intro' : 'text', point: at?.point });
   }, [connection]);
   const editTitle = useCallback((id: string, caret: number) => {
     if (revealStructureSection(connection, id)) setStructureEditing({ caret, id, kind: 'title' });
@@ -97,7 +97,7 @@ export function StructureBoard({ connection }: { connection: EditorAdapterConnec
         )) : null}
       </div>
       {editing && editing.kind !== 'title' ? (
-        <StructureSectionEditor connection={connection} id={editing.id} inTitle={editing.inTitle} isIntro={editing.kind === 'intro'} key={editing.id} width={width} />
+        <StructureSectionEditor connection={connection} id={editing.id} inTitle={editing.inTitle} isIntro={editing.kind === 'intro'} key={editing.id} point={editing.point} width={width} />
       ) : null}
     </div>
   );
