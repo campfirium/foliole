@@ -17,6 +17,8 @@ export interface AnchoredImportedHighlightRecord extends PreparedImportHighlight
   anchorId: string;
   from?: number;
   kind: 'highlight' | 'cloze';
+  /** Kept on the anchor of a highlight whose place was not found. */
+  sourceText?: string;
   to?: number;
 }
 

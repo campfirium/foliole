@@ -29,7 +29,10 @@ export function toImportedAnchorLink(highlight: PreparedImportHighlightRecord | 
     return null;
   }
   if (typeof highlight.from !== 'number' || typeof highlight.to !== 'number') {
-    return JSON.stringify({ id: highlight.anchorId, kind: highlight.kind, origin: 'imported' });
+    return JSON.stringify({
+      id: highlight.anchorId, kind: highlight.kind, origin: 'imported',
+      ...(highlight.sourceText ? { sourceText: highlight.sourceText } : {})
+    });
   }
   return JSON.stringify({
     id: highlight.anchorId,

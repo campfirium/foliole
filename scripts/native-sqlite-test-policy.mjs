@@ -42,6 +42,8 @@ const controlledElectronSqliteTests = [
   'electron/sync/reviewProjectionProcess.integration.test.ts',
   'electron/database/reviewLogMigration.integration.test.ts',
   'electron/database/importReimportLearning.integration.test.ts',
+  'electron/database/highlightFileImport.integration.test.ts',
+  'electron/database/highlightFileImportSync.integration.test.ts',
   'lib/core/database/companionSnapshotReadwiseSources.test.ts',
   'lib/core/database/companionNodeOrderRead.test.ts',
   'lib/core/database/companionTopicSearchDefinitions.test.ts',
