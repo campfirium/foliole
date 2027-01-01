@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "beta",
-  "latest": "0.9.2",
+  "latest": "0.9.3",
   "checkPolicy": {
     "intervalMinutes": 60,
     "failureRetryMinutes": 15
@@ -13,6 +13,20 @@
     "compatibilityBridgeVersion": "0.7.5"
   },
   "releases": [
+    {
+      "version": "0.9.3",
+      "date": "2027-01-01",
+      "platforms": [
+        "macos",
+        "windows",
+        "linux",
+        "android",
+        "ios"
+      ],
+      "severity": "normal",
+      "syncBreaking": false,
+      "url": "https://github.com/campfirium/foliole/releases/tag/v0.9.3"
+    },
     {
       "version": "0.9.2",
       "date": "2026-12-27",

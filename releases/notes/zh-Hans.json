@@ -978,5 +978,59 @@
         "限制导入内容及 Feed 文章中的脚本执行。"
       ]
     }
+  },
+  "0.9.3": {
+    "notes": [
+      "修复",
+      "网页导入时，被拆分为多段的行内代码保持在同一行。",
+      "正文中异常隐藏的主题标题恢复显示。"
+    ],
+    "platformNotes": {
+      "macos": [
+        "新增",
+        "网页剪藏扩展（Foliole Web Clipper）：支持一键保存网页至 Foliole，并直接将选中文本设为高亮。网页抓取规则可在 Foliole 中自定义。现已上架 Chrome Web Store (https://chromewebstore.google.com/detail/foliole-web-clipper/cjkdecachhidpgcdljhnaplpmlhoajce) 和 Firefox Add-ons (https://addons.mozilla.org/zh-CN/firefox/addon/foliole-web-clipper/)。",
+        "结构视图（预览版）：以卡片形式呈现长文的二、三级标题及对应内容，支持拖拽重组及卡片内直接编辑。",
+        "Kindle 高亮导入（预览版）：可通过 My Clippings.txt 导入高亮及批注，并在导入时或导入后关联原书、自动匹配位置。",
+        "修复",
+        "修复了撤销或重做主题重命名时可能导致正文丢失的问题。",
+        "在编辑器和链接预览中滚动长文时，正文不再闪白或跳动，拖动滚动条可直接到达文末。",
+        "Ctrl+Home、Cmd+Home 可直达文首，非编辑状态下 Home 和 End 可分别跳转至文首和文末。",
+        "删减正文后，阅读模式仍能正常更新和保存阅读位置。",
+        "在空行输入时下方文字不再跳动，段落、列表、表格、公式和图表周围不再出现多余间距。",
+        "专题内的推迟操作及对话框中的数字键恢复正常；每日队列刷新后仍可继续阅读、评分、撤销和重做。",
+        "未设置目标日期时也可打开专精设置，清除目标日期时不再误报错误。",
+        "链接预览在网页跳转或验证过程中不再反复加载。"
+      ],
+      "windows": [
+        "新增",
+        "网页剪藏扩展（Foliole Web Clipper）：支持一键保存网页至 Foliole，并直接将选中文本设为高亮。网页抓取规则可在 Foliole 中自定义。现已上架 Chrome Web Store (https://chromewebstore.google.com/detail/foliole-web-clipper/cjkdecachhidpgcdljhnaplpmlhoajce) 和 Firefox Add-ons (https://addons.mozilla.org/zh-CN/firefox/addon/foliole-web-clipper/)。",
+        "结构视图（预览版）：以卡片形式呈现长文的二、三级标题及对应内容，支持拖拽重组及卡片内直接编辑。",
+        "Kindle 高亮导入（预览版）：可通过 My Clippings.txt 导入高亮及批注，并在导入时或导入后关联原书、自动匹配位置。",
+        "修复",
+        "修复了撤销或重做主题重命名时可能导致正文丢失的问题。",
+        "在编辑器和链接预览中滚动长文时，正文不再闪白或跳动，拖动滚动条可直接到达文末。",
+        "Ctrl+Home、Cmd+Home 可直达文首，非编辑状态下 Home 和 End 可分别跳转至文首和文末。",
+        "删减正文后，阅读模式仍能正常更新和保存阅读位置。",
+        "在空行输入时下方文字不再跳动，段落、列表、表格、公式和图表周围不再出现多余间距。",
+        "专题内的推迟操作及对话框中的数字键恢复正常；每日队列刷新后仍可继续阅读、评分、撤销和重做。",
+        "未设置目标日期时也可打开专精设置，清除目标日期时不再误报错误。",
+        "链接预览在网页跳转或验证过程中不再反复加载。"
+      ],
+      "linux": [
+        "新增",
+        "网页剪藏扩展（Foliole Web Clipper）：支持一键保存网页至 Foliole，并直接将选中文本设为高亮。网页抓取规则可在 Foliole 中自定义。现已上架 Chrome Web Store (https://chromewebstore.google.com/detail/foliole-web-clipper/cjkdecachhidpgcdljhnaplpmlhoajce) 和 Firefox Add-ons (https://addons.mozilla.org/zh-CN/firefox/addon/foliole-web-clipper/)。",
+        "结构视图（预览版）：以卡片形式呈现长文的二、三级标题及对应内容，支持拖拽重组及卡片内直接编辑。",
+        "Kindle 高亮导入（预览版）：可通过 My Clippings.txt 导入高亮及批注，并在导入时或导入后关联原书、自动匹配位置。",
+        "修复",
+        "修复了撤销或重做主题重命名时可能导致正文丢失的问题。",
+        "在编辑器和链接预览中滚动长文时，正文不再闪白或跳动，拖动滚动条可直接到达文末。",
+        "Ctrl+Home、Cmd+Home 可直达文首，非编辑状态下 Home 和 End 可分别跳转至文首和文末。",
+        "删减正文后，阅读模式仍能正常更新和保存阅读位置。",
+        "在空行输入时下方文字不再跳动，段落、列表、表格、公式和图表周围不再出现多余间距。",
+        "专题内的推迟操作及对话框中的数字键恢复正常；每日队列刷新后仍可继续阅读、评分、撤销和重做。",
+        "未设置目标日期时也可打开专精设置，清除目标日期时不再误报错误。",
+        "链接预览在网页跳转或验证过程中不再反复加载。"
+      ]
+    }
   }
 }
