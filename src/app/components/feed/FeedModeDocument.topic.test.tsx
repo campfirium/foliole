@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
@@ -6,18 +6,35 @@ import type { Node } from '../../../features/nodes/model/nodeTypes';
 import { AppearanceSettingsProvider } from '../../../features/settings/context/AppearanceSettingsProvider';
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
 import { preloadTranslationCatalog } from '../../../shared/localization/translations';
+import type { ExternalLinkOpenRequest } from '../../../shared/platform/externalLinkOpenRequest';
 import { createInitialWorkspaceState, useWorkspaceStore } from '../../../store/workspaceStore';
 
 import { FeedModeDocument } from './FeedModeDocument';
 
 const loadDocument = vi.hoisted(() => vi.fn());
+const openInBrowser = vi.hoisted(() => vi.fn());
 const editorProps = vi.hoisted(() => ({ current: null as null | { decorations: unknown; nodeId: string | null; value: string } }));
 
 vi.mock('../../../features/editor/components/MarkdownEditor', () => ({
-  MarkdownEditor: (props: { nodeId: string | null; textAnchorDecorations?: unknown; value: string }) => {
+  MarkdownEditor: (props: {
+    nodeId: string | null; onOpenExternalLink?: (request: ExternalLinkOpenRequest) => void; textAnchorDecorations?: unknown; value: string;
+  }) => {
     editorProps.current = { decorations: props.textAnchorDecorations, nodeId: props.nodeId, value: props.value };
-    return <div data-testid="mock-markdown-editor">{props.value}</div>;
+    const open = (request: Partial<ExternalLinkOpenRequest>) =>
+      props.onOpenExternalLink?.({ anchorPoint: { x: 1, y: 1 }, href: 'https://example.com/guide', ...request });
+    return <div data-testid="mock-markdown-editor">{props.value}
+      <button onClick={() => open({})} type="button">link</button>
+      <button onClick={() => open({ target: 'browser' })} type="button">link with Command</button>
+    </div>;
   }
+}));
+vi.mock('../LinkPanelStack', () => ({
+  LinkPanelStack: (props: { panels: Array<{ currentUrl: string }> }) => <>{props.panels.map((panel) =>
+    <div key={panel.currentUrl} role="dialog">{panel.currentUrl}</div>)}</>
+}));
+vi.mock('../../../shared/platform/bridge', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  openExternalUrl: openInBrowser
 }));
 vi.mock('../../hooks/desktopNodeDocumentLoad', () => ({ loadDesktopNodeDocument: loadDocument }));
 vi.mock('../../../shared/platform/workspaceRuntimeRepository', async (importOriginal) => ({
@@ -66,6 +83,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   loadDocument.mockReset().mockResolvedValue(null);
+  openInBrowser.mockReset();
   editorProps.current = null;
   useWorkspaceStore.setState(createInitialWorkspaceState(new Date('2026-12-08T00:00:00.000Z')));
 });
@@ -115,4 +133,18 @@ it('loads a Topic body not yet in memory for the reader, and keeps the Feed text
   await waitFor(() => expect(screen.getByTestId('feed-article-reader')).toHaveAttribute('data-feed-reader-source', 'feed'));
   expect(editorProps.current?.value).toContain('Feed body text.');
   expect(useWorkspaceStore.getState().activeNodeId).toBe(libraryDocument);
+});
+
+it.each(['saved', 'none'] as const)('opens a link in the text of a post (library state: %s) in a preview, or in the browser with Command', async (libraryState) => {
+  useWorkspaceStore.setState({
+    nodesById: { 'topic-1': node({ content: TOPIC_BODY, id: 'topic-1' }) }, rendererBoundaryKeepNodeIds: ['topic-1']
+  });
+  renderDocument(item({ libraryState }));
+  fireEvent.click(screen.getByText('link with Command'));
+  expect(openInBrowser).toHaveBeenCalledExactlyOnceWith('https://example.com/guide');
+  expect(screen.queryByRole('dialog')).toBeNull();
+
+  fireEvent.click(screen.getByText('link'));
+  expect(await screen.findByRole('dialog')).toHaveTextContent('https://example.com/guide');
+  expect(openInBrowser).toHaveBeenCalledOnce();
 });

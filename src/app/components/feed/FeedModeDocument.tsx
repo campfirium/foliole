@@ -9,13 +9,12 @@ import { useLocalization } from '../../../shared/localization/LocalizationProvid
 import { AppIconButton, AppToolbar, ToolbarActionGroup } from '../../../shared/ui';
 import { DocumentOutlineLayer } from '../DocumentOutlineLayer';
 import { DocumentPanelHeaderNavigation } from '../DocumentPanelHeaderNavigation';
-import { READER_END_CUSHION_PADDING } from '../documentPanelSectionModel';
-import { MarkdownEditorWithContextMenu } from '../MarkdownEditorWithContextMenu';
 import { FeedPostMoreMenu } from '../WebPageRepairMenu';
 
 import { FeedAnnotationSurface } from './FeedAnnotationSurface';
 import { resolveFeedSaveButtonState, shouldFetchFullTextOnOpen, useFeedFullTextFetch } from './feedArticleActions';
 import { SAVE_ICONS, SAVE_LABEL_KEYS } from './FeedArticleReader';
+import { FeedModeEditor } from './FeedModeEditor';
 import { feedReadingPaddingStyle, useFeedReadingInlinePadding } from './feedReadingPadding';
 import { useFeedLibraryTopic } from './useFeedLibraryTopic';
 import { useFeedReadingProgress } from './useFeedReadingProgress';
@@ -161,48 +160,6 @@ type FullTextFetch = ReturnType<typeof useFeedFullTextFetch>;
 /** The post as the reader shows it: the same YAML header and title a saved Topic starts with, then the post. */
 export function formatFeedModeMarkdown(item: FeedItemWithLibraryMatch) {
   return formatFeedTopicContent(item);
-}
-
-/** The post's text: its library Topic when it has one, otherwise the Feed text under its title and meta line. */
-function FeedModeEditor({ item, onReady, topic }: {
-  item: FeedItemWithLibraryMatch;
-  onReady: (adapter: EditorAdapter | null) => void;
-  topic: ReturnType<typeof useFeedLibraryTopic>;
-}) {
-  const { editorAppearanceKey, feedFrontmatterMetaFields } = useAppearanceSettings();
-  // Both Feed editors are remounted when the Feed field list changes.
-  const appearanceKey = `${editorAppearanceKey}-${feedFrontmatterMetaFields}`;
-  if (topic.kind === 'loading') return null;
-  return topic.kind === 'topic' ? (
-          <MarkdownEditorWithContextMenu
-            article
-            menuTitle={item.title}
-            className="h-full"
-            contentPaddingBottom={READER_END_CUSHION_PADDING}
-            frontmatterMetaFields={feedFrontmatterMetaFields}
-            key={`feed-topic-${appearanceKey}-${item.id}-${topic.nodeId}`}
-            nodeId={topic.nodeId}
-            onChange={() => undefined}
-            onReady={onReady}
-            readOnly
-            textAnchorDecorations={topic.decorations}
-            value={topic.content}
-          />
-        ) : (
-          <MarkdownEditorWithContextMenu
-            article
-            menuTitle={item.title}
-            className="h-full"
-            contentPaddingBottom={READER_END_CUSHION_PADDING}
-            frontmatterMetaFields={feedFrontmatterMetaFields}
-            key={`feed-article-${appearanceKey}-${item.id}`}
-            nodeId={null}
-            onChange={() => undefined}
-            onReady={onReady}
-            readOnly
-            value={formatFeedModeMarkdown(item)}
-          />
-  );
 }
 
 /**

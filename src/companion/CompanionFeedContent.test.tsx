@@ -64,7 +64,7 @@ vi.mock('./CompanionFeedTopicReader', () => ({
     <article data-testid="feed-topic-reader" data-node-id={props.article.nodeId}>{props.footer}</article>,
   useFeedTopicArticle: (_sync: unknown, nodeId: string | null) => nodeId && topic.article?.nodeId === nodeId ? topic.article : null
 }));
-const workspaceSync = {} as never;
+const workspaceSync = { state: { workspace_snapshot: null } } as never;
 
 function Directory(props: { onSelectNode(nodeId: string): void; sync?: boolean }) {
   const directoryFeed = useCompanionDirectoryFeed(props.onSelectNode, props.sync === false ? null : workspaceSync);

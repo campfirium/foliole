@@ -13,6 +13,7 @@ import {
 } from './CompanionFeedReaderChrome';
 import { FeedTopicReader, useFeedTopicArticle, type CompanionFeedWorkspaceSync } from './CompanionFeedTopicReader';
 import { UnsavedFeedReader } from './CompanionFeedUnsavedReader';
+import { CompanionNodeLinkProvider } from './CompanionNodeLinks';
 import type { CompanionReadingPageChrome } from './companionReadableArticleProps';
 import { useCompanionFeedReadingScope } from './companionReadingScope';
 import { useCompanionFeedItem, useCompanionFeedSources } from './useCompanionFeed';
@@ -31,6 +32,9 @@ type ArticleProps = {
   workspaceSync: CompanionFeedWorkspaceSync | null;
 };
 
+/** A post's body is read-only on the phone, so its links always open. */
+const neverEditing = () => false;
+
 export function CompanionFeedArticleView(props: ArticleProps) {
   const t = useTranslation();
   const appearanceReady = useCompanionFeedReadingScope();
@@ -43,7 +47,10 @@ export function CompanionFeedArticleView(props: ArticleProps) {
     return <FeedArticleLoading fallback={() => props.fallbackFrame(t('companion.search.loading'))} />;
   }
   if (item === null) return <>{props.fallbackFrame(t('companion.search.unavailable'))}</>;
-  return <FeedArticle key={item.id} {...props} item={item} />;
+  return <CompanionNodeLinkProvider isEditing={neverEditing} onOpenNode={props.onOpenTopic}
+    snapshot={props.workspaceSync?.state.workspace_snapshot}>
+    <FeedArticle key={item.id} {...props} item={item} />
+  </CompanionNodeLinkProvider>;
 }
 
 const LOADING_NOTICE_DELAY_MS = 600;
