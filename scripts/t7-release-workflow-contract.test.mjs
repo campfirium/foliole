@@ -295,6 +295,7 @@ it('requires both SHA-bound responsiveness modes and rejects incomplete or faili
   const script = run.split("<<'NODE'\n")[1].split('\nNODE')[0];
   const receipt = mode => ({ targetSha: 'candidate', failures: [], overlappingSampleCount: 8,
     limits: { minimumOverlappingSamples: 8 }, workload: { result: { mode } } });
+  const slow = { ...receipt('new'), failures: ['workload exceeded'] };
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'responsiveness-evidence-'));
   const output = path.join(root, '.tmp/playwright-results/desktop');
   try {
@@ -304,12 +305,15 @@ it('requires both SHA-bound responsiveness modes and rejects incomplete or faili
       { values: [receipt('new'), receipt('new')], passes: false },
       { values: [receipt('new'), { ...receipt('existing'), targetSha: 'other' }], passes: false },
       { values: [receipt('new'), { ...receipt('existing'), failures: ['workload exceeded'] }], passes: false },
-      { values: [{ ...receipt('new'), overlappingSampleCount: 7 }, receipt('existing')], passes: false }
+      { values: [{ ...receipt('new'), overlappingSampleCount: 7 }, receipt('existing')], passes: false },
+      { values: [slow, receipt('new'), receipt('existing')], directories: ['new', 'new-retry1', 'existing'], passes: true },
+      { values: [receipt('new'), slow, receipt('existing')], directories: ['new', 'new-retry1', 'existing'], passes: false },
+      { values: [receipt('new'), receipt('new')], directories: ['new', 'new-retry1'], passes: false }
     ];
-    for (const { values, passes } of cases) {
+    for (const { values, passes, directories } of cases) {
       fs.rmSync(output, { recursive: true, force: true });
       for (const [index, value] of values.entries()) {
-        const directory = path.join(output, String(index));
+        const directory = path.join(output, directories?.[index] ?? String(index));
         fs.mkdirSync(directory, { recursive: true });
         fs.writeFileSync(path.join(directory, 'sync-pack-load-responsiveness.json'), JSON.stringify(value));
       }

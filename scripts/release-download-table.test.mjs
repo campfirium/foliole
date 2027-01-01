@@ -108,16 +108,20 @@ it('rejects missing platforms, forged URLs, false visible versions and extra lin
   expect(assertReleaseDownloadTable(preview.table.replaceAll(' | ', '  |  '), preview)).toBeTruthy();
 });
 
+const draftView = ({ draft, tag_name, target_commitish, assets }) =>
+  ({ isDraft: draft, tagName: tag_name, targetCommitish: target_commitish, assets });
+
 it('reads only exact published carry-forward releases and never mutates GitHub while preparing the complete table', async () => {
   const f = fixture(); const calls = [];
   const run = (command, args) => {
     calls.push([command, ...args]);
-    return JSON.stringify(args.at(-1).endsWith('v0.7.18') ? f.candidate : f.publishedReleases['0.7.17']);
+    return JSON.stringify(args[0] === 'release' ? draftView(f.candidate) : f.publishedReleases['0.7.17']);
   };
   const preview = await readReleaseDownloadPreview({ identity: f.identity, manifest: f.manifest, cwd: '.', run });
   expect(preview.table).toContain('| 0.7.17 | 0.7.18 | 0.7.17 | — | 0.7.17 |');
   expect(calls).toEqual([
-    ['gh', 'api', 'repos/campfirium/foliole/releases/tags/v0.7.17'], ['gh', 'api', 'repos/campfirium/foliole/releases/tags/v0.7.18']
+    ['gh', 'api', 'repos/campfirium/foliole/releases/tags/v0.7.17'], ['gh', 'release', 'view', 'v0.7.18', '-R', 'campfirium/foliole',
+      '--json', 'assets,isDraft,tagName,targetCommitish']
   ]);
 });
 
@@ -126,7 +130,7 @@ it('runs the actual preview entry with persisted inputs and preserves the approv
   try {
     const history = JSON.stringify(f.manifest);
     const output = '.tmp/artifacts/table.md';
-    const run = (command, args) => command === 'git' ? sha : JSON.stringify(args.at(-1).endsWith('v0.7.18') ? f.candidate : f.publishedReleases['0.7.17']);
+    const run = (command, args) => command === 'git' ? sha : JSON.stringify(args[0] === 'release' ? draftView(f.candidate) : f.publishedReleases['0.7.17']);
     await previewReleaseDownloads({ cwd: root, run, output });
     expect(fs.readFileSync(`${root}/${output}`, 'utf8')).toContain('/v0.7.17/Foliole-macOS');
     expect(fs.readFileSync(`${root}/releases/update-manifest.json`, 'utf8')).toBe(history);
