@@ -2,14 +2,10 @@ import { REPO_ROOT } from './todo-ledger.mjs';
 
 const TASK_SKILL_DIRECTIVE = /^\[skills?:\s*([^\]]+)\]\s*/i;
 const EXPLICIT_SKILL_RULES = [
-  { skill: 'build-sync', patterns: [/执行构建并同步指令/, /build and sync/i] },
-  { skill: 'sync-only', patterns: [/执行同步指令/, /sync only/i] },
+  { skill: 'build-sync', patterns: [/执行构建并同步指令/, /build and sync/i, /执行同步指令/, /sync only/i] },
   { skill: 'commit-note', patterns: [/执行提交指令/, /(?:^|\s)(?:提交|commit)(?:$|\s)/i] },
-  { skill: 'session-handoff', patterns: [/^(继续|continue)$/i, /(?:handoff|交接|继续到下次|continue later)/i] },
-  { skill: 'impl-task', patterns: [/执行实施任务指令/] },
   { skill: 'merge-sop', patterns: [/执行合并分支指令/] },
-  { skill: 'obsidian-release', patterns: [/执行发布指令/] },
-  { skill: 'web-design-guidelines', patterns: [/执行设计指南指令/] }
+  { skill: 'obsidian-release', patterns: [/执行发布指令/] }
 ];
 
 export function parseTaskRequest(rawTask) {
