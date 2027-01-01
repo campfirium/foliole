@@ -99,7 +99,6 @@ When a website is always captured wrongly, tell Foliole which part is the text o
 
 ## [sources.clipper] Browser clipper
 <!-- platforms: desktop -->
-<!-- status: unreleased -->
 <!-- keywords: browser extension, plugin, chrome, save page, web highlight -->
 
 Save the web page you are viewing to Foliole with a browser extension.

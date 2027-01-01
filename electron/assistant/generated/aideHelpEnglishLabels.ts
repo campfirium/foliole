@@ -358,6 +358,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Split Topic",
     "english": "Split Topic"
   },
+  "ui:desktop.command.structureView": {
+    "current": "Structure View",
+    "english": "Structure View"
+  },
   "ui:desktop.command.undo": {
     "current": "Undo",
     "english": "Undo"
@@ -766,6 +770,26 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Set as body",
     "english": "Set as body"
   },
+  "ui:desktop.structureView.copy": {
+    "current": "Copy",
+    "english": "Copy"
+  },
+  "ui:desktop.structureView.focus": {
+    "current": "Show only this section",
+    "english": "Show only this section"
+  },
+  "ui:desktop.structureView.pasteReplace": {
+    "current": "Paste and replace",
+    "english": "Paste and replace"
+  },
+  "ui:desktop.structureView.replace.confirm": {
+    "current": "Replace",
+    "english": "Replace"
+  },
+  "ui:desktop.structureView.size": {
+    "current": "Display options",
+    "english": "Display options"
+  },
   "ui:desktop.virtualSearch.save": {
     "current": "Save",
     "english": "Save"
@@ -1169,6 +1193,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
   "ui:settings.editor.clozeGuard.section": {
     "current": "Cloze guard",
     "english": "Cloze guard"
+  },
+  "ui:settings.experimentalFeatures.title": {
+    "current": "Experimental features",
+    "english": "Experimental features"
   },
   "ui:settings.general.agentControl.learningImport": {
     "current": "Allow learning progress imports",

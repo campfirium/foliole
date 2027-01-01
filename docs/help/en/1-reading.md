@@ -48,14 +48,13 @@ Lists the headings in the text. Select one to jump to it.
 - The phone outline also lists the excerpts and items made from the topic. For an excerpt, [[ui:companion.reading.outline.goToPassage]] returns to the original text; tapping an item opens it.
 - Text without headings has nothing to list. Bookmarks from the original PDF pages are not shown here.
 
-## [reading.structure-view] Structure View
+## [reading.structure-view] Structure View (experimental)
 <!-- platforms: desktop -->
-<!-- status: unreleased -->
 <!-- keywords: writing, rearrange, reorder sections, move chapter, cards, storyboard, polish text, rewrite a section, focus on one section -->
 
 Work on a long text with its structure, the text, and Aide side by side.
 
-- **Where**: open a topic, then click [[ui:desktop.command.structureView]] in the left rail, below Feed. Press Esc or click the arrow at the top left to leave.
+- **Where**: turn it on under [[ui:settings.experimentalFeatures.title]] in settings. Then open a topic and click [[ui:desktop.command.structureView]] in the left rail, below Feed. Press Esc or click the arrow at the top left to leave.
 - Drag the line beside the text or Aide until it is very narrow to close it. Drag it back, or click its icon at the top right, to open it again.
 - Chapters and sections come from the headings. The text stays one ordinary topic.
 - [[ui:desktop.structureView.size]] sets how many columns there are, how much text each section shows, and the text size. Sections keep about the same width when the window changes.

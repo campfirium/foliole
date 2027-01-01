@@ -43,7 +43,7 @@ function BookTable({ list, selection }: { list: KindleBookList; selection: Retur
   const { allSelected, selected } = selection;
   return (
     <table className="w-full table-fixed text-left text-ui-md text-foreground">
-      <thead className="sticky top-0 z-10 bg-background text-foreground/55">
+      <thead className="sticky top-0 z-local-raised bg-background text-foreground/55">
         <tr>
           <th className={`${CELL} w-14 pl-6`}>
             {list.first_import ? (
