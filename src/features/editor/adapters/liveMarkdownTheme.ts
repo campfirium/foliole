@@ -1,5 +1,6 @@
 import { EditorView } from '@codemirror/view';
 
+import { liveMarkdownActiveLineTheme } from './liveMarkdownActiveLineTheme';
 import { liveMarkdownCodeFenceTheme } from './liveMarkdownCodeFenceTheme';
 import { liveMarkdownFrontmatterTheme } from './liveMarkdownFrontmatterTheme';
 import { liveMarkdownImageTheme } from './liveMarkdownImageTheme';
@@ -51,7 +52,8 @@ export const liveMarkdownTheme = EditorView.theme({
   '.cm-line.cm-line-paragraph': { paddingBottom: 'var(--content-panel-paragraph-spacing, 0.75em)' },
   '.cm-line.cm-line-paragraph.cm-line-before-gap': { paddingBottom: 0 },
   // The blank line between two paragraphs is the space between them, a little wider than after a plain line break.
-  '.cm-line.cm-line-paragraph-gap': { fontSize: 'max(0.5em, calc(var(--content-panel-paragraph-spacing, 0.75em) + 0.25em))', lineHeight: '1' },
+  // Its height comes from the line height, so the caret there is as tall as on any other line.
+  '.cm-line.cm-line-paragraph-gap': { lineHeight: 'max(0.5em, calc(var(--content-panel-paragraph-spacing, 0.75em) + 0.25em))', position: 'relative' },
   // :where keeps the weight of the plain selector, so heading and hidden-line rules still win.
   '.cm-line:has(.cm-md-image-widget-block):where(:not(.cm-line-image-with-text, :has(.cm-md-image-widget-inline)))': { fontSize: '0', lineHeight: '0', minHeight: '0' },
   '.cm-line.cm-line-h1': { fontSize: 'var(--content-panel-h1-font-size, 1.5rem)', fontWeight: 'var(--content-panel-heading-font-weight, 700)', letterSpacing: '-0.01em', paddingBottom: liveMarkdownSpacing.h1BlockEnd, paddingTop: liveMarkdownSpacing.h1BlockStart },
@@ -237,10 +239,7 @@ export const liveMarkdownTheme = EditorView.theme({
   '.cm-paragraph-marker-line:not(.cm-line-image-with-text):has(.cm-md-image-widget-block)::before, .cm-paragraph-marker-line:has(.cm-md-table-widget)::before, .cm-paragraph-marker-line:has(.cm-md-thematic-break)::before, .cm-paragraph-marker-line:has(.cm-md-math-widget-block)::before, .cm-paragraph-marker-line:has(.cm-md-mermaid-widget)::before': {
     left: 'calc(-1.2 * var(--content-panel-font-size, 1.0625rem))'
   },
-  '.cm-activeLine': { backgroundColor: 'transparent' },
-  '.markdown-editor-host[data-review-caret-line="true"] &.cm-focused .cm-activeLine': {
-    backgroundColor: 'rgb(var(--role-ink-rgb) / 0.035)'
-  },
+  ...liveMarkdownActiveLineTheme,
   '.cm-content ::selection': {
     backgroundColor: TEXT_SELECTION_BACKGROUND_COLOR,
     color: 'var(--role-text-selection-ink)',
