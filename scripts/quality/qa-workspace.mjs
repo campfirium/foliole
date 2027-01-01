@@ -9,6 +9,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { createTransientWorktree } from '../diagnostics/transient-worktree-lifecycle.mjs';
 import { assertQualityCommandAllowed } from './quality-command-contracts.mjs';
 import { normalizeSpawnCommand } from '../lib/spawn-command.mjs';
+import { assertQaPrepared } from '../release-preparation.mjs';
 import { integrateQaWorkspace } from './qa-workspace-integration.mjs';
 import { finishQaWorkspace } from './qa-workspace-finish.mjs';
 import { recordLocalRepair } from './qa-local-repair.mjs';
@@ -101,6 +102,8 @@ async function main(args) {
     for (const name of ['--volume', '--path', '--owner']) {
       if (!options.includes(name) || !value(name)) throw new Error(`${name} is required`);
     }
+    // A preview hotfix keeps its published base and skips the dependency and wording batch.
+    if (!options.includes('--source') || value('--source') === 'dev') assertQaPrepared({ cwd: repoRoot });
     return console.log(JSON.stringify(startQaWorkspace({ repoRoot, volumeRoot: value('--volume'),
       worktreePath: value('--path'), owner: value('--owner'),
       source: options.includes('--source') ? value('--source') ?? '' : undefined }), null, 2));

@@ -14,6 +14,20 @@ npm run quality:qa:workspace -- integrate -- npm run test:files -- <affected-tes
 npm run quality:qa:workspace -- finish
 ```
 
+Before `start` from `dev`, record the settled dependency refresh and interface wording:
+
+```sh
+npm run release:prepare -- record --for qa --item dependencies --done "<result>"
+npm run release:prepare -- record --for qa --item wording --done "<result>"
+```
+
+Use `--not-needed "<reason>"` when a line does not apply. `start` refuses a missing line, one
+older than three days, or wording that changed afterwards. While a release is being prepared
+(a line exists `--for <version>` and `release` is not cut), it requires every release line:
+`scope`, `dependencies`, `wording`, `help` and `review`. The pre-push hook requires the same
+lines for each `release` push, and a product change after `review` needs a new review record.
+`--source preview` hotfixes skip this check.
+
 Run these commands from the development checkout. Preparation records the committed
 snapshot and owning chat in the shared Git administrative directory, outside disposable
 build artifacts. A second start refuses to replace an occupied workspace. A missing

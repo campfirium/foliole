@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { RELEASE_ITEMS, recordPreparation } from './release-preparation.mjs';
+
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AFFECTED_VALIDATION_SCRIPT = path.join(REPO_ROOT, 'scripts', 'pre-push-affected-validation.mjs');
 const AFFECTED_VALIDATION_TIMEOUT_MS = 30_000;
@@ -40,6 +42,8 @@ async function createRepo() {
   await runCommand('git', ['config', 'user.name', 'Affected Test'], repoDir);
   await runCommand('git', ['config', 'user.email', 'affected@example.com'], repoDir);
   await mkdir(path.join(repoDir, 'scripts'), { recursive: true });
+  await mkdir(path.join(repoDir, '.github'));
+  await writeFile(path.join(repoDir, '.github', 'release-intent.json'), '{"version":"0.7.1"}\n', 'utf8');
   await writeFile(path.join(repoDir, 'package.json'), JSON.stringify({
     scripts: {
       'check:android-boundary': 'node scripts/mock-android-boundary.mjs',
@@ -65,6 +69,12 @@ async function commitAll(repoDir, message) {
   return (await runCommand('git', ['rev-parse', 'HEAD'], repoDir)).stdout.trim();
 }
 
+function settlePreparation(cwd, sha) {
+  for (const item of Object.keys(RELEASE_ITEMS)) {
+    recordPreparation({ cwd, target: '0.7.1', item, status: 'done', note: 'test', sha });
+  }
+}
+
 describe('pre-push affected validation', () => {
   it('checks release identity without revalidating already-pushed history', { meta: { calibratedMs: AFFECTED_VALIDATION_TIMEOUT_MS } }, async () => {
     const repoDir = await createRepo();
@@ -74,6 +84,7 @@ describe('pre-push affected validation', () => {
       const localSha = await commitAll(repoDir, '000001 remote history');
       await runCommand('git', ['update-ref', 'refs/remotes/origin/dev', localSha], repoDir);
 
+      settlePreparation(repoDir, localSha);
       const result = await runCommand('node', [AFFECTED_VALIDATION_SCRIPT], repoDir, {
         input: `refs/heads/release ${localSha} refs/heads/release ${'0'.repeat(40)}\n`
       });
@@ -95,6 +106,7 @@ describe('pre-push affected validation', () => {
       await writeFile(path.join(repoDir, 'RELEASE.md'), '0.7.1\n');
       const localSha = await commitAll(repoDir, '000002 start release');
 
+      settlePreparation(repoDir, localSha);
       const result = await runCommand('node', [AFFECTED_VALIDATION_SCRIPT], repoDir, {
         input: `refs/heads/release ${localSha} refs/heads/release ${'0'.repeat(40)}\n`
       });

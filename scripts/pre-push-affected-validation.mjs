@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 
 import { findFirstParentRemoteBase } from './git/remote-commit.mjs';
 import { isAndroidSyncBoundaryPath } from './lib/path-domains.mjs';
+import { assertReleasePrepared } from './release-preparation.mjs';
 
 const ZERO_SHA = /^0{40}$/u;
 function run(command, args, options = {}) {
@@ -75,6 +76,7 @@ function runReleaseCandidateCheckIfNeeded(updates) {
   run(npmCommand(), ['run', 'check:release-candidate', '--', '--commit', releaseUpdate.localSha], {
     shell: process.platform === 'win32', stdio: 'inherit'
   });
+  assertReleasePrepared({ sha: releaseUpdate.localSha });
 }
 
 function runAndroidSyncBoundaryCheckIfNeeded(files) {

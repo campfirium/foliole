@@ -7,6 +7,8 @@ import { fileURLToPath, URL } from 'node:url';
 
 import { expect, it } from 'vitest';
 
+import { RELEASE_ITEMS, recordPreparation } from './release-preparation.mjs';
+
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const LOCK = 'package-lock.json';
 const PREVIEWS = 'src/shared/config/featurePreviews.json';
@@ -27,9 +29,14 @@ const FILES = [
   'scripts/lib/path-domains.mjs',
   'scripts/mobile-store-identity-contract.mjs',
   'scripts/pre-push-affected-validation.mjs',
+  'scripts/quality/chain-verdict-read.mjs',
+  'scripts/quality/chain-verdict.mjs',
   'scripts/quality/quality-command-contract-data.mjs',
   'scripts/quality/quality-command-contracts.mjs',
+  'scripts/quality/release-quality-reuse.mjs',
+  'scripts/quality/test-only-files.mjs',
   'scripts/release-platform-contract.mjs',
+  'scripts/release-preparation.mjs',
   'scripts/release-publication-contract.mjs',
   'scripts/release-sync-protocol-contract.mjs'
 ];
@@ -76,6 +83,13 @@ it('checks committed configuration and previews through the real pre-push hook',
     const goodLock = readFileSync(join(repo, LOCK));
     writeFileSync(join(repo, LOCK), badLock);
     writePreviews(repo, 'Working tree preview', 'invalid');
+    const unprepared = push();
+    expect(unprepared.status).not.toBe(0);
+    expect(unprepared.stderr).toContain('review: not recorded');
+    const { version } = JSON.parse(readFileSync(join(repo, '.github/release-intent.json'), 'utf8'));
+    for (const item of Object.keys(RELEASE_ITEMS)) {
+      recordPreparation({ cwd: repo, target: version, item, status: 'done', note: 'test', sha: goodCommit });
+    }
     const accepted = push();
     expect(accepted.status, accepted.stderr).toBe(0);
     expect(accepted.stdout).toContain('Candidate preview');
