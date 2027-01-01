@@ -1,13 +1,13 @@
 import type { EpubSplitDepth } from '../../../lib/core/import/epub/epubSplitDepth';
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 
+import { toRuntimeImportedTextFile, type RuntimeSelectedImportFile } from './import/importSelectedFilePayload';
 import {
   toRuntimeDirectoryImportResult,
   toRuntimeTextImportResult,
   type RuntimeDirectoryImportResult,
   type RuntimeTextImportResult
 } from './importRuntimePayloads';
-import { toRuntimeImportedTextFile, type RuntimeSelectedImportFile } from './importSelectedFilePayload';
 import { getRuntimeInvoke } from './runtimeInvoke';
 import { logRuntimeWarning } from './runtimeLogging';
 

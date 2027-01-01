@@ -1,6 +1,5 @@
-import type { EpubSplitOutline } from '../../../lib/core/import/epub/epubSplitDepth';
-
-import { isImportKind, type RuntimeImportedTextFile, type RuntimeUnsupportedImportFile } from './importRuntimePayloads';
+import type { EpubSplitOutline } from '../../../../lib/core/import/epub/epubSplitDepth';
+import { isImportKind, type RuntimeImportedTextFile, type RuntimeUnsupportedImportFile } from '../importRuntimePayloads';
 
 /** A Kindle's file of highlights, whose books are chosen from a list instead. */
 export interface RuntimeKindleClippingsFile {
