@@ -8,6 +8,7 @@ import type {
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { resolveFolioleAppVersion } from '../appVersion.js';
 import { prepareAideAttachedContextForTurn } from '../assistant/aideAttachedContextTurn.js';
+import { markLinkedFeedPosts } from '../assistant/aideFeedMaterials.js';
 import { readAideCurrentMaterialIds } from '../assistant/aideReadScope.js';
 import { createAssistantTurnEventSender, createTurnToolSession } from '../assistant/aideTurnToolSession.js';
 import { resolveAideWriteApproval } from '../assistant/aideWriteApprovals.js';
@@ -161,7 +162,7 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
     toolSession,
     ...(modelSelection ? { modelSelection } : {}),
     onEvent: turnThread.onEvent,
-    ...(workspaceContext ? { workspaceContext: omitSelection(workspaceContext) } : {})
+    ...(workspaceContext ? { workspaceContext: omitSelection(await markLinkedFeedPosts(workspaceContext)) } : {})
   });
   return turnThread.settle(await finishAssistantTurn({
     ...(attachedContext ? { attachedContext } : {}),

@@ -168,7 +168,8 @@ export interface NativeAssistantAgentControlContext {
 }
 
 export interface NativeAssistantWorkspaceContext {
-  conversationMaterials?: Array<{ nodeId: string; title: string }>;
+  /** `feedPostId` is set by the main process for a Feed post that is not in the library. */
+  conversationMaterials?: Array<{ feedPostId?: string; nodeId: string; title: string }>;
   activeNodeId?: string;
   activeParentNodeId?: string;
   activeKind?: string;

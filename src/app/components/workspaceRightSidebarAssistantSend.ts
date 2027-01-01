@@ -6,6 +6,7 @@ import type {
 } from '../../../lib/platform/nativeAssistantContract';
 import type { NativeAssistantImageDraft } from '../../../lib/platform/nativeAssistantImageContract';
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
+import type { EditorAdapterConnection } from '../../features/editor/adapters/editorAdapterConnection';
 import { resolveCurrentParagraphSelection } from '../../features/editor/model/readingParagraphs';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { sendAssistantMessage } from '../../shared/platform/assistantRuntime';
@@ -37,7 +38,7 @@ export async function sendAssistantTurn(
     nodesById: args.nodesById
   });
   if (materials.length) workspaceContext.conversationMaterials = materials;
-  const adapter = args.editorAdapterRef?.current ?? null;
+  const adapter = (args.selectionAdapterRef ?? args.editorAdapterRef)?.current ?? null;
   const selection = !args.section && workspaceContext.activeNodeId === args.activeNodeId
     ? readEditorSelectionContext(adapter) ?? readImmersiveAideFocusContext(adapter)
     : null;
@@ -119,6 +120,8 @@ function readRangeContext(content: string, from: number, to: number): NativeAssi
 export type AssistantSendTurnArgs = {
   activeNodeId: string | null;
   editorAdapterRef: WorkspaceLayoutDocumentProps['editorAdapterRef'] | undefined;
+  /** Where the active material is read when that is not the library's editor. */
+  selectionAdapterRef?: EditorAdapterConnection | undefined;
   savedMaterialIds?: string[] | undefined;
   trashedNodeIds?: readonly string[] | undefined;
   linkedMaterialIds?: string[];

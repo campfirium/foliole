@@ -7,6 +7,7 @@ import type {
   NativeAssistantThreadOpeningLocation
 } from '../../../lib/platform/nativeAssistantContract';
 import type { NativeAssistantImageDraft } from '../../../lib/platform/nativeAssistantImageContract';
+import type { EditorAdapterConnection } from '../../features/editor/adapters/editorAdapterConnection';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 
 import { useAssistantMaterialLinks } from './useAssistantMaterialLinks';
@@ -44,6 +45,7 @@ type AssistantPanelControllerArgs = {
   byokModel: string;
   codexReady: boolean;
   editorAdapterRef?: WorkspaceLayoutDocumentProps['editorAdapterRef'] | undefined;
+  selectionAdapterRef?: EditorAdapterConnection | undefined;
   failedText: string;
   outcomeUncertainText: string;
   nodesById: Record<string, Node>;

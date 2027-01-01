@@ -32,6 +32,7 @@ function createRuntimeFeedRepository(invoke: Invoke) {
       invoke(NATIVE_COMMANDS.saveFeedItemProgress, { itemId, ...progress }),
     markAllRead: (query: Omit<FeedItemListArgs, 'keepIds'>) => invoke(NATIVE_COMMANDS.markFeedItemsRead, query),
     getItem: (itemId: string) => invoke(NATIVE_COMMANDS.getFeedItem, { itemId }),
+    getItemByTopic: (topicNodeId: string) => invoke(NATIVE_COMMANDS.getFeedItem, { topicNodeId }),
     /** `textOnly` saves the text at once and keeps image links remote, for a save that an annotation waits on. */
     saveToLibrary: (itemId: string, options: { textOnly?: boolean } = {}) =>
       invoke(NATIVE_COMMANDS.saveFeedItemToLibrary, { itemId, ...(options.textOnly ? { textOnly: true } : {}) }),

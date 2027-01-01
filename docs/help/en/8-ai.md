@@ -10,6 +10,7 @@ Talk with AI inside the app and have it answer questions and organize content us
 - **With a ChatGPT plan**: the Mac version includes the Codex it needs. On Windows, install Codex first. Choose [[ui:settings.models.chatgpt.connect]] in the [[ui:settings.models.chatgpt.plan]] row and sign in in the browser. Usage counts toward the Codex allowance of your plan.
 - Without a plan, or to use another service, add a [[ui:settings.models.custom]].
 - In a conversation you can [[ui:desktop.rightPanel.assistant.materialTag.add]] and add images.
+- A conversation started while reading is linked to the open material. This includes the article open in Feed, even if it is not saved to the library.
 - What you write in [[ui:settings.aide.instructions.section]] applies to every reply.
 
 **Questions**

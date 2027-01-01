@@ -9,6 +9,7 @@ import {
 import { parseStoredAnchorLink } from '../../lib/core/database/anchorLinkCodec.js';
 import type { DatabaseRow } from '../../lib/core/database/driver.js';
 import { VIRTUAL_ROOT_NODE_ID } from '../../lib/core/database/specialNodeIds.js';
+import { feedTopicNodeIdFor } from '../../lib/core/feed/feedTopicId.js';
 import { parseManualChildOrder } from '../../lib/core/nodes/manualChildOrder.js';
 import { isManualVirtualNodeFilter, parseVirtualNodeFilter } from '../../lib/core/nodes/virtualNodeFilter.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
@@ -71,7 +72,11 @@ export async function checkAideReadTarget(scope: AideReadScope, tool: string, bo
     const parentId = typeof body.parent_id === 'string' ? body.parent_id : null;
     return (parentId === null ? scope.scopes.home : await reachesMaterial(scope, parentId)) ? null : 'outside_read_scope';
   }
-  if (tool === 'read_external_document' || tool === 'read_feed_post') return scope.scopes.external ? null : 'outside_read_scope';
+  if (tool === 'read_external_document') return scope.scopes.external ? null : 'outside_read_scope';
+  if (tool === 'read_feed_post') {
+    const linked = scope.scopes.current && scope.currentIds.includes(feedTopicNodeIdFor(String(body.id)));
+    return linked || scope.scopes.external ? null : 'outside_read_scope';
+  }
   if (tool === 'list_trash') return scope.scopes.trash || scope.manage.trash ? null : 'outside_read_scope';
   if (tool === 'list_virtual_folders') return scope.scopes.virtual || scope.manage.indexes ? null : 'outside_read_scope';
   if (tool === 'read_virtual_folder') {

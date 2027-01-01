@@ -207,6 +207,12 @@ export function getFeedItem(sqlite: DatabaseMigrationTarget, id: string): FeedIt
   return row ? toFeedItem(row) : null;
 }
 
+/** The post that becomes (or became) this library Topic. */
+export function findFeedItemIdByTopicNodeId(sqlite: DatabaseMigrationTarget, topicNodeId: string) {
+  const row = sqlite.prepare('SELECT id FROM feed.feed_items WHERE topic_node_id = ?').all(topicNodeId)[0] as { id: string } | undefined;
+  return row?.id ?? null;
+}
+
 export function countFeedItems(sqlite: DatabaseMigrationTarget, sourceId: string) {
   const row = sqlite.prepare('SELECT COUNT(*) AS count FROM feed.feed_items WHERE source_id = ?').all(sourceId)[0] as { count: number };
   return row.count;

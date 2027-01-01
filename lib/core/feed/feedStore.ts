@@ -183,6 +183,7 @@ export {
   type FeedItemListQuery,
   type FeedSearchCandidate,
   type FeedSourceItemStats,
+  findFeedItemIdByTopicNodeId,
   getFeedItem,
   listFeedItems,
   markFeedItemsRead,

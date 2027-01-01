@@ -13,7 +13,7 @@ import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { asBoolean, asString, asStringArray } from '../ipc/commandParsers.js';
 
 import { addFeedSubscription, FeedWebPageError } from './feedFetcher.js';
-import { readFeedItemWithLibraryMatch, saveFeedItemCommand } from './feedLibrarySaveCommand.js';
+import { readFeedItemByTopic, readFeedItemWithLibraryMatch, saveFeedItemCommand } from './feedLibrarySaveCommand.js';
 import { handleFeedManagementCommand, isFeedManagementCommand } from './feedManagementCommands.js';
 import {
   createFeedFetcherDeps,
@@ -79,7 +79,9 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
     case NATIVE_COMMANDS.countUnreadFeedItems:
       return countUnreadFeedItems(openFeedDatabase());
     case NATIVE_COMMANDS.getFeedItem:
-      return readFeedItemWithLibraryMatch(asString(args.itemId, 'itemId'));
+      return args.topicNodeId === undefined
+        ? readFeedItemWithLibraryMatch(asString(args.itemId, 'itemId'))
+        : readFeedItemByTopic(asString(args.topicNodeId, 'topicNodeId'));
     case NATIVE_COMMANDS.fetchFeedItemFullText: {
       const itemId = asString(args.itemId, 'itemId');
       return assertFeedEnabledWhenFree().then(() => requestFeedItemFullText(itemId, true));

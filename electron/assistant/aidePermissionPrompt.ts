@@ -9,7 +9,7 @@ import {
 // Names match the AI permissions settings, so the model can answer "what can you read or change" in the person's terms.
 const READ_PLACES: Record<AideReadScopeKey, string> = {
   baseTopic: 'Its base topic and derived materials (the whole Base Topic of each current material)',
-  current: 'Current material (materials linked to this conversation and the one open in the window)',
+  current: 'Current material (materials linked to this conversation and the one open in the window, including a linked Feed post)',
   dives: 'Dives (the Dives that hold a current material, and their sources)',
   external: 'External (documents outside the library that Foliole searches, read with read_external_document, and Feed posts, read with read_feed_post)',
   folder: 'Folders (the top-level Folder each current material sits in)',

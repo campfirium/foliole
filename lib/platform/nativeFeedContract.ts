@@ -148,7 +148,8 @@ export interface NativeFeedCommandMap {
   /** `opened` records the open time; `scrollRatio` the reading position. Returns whether anything changed. */
   [NATIVE_COMMANDS.saveFeedItemProgress]: { args: { itemId: string; opened?: boolean; scrollRatio?: number }; result: boolean };
   [NATIVE_COMMANDS.markFeedItemsRead]: { args: Omit<FeedItemListArgs, 'keepIds'>; result: string[] };
-  [NATIVE_COMMANDS.getFeedItem]: { args: { itemId: string }; result: FeedItemWithLibraryMatch | null };
+  /** By the post's own id, or by the id of the library Topic it becomes when saved. */
+  [NATIVE_COMMANDS.getFeedItem]: { args: { itemId: string } | { topicNodeId: string }; result: FeedItemWithLibraryMatch | null };
   [NATIVE_COMMANDS.saveFeedItemToLibrary]: { args: { itemId: string; textOnly?: boolean }; result: FeedLibrarySaveResult };
   /** Fetches the post's web page and replaces a shorter body with the article; fetcher only. */
   [NATIVE_COMMANDS.fetchFeedItemFullText]: { args: { itemId: string }; result: FeedFullTextResult };

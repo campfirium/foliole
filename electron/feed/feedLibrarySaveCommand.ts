@@ -1,6 +1,6 @@
 import { readFeedItemScrollRatio } from '../../lib/core/feed/feedItemProgress.js';
 import { findReadwiseTopicForUrl, formatFeedTopicContent, saveFeedItemToLibrary } from '../../lib/core/feed/feedLibrarySave.js';
-import { getFeedItem, getFeedSubscription } from '../../lib/core/feed/feedStore.js';
+import { findFeedItemIdByTopicNodeId, getFeedItem, getFeedSubscription } from '../../lib/core/feed/feedStore.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { loadOrCreateDesktopHostName } from '../database/hostProfile.js';
 import { enqueueCoalescedWorkspaceSearchInvalidation } from '../database/searchIndexInvalidationCoalescer.js';
@@ -30,6 +30,11 @@ export async function readFeedItemWithLibraryMatch(itemId: string) {
     readwiseNodeId,
     scrollRatio: readFeedItemScrollRatio(sqlite, itemId)
   };
+}
+
+export async function readFeedItemByTopic(topicNodeId: string) {
+  const itemId = findFeedItemIdByTopicNodeId(openFeedDatabase(), topicNodeId);
+  return itemId ? readFeedItemWithLibraryMatch(itemId) : null;
 }
 
 /** Saves a post into the Inbox; images are stored locally the way a Readwise article import stores them, unless `textOnly`. */

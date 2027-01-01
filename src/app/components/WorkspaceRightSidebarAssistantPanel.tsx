@@ -1,3 +1,4 @@
+import type { EditorAdapterConnection } from '../../features/editor/adapters/editorAdapterConnection';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { clearWebPageRepairRequest, useWebPageRepairRequest } from '../../features/webPageRepair/webPageRepairRequest';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
@@ -8,6 +9,7 @@ import {
 } from '../../shared/ui';
 
 import { DemoAidePanel } from './DemoAidePanel';
+import { useFeedAideMaterials, useLinkedFeedPostLookup } from './feed/feedAideMaterials';
 import { useFolioleAideCapability } from './useFolioleAideCapability';
 import { useWorkspaceRightSidebarAssistantPanelController } from './useWorkspaceRightSidebarAssistantPanelController';
 import { WebPageRepairCopy } from './WebPageRepairCopy';
@@ -20,15 +22,17 @@ export function WorkspaceRightSidebarAssistantPanel(props: Parameters<typeof Nat
   return isDemo ? <DemoAidePanel {...props} /> : <NativeAidePanel {...props} />;
 }
 
-function NativeAidePanel(props: {
+function NativeAidePanel(panel: {
   activeNodeId: string | null;
   editorAdapterRef?: WorkspaceLayoutDocumentProps['editorAdapterRef'] | undefined;
+  selectionAdapterRef?: EditorAdapterConnection | undefined;
   nodesById: Record<string, Node>;
   trashedNodeIds?: readonly string[] | undefined;
   onOpenModelSettings?: () => void;
   onSelectNode: (nodeId: string) => void;
 }) {
   const t = useTranslation();
+  const props = useFeedAideMaterials(panel);
   const capability = useFolioleAideCapability();
   const controller = useWorkspaceRightSidebarAssistantPanelController({
     ...props,
@@ -44,6 +48,7 @@ function NativeAidePanel(props: {
     selectedProvider: capability.byokSettings?.selected_provider ?? 'codex-app-server',
     topicUnavailableText: t('desktop.rightPanel.assistant.location.topicUnavailable')
   });
+  useLinkedFeedPostLookup(controller.records, panel);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
