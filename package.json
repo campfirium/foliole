@@ -248,7 +248,7 @@
     "@tanstack/react-virtual": "3.15.4",
     "better-sqlite3": "13.2.0",
     "bonjour-service": "1.4.4",
-    "chardet": "2.2.1",
+    "chardet": "2.2.2",
     "clsx": "2.1.1",
     "drizzle-orm": "0.45.4",
     "electron-updater": "6.8.11",
