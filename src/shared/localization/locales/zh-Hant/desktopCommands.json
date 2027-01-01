@@ -158,5 +158,6 @@
   "desktop.copyLink.failed": "無法複製 Foliole 連結。",
   "desktop.nodeLink.missing": "在這個館藏中找不到此 Foliole 連結指向的內容。",
   "desktop.command.toggleBold": "粗體",
-  "desktop.command.toggleItalic": "斜體"
+  "desktop.command.toggleItalic": "斜體",
+  "desktop.command.structureView": "結構檢視"
 }

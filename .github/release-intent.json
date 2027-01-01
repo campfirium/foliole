@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.9.2",
+  "version": "0.9.3",
   "publicationMode": "scoped",
   "selectedPlatforms": [
     "macos",
@@ -10,18 +10,18 @@
     "ios"
   ],
   "scopeBasis": {
-    "macos": "v0.9.2 changes the shared import, sync, database, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol stays at 42, but devices that sync only through WebDAV now also exchange learning state without a body version, which 0.9.1 cannot apply on its own, so every active platform ships together.",
-    "windows": "v0.9.2 changes the shared import, sync, database, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol stays at 42, but devices that sync only through WebDAV now also exchange learning state without a body version, which 0.9.1 cannot apply on its own, so every active platform ships together.",
-    "linux": "v0.9.2 changes the shared import, sync, database, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol stays at 42, but devices that sync only through WebDAV now also exchange learning state without a body version, which 0.9.1 cannot apply on its own, so every active platform ships together.",
-    "android": "v0.9.2 changes the shared import, sync, database, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol stays at 42, but devices that sync only through WebDAV now also exchange learning state without a body version, which 0.9.1 cannot apply on its own, so every active platform ships together.",
-    "ios": "v0.9.2 changes the shared import, sync, database, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol stays at 42, but devices that sync only through WebDAV now also exchange learning state without a body version, which 0.9.1 cannot apply on its own, so every active platform ships together."
+    "macos": "v0.9.3 adds structure view, Kindle highlight import and web clipping on desktop, and fixes Dive actions, rename undo, scrolling, spacing and web page import in the shared layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol version and the library schema version are unchanged since v0.9.2. Imported highlights may carry two new optional anchor markers, which v0.9.2 ignores while still reading the highlight, so each platform can update on its own.",
+    "windows": "v0.9.3 adds structure view, Kindle highlight import and web clipping on desktop, and fixes Dive actions, rename undo, scrolling, spacing and web page import in the shared layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol version and the library schema version are unchanged since v0.9.2. Imported highlights may carry two new optional anchor markers, which v0.9.2 ignores while still reading the highlight, so each platform can update on its own.",
+    "linux": "v0.9.3 adds structure view, Kindle highlight import and web clipping on desktop, and fixes Dive actions, rename undo, scrolling, spacing and web page import in the shared layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol version and the library schema version are unchanged since v0.9.2. Imported highlights may carry two new optional anchor markers, which v0.9.2 ignores while still reading the highlight, so each platform can update on its own.",
+    "android": "v0.9.3 adds structure view, Kindle highlight import and web clipping on desktop, and fixes Dive actions, rename undo, scrolling, spacing and web page import in the shared layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol version and the library schema version are unchanged since v0.9.2. Imported highlights may carry two new optional anchor markers, which v0.9.2 ignores while still reading the highlight, so each platform can update on its own.",
+    "ios": "v0.9.3 adds structure view, Kindle highlight import and web clipping on desktop, and fixes Dive actions, rename undo, scrolling, spacing and web page import in the shared layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol version and the library schema version are unchanged since v0.9.2. Imported highlights may carry two new optional anchor markers, which v0.9.2 ignores while still reading the highlight, so each platform can update on its own."
   },
   "syncCompatibility": {
-    "mode": "coordinated",
-    "basis": "v0.9.2 changes the shared import, sync, database, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol stays at 42, but devices that sync only through WebDAV now also exchange learning state without a body version, which 0.9.1 cannot apply on its own, so every active platform ships together."
+    "mode": "compatible",
+    "basis": "v0.9.3 adds structure view, Kindle highlight import and web clipping on desktop, and fixes Dive actions, rename undo, scrolling, spacing and web page import in the shared layers used by macOS, Windows, Linux, Android and iPhone. The sync protocol version and the library schema version are unchanged since v0.9.2. Imported highlights may carry two new optional anchor markers, which v0.9.2 ignores while still reading the highlight, so each platform can update on its own."
   },
   "qualityBaseline": {
-    "runId": "51958943306",
-    "sha": "9ead573c6f9ecc4520f4b356d8b192a2928294a9"
+    "runId": "53082973195",
+    "sha": "a7107904066bfa5abaeb17619ba9efc33e4e2ee8"
   }
 }

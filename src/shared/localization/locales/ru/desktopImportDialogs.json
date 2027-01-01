@@ -244,5 +244,12 @@
   "desktop.superMemoDrafts.backToImportSettings": "Назад к настройкам импорта",
   "desktop.superMemoDrafts.importFailedTitle": "Не удалось выполнить импорт",
   "desktop.superMemoDrafts.importResult": "Импортировано: {imported} · пропущено: {skipped} · неразрешённых ссылок на изображения: {unresolvedImages}",
-  "desktop.superMemoDrafts.close": "Закрыть"
+  "desktop.superMemoDrafts.close": "Закрыть",
+  "desktop.importUnsupported.title": "Неподдерживаемый формат файла",
+  "desktop.importUnsupported.description": "Формат этих файлов не поддерживается:",
+  "desktop.importUnsupported.formats": "Можно импортировать файлы Markdown, HTML, TXT, EPUB и PDF, а также архивы ZIP с файлами Markdown или HTML.",
+  "desktop.importUnsupported.clipboardFormats": "Можно вставлять файлы Markdown, HTML, TXT, EPUB и PDF, а также изображения PNG, JPG, WebP, GIF, AVIF, BMP и SVG.",
+  "desktop.importUnsupported.folderTitle": "Некоторые файлы не импортированы",
+  "desktop.importUnsupported.folderDescription": "Не импортированы следующие файлы:",
+  "desktop.importUnsupported.folderFormats": "При импорте папки добавляются только файлы Markdown и HTML. Для файлов TXT, EPUB, PDF и ZIP выберите «Импортировать файлы»."
 }

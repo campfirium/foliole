@@ -244,5 +244,12 @@
   "desktop.superMemoDrafts.backToImportSettings": "インポート設定に戻る",
   "desktop.superMemoDrafts.importFailedTitle": "インポートに失敗しました",
   "desktop.superMemoDrafts.importResult": "{imported} 件をインポート · {skipped} 件をスキップ · 未解決の画像参照 {unresolvedImages} 件",
-  "desktop.superMemoDrafts.close": "閉じる"
+  "desktop.superMemoDrafts.close": "閉じる",
+  "desktop.importUnsupported.title": "未対応のファイル形式",
+  "desktop.importUnsupported.description": "次のファイルの形式には対応していません：",
+  "desktop.importUnsupported.formats": "Markdown、HTML、TXT、EPUB、PDF ファイルと、Markdown または HTML ファイルを含む ZIP ファイルをインポートできます。",
+  "desktop.importUnsupported.clipboardFormats": "Markdown、HTML、TXT、EPUB、PDF ファイルと、PNG、JPG、WebP、GIF、AVIF、BMP、SVG 画像を貼り付けられます。",
+  "desktop.importUnsupported.folderTitle": "一部のファイルはインポートされませんでした",
+  "desktop.importUnsupported.folderDescription": "次のファイルはインポートされませんでした：",
+  "desktop.importUnsupported.folderFormats": "フォルダーのインポートでは、Markdown と HTML ファイルのみが対象です。TXT、EPUB、PDF、ZIP ファイルには「ファイルのインポート」を使用してください。"
 }

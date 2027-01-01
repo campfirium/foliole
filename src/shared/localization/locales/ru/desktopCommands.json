@@ -158,5 +158,6 @@
   "desktop.copyLink.failed": "Не удалось скопировать ссылку Foliole.",
   "desktop.nodeLink.missing": "В этой библиотеке нет материала, на который указывает ссылка Foliole.",
   "desktop.command.toggleBold": "Полужирный",
-  "desktop.command.toggleItalic": "Курсив"
+  "desktop.command.toggleItalic": "Курсив",
+  "desktop.command.structureView": "Режим структуры"
 }

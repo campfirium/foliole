@@ -244,5 +244,12 @@
   "desktop.superMemoDrafts.backToImportSettings": "返回匯入設定",
   "desktop.superMemoDrafts.importFailedTitle": "匯入失敗",
   "desktop.superMemoDrafts.importResult": "已匯入 {imported} · 已略過 {skipped} · {unresolvedImages} 個未解析的圖片引用",
-  "desktop.superMemoDrafts.close": "關閉"
+  "desktop.superMemoDrafts.close": "關閉",
+  "desktop.importUnsupported.title": "不支援的檔案格式",
+  "desktop.importUnsupported.description": "不支援下列檔案的格式：",
+  "desktop.importUnsupported.formats": "可匯入 Markdown、HTML、TXT、EPUB 和 PDF 檔案，以及含有 Markdown 或 HTML 檔案的 ZIP 壓縮檔。",
+  "desktop.importUnsupported.clipboardFormats": "可貼上 Markdown、HTML、TXT、EPUB 和 PDF 檔案，以及 PNG、JPG、WebP、GIF、AVIF、BMP 和 SVG 圖片。",
+  "desktop.importUnsupported.folderTitle": "部分檔案未匯入",
+  "desktop.importUnsupported.folderDescription": "下列檔案未匯入：",
+  "desktop.importUnsupported.folderFormats": "匯入資料夾時，只會匯入 Markdown 和 HTML 檔案。如要匯入 TXT、EPUB、PDF 或 ZIP 檔案，請使用「匯入檔案」。"
 }

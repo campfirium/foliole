@@ -158,5 +158,6 @@
   "desktop.copyLink.failed": "Der Foliole-Link konnte nicht kopiert werden.",
   "desktop.nodeLink.missing": "Der Inhalt, auf den dieser Foliole-Link verweist, ist nicht in dieser Bibliothek.",
   "desktop.command.toggleBold": "Fett",
-  "desktop.command.toggleItalic": "Kursiv"
+  "desktop.command.toggleItalic": "Kursiv",
+  "desktop.command.structureView": "Strukturansicht"
 }

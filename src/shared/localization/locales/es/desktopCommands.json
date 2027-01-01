@@ -158,5 +158,6 @@
   "desktop.copyLink.failed": "No se ha podido copiar el enlace de Foliole.",
   "desktop.nodeLink.missing": "El contenido al que apunta este enlace de Foliole no está en esta biblioteca.",
   "desktop.command.toggleBold": "Negrita",
-  "desktop.command.toggleItalic": "Cursiva"
+  "desktop.command.toggleItalic": "Cursiva",
+  "desktop.command.structureView": "Vista de estructura"
 }

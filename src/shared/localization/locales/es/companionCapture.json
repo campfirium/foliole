@@ -19,5 +19,6 @@
   "companion.capture.error.zipUnreadable": "No se pudo leer el paquete. Puede estar dañado o protegido con contraseña.",
   "companion.capture.import.imagesUnavailable": "Texto importado. No se pudieron importar algunas imágenes locales del archivo seleccionado.",
   "companion.capture.import.conversionIncomplete": "Archivo importado. No se pudieron convertir algunos formatos o contenidos incrustados.",
-  "companion.capture.error.targetUnavailable": "Esta ubicación ya no está disponible. Cierra Captura y elige otra ubicación."
+  "companion.capture.error.targetUnavailable": "Esta ubicación ya no está disponible. Cierra Captura y elige otra ubicación.",
+  "companion.capture.error.unsupportedFormat": "Este formato de archivo no es compatible. Puedes importar archivos Markdown, HTML, TXT, EPUB y PDF, así como archivos ZIP que contengan archivos Markdown o HTML."
 }

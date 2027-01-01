@@ -19,5 +19,6 @@
   "companion.capture.error.zipUnreadable": "無法讀取壓縮檔，檔案可能已損毀或設有密碼。",
   "companion.capture.import.imagesUnavailable": "文字已匯入。部分本機圖片無法從所選檔案中匯入。",
   "companion.capture.import.conversionIncomplete": "檔案已匯入。部分格式或嵌入內容無法轉換。",
-  "companion.capture.error.targetUnavailable": "這個位置已無法使用。請關閉「收集」並選擇其他位置。"
+  "companion.capture.error.targetUnavailable": "這個位置已無法使用。請關閉「收集」並選擇其他位置。",
+  "companion.capture.error.unsupportedFormat": "不支援此檔案格式。可匯入 Markdown、HTML、TXT、EPUB 和 PDF 檔案，以及含有 Markdown 或 HTML 檔案的 ZIP 壓縮檔。"
 }

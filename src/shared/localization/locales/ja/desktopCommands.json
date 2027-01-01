@@ -158,5 +158,6 @@
   "desktop.copyLink.failed": "Foliole リンクをコピーできませんでした。",
   "desktop.nodeLink.missing": "この Foliole リンクの参照先は、このライブラリにありません。",
   "desktop.command.toggleBold": "太字",
-  "desktop.command.toggleItalic": "斜体"
+  "desktop.command.toggleItalic": "斜体",
+  "desktop.command.structureView": "構造ビュー"
 }
