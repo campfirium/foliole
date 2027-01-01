@@ -183,15 +183,6 @@ and reports each one; a refused one stays open for review.
 
 ## Pending centralized QA
 
-Security commit `db9fde3fa` supersedes three Renovate proposals on
-campfirium/foliole dev. The proposed versions still left affected packages.
-Local dependency resolution, runtime audit, installer cleanup, ASAR, universal
-merge and lint passed. Full hosted QA including dependency hardening is pending.
-
-- #500 `1cafef7a8aa6eb17e45cf26905cc0dd555bf6a84` glob 15.0.14
-- #498 `02fb776120302d9eddefd1db63e3e507084698cf` tar 8.2.3
-- #492 `721404e7e03de526c5fb4319c63d61e65a3a8c48` minimatch 11.0.26
-
 Held back: #447 (jsdom 31.3.0, reviewed head `33ac27d3d`). That release renames
 the generated binding helper that Vitest 5.1.2, the latest version, uses to read
 the bytes of a jsdom Blob, so `URL.createObjectURL` throws in every jsdom test.
@@ -203,6 +194,21 @@ that moves formulas, the hand-drawn look and icons into separate plugins) under
 task S1107.
 
 Completed batches follow.
+
+### Completed January 1 security batch
+
+Security commit `db9fde3fa` supersedes three Renovate proposals on
+campfirium/foliole dev. The proposed versions still left affected packages.
+Local dependency resolution, runtime audit, installer cleanup, ASAR, universal
+merge and lint passed. [Full quality](https://github.com/campfirium/foliole/actions/runs/53057063717)
+including dependency hardening passed on `b732a79a1`. Verified `483cffb99` on dev.
+GitHub marked alerts #135 through #142 fixed. All three proposals were closed
+without merging and their source branches were deleted. Versions below are
+the adopted replacements.
+
+- #500 `1cafef7a8aa6eb17e45cf26905cc0dd555bf6a84` glob 15.0.14
+- #498 `02fb776120302d9eddefd1db63e3e507084698cf` tar 8.2.3
+- #492 `721404e7e03de526c5fb4319c63d61e65a3a8c48` minimatch 11.0.26
 
 ### Completed December 31 batch
 
