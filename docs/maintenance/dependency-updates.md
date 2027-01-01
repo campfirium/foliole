@@ -193,18 +193,23 @@ stays under task T1032, #379 under task S1037, and #471 (Mermaid 13, a rewrite
 that moves formulas, the hand-drawn look and icons into separate plugins) under
 task S1107.
 
-Awaiting the next batch, no proposal to close: semver 6.3.2 under the builder's
-`@electron/get` and 5.7.3 under `tiny-async-pool` (Dependabot alerts #131 and
-#130, GHSA-rfgr-cjwv-66j6). Lockfile only; both were published November 2.
-Packaging and security tests passed locally. Required coverage: dependency
-hardening and desktop quality. Then confirm both alerts read fixed.
+Open for the next batch: #488 (chardet). Version 2.2.1, reviewed at
+`6d1f4913735de00a53ac28013fe203a896e62935`, is adopted and validated below. The
+bot then moved the proposal to 2.2.2 (head `ce5cb695d8f30d3a9a334e84ac51913ac6b07ece`),
+which detects UTF-16 without a byte order mark. Review that version once it is
+seven days old.
 
-Awaiting the same batch, adopted on `review` from base `58064bc79`. Thirteen
-campfirium/foliole proposals for dev by `app/renovate`. Capacitor also moves both
-iOS Swift package pins to 8.7.2. @codemirror/view changes scroll anchoring, line
-height estimates and selection handling, so its coverage includes the editor and
-hidden desktop specs. Required coverage: full quality with dependency hardening
-and both mobile builds. Close each proposal after remote dev contains the commit.
+Completed batches follow.
+
+### Completed January 1 centralized batch
+
+Commit `a71079040` adopts thirteen Renovate proposals on campfirium/foliole dev;
+`d29183fad` moves semver to 6.3.2 under the builder's `@electron/get` and 5.7.3
+under `tiny-async-pool`. [Full quality](https://github.com/campfirium/foliole/actions/runs/53082973195)
+including dependency hardening and both mobile builds passed on `a71079040`.
+Verified `dd605aae2` on dev. GitHub marked alerts #130 and #131 fixed. Twelve
+proposals were closed without merging and their source branches were deleted.
+#488 stays open for a later version, as recorded above.
 
 - #499 `a35b8b3dd760531c21995fc17f6e199c99b21e28` typescript-eslint 8.77.0
 - #497 `93f9f1ec80e697fecded58869b415a962f8f6d19` lucide-react 1.96.0
@@ -215,12 +220,10 @@ and both mobile builds. Close each proposal after remote dev contains the commit
 - #491 `8ca8b8124dd2067fcb6a1b67583e408e3a8b157b` liquidjs 10.31.1
 - #490 `eec0a3d58371fc08af3f185c2e1dd4f08375d339` globals 17.15.1
 - #489 `548f9d774c6455d6cf91fea9e4521b4db74f54b9` electron 45.8.3
-- #488 `6d1f4913735de00a53ac28013fe203a896e62935` chardet 2.2.1
 - #485 `1e0fd993786cd3db546d0517089f6e90cf050ab5` @electron/osx-sign 2.7.3
 - #484 `e86a555f573cd5f31e25aa88901d923e0b29d88c` @codemirror/view 6.44.5
 - #483 `05caf73f554ed673c2e50c4c1b148345c5d6eead` Capacitor 8.7.2 and @capacitor/app 8.1.3
-
-Completed batches follow.
+- #488 `6d1f4913735de00a53ac28013fe203a896e62935` chardet 2.2.1 (proposal still open)
 
 ### Completed January 1 security batch
 
