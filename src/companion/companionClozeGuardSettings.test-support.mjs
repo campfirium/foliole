@@ -63,7 +63,7 @@ async function verifyRestoredSettings(page, output) {
   assert.equal(await page.getByRole('button', { name: 'Question length limit (characters) 600', exact: true }).count(), 1);
   await page.screenshot({ path: path.join(output, 'settings-375.png') });
   await page.setViewportSize({ width: 320, height: 812 });
-  await page.getByRole('button', { name: /^Then check if/ }).click();
+  await page.getByRole('button', { name: /^Question length limit/ }).click();
   const dialog = page.getByRole('dialog');
   assert.equal(await dialog.getByRole('spinbutton').inputValue(), '600');
   const box = await dialog.boundingBox();
