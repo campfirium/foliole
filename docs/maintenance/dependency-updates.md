@@ -193,6 +193,12 @@ stays under task T1032, #379 under task S1037, and #471 (Mermaid 13, a rewrite
 that moves formulas, the hand-drawn look and icons into separate plugins) under
 task S1107.
 
+Awaiting the next batch, no proposal to close: semver 6.3.2 under the builder's
+`@electron/get` and 5.7.3 under `tiny-async-pool` (Dependabot alerts #131 and
+#130, GHSA-rfgr-cjwv-66j6). Lockfile only; both were published November 2.
+Packaging and security tests passed locally. Required coverage: dependency
+hardening and desktop quality. Then confirm both alerts read fixed.
+
 Completed batches follow.
 
 ### Completed January 1 security batch

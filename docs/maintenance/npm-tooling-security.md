@@ -64,3 +64,13 @@ stays excluded when a pattern starts with a literal directory path. The old
 adapter with glob 14.0.6 returned the excluded file. The updated dependency
 returns no matches. The production npm audit was clean. The full audit still
 reported separate Koa and semver advisories in development dependencies.
+
+## January 1 semver update
+
+The two remaining semver copies in the builder graph moved within their existing
+ranges, 6.3.1 to 6.3.2 and 5.7.2 to 5.7.3. No override was needed.
+The full npm audit now reports only Koa and, through it, Ladle. Koa 3.3.1 is
+outside the advisory range but still returns Host values containing `/`, `?`,
+`#` or a backslash unchanged, so overriding to it would hide the report without
+fixing the flaw. Ladle listens on 127.0.0.1 and does not read those values.
+Recheck when a Koa release rejects such Host values.
