@@ -99,7 +99,6 @@ When a website is always captured wrongly, tell Foliole which part is the text o
 
 ## [sources.clipper] Browser clipper
 <!-- platforms: desktop -->
-<!-- status: unreleased -->
 <!-- keywords: browser extension, plugin, chrome, save page, web highlight -->
 
 Save the web page you are viewing to Foliole with a browser extension.
@@ -235,18 +234,22 @@ Highlights and notes made in Reader are imported together with their documents.
 <!-- platforms: desktop -->
 <!-- keywords: import highlights, kindle, my clippings, clippings.txt, book notes -->
 
-Add the highlights and notes you made on a Kindle to a book that is already in Foliole.
+Bring the highlights and notes you made on a Kindle into Foliole, with or without the original book. Both ways use `My Clippings.txt` from the `documents` folder of the Kindle.
 
-- **Where**: right-click the topic that holds the book → [[ui:desktop.highlightImport.action]], or open the topic and use the same command in the command palette. Choose `My Clippings.txt` from the `documents` folder of the Kindle.
-- The file holds every book. Pick the one for this topic if it is not selected yet, and check how many highlights were found in the text. Nothing is written until you choose to import.
+- **Many books at once**: choose [[ui:desktop.command.importFiles]] and select `My Clippings.txt`. Select the books you want. Each becomes a topic of its own in the “Kindle” folder, named after the book with “(Kindle)” at the end. You can annotate, cloze and review its highlights right away.
+- **Link the original later**: right-click such a topic → [[ui:desktop.kindleLink.action]]. Choose the book, or import its file there, and check how many highlights match. They move to their place in the original together with your notes, clozes and review history. The Kindle topic goes to Trash unless you added something of your own to it.
+- **One book that is already in Foliole**: right-click the topic that holds it → [[ui:desktop.highlightImport.action]], or open the topic and use the same command in the command palette. Pick the book for this topic if it is not selected yet, and check how many highlights were found in the text. Nothing is written until you choose to import.
 - Highlights are placed where their text is found. The ones not found can still be imported; they go after the others.
 - The Kindle keeps the old copy in the file when you adjust a highlight. Where one highlight lies inside another, only the longer one is added.
-- It works on a topic that holds the whole text. It is not offered on PDFs, on a book split into chapters, or on the chapters themselves.
+- In a book split into chapters, use it on the book itself: each highlight goes into the chapter it belongs to. The ones not found go to the end of the book.
+- A sentence that occurs more than once is placed by its position on the Kindle. If that does not settle it, it counts as not found.
+- It is not offered on PDFs or on single chapters.
 
 **Questions**
 
-- **Can I import again after highlighting more?** Yes. Only new highlights are added. Existing ones stay as they are, the ones in Trash are skipped, and a note is added only where you have none.
+- **Can I import again after highlighting more?** Yes. The list then shows only the books with new highlights, and they go where the book's earlier ones are. Only new highlights are added. Existing ones stay as they are, the ones in Trash are skipped, and a note is added only where you have none.
 - **Why were many highlights not found?** The text in Foliole may be a different edition from the one on your Kindle, or another book may be selected.
+- **Why was my book not linked by itself?** Books with the same title can be different editions, so you choose the original yourself.
 
 ## [sources.supermemo] Import from SuperMemo
 <!-- platforms: desktop -->

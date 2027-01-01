@@ -36,6 +36,14 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   },
   {
     "group": "Reading, editing, and excerpting",
+    "id": "reading.structure-view",
+    "keywords": "writing, rearrange, reorder sections, move chapter, cards, storyboard, polish text, rewrite a section, focus on one section",
+    "platforms": "desktop",
+    "text": "Work on a long text with its structure, the text, and Aide side by side.\n\n- **Where**: turn it on under [[ui:settings.experimentalFeatures.title]] in settings. Then open a topic and click [[ui:desktop.command.structureView]] in the left rail, below Feed. Press Esc or click the arrow at the top left to leave.\n- Drag the line beside the text or Aide until it is very narrow to close it. Drag it back, or click its icon at the top right, to open it again.\n- Chapters and sections come from the headings. The text stays one ordinary topic.\n- [[ui:desktop.structureView.size]] sets how many columns there are, how much text each section shows, and the text size. Sections keep about the same width when the window changes.\n- Hold Option (Alt on Windows) to number every chapter and section.\n- Drag a section, a subsection, or a whole chapter to move it. Everything below it moves along, and heading levels adjust.\n- Click a section to edit it in place, and press Esc or click elsewhere to finish; the text beside it goes to the same section. Click in the text to edit there instead, or press Tab to go between the two at the same words; in a list, Tab still indents. Click a chapter title to change it.\n- Text before the first section has no title, so its first line is empty. Click that line to give it one; it then becomes a section.\n- To polish a section elsewhere, choose [[ui:desktop.structureView.copy]] on it, then [[ui:desktop.structureView.pasteReplace]] with the new version.\n- Aide receives the section you are on. Replace that section with a reply using [[ui:desktop.structureView.replace.confirm]] below the reply.\n- [[ui:desktop.structureView.focus]] hides the rest of the text while you write.\n- Every change can be undone.\n\n**Questions**\n\n- **What happens to my highlights and clozes?** They are not shown here, but they stay with their text when you move it.",
+    "title": "Structure View (experimental)"
+  },
+  {
+    "group": "Reading, editing, and excerpting",
     "id": "reading.find",
     "keywords": "find text, search within page, search this document, ctrl f",
     "platforms": "all",
@@ -859,6 +867,14 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   },
   {
     "group": "Sources",
+    "id": "sources.clipper",
+    "keywords": "browser extension, plugin, chrome, save page, web highlight",
+    "platforms": "desktop",
+    "text": "Save the web page you are viewing to Foliole with a browser extension.\n\n- **Where**: the extension's icon in the browser.\n- Select a passage first to save it as a highlight in the article at the same time.\n- Foliole must be open on the computer. Allow the extension in Foliole the first time.\n- If the page is already in your library, the extension offers to open it or update it. Updating replaces the article's text with the page as it is now, including any changes you made to it. Highlights stay with their text.\n- In a ChatGPT or Gemini conversation, every message loaded in the page is saved, in order. Scroll up first if earlier messages have not loaded; an ellipsis at the top marks where they are missing.",
+    "title": "Browser clipper"
+  },
+  {
+    "group": "Sources",
     "id": "sources.watched-folders",
     "keywords": "auto import, obsidian notes, monitor folder, sync directory",
     "platforms": "desktop",
@@ -946,7 +962,7 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "sources.kindle-highlights",
     "keywords": "import highlights, kindle, my clippings, clippings.txt, book notes",
     "platforms": "desktop",
-    "text": "Add the highlights and notes you made on a Kindle to a book that is already in Foliole.\n\n- **Where**: right-click the topic that holds the book → [[ui:desktop.highlightImport.action]], or open the topic and use the same command in the command palette. Choose `My Clippings.txt` from the `documents` folder of the Kindle.\n- The file holds every book. Pick the one for this topic if it is not selected yet, and check how many highlights were found in the text. Nothing is written until you choose to import.\n- Highlights are placed where their text is found. The ones not found can still be imported; they go after the others.\n- The Kindle keeps the old copy in the file when you adjust a highlight. Where one highlight lies inside another, only the longer one is added.\n- It works on a topic that holds the whole text. It is not offered on PDFs, on a book split into chapters, or on the chapters themselves.\n\n**Questions**\n\n- **Can I import again after highlighting more?** Yes. Only new highlights are added. Existing ones stay as they are, the ones in Trash are skipped, and a note is added only where you have none.\n- **Why were many highlights not found?** The text in Foliole may be a different edition from the one on your Kindle, or another book may be selected.",
+    "text": "Bring the highlights and notes you made on a Kindle into Foliole, with or without the original book. Both ways use `My Clippings.txt` from the `documents` folder of the Kindle.\n\n- **Many books at once**: choose [[ui:desktop.command.importFiles]] and select `My Clippings.txt`. Select the books you want. Each becomes a topic of its own in the “Kindle” folder, named after the book with “(Kindle)” at the end. You can annotate, cloze and review its highlights right away.\n- **Link the original later**: right-click such a topic → [[ui:desktop.kindleLink.action]]. Choose the book, or import its file there, and check how many highlights match. They move to their place in the original together with your notes, clozes and review history. The Kindle topic goes to Trash unless you added something of your own to it.\n- **One book that is already in Foliole**: right-click the topic that holds it → [[ui:desktop.highlightImport.action]], or open the topic and use the same command in the command palette. Pick the book for this topic if it is not selected yet, and check how many highlights were found in the text. Nothing is written until you choose to import.\n- Highlights are placed where their text is found. The ones not found can still be imported; they go after the others.\n- The Kindle keeps the old copy in the file when you adjust a highlight. Where one highlight lies inside another, only the longer one is added.\n- In a book split into chapters, use it on the book itself: each highlight goes into the chapter it belongs to. The ones not found go to the end of the book.\n- A sentence that occurs more than once is placed by its position on the Kindle. If that does not settle it, it counts as not found.\n- It is not offered on PDFs or on single chapters.\n\n**Questions**\n\n- **Can I import again after highlighting more?** Yes. The list then shows only the books with new highlights, and they go where the book's earlier ones are. Only new highlights are added. Existing ones stay as they are, the ones in Trash are skipped, and a note is added only where you have none.\n- **Why were many highlights not found?** The text in Foliole may be a different edition from the one on your Kindle, or another book may be selected.\n- **Why was my book not linked by itself?** Books with the same title can be different editions, so you choose the original yourself.",
     "title": "Kindle highlights"
   },
   {

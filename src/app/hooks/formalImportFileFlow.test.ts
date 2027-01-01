@@ -33,6 +33,8 @@ vi.mock('../../store/workspaceStore', () => ({
   }
 }));
 
+import { useKindleImportState } from '../../features/highlightImport/kindleImportRequest';
+
 import { runFormalImportFileFlow } from './formalImportFileFlow';
 import { useFormalImportUnsupportedNotice } from './formalImportUnsupportedNotice';
 import { resetAppliedImportWorkspacePatches } from './formalImportWorkspacePatch';
@@ -245,4 +247,20 @@ it('names the unsupported files and still imports the others', async () => {
   await runFormalImportFileFlow();
   expect(runRuntimeTextFileImport).toHaveBeenCalledTimes(1);
   expect(useFormalImportUnsupportedNotice.getState().names).toEqual(['book.mobi']);
+});
+
+it('imports the other files first and then asks which books of the Kindle file to import', async () => {
+  useKindleImportState.setState({ files: [] });
+  selectRuntimeImportTextFile.mockResolvedValue([{ fileName: 'My Clippings.txt', filePath: '/My Clippings.txt', kindleClippings: true }]);
+  expect(await runFormalImportFileFlow()).toBeNull();
+  expect(runRuntimeTextFileImport).not.toHaveBeenCalled();
+  expect(useKindleImportState.getState().files).toEqual(['/My Clippings.txt']);
+});
+
+it('refuses a Kindle file where a book is asked for', async () => {
+  useKindleImportState.setState({ files: [] });
+  selectRuntimeImportTextFile.mockResolvedValue([{ fileName: 'My Clippings.txt', filePath: '/My Clippings.txt', kindleClippings: true }]);
+  await runFormalImportFileFlow({ refuseKindleClippings: true });
+  expect(useKindleImportState.getState().files).toEqual([]);
+  expect(useFormalImportUnsupportedNotice.getState().names).toEqual(['My Clippings.txt']);
 });

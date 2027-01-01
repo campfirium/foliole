@@ -3,9 +3,8 @@ import type { NativeHighlightImportPreview } from '../../../lib/platform/nativeH
 /** From this share on, the text is more likely another edition than a few changed words. */
 const OTHER_EDITION_SHARE = 0.2;
 
-export function isMostlyUnplaced(preview: NativeHighlightImportPreview) {
-  const added = preview.placed_count + preview.unplaced_count;
-  return preview.placed_count > 0 && preview.unplaced_count > 0 && preview.unplaced_count / added >= OTHER_EDITION_SHARE;
+export function isMostlyUnmatched(matched: number, unmatched: number) {
+  return matched > 0 && unmatched / (matched + unmatched) >= OTHER_EDITION_SHARE;
 }
 
 /** How many highlights the import button would add. */

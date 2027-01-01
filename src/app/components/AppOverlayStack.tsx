@@ -1,8 +1,11 @@
 import { Suspense, lazy } from 'react';
 
 import { HighlightImportDialog } from '../../features/highlightImport/HighlightImportDialog';
+import { KindleBookImportDialog } from '../../features/highlightImport/KindleBookImportDialog';
+import { KindleLinkDialog } from '../../features/highlightImport/KindleLinkDialog';
 import { APP_FEEDBACK_ENDPOINT } from '../../shared/feedback/feedbackEndpoint';
 import type { useAppController } from '../hooks/useAppController';
+import { importOriginalBook } from '../hooks/useFormalImport';
 
 import { EpubImportReleaseModeDialog } from './EpubImportReleaseModeDialog';
 import { FormalImportAccessDialog } from './FormalImportAccessDialog';
@@ -124,6 +127,8 @@ export function AppOverlayStack({
       <EpubImportReleaseModeDialog />
       <FormalImportAccessDialog />
       <HighlightImportDialog />
+      <KindleBookImportDialog />
+      <KindleLinkDialog importOriginal={importOriginalBook} />
       <FormalImportSkippedImagesDialog />
       <FormalImportUnsupportedDialog />
       <Suspense fallback={null}>

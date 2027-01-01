@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ionic-team/capacitor-swift-pm.git",
       "state" : {
-        "revision" : "155288ea5042798b040034c87da041cdf09fc2ee",
-        "version" : "8.7.1"
+        "revision" : "569aa206ea1f05715ee02dadd70301c969b3fe38",
+        "version" : "8.7.2"
       }
     },
     {

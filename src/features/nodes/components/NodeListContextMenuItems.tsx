@@ -18,6 +18,7 @@ import { useTranslation, type Translate } from '../../../shared/localization/Loc
 import { resolveCopyableNodeLink } from '../nodeLinkCopy';
 
 import { HighlightImportMenuItem } from './HighlightImportMenuItem';
+import { KindleLinkMenuItem } from './KindleLinkMenuItem';
 import { NodeCopyLinkContextMenuItem } from './NodeCopyLinkContextMenuItem';
 import { NODE_LIST_CONTEXT_ACTION_HELP, resolveNodeListActionHelp } from './nodeListContextActionHelp';
 import type { NodeListContextMenuProps } from './NodeListContextMenu';
@@ -183,6 +184,7 @@ function NoteMenuItems(props: NoteMenuItemsProps) {
       {(hasCreateGroup || hasEditGroup) && hasReviewGroup ? <NodeContextMenuSeparator /> : null}
       {hasReviewGroup ? renderReviewItems(t, props, helpEnabled) : null}
       <HighlightImportMenuItem hasPreviousGroup={hasAnyPrimaryGroup} nodeId={props.pdfExportTargetId ?? null} />
+      <KindleLinkMenuItem hasPreviousGroup={hasAnyPrimaryGroup} nodeId={props.pdfExportTargetId ?? null} />
       <PdfSourceMenuItems
         hasPreviousGroup={hasAnyPrimaryGroup}
         nodeId={props.pdfExportTargetId ?? null}

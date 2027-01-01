@@ -6,6 +6,7 @@ import type { DatabaseDriver } from './driver.js';
 import { insertImportedHighlightNodes } from './importDerivedHighlights.js';
 import type { AnchoredImportedHighlightRecord } from './importHighlightAnchors.js';
 import { findUniqueAvailableImportedBodyOccurrence } from './importHighlightBodyMatching.js';
+import { HIGHLIGHT_FILE_ID_PREFIX } from './importHighlightsIdentity.js';
 import { filterImportHighlightsWithinBudget } from './importHighlightTextBudget.js';
 import { rewriteParentChildOrder } from './nodeOrderMutations.js';
 import { readParentChildOrder } from './parentChildOrder.js';
@@ -41,8 +42,11 @@ export function readExistingChildHighlights(driver: DatabaseDriver, parentNodeId
   return rows;
 }
 
+/** Imported from a file by the user: the source of the text knows nothing of them and must not claim or clear them. */
+const isFromHighlightFile = (row: ExistingChildHighlightRow) => row.id.startsWith(HIGHLIGHT_FILE_ID_PREFIX);
+
 function isGeneratedImportedChild(row: ExistingChildHighlightRow) {
-  return isImportedAnchorLink(row.anchor_link) || (!row.anchor_link && row.is_title_manual === 0);
+  return !isFromHighlightFile(row) && (isImportedAnchorLink(row.anchor_link) || (!row.anchor_link && row.is_title_manual === 0));
 }
 
 function detachMissingHighlights(driver: DatabaseDriver, rows: ExistingChildHighlightRow[], importedAt: string) {
@@ -116,10 +120,15 @@ function relocateLocalTextHighlights(
   for (const row of rows) {
     const anchor = parseStoredAnchorLink(row.anchor_link);
     const locator = anchor?.locator;
-    if (!anchor || !locator || !('originalText' in locator) || typeof locator.originalText !== 'string') continue;
-    const range = findUniqueAvailableImportedBodyOccurrence(input.parentContent, locator.originalText, []);
-    const nextAnchor = range ? { ...anchor, locator: { ...range, originalText: locator.originalText } }
-      : { id: anchor.id, kind: anchor.kind };
+    const located = locator && 'originalText' in locator && typeof locator.originalText === 'string' ? locator.originalText : null;
+    const originalText = located ?? (isFromHighlightFile(row) ? anchor?.sourceText : null);
+    if (!anchor || !originalText) continue;
+    const range = findUniqueAvailableImportedBodyOccurrence(input.parentContent, originalText, []);
+    if (!range && !located) continue;
+    // A highlight from a file keeps its text, so that a later version of the source can place it again.
+    const unplaced = isFromHighlightFile(row) ? { origin: 'imported' as const, sourceText: originalText } : {};
+    const nextAnchor = range ? { ...anchor, locator: { ...range, originalText }, sourceText: undefined }
+      : { id: anchor.id, kind: anchor.kind, ...unplaced };
     input.driver.execute(`UPDATE nodes SET anchor_link=?,updated_at=?,sync_dirty=1 WHERE id=?`,
       [JSON.stringify(nextAnchor), input.importedAt, row.id]);
     if (!range) input.driver.execute('UPDATE nodes SET image_regions=NULL WHERE id=?', [row.id]);

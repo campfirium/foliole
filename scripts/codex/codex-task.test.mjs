@@ -62,13 +62,12 @@ describe('codex-task helpers', () => {
     expect(prompt).toContain('Use skill: commit-note');
   });
 
-  it('adds explicit session-handoff skill trigger for exact continue requests', () => {
-    const prompt = buildPrompt('继续');
-
-    expect(prompt).toContain('Use skill: session-handoff');
+  it('routes sync-only requests to the build-sync skill', () => {
+    expect(parseTaskRequest('执行同步指令').skills).toEqual(['build-sync']);
+    expect(parseTaskRequest('执行构建并同步指令').skills).toEqual(['build-sync']);
   });
 
-  it('does not map ordinary implementation tasks containing continue-like words to session-handoff', () => {
+  it('does not add skill triggers for ordinary implementation tasks', () => {
     const request = parseTaskRequest('继续收口 platform bridge');
 
     expect(request.skills).toEqual([]);
@@ -76,13 +75,13 @@ describe('codex-task helpers', () => {
   });
 
   it('supports manual skill directives in the task text', () => {
-    const request = parseTaskRequest('[skills: commit-note, session-handoff] 执行提交指令');
-    const prompt = buildPrompt('[skills: commit-note, session-handoff] 执行提交指令');
+    const request = parseTaskRequest('[skills: commit-note, build-sync] 执行提交指令');
+    const prompt = buildPrompt('[skills: commit-note, build-sync] 执行提交指令');
 
-    expect(request.skills).toEqual(['commit-note', 'session-handoff']);
+    expect(request.skills).toEqual(['commit-note', 'build-sync']);
     expect(request.task).toBe('执行提交指令');
     expect(prompt).toContain('Use skill: commit-note');
-    expect(prompt).toContain('Use skill: session-handoff');
+    expect(prompt).toContain('Use skill: build-sync');
   });
 
   it('uses default timeout when codex task timeout input is missing or invalid', () => {

@@ -1,5 +1,7 @@
 import { hashTextBody } from '../database/textBodyHash.js';
 
+import { comparableTitle } from './titleSimilarity.js';
+
 export interface HighlightSourceRecord {
   bookLine: string;
   kind: 'bookmark' | 'highlight' | 'note';
@@ -17,6 +19,7 @@ export interface HighlightSourceEntry {
   location: HighlightSourceRecord['location'];
   note: string | null;
   order: number;
+  page: string | null;
   text: string;
 }
 
@@ -85,11 +88,12 @@ function buildBook(bookLine: string, records: HighlightSourceRecord[]): Highligh
       if (!attached.includes(last.text)) notes.set(highlight, [...attached, last.text]);
       continue;
     }
-    entries.push({ identity: identify(first), kind: 'note', location: last.location, note: null, order: first.order, text: last.text });
+    entries.push({ identity: identify(first), kind: 'note', location: last.location, note: null, order: first.order, page: last.page, text: last.text });
   }
   for (const [identity, highlight] of highlights) {
     entries.push({ identity, kind: 'highlight', location: highlight.location,
-      note: notes.get(highlight)?.join('\n') ?? null, order: highlight.order, text: highlight.text });
+      note: notes.get(highlight)?.join('\n') ?? null, order: highlight.order,
+      page: highlight.page, text: highlight.text });
   }
   entries.sort((left, right) => (left.location?.start ?? Infinity) - (right.location?.start ?? Infinity) || left.order - right.order);
   return { ...splitBookLine(bookLine), bookLine, entries };
@@ -104,13 +108,6 @@ export function groupHighlightSourceBooks(records: HighlightSourceRecord[]): Hig
     else books.set(record.bookLine, [record]);
   }
   return [...books].map(([bookLine, bookRecords]) => buildBook(bookLine, bookRecords));
-}
-
-/** Leaves out what shops add in brackets, and how a title happens to be spaced, cased or punctuated. */
-function comparableTitle(title: string) {
-  const plain = (value: string) => value.toLowerCase().replace(/[\p{P}\p{S}\s]+/gu, '');
-  const normalized = title.normalize('NFKC');
-  return plain(normalized.replace(/\([^()]*\)|\[[^[\]]*\]|【[^【】]*】/gu, ' ')) || plain(normalized);
 }
 
 /** The one book with this title, or null when none or several have it. */

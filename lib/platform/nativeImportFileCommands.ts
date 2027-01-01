@@ -21,4 +21,10 @@ export const NATIVE_IMPORT_FILE_COMMANDS = {
   previewHighlightImport: 'preview_highlight_import',
   runHighlightImport: 'run_highlight_import',
   releaseHighlightImportSource: 'release_highlight_import_source',
+  loadKindleImportBooks: 'load_kindle_import_books',
+  runKindleBookImport: 'run_kindle_book_import',
+  loadKindleLinkActionState: 'load_kindle_link_action_state',
+  listKindleLinkOriginals: 'list_kindle_link_originals',
+  previewKindleLink: 'preview_kindle_link',
+  runKindleLink: 'run_kindle_link',
 } as const;

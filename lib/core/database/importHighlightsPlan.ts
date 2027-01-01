@@ -1,21 +1,24 @@
 import { parseExcerptAnnotationContent } from '../annotations/textAnnotationContent.js';
+import { placeInBook, type PlacementReference, type PlaceScale } from '../import/bookPlacement.js';
+import { type BookPassage, type BookTextIndex, indexBookText, positionOf } from '../import/bookTextIndex.js';
 import type { HighlightSourceBook, HighlightSourceEntry } from '../import/highlightSourceBooks.js';
 
 import { parseStoredAnchorLink } from './anchorLinkCodec.js';
 import type { DatabaseDriver } from './driver.js';
-import { applyImportedHighlightAnchors, type AnchoredImportedHighlightRecord } from './importHighlightAnchors.js';
+import { createKindleCopyFilter, readEntryState } from './importHighlightsEntryState.js';
+import { HIGHLIGHT_FILE_ID_PREFIX, kindleBookTopicId } from './importHighlightsIdentity.js';
+import { type HighlightImportTarget, readHighlightImportTarget } from './importHighlightsTarget.js';
+import { readKindleTopicHighlights, toSourcePlace } from './kindleBookHighlights.js';
 import { loadNodeBodyResolution } from './nodeBodyResolution.js';
-import { readBodyPartIds } from './partitionedNodeBody.js';
 import { hashTextBody } from './textBodyHash.js';
 
-/** Each permanent deletion can use up one id for as long as its deletion record exists. */
-const ID_ATTEMPTS = 32;
-const IMPORTED_ID_PREFIX = 'node-source-highlight-';
-
 export interface PlannedHighlight {
-  anchored: AnchoredImportedHighlightRecord | null;
   entry: HighlightSourceEntry;
+  /** Set for a highlight that already exists in the book's Kindle topic and comes over from there. */
+  moving?: { untouched: boolean };
   nodeId: string;
+  /** Where it goes in the text; null when that was not found. */
+  passage: BookPassage | null;
 }
 
 export interface PlannedNote {
@@ -26,45 +29,27 @@ export interface PlannedNote {
 export interface HighlightImportPlan {
   alreadyImportedCount: number;
   bodyHash: string;
-  content: string;
   highlights: PlannedHighlight[];
   /** Notes in the file that differ from one the user already has, which stays. */
   keptNoteCount: number;
+  /** The topic the highlights come over from, if there is one. */
+  kindleTopicId: string | null;
+  /** Untouched highlights of that topic that would only repeat one the book has; they stay behind. */
+  leftBehind: string[];
   notes: PlannedNote[];
   /** Highlights of the file left out because another one of them already covers that place in the text. */
   samePlaceCount: number;
+  sections: HighlightImportTarget['sections'];
   trashedCount: number;
 }
-
-type EntryState = { nodeId: string; status: 'existing' | 'new' | 'trashed' };
 
 interface ChildHighlight {
   from: number;
   id: string;
+  /** The book's text it is in: one place is a range in one of them. */
+  nodeId: string;
   planned?: PlannedHighlight;
   to: number;
-}
-
-/** The topic is part of the id, so what was imported into one topic never counts as imported into another. */
-function importedNodeIds(targetNodeId: string, identity: string) {
-  const base = `${IMPORTED_ID_PREFIX}${hashTextBody(JSON.stringify([targetNodeId, identity])).slice(0, 40)}`;
-  return Array.from({ length: ID_ATTEMPTS }, (_, attempt) => (attempt === 0 ? base : `${base}-${attempt + 1}`));
-}
-
-function readEntryState(driver: DatabaseDriver, targetNodeId: string, identity: string): EntryState {
-  const ids = importedNodeIds(targetNodeId, identity);
-  const list = JSON.stringify(ids);
-  const rows = driver.queryAll<{ deleted_at: string | null; id: string }>(
-    'SELECT id, deleted_at FROM nodes WHERE id IN (SELECT value FROM json_each(?))', [list]);
-  // Any copy still there counts, including one made after an earlier copy was permanently deleted.
-  const live = rows.find((row) => row.deleted_at === null);
-  if (live) return { nodeId: live.id, status: 'existing' };
-  if (rows[0]) return { nodeId: rows[0].id, status: 'trashed' };
-  const deleted = new Set(driver.queryAll<{ node_id: string }>(
-    'SELECT node_id FROM node_sync_tombstones WHERE node_id IN (SELECT value FROM json_each(?))', [list]).map((row) => row.node_id));
-  const nodeId = ids.find((id) => !deleted.has(id));
-  if (!nodeId) throw new Error('import_highlights_identity_exhausted');
-  return { nodeId, status: 'new' };
 }
 
 function readPlacedHighlights(driver: DatabaseDriver, parentNodeId: string): ChildHighlight[] {
@@ -75,17 +60,8 @@ function readPlacedHighlights(driver: DatabaseDriver, parentNodeId: string): Chi
     const locator = anchor?.locator;
     return anchor?.kind === 'highlight' && locator && 'originalText' in locator
       && typeof locator.from === 'number' && typeof locator.to === 'number'
-      ? [{ from: locator.from, id: row.id, to: locator.to }] : [];
+      ? [{ from: locator.from, id: row.id, nodeId: parentNodeId, to: locator.to }] : [];
   });
-}
-
-function locateHighlights(content: string, planned: PlannedHighlight[]) {
-  const located = applyImportedHighlightAnchors({
-    content,
-    highlights: planned.filter(({ entry }) => entry.kind === 'highlight')
-      .map(({ entry, nodeId }) => ({ content: entry.text, label: null, nodeId }))
-  }).highlights;
-  return new Map(located.map((highlight) => [highlight.nodeId, highlight]));
 }
 
 /** The user's own note always stays; one from the file is only added where there is none. */
@@ -98,81 +74,111 @@ function planNote(driver: DatabaseDriver, plan: HighlightImportPlan, nodeId: str
   else if (current !== note) plan.keptNoteCount += 1;
 }
 
-/** Chapters, books made of chapters and PDFs show their text elsewhere than in this topic's own body. */
-function isSingleTextTopic(driver: DatabaseDriver, nodeId: string) {
-  return !driver.queryOne(
-    `SELECT 1 FROM nodes n JOIN nodes parent ON parent.id = n.parent_id WHERE n.id = ? AND parent.kind = 'topic'
-     UNION ALL
-     SELECT 1 FROM nodes WHERE parent_id = ? AND kind = 'topic' AND anchor_link IS NULL AND deleted_at IS NULL
-     UNION ALL
-     SELECT 1 FROM import_sources WHERE latest_node_id = ? AND lower(source_kind) = 'pdf' LIMIT 1`, [nodeId, nodeId, nodeId]);
+const placeNumber = (entry: HighlightSourceEntry, scale: PlaceScale) => {
+  const place = toSourcePlace(entry);
+  return place?.unit === scale ? place.at : null;
+};
+
+/** What was imported earlier and still has its place tells where the places around it are. */
+function readReferences(index: BookTextIndex, existing: Map<string, HighlightSourceEntry>, taken: ChildHighlight[],
+  scale: PlaceScale): PlacementReference[] {
+  return taken.flatMap(({ from, id, nodeId }) => {
+    const entry = existing.get(id);
+    const place = entry ? placeNumber(entry, scale) : null;
+    const position = place === null ? null : positionOf(index, nodeId, from);
+    return place === null || position === null ? [] : [{ place, position }];
+  });
 }
 
-export function readHighlightImportTarget(driver: DatabaseDriver, nodeId: string) {
-  const row = driver.queryOne<{ anchor_link: string | null; kind: string }>(
-    'SELECT kind, anchor_link FROM nodes WHERE id = ? AND deleted_at IS NULL', [nodeId]);
-  if (row?.kind !== 'topic' || row.anchor_link || !isSingleTextTopic(driver, nodeId)) return null;
-  // Highlights belong to the part that shows them, which a long book needs its own lookup for.
-  if (readBodyPartIds(driver, nodeId).length > 0) return null;
-  const content = loadNodeBodyResolution(driver, nodeId)?.content;
-  return content?.trim() ? { bodyHash: hashTextBody(content), content } : null;
-}
-
-const within = (inner: { from: number; to: number }, outer: { from: number; to: number }) => (
-  outer.from <= inner.from && outer.to >= inner.to
+const within = (inner: BookPassage | ChildHighlight, outer: BookPassage | ChildHighlight) => (
+  outer.nodeId === inner.nodeId && outer.from <= inner.from && outer.to >= inner.to
 );
 
-/** One place in the text holds one highlight, whether it was there before or comes from the same file. */
-function placeHighlights(driver: DatabaseDriver, plan: HighlightImportPlan, targetNodeId: string, candidates: PlannedHighlight[]) {
-  const taken = readPlacedHighlights(driver, targetNodeId);
-  const settled = new Map<PlannedHighlight, PlannedHighlight | null>();
-  // The longest first, so that of two versions of one highlight the shorter is the one left out.
-  let waiting = [...candidates].sort((left, right) => right.entry.text.length - left.entry.text.length);
-  while (waiting.length > 0) {
-    // Each round finds what the highlights of the earlier rounds were covering.
-    const located = locateHighlights(plan.content, waiting);
-    if (located.size === 0) break;
-    for (const candidate of waiting) {
-      const anchored = located.get(candidate.nodeId);
-      if (!anchored) continue;
-      const range = { from: anchored.from!, to: anchored.to! };
-      const same = taken.find((item) => within(range, item) || (item.id.startsWith(IMPORTED_ID_PREFIX) && within(item, range)));
-      if (same) {
-        settled.set(candidate, null);
-        if (same.planned) {
-          plan.samePlaceCount += 1;
-          same.planned.entry = { ...same.planned.entry, note: same.planned.entry.note ?? candidate.entry.note };
-        } else {
-          plan.alreadyImportedCount += 1;
-          planNote(driver, plan, same.id, candidate.entry.note);
-        }
-        continue;
-      }
-      const overlaps = taken.some((item) => item.from < range.to && item.to > range.from);
-      const planned = { ...candidate, anchored: overlaps ? null : anchored };
-      settled.set(candidate, planned);
-      if (!overlaps) taken.push({ ...range, id: planned.nodeId, planned });
-    }
-    waiting = waiting.filter((candidate) => !settled.has(candidate));
-  }
-  plan.highlights = candidates.flatMap((candidate) => settled.get(candidate) ?? (settled.has(candidate) ? [] : [candidate]));
+const overlapping = (left: BookPassage | ChildHighlight, right: BookPassage | ChildHighlight) => (
+  left.nodeId === right.nodeId && left.from < right.to && left.to > right.from
+);
+
+function findPassagesOfBook(plan: HighlightImportPlan, existing: Map<string, HighlightSourceEntry>,
+  taken: ChildHighlight[], candidates: PlannedHighlight[]) {
+  const wanted = candidates.filter(({ entry }) => entry.kind === 'highlight');
+  if (wanted.length === 0) return [];
+  const scale = [...existing.values(), ...wanted.map(({ entry }) => entry)].some(({ location }) => location) ? 'location' : 'page';
+  const index = indexBookText(plan.sections);
+  const passages = placeInBook(index, wanted.map(({ entry }) => ({ place: placeNumber(entry, scale), text: entry.text })),
+    { known: readReferences(index, existing, taken, scale), scale });
+  return wanted.flatMap((candidate, at) => (passages[at] ? [{ candidate, passage: passages[at] }] : []));
 }
 
-export function planHighlightImport(driver: DatabaseDriver, input: { book: HighlightSourceBook; targetNodeId: string }) {
+/** Counts a highlight that the book has already; true when the file's own copy of it is not needed. */
+function dropRepeated(driver: DatabaseDriver, plan: HighlightImportPlan, candidate: PlannedHighlight, same: ChildHighlight) {
+  if (candidate.moving) {
+    // A copy the user worked on comes over as well, next to the one that is there.
+    if (!candidate.moving.untouched) return false;
+    plan.leftBehind.push(candidate.nodeId);
+  } else if (same.planned && !same.planned.moving) {
+    plan.samePlaceCount += 1;
+    same.planned.entry = { ...same.planned.entry, note: same.planned.entry.note ?? candidate.entry.note };
+  } else {
+    plan.alreadyImportedCount += 1;
+    planNote(driver, plan, same.id, candidate.entry.note);
+  }
+  return true;
+}
+
+/** One place in the text holds one highlight, whether it was there before or comes from the same file. */
+function placeHighlights(driver: DatabaseDriver, plan: HighlightImportPlan,
+  existing: Map<string, HighlightSourceEntry>, candidates: PlannedHighlight[]) {
+  const taken = plan.sections.flatMap(({ nodeId }) => readPlacedHighlights(driver, nodeId));
+  const covered = new Set<PlannedHighlight>();
+  // The longest first, so that of two versions of one highlight the shorter is the one left out.
+  const found = findPassagesOfBook(plan, existing, taken, candidates)
+    .sort((left, right) => right.candidate.entry.text.length - left.candidate.entry.text.length);
+  for (const { candidate, passage } of found) {
+    const same = taken.find((item) => within(passage, item) || (item.id.startsWith(HIGHLIGHT_FILE_ID_PREFIX) && within(item, passage)));
+    if (same && dropRepeated(driver, plan, candidate, same)) covered.add(candidate);
+    else if (same) candidate.passage = passage;
+    else if (!taken.some((item) => overlapping(item, passage))) {
+      candidate.passage = passage;
+      taken.push({ from: passage.from, id: candidate.nodeId, nodeId: passage.nodeId, planned: candidate, to: passage.to });
+    }
+  }
+  plan.highlights = candidates.filter((candidate) => !covered.has(candidate));
+}
+
+/** Sorts the file's highlights into those the book has, those in Trash and the new ones, which are returned. */
+function sortFileEntries(driver: DatabaseDriver, plan: HighlightImportPlan, existing: Map<string, HighlightSourceEntry>,
+  input: { book: HighlightSourceBook; movingIds: Set<string>; targetNodeId: string }) {
+  const kindleTopicId = kindleBookTopicId(input.book.bookLine);
+  const isKindleCopyOfBook = createKindleCopyFilter(driver, { identities: input.book.entries.map(({ identity }) => identity),
+    linking: input.movingIds.size > 0, targetNodeId: input.targetNodeId, topicId: kindleTopicId });
+  return input.book.entries.flatMap((entry): PlannedHighlight[] => {
+    const state = readEntryState(driver, { identity: entry.identity, isKindleCopyOfBook, kindleTopicId, targetNodeId: input.targetNodeId });
+    if (state.status === 'new') return [{ entry, nodeId: state.nodeId, passage: null }];
+    if (state.status === 'trashed') plan.trashedCount += 1;
+    else {
+      if (!input.movingIds.has(state.nodeId)) plan.alreadyImportedCount += 1;
+      existing.set(state.nodeId, entry);
+      planNote(driver, plan, state.nodeId, entry.note);
+    }
+    return [];
+  });
+}
+
+/** Plans what a book gains: the new highlights of a file, those waiting in its Kindle topic, or both. */
+export function planHighlightImport(driver: DatabaseDriver, input: {
+  book?: HighlightSourceBook | null; kindleTopicId?: string | null; targetNodeId: string;
+}) {
   const target = readHighlightImportTarget(driver, input.targetNodeId);
   if (!target) return null;
-  const plan: HighlightImportPlan = {
-    ...target, alreadyImportedCount: 0, highlights: [], keptNoteCount: 0, notes: [], samePlaceCount: 0, trashedCount: 0
-  };
-  const candidates: PlannedHighlight[] = [];
-  for (const entry of input.book.entries) {
-    const state = readEntryState(driver, input.targetNodeId, entry.identity);
-    if (state.status === 'trashed') plan.trashedCount += 1;
-    if (state.status === 'new') candidates.push({ anchored: null, entry, nodeId: state.nodeId });
-    if (state.status !== 'existing') continue;
-    plan.alreadyImportedCount += 1;
-    planNote(driver, plan, state.nodeId, entry.note);
-  }
-  placeHighlights(driver, plan, input.targetNodeId, candidates);
+  const kindleTopicId = input.kindleTopicId ?? null;
+  const plan: HighlightImportPlan = { ...target, alreadyImportedCount: 0, highlights: [], keptNoteCount: 0, kindleTopicId,
+    leftBehind: [], notes: [], samePlaceCount: 0, trashedCount: 0 };
+  const moving = (kindleTopicId ? readKindleTopicHighlights(driver, kindleTopicId) : [])
+    .map(({ entry, nodeId, untouched }): PlannedHighlight => ({ entry, moving: { untouched }, nodeId, passage: null }));
+  const movingIds = new Set(moving.map(({ nodeId }) => nodeId));
+  if (moving.length > 0) plan.bodyHash = hashTextBody(JSON.stringify([target.bodyHash, ...movingIds]));
+  const existing = new Map<string, HighlightSourceEntry>();
+  const added = input.book ? sortFileEntries(driver, plan, existing, { book: input.book, movingIds, targetNodeId: input.targetNodeId }) : [];
+  placeHighlights(driver, plan, existing, [...moving, ...added]);
   return plan;
 }

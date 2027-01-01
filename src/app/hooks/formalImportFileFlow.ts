@@ -1,3 +1,4 @@
+import { requestKindleBookImport } from '../../features/highlightImport/kindleImportRequest';
 import { isImportAccessDenied } from '../../shared/platform/import/importAccess';
 import {
   runRuntimeTextFileImport,
@@ -13,7 +14,11 @@ import { notifyFormalImportUnsupported } from './formalImportUnsupportedNotice';
 import { applyImportWorkspacePatch, refreshImportWorkspaceOnce } from './formalImportWorkspacePatch';
 
 export interface FormalImportFileFlowOptions {
+  /** Gets each topic a file has become. */
+  onImported?: (nodeId: string) => void;
   onImportStarted?: () => void;
+  /** Set where only a book will do, so that a file of Kindle highlights is refused. */
+  refuseKindleClippings?: boolean;
 }
 
 async function applyImportedFile(
@@ -37,13 +42,16 @@ async function applyImportedFile(
 
 export async function runFormalImportFileFlow(options: FormalImportFileFlowOptions = {}): Promise<RuntimeTextImportResult | null> {
   const selection = await selectRuntimeImportTextFile() ?? [];
-  const selectedFiles = selection.filter((file): file is RuntimeImportedTextFile => !('unsupported' in file));
-  const unsupportedNames = selection.filter(file => 'unsupported' in file).map(file => file.fileName);
+  const selectedFiles = selection.filter((file): file is RuntimeImportedTextFile => 'kind' in file);
+  const clippings = selection.filter(file => 'kindleClippings' in file);
+  const unsupportedNames = selection.filter(file => 'unsupported' in file || (options.refuseKindleClippings && 'kindleClippings' in file))
+    .map(file => file.fileName);
   try {
     return selectedFiles.length ? await importSelectedFiles(selectedFiles, options) : null;
   } finally {
     // The other files keep importing; the refused ones are named once nothing else is being asked.
     notifyFormalImportUnsupported('file', unsupportedNames);
+    if (!options.refuseKindleClippings) requestKindleBookImport(clippings.map(file => file.filePath));
   }
 }
 
@@ -64,6 +72,7 @@ async function importSelectedFiles(selectedFiles: RuntimeImportedTextFile[], opt
     skippedImages.push(...result.skippedImages ?? []);
     if (result.resultStatus === 'failed' && (!failedResult || isImportAccessDenied(result.failureReason))) failedResult = result;
     await applyImportedFile(selectedFile, result, choice);
+    if (result.nodeId && result.resultStatus !== 'failed') options.onImported?.(result.nodeId);
   }
   const shown = failedResult ?? lastResult;
   return shown && skippedImages.length ? { ...shown, skippedImages } : shown;

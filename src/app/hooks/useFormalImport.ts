@@ -129,19 +129,25 @@ function useFormalImportBootstrap(isAvailable: boolean, hasLoadedOverview: boole
   useManagedInboxFocusRefresh(isAvailable, refreshManagedInboxOverview);
 }
 
-function useFileImportActions() {
-  const startImportFile = useCallback(
-    function chooseFile(options?: FormalImportFileFlowOptions) {
-      return runImportFlow(
-        () => runFormalImportFileFlow(options),
-        shouldRehydrateWorkspace,
-        () => refreshFormalImportOverview(undefined, { rehydrateFreshResult: false }),
-        applyImportResultStatus,
-        () => { void chooseFile(options); }
-      );
-    },
-    []
+function startFileImport(options?: FormalImportFileFlowOptions): Promise<boolean> {
+  return runImportFlow(
+    () => runFormalImportFileFlow(options),
+    shouldRehydrateWorkspace,
+    () => refreshFormalImportOverview(undefined, { rehydrateFreshResult: false }),
+    applyImportResultStatus,
+    () => { void startFileImport(options); }
   );
+}
+
+/** Imports a book the user is asked for, the usual way, and tells which topic it has become. */
+export async function importOriginalBook() {
+  const imported: string[] = [];
+  await startFileImport({ onImported: (nodeId) => imported.push(nodeId), refuseKindleClippings: true });
+  return imported[0] ?? null;
+}
+
+function useFileImportActions() {
+  const startImportFile = useCallback((options?: FormalImportFileFlowOptions) => startFileImport(options), []);
   const startImportDirectory = useCallback(
     function chooseDirectory() {
       return runImportFlow(

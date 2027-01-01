@@ -24,6 +24,7 @@ import { runClipboardImport } from './importClipboard.js';
 import { runDirectoryImport } from './importDirectory.js';
 import { assertExternalSearchImportPath, authorizeSelectedImportDirectoryPath } from './importPathAuthorization.js';
 import { runImportForFilePath, runImportForMirrorDocument, runTextFileImport, selectImportTextFile } from './importTextFile.js';
+import { handleKindleImportCommand } from './kindleImportCommands.js';
 import { pickSuperMemoSource, selectSuperMemoCollection } from './readSuperMemoSource.js';
 import { handleReadwiseBookActionCommand } from './readwiseBookActionCommands.js';
 import { runReadwiseImportCommand } from './readwiseImportCommandRun.js';
@@ -114,6 +115,8 @@ export async function handleImportCommand(request: InvokeRequest, context?: Invo
   }
   const highlightResult = await handleHighlightImportCommand(request, args, resolveTargetWindow(context));
   if (highlightResult !== undefined) return highlightResult;
+  const kindleResult = await handleKindleImportCommand(request, args);
+  if (kindleResult !== undefined) return kindleResult;
   const readwiseResult = await handleReadwiseImportCommand(request, args, context);
   if (readwiseResult !== undefined) {
     return readwiseResult;

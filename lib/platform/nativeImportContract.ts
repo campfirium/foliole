@@ -112,6 +112,13 @@ export interface NativeUnsupportedImportFile {
   unsupported: true;
 }
 
+/** A file of Kindle highlights, whose books the user chooses from instead of importing it as one text. */
+export interface NativeKindleClippingsFile {
+  file_name: string;
+  file_path: string;
+  kindle_clippings: true;
+}
+
 export interface NativeSkippedImportImages {
   source_name: string;
   /** The images could not be read from a single file, so packing them with it would help. */

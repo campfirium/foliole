@@ -183,15 +183,6 @@ and reports each one; a refused one stays open for review.
 
 ## Pending centralized QA
 
-Security commit `db9fde3fa` supersedes three Renovate proposals on
-campfirium/foliole dev. The proposed versions still left affected packages.
-Local dependency resolution, runtime audit, installer cleanup, ASAR, universal
-merge and lint passed. Full hosted QA including dependency hardening is pending.
-
-- #500 `1cafef7a8aa6eb17e45cf26905cc0dd555bf6a84` glob 15.0.14
-- #498 `02fb776120302d9eddefd1db63e3e507084698cf` tar 8.2.3
-- #492 `721404e7e03de526c5fb4319c63d61e65a3a8c48` minimatch 11.0.26
-
 Held back: #447 (jsdom 31.3.0, reviewed head `33ac27d3d`). That release renames
 the generated binding helper that Vitest 5.1.2, the latest version, uses to read
 the bytes of a jsdom Blob, so `URL.createObjectURL` throws in every jsdom test.
@@ -202,7 +193,49 @@ stays under task T1032, #379 under task S1037, and #471 (Mermaid 13, a rewrite
 that moves formulas, the hand-drawn look and icons into separate plugins) under
 task S1107.
 
+Awaiting the next batch, no proposal to close: semver 6.3.2 under the builder's
+`@electron/get` and 5.7.3 under `tiny-async-pool` (Dependabot alerts #131 and
+#130, GHSA-rfgr-cjwv-66j6). Lockfile only; both were published November 2.
+Packaging and security tests passed locally. Required coverage: dependency
+hardening and desktop quality. Then confirm both alerts read fixed.
+
+Awaiting the same batch, adopted on `review` from base `58064bc79`. Thirteen
+campfirium/foliole proposals for dev by `app/renovate`. Capacitor also moves both
+iOS Swift package pins to 8.7.2. @codemirror/view changes scroll anchoring, line
+height estimates and selection handling, so its coverage includes the editor and
+hidden desktop specs. Required coverage: full quality with dependency hardening
+and both mobile builds. Close each proposal after remote dev contains the commit.
+
+- #499 `a35b8b3dd760531c21995fc17f6e199c99b21e28` typescript-eslint 8.77.0
+- #497 `93f9f1ec80e697fecded58869b415a962f8f6d19` lucide-react 1.96.0
+- #496 `ac3109ea8283c226b25ce139b7ca81e1b3dcfc7d` knip 6.58.0
+- #495 `7631f29778860f4a8a3c0115815752d0ecfae5db` @vitejs/plugin-react 6.4.0
+- #494 `40fd3452eb247b86e11e1e59b39bc0ba576e5d5f` zustand 5.1.1
+- #493 `8dc9296428ac2644988a8f8f1ff705cfb4ac01dc` vite 8.4.6
+- #491 `8ca8b8124dd2067fcb6a1b67583e408e3a8b157b` liquidjs 10.31.1
+- #490 `eec0a3d58371fc08af3f185c2e1dd4f08375d339` globals 17.15.1
+- #489 `548f9d774c6455d6cf91fea9e4521b4db74f54b9` electron 45.8.3
+- #488 `6d1f4913735de00a53ac28013fe203a896e62935` chardet 2.2.1
+- #485 `1e0fd993786cd3db546d0517089f6e90cf050ab5` @electron/osx-sign 2.7.3
+- #484 `e86a555f573cd5f31e25aa88901d923e0b29d88c` @codemirror/view 6.44.5
+- #483 `05caf73f554ed673c2e50c4c1b148345c5d6eead` Capacitor 8.7.2 and @capacitor/app 8.1.3
+
 Completed batches follow.
+
+### Completed January 1 security batch
+
+Security commit `db9fde3fa` supersedes three Renovate proposals on
+campfirium/foliole dev. The proposed versions still left affected packages.
+Local dependency resolution, runtime audit, installer cleanup, ASAR, universal
+merge and lint passed. [Full quality](https://github.com/campfirium/foliole/actions/runs/53057063717)
+including dependency hardening passed on `b732a79a1`. Verified `483cffb99` on dev.
+GitHub marked alerts #135 through #142 fixed. All three proposals were closed
+without merging and their source branches were deleted. Versions below are
+the adopted replacements.
+
+- #500 `1cafef7a8aa6eb17e45cf26905cc0dd555bf6a84` glob 15.0.14
+- #498 `02fb776120302d9eddefd1db63e3e507084698cf` tar 8.2.3
+- #492 `721404e7e03de526c5fb4319c63d61e65a3a8c48` minimatch 11.0.26
 
 ### Completed December 31 batch
 
@@ -831,6 +864,7 @@ batch review also covers support changes without a new target version.
 | Proposal | Deferred target and evidence | Resume condition | Reviewed | Owner |
 | --- | --- | --- | --- | --- |
 | [#472](https://github.com/campfirium/foliole/pull/472), earlier [#193](https://github.com/campfirium/foliole/pull/193) | TypeScript 7; typescript-eslint latest 8.76.0 declares `typescript >=4.8.4 <6.1.0`. | A published typescript-eslint release accepts TypeScript 7. | 2026-12-26 | Dependency batch handler |
+| [#486](https://github.com/campfirium/foliole/pull/486), [#487](https://github.com/campfirium/foliole/pull/487) | @emnapi/core and @emnapi/runtime 2.0.0-rc.1; the FSRS WASI loader in Vitest fails with `__emnapiInstantiateNapiModule is not a function`. `@napi-rs/wasm-runtime` 1.2.6 does not accept this prerelease. The override stays at 2.0.0-beta.6. | A wasm-runtime release supports the new emnapi version and the review training tests pass with it. | 2027-01-01 | Dependency batch handler |
 | [#379](https://github.com/campfirium/foliole/pull/379) | Capacitor 9.0.0; `@capacitor-community/sqlite` 9.0.0, its first release for Capacitor 9, was published on 2026-12-14. | The seven-day window passed on 2026-12-21; adoption is the native migration task S1037. | 2026-12-26 | Dependency batch handler |
 | `tar` alerts #89–98, #114–120, #125–126 (development only) | `tar` 8.x; latest `@capacitor/cli` 9.1.1 (`^7.5.3`) and `app-builder-lib` 26.18.0 (`^7.5.7`) still declare `tar` 7.x (`node-gyp` 13.2.0 moved to `^8.0.2` on 2026-12-09). | Remaining dev toolchains publish releases accepting `tar` 8, or a patched 7.x appears. | 2026-12-11 | Dependency batch handler |
 

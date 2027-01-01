@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { afterEach, expect, it, vi } from 'vitest';
 
@@ -12,6 +13,7 @@ import type { CompanionFolderBackupPort } from '../../../../../lib/platform/comp
 import { attachmentDigest, folderAttachmentWorkFixture } from './companionFolderAttachmentWork.testSupport';
 import { consumeCompanionFolderAttachmentWork } from './consumeCompanionFolderAttachmentWork';
 
+const TS_LOADER_URL = pathToFileURL(path.resolve('scripts/android/ts-js-extension-loader.mjs')).href;
 const native = vi.hoisted(() => ({ access: vi.fn() }));
 vi.mock('../../companionWorkspaceRuntimeRepository', () => ({ FolioleCompanionSync: { accessFramedSyncFile: native.access } }));
 const fixtures: Awaited<ReturnType<typeof folderAttachmentWorkFixture>>[] = [];
@@ -25,7 +27,7 @@ it.each(['before-source', 'after-source', 'after-ready', 'after-target', 'after-
     const text = 'a process interrupted while storing an immutable original';
     const bytes = Buffer.from(text), key = `${attachmentDigest(bytes)}.png`;
     f.suspend();
-    const child = spawnSync(process.execPath, ['--experimental-loader', './scripts/android/ts-js-extension-loader.mjs',
+    const child = spawnSync(process.execPath, ['--experimental-loader', TS_LOADER_URL,
       '--experimental-strip-types', 'scripts/build/fixtures/attachments/folder-work-crash.ts',
       f.root, boundary, key, bytes.toString('base64')], {
       cwd: process.cwd(), env: process.env, encoding: 'utf8', timeout: 15000
@@ -52,7 +54,7 @@ it.each(['before-source', 'after-source', 'after-ready', 'after-target', 'after-
   'recovers a genuine deletion after process death at %s', async boundary => {
     const f = await folderAttachmentWorkFixture(native, createBetterSqliteDbPort); fixtures.push(f);
     await f.run(); const item = await f.receive('retired original'); await f.run(); f.suspend();
-    const child = spawnSync(process.execPath, ['--experimental-loader', './scripts/android/ts-js-extension-loader.mjs',
+    const child = spawnSync(process.execPath, ['--experimental-loader', TS_LOADER_URL,
       '--experimental-strip-types', 'scripts/build/fixtures/attachments/folder-work-crash.ts',
       f.root, `delete-${boundary}`, item.key, item.bytes.toString('base64')], {
       cwd: process.cwd(), env: process.env, encoding: 'utf8', timeout: 15000
