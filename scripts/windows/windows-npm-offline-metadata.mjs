@@ -10,6 +10,8 @@ import { lockedNpmVersion } from './windows-locked-npm.mjs';
 // needs registry metadata the tarballs do not carry. The Mac records exactly the
 // metadata the pinned npm asks for, and Windows reads it from its npm cache.
 export const WINDOWS_NPM_REGISTRY_ARG = '--registry=https://registry.npmjs.org/';
+// The offline import fills this cache inside the Windows checkout; every offline install must read the same one.
+export const WINDOWS_NPM_CACHE_ARG = '--cache=.tmp/npm-cache';
 const ARTIFACTS = '.tmp/artifacts';
 const INSTALL_INPUTS = ['package.json', 'package-lock.json', '.npmrc', 'electron/native'];
 

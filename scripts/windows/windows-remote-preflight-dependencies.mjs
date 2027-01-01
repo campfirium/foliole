@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { extractWindowsLockedNpmCli } from './windows-locked-npm.mjs';
 import { assertNodeModulesUnoccupied, importWindowsNpmBundle } from './windows-npm-offline-import.mjs';
-import { WINDOWS_NPM_REGISTRY_ARG } from './windows-npm-offline-metadata.mjs';
+import { WINDOWS_NPM_CACHE_ARG, WINDOWS_NPM_REGISTRY_ARG } from './windows-npm-offline-metadata.mjs';
 
 const MARKER = ['.tmp', 'remote-preflight', 'dependencies.json'];
 // The Mac controller places the checksummed Electron archive here, as for internal-install.
@@ -33,7 +33,8 @@ function installedStamp(fsApi, repoRoot) {
 // that cannot fetch prebuilt binaries.
 export function windowsPreflightDependencyCommands(paths, { ciArgs = [], ciCommand = 'ci' } = {}) {
   return [
-    { args: [paths.systemNpmCli, ciCommand, '--offline', '--ignore-scripts', WINDOWS_NPM_REGISTRY_ARG, ...ciArgs],
+    { args: [paths.systemNpmCli, ciCommand, '--offline', '--ignore-scripts', WINDOWS_NPM_REGISTRY_ARG,
+      WINDOWS_NPM_CACHE_ARG, ...ciArgs],
       stage: 'dependencies',
       timeoutMs: 45 * 60_000 },
     { args: [path.join(paths.repoRoot, 'scripts', 'windows', 'windows-electron-offline-prepare.mjs'),

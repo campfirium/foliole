@@ -123,10 +123,11 @@ it('installs locked dependencies once and reuses them while the lock is unchange
   await run(fixture);
   expect(installs()).toBe(8);
   const args = fixture.commands.filter(([command]) => command === 'node').slice(0, 4).map((c) => c.slice(1));
-  expect(args[0].slice(0, 4)).toEqual([lockedNpmCli(fixture.repoRoot), 'cache', 'add', '--offline']);
-  expect(args[0].slice(4).map((file) => path.basename(file))).toEqual(['one.tgz', 'two.tgz']);
+  expect(args[0].slice(0, 5)).toEqual([lockedNpmCli(fixture.repoRoot), 'cache', 'add', '--offline',
+    '--cache=.tmp/npm-cache']);
+  expect(args[0].slice(5).map((file) => path.basename(file))).toEqual(['one.tgz', 'two.tgz']);
   expect(args[1]).toEqual([lockedNpmCli(fixture.repoRoot), 'ci', '--offline', '--ignore-scripts',
-    '--registry=https://registry.npmjs.org/']);
+    '--registry=https://registry.npmjs.org/', '--cache=.tmp/npm-cache']);
   expect(args[2][0]).toMatch(/windows-electron-offline-prepare\.mjs$/u);
   expect(args[2]).toContain('--native-headers');
   expect(args[3]).toEqual(expect.arrayContaining(['exec', '--offline', 'electron-rebuild', '--build-from-source']));

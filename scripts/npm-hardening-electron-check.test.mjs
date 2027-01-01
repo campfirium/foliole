@@ -71,6 +71,8 @@ describe('locked Electron hardening contract', () => {
     const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
 
     expect(npmrc).toContain('min-release-age=7');
+    // npm resolves a relative cache against the current directory and would litter every subdirectory.
+    expect(npmrc.filter((line) => line.startsWith('cache='))).toEqual([]);
     expect(npmrc.filter((line) => line.startsWith('min-release-age-exclude[]='))).toEqual([
       'min-release-age-exclude[]=electron'
     ]);

@@ -81,7 +81,7 @@ try {
           $runnerExit = $LASTEXITCODE
         }
         if ($runnerExit -eq 0) {
-          & $systemNode $lockedNpmCli ci --offline --ignore-scripts --registry=https://registry.npmjs.org/
+          & $systemNode $lockedNpmCli ci --offline --ignore-scripts --registry=https://registry.npmjs.org/ --cache=.tmp/npm-cache
           $runnerExit = $LASTEXITCODE
         }
         if ($runnerExit -eq 0) {

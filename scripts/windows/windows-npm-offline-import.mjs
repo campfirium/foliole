@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 import { executeBounded } from './windows-bounded-process.mjs';
 import { windowsDevPaths } from './windows-dev-paths.mjs';
-import { importWindowsNpmMetadata } from './windows-npm-offline-metadata.mjs';
+import { importWindowsNpmMetadata, WINDOWS_NPM_CACHE_ARG } from './windows-npm-offline-metadata.mjs';
 
 const IMPORT_CHUNK = 100;
 
@@ -69,7 +69,7 @@ export async function importWindowsNpmBundle({ execute, fsApi, paths }) {
   const files = manifest.files.map(({ file }) => path.join(root, 'tarballs', file));
   for (let index = 0; index < files.length; index += IMPORT_CHUNK) {
     const result = await run(execute, paths, paths.systemNode, [paths.systemNpmCli, 'cache', 'add',
-      '--offline', ...files.slice(index, index + IMPORT_CHUNK)], 'dependencies-bundle');
+      '--offline', WINDOWS_NPM_CACHE_ARG, ...files.slice(index, index + IMPORT_CHUNK)], 'dependencies-bundle');
     output += result.output ?? '';
   }
   fsApi.rmSync(root, { force: true, recursive: true });
