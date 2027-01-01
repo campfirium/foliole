@@ -67,6 +67,10 @@ async function createRepo() {
   for (const name of ['check-terms.mjs', 'terms.json']) {
     await copyFile(path.join(TERMS_DIR, name), path.join(repoDir, 'scripts', 'terminology', name));
   }
+  for (const name of ['release-preparation.mjs', 'quality/release-quality-reuse.mjs', 'quality/chain-verdict.mjs',
+    'quality/chain-verdict-read.mjs', 'quality/test-only-files.mjs']) {
+    await copyFile(path.join(REPO_ROOT, 'scripts', name), path.join(repoDir, 'scripts', name));
+  }
   await chmod(path.join(repoDir, 'scripts', 'pre-push-affected-validation.mjs'), 0o755);
   await writeFile(
     path.join(repoDir, 'scripts', 'lint-changed.mjs'),
