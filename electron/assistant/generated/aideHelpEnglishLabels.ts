@@ -538,6 +538,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Add source",
     "english": "Add source"
   },
+  "ui:desktop.kindleLink.action": {
+    "current": "Link Original Book",
+    "english": "Link Original Book"
+  },
   "ui:desktop.linkPanels.openInBrowser": {
     "current": "Open in browser",
     "english": "Open in browser"

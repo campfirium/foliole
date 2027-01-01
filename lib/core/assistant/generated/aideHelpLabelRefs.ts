@@ -127,6 +127,7 @@ export const AIDE_HELP_COPY_KEYS = [
   "desktop.highlightImport.action",
   "desktop.highlightToolbar.close",
   "desktop.importSource.add",
+  "desktop.kindleLink.action",
   "desktop.linkPanels.openInBrowser",
   "desktop.linkPanels.readerView",
   "desktop.nodeList.dive.convertToDive",

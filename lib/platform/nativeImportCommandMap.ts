@@ -12,9 +12,11 @@ import type {
   NativePdfImportsInventory,
   NativeTextImportArgs,
   NativeTextImportResult,
+  NativeKindleClippingsFile,
   NativeUnsupportedImportFile
 } from './nativeImportContract.js';
 import type { NativeKeepImportPreviewArgs, NativeKeepImportPreviewResult } from './nativeKeepImportContract.js';
+import type { NativeKindleImportCommandMap } from './nativeKindleImportContract.js';
 import type { NativeRestoreRemovedSourceArgs, NativeRestoreRemovedSourceResult, NativeRemovedSourceDocument, NativeRemovedSourcesResult } from './nativeRemovedSourcesContract.js';
 import type { NativeSuperMemoDirectoryUpdate, NativeSuperMemoPreview, NativeSuperMemoPreviewArgs, NativeSuperMemoSource, RememberedSuperMemoSource, SuperMemoMigrationPanel, SuperMemoMigrationSnapshot, SuperMemoSourceLink } from './nativeSuperMemoImportContract.js';
 import type {
@@ -23,7 +25,7 @@ import type {
   NativeWatchedFolderMatchPreview
 } from './nativeWatchedFolderContract.js';
 
-export type NativeImportCommandMap = NativeHighlightImportCommandMap & {
+export type NativeImportCommandMap = NativeHighlightImportCommandMap & NativeKindleImportCommandMap & {
   [NATIVE_COMMANDS.pickSuperMemoSource]: { args: undefined; result: string | null };
   [NATIVE_COMMANDS.readSuperMemoSource]: {
     args: { filePath?: string; collectionDirectory?: string | null } | { action: 'restore'; xmlOnly?: boolean } | { action: 'check' | 'reload' } |
@@ -176,7 +178,7 @@ export type NativeImportCommandMap = NativeHighlightImportCommandMap & {
   };
   [NATIVE_COMMANDS.selectImportTextFile]: {
     args: NativeTextImportArgs;
-    result: (NativeImportedTextFile | NativeUnsupportedImportFile)[] | null;
+    result: (NativeImportedTextFile | NativeKindleClippingsFile | NativeUnsupportedImportFile)[] | null;
   };
   [NATIVE_COMMANDS.selectImportDirectory]: {
     args: { default_path?: string };

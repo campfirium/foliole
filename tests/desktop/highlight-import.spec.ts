@@ -60,11 +60,11 @@ test('imports Kindle highlights into a topic, keeps them after reopening and add
   const dialog = page.getByRole('dialog', { name: /^Import highlights/ });
   await expect(dialog.getByText('New highlights: 3')).toBeVisible();
   await expect(dialog.getByRole('radio', { name: /The Long Winter/ })).toBeChecked();
-  await expect(dialog.getByText('2 found in the text, 1 not found')).toBeVisible();
+  await expect(dialog.getByText('Matched: 2. Not matched: 1')).toBeVisible();
   expect(await excerpts(page)).toBe(0);
   await dialog.getByRole('button', { name: 'Import 3' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText('Highlights imported: 3. Not found in the text: 1.')).toBeVisible();
+  await expect(page.getByText('Highlights imported: 3. Not matched: 1.')).toBeVisible();
   await expect(page.locator('.prompt-editor-host .cm-md-highlight')).toHaveCount(2);
 
   await reopen(page);
@@ -100,7 +100,7 @@ test('places Kindle highlights in the chapters of a book', async ({ desktopApp, 
   await page.locator(`[data-node-id="${TOPIC}"]`).first().click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Import Highlights…' }).click();
   const dialog = page.getByRole('dialog', { name: /^Import highlights/ });
-  await expect(dialog.getByText('2 found in the text, 1 not found')).toBeVisible();
+  await expect(dialog.getByText('Matched: 2. Not matched: 1')).toBeVisible();
   await dialog.getByRole('button', { name: 'Import 3' }).click();
   await expect(dialog).toBeHidden();
 

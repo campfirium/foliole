@@ -7,6 +7,7 @@ import {
   prepareHighlightExcerptCandidate
 } from '../import/highlightExcerptMatch.js';
 
+import type { AnchorSourcePlace } from './anchorLinkImportMarkers.js';
 import {
   classifyImportedBodyCandidate,
   findFirstAvailableImportedBodyOccurrence,
@@ -17,6 +18,7 @@ export interface AnchoredImportedHighlightRecord extends PreparedImportHighlight
   anchorId: string;
   from?: number;
   kind: 'highlight' | 'cloze';
+  sourcePlace?: AnchorSourcePlace;
   /** Kept on the anchor of a highlight whose place was not found. */
   sourceText?: string;
   to?: number;

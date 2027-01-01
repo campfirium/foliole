@@ -2,8 +2,9 @@ import type { BrowserWindow } from 'electron';
 
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import {
-  loadHighlightImportActionState, pickHighlightImportSource, previewHighlightImport, releaseHighlightImportSource, runHighlightImport
+  loadHighlightImportActionState, pickHighlightImportSource, previewHighlightImport, runHighlightImport
 } from '../import/highlightImportSession.js';
+import { releaseHighlightImportSource } from '../import/highlightImportSource.js';
 
 import { asString } from './commandParsers.js';
 import type { InvokeRequest } from './contracts.js';
@@ -35,7 +36,7 @@ export async function handleHighlightImportCommand(
   });
   if (changedNodeIds.length > 0) {
     notifyWorkspaceContentChanged(null, {
-      workspaceScope: { kind: 'nodes', nodeIds: [nodeId(), ...changedNodeIds], structure: true }
+      workspaceScope: { kind: 'nodes', nodeIds: changedNodeIds, structure: true }
     });
   }
   return result;

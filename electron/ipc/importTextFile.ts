@@ -6,6 +6,7 @@ import type { PersistedImportRecord } from '../../lib/core/import/contract.js';
 import { EPUB_SPLIT_DEPTHS } from '../../lib/core/import/epub/epubSplitDepth.js';
 import type {
   NativeImportedTextFile,
+  NativeKindleClippingsFile,
   NativeTextImportArgs,
   NativeTextImportResult,
   NativeUnsupportedImportFile
@@ -14,6 +15,7 @@ import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadExternalSearchMirrorImportSource } from '../database/externalSearchMirrorRead.js';
 import { recordPreparedImportFailure, runPreparedImport } from '../database/importPipeline.js';
 import { logMainProcessOperationFailure } from '../diagnostics/mainProcessDiagnostics.js';
+import { isKindleClippingsFile } from '../import/highlightImportSource.js';
 import { buildImportNodeMutationPatch, withTextImportNodeMutationPatch } from '../import/importNodeMutationPatch.js';
 import { notifyManagedInboxUpdated } from '../import/managedInboxEvents.js';
 import { persistSecurityScopedBookmark, shouldRequestSecurityScopedBookmarks } from '../securityScopedBookmarks.js';
@@ -190,12 +192,12 @@ export function runImportForMirrorDocument(documentId: string, args?: NativeText
 
 export async function selectImportTextFile(
   window?: BrowserWindow | null
-): Promise<(NativeImportedTextFile | NativeUnsupportedImportFile)[] | null> {
+): Promise<(NativeImportedTextFile | NativeKindleClippingsFile | NativeUnsupportedImportFile)[] | null> {
   const filePaths = await selectImportFilePaths(window, anyFileFilters());
   if (!filePaths) {
     return null;
   }
-  const files: (NativeImportedTextFile | NativeUnsupportedImportFile)[] = [];
+  const files: (NativeImportedTextFile | NativeKindleClippingsFile | NativeUnsupportedImportFile)[] = [];
   for (const filePath of filePaths) {
     if (isZipImportPath(filePath)) {
       files.push({ content: '', file_name: path.basename(filePath), file_path: filePath, kind: 'markdown' });
@@ -206,6 +208,10 @@ export async function selectImportTextFile(
       continue;
     }
     const source = resolveSingleFileImportSource(filePath);
+    if (source.kind === 'text' && await isKindleClippingsFile(filePath)) {
+      files.push({ file_name: path.basename(filePath), file_path: filePath, kindle_clippings: true });
+      continue;
+    }
     const preview = source.kind === 'epub' ? await loadEpubPreview(source) : null;
     files.push({
       content: preview?.content ?? '',

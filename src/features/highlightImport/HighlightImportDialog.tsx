@@ -13,6 +13,7 @@ import {
   AppDialogTitle
 } from '../../shared/ui';
 
+import { HighlightChoiceRow } from './HighlightChoiceRow';
 import { highlightImportCount } from './highlightImportCounts';
 import { HighlightImportPreviewPanel } from './HighlightImportPreviewPanel';
 import { useHighlightImportState, type HighlightImportRequest } from './highlightImportRequest';
@@ -28,16 +29,14 @@ function BookList(props: { books: NativeHighlightImportBook[]; onSelect: (index:
   return (
     <div aria-label={t('desktop.highlightImport.chooseBook')} className="min-h-0 flex-1 overflow-y-auto px-4 pb-4" role="radiogroup">
       {props.books.map((book, index) => (
-        <label className="relative flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-[var(--app-control-bg-hover-color)] has-[:checked]:bg-foreground/[0.06] has-[:focus-visible]:bg-[var(--app-control-bg-hover-color)]"
-          key={index} ref={props.selected === index ? selectedRow : undefined}>
-          <input checked={props.selected === index} className="sr-only" name="highlight-import-book"
-            onChange={() => props.onSelect(index)} type="radio" />
+        <HighlightChoiceRow checked={props.selected === index} group="highlight-import-book" key={index}
+          onSelect={() => props.onSelect(index)} ref={props.selected === index ? selectedRow : undefined}>
           <span className="min-w-0 flex-1 text-ui-md text-foreground">
             <span className="block truncate" title={book.title}>{book.title}</span>
             {book.author ? <span className="block truncate text-foreground/55">{book.author}</span> : null}
           </span>
           <span className="shrink-0 text-ui-md tabular-nums text-foreground/55">{numbers.format(book.highlight_count)}</span>
-        </label>
+        </HighlightChoiceRow>
       ))}
     </div>
   );
@@ -73,7 +72,7 @@ function OpenHighlightImportDialog({ request }: { request: HighlightImportReques
         <AppDialogOverlay />
         <AppDialogContent aria-describedby={undefined} className="h-[min(480px,calc(100vh-32px))] w-[min(780px,calc(100vw-32px))]" layout="task">
           <AppDialogTitle className="gap-3">
-            {t('desktop.highlightImport.title')}
+            <span className="shrink-0">{t('desktop.highlightImport.title')}</span>
             <span className="truncate text-foreground/55">{source.file_name}</span>
           </AppDialogTitle>
           <AppDialogBody className="grid flex-1 grid-cols-2 !p-0">

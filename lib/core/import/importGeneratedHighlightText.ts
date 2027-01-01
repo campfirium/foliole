@@ -31,6 +31,7 @@ export function toImportedAnchorLink(highlight: PreparedImportHighlightRecord | 
   if (typeof highlight.from !== 'number' || typeof highlight.to !== 'number') {
     return JSON.stringify({
       id: highlight.anchorId, kind: highlight.kind, origin: 'imported',
+      ...(highlight.sourcePlace ? { sourcePlace: highlight.sourcePlace } : {}),
       ...(highlight.sourceText ? { sourceText: highlight.sourceText } : {})
     });
   }

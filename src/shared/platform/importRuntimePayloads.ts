@@ -83,7 +83,7 @@ export interface RuntimeImportOverview {
   recentRuns: RuntimeTextImportResult[];
 }
 
-function isImportKind(value: unknown): value is RuntimeImportedTextFile['kind'] {
+export function isImportKind(value: unknown): value is RuntimeImportedTextFile['kind'] {
   return value === 'epub' || value === 'html' || value === 'markdown' || value === 'pdf' || value === 'text';
 }
 
@@ -105,31 +105,6 @@ function isDirectoryImportAdapter(value: unknown): value is RuntimeDirectoryImpo
 
 function isDirectoryImportEntryAdapter(value: unknown): value is RuntimeDirectoryImportEntry['adapter'] {
   return value === 'html_directory' || value === 'markdown_directory' || value === 'obsidian_vault' || value === 'text_directory';
-}
-
-export function toRuntimeImportedTextFile(value: unknown): RuntimeImportedTextFile | RuntimeUnsupportedImportFile | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    return null;
-  }
-  const payload = value as Record<string, unknown>;
-  if (payload.unsupported === true && typeof payload.file_name === 'string') {
-    return { fileName: payload.file_name, unsupported: true };
-  }
-  if (
-    typeof payload.file_name !== 'string' ||
-    typeof payload.file_path !== 'string' ||
-    typeof payload.content !== 'string' ||
-    !isImportKind(payload.kind)
-  ) {
-    return null;
-  }
-  return {
-    content: payload.content,
-    ...(Array.isArray(payload.epub_outlines) ? { epubOutlines: payload.epub_outlines as EpubSplitOutline[] } : {}),
-    fileName: payload.file_name,
-    filePath: payload.file_path,
-    kind: payload.kind
-  };
 }
 
 function toRuntimeUnsupportedFiles(value: unknown) {

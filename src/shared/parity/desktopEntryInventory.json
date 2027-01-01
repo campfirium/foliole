@@ -86,6 +86,7 @@
   {"id": "menu:desktop.linkPanels.zoomIn", "mobile": "desktopOnly", "reason": "链接预览窗口只在桌面；手机点链接交给系统浏览器打开，缩放用浏览器自带手势"},
   {"id": "menu:desktop.linkPanels.zoomOut", "mobile": "desktopOnly", "reason": "链接预览窗口只在桌面；手机点链接交给系统浏览器打开，缩放用浏览器自带手势"},
   {"id": "menu:settings.import.webRules.manageEntry", "mobile": "desktopOnly", "reason": "T1014-11 网页抓取规则只在电脑上编辑，手机使用同步来的规则"},
+  {"id": "menu:desktop.kindleLink.action", "mobile": "desktopOnly", "reason": "T1123 关联原书与导入 Kindle 高亮是同一条电脑上的流程；关联结果照常同步到手机"},
   {"id": "menu:desktop.highlightImport.action", "mobile": "desktopOnly", "reason": "T1123 导入 Kindle 标注要选电脑或 Kindle 里的 My Clippings.txt，手机上取不到；导入的高亮照常同步到手机"},
   {"id": "menu:desktop.webPageRepair.action", "mobile": "desktopOnly", "reason": "T1014-11 修复要用桌面的 Aide 或命令行，规则只在电脑上编辑；手机使用同步来的规则"},
   {"id": "menu:settings.import.webRules.edit", "mobile": "desktopOnly", "reason": "T1014-11 网页抓取规则只在电脑上编辑，手机使用同步来的规则"},

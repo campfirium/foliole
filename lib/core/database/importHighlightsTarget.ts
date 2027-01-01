@@ -1,6 +1,7 @@
 import type { BookSection } from '../import/bookTextIndex.js';
 
 import type { DatabaseDriver } from './driver.js';
+import { isKindleBookTopicId } from './importHighlightsIdentity.js';
 import { loadNodeBodyResolution } from './nodeBodyResolution.js';
 import { readParentChildOrder } from './parentChildOrder.js';
 import { hashTextBody } from './textBodyHash.js';
@@ -12,8 +13,9 @@ const TEXT_TOPICS = `WITH RECURSIVE texts(id, parent_id) AS (
   SELECT child.id, child.parent_id FROM nodes child JOIN texts ON child.parent_id = texts.id
     WHERE child.kind = 'topic' AND child.anchor_link IS NULL AND child.deleted_at IS NULL)`;
 
-/** Whether a topic is one the user would call the book: at the top, not an excerpt, a chapter or a PDF. */
+/** Whether a topic is one the user would call the book: at the top, not an excerpt, a chapter, a PDF or only its highlights. */
 export function canReceiveHighlights(driver: DatabaseDriver, nodeId: string) {
+  if (isKindleBookTopicId(nodeId)) return false;
   const row = driver.queryOne<{ anchor_link: string | null; kind: string; parent_kind: string | null }>(
     `SELECT n.kind, n.anchor_link, parent.kind AS parent_kind FROM nodes n LEFT JOIN nodes parent ON parent.id = n.parent_id
       WHERE n.id = ? AND n.deleted_at IS NULL`, [nodeId]);

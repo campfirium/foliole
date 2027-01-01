@@ -182,6 +182,7 @@ export function parseStoredAnchorLink(value: string | null): StoredAnchorLink | 
       kind?: unknown;
       origin?: unknown;
       pdfMatchText?: unknown;
+      sourcePlace?: unknown;
       sourceText?: unknown;
       locator?: {
         attachmentId?: unknown;

@@ -123,17 +123,18 @@ it('returns quietly from a cancelled choice and refuses another kind of file', a
   expect(await call(NATIVE_COMMANDS.pickHighlightImportSource, { node_id: 'topic' })).toEqual({ status: 'not_clippings' });
 });
 
-it('is not offered on chapters, books made of chapters or PDFs', async () => {
+it('is offered on books, also those made of chapters, but not on chapters or PDFs', async () => {
   const available = async (nodeId: string) => (await call(NATIVE_COMMANDS.loadHighlightImportActionState, { node_id: nodeId }));
   expect(await available('topic')).toEqual({ available: true });
   addTopic('book');
   addTopic('chapter', { parentNodeId: 'book' });
+  expect(await available('book')).toEqual({ available: true });
   addTopic('paper');
   openDatabaseConnection().driver.execute(
     `INSERT INTO import_sources (source_fingerprint, provider, source_kind, source_name, source_locator, first_imported_at,
        last_imported_at, last_content_fingerprint, latest_node_id)
      VALUES ('pdf-1', 'file', 'pdf', 'Paper.pdf', '/tmp/Paper.pdf', '2026-10-01', '2026-10-01', 'content-1', 'paper')`);
-  for (const nodeId of ['book', 'chapter', 'paper', 'missing']) expect(await available(nodeId)).toEqual({ available: false });
+  for (const nodeId of ['chapter', 'paper', 'missing']) expect(await available(nodeId)).toEqual({ available: false });
   expect(await call(NATIVE_COMMANDS.pickHighlightImportSource, { node_id: 'paper' })).toEqual({ status: 'target_unsupported' });
   expect(choose).not.toHaveBeenCalled();
 });

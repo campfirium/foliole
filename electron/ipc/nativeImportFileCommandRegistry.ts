@@ -25,4 +25,10 @@ export const NATIVE_IMPORT_FILE_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.previewHighlightImport, route: 'import', capability: 'read' },
   { command: NATIVE_COMMANDS.runHighlightImport, route: 'import', capability: 'importMutation' },
   { command: NATIVE_COMMANDS.releaseHighlightImportSource, route: 'import', capability: 'read' },
+  { command: NATIVE_COMMANDS.loadKindleImportBooks, route: 'import', capability: 'read' },
+  { command: NATIVE_COMMANDS.runKindleBookImport, route: 'import', capability: 'importMutation' },
+  { command: NATIVE_COMMANDS.loadKindleLinkActionState, route: 'import', capability: 'read' },
+  { command: NATIVE_COMMANDS.listKindleLinkOriginals, route: 'import', capability: 'read' },
+  { command: NATIVE_COMMANDS.previewKindleLink, route: 'import', capability: 'read' },
+  { command: NATIVE_COMMANDS.runKindleLink, route: 'import', capability: 'importMutation' },
 ] as const satisfies readonly NativeCommandRegistryEntry[];

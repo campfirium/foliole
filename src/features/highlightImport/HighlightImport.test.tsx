@@ -58,7 +58,7 @@ it('saves the draft before asking for the file and shows what the suggested book
   renderWithLocalization(<Host />);
   act(() => requestHighlightImport('topic-1'));
   expect(await screen.findByText('New highlights: 140')).toBeInTheDocument();
-  expect(screen.getByText('132 found in the text, 8 not found')).toBeInTheDocument();
+  expect(screen.getByText('Matched: 132. Not matched: 8')).toBeInTheDocument();
   expect(screen.getByText('30 already imported, left as they are')).toBeInTheDocument();
   expect(screen.getByText('19 left out, already covered by a longer highlight')).toBeInTheDocument();
   expect(run).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ it('brings the suggested book into view and still closes where scrolling returns
 
 it('makes Cancel the main button when nothing was found in the text', async () => {
   await open({ counts: { placed_count: 0, unplaced_count: 173 } });
-  expect(await screen.findByText('None were found in the text')).toBeInTheDocument();
+  expect(await screen.findByText('No highlights could be found in the text')).toBeInTheDocument();
   const names = screen.getAllByRole('button').map((element) => element.textContent);
   expect(names).toEqual(['Import 173 anyway', 'Cancel']);
   fireEvent.click(button('Cancel'));
@@ -110,7 +110,7 @@ it('makes Cancel the main button when nothing was found in the text', async () =
 
 it('asks to check the edition when a fifth or more was not found', async () => {
   await open({ counts: { placed_count: 113, unplaced_count: 60 } });
-  expect(await screen.findByText(/^60 were not found in the text/)).toBeInTheDocument();
+  expect(await screen.findByText(/^60 highlights could not be found in the text/)).toBeInTheDocument();
 });
 
 it('leaves nothing to import when everything is already there', async () => {

@@ -3,13 +3,11 @@ import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 
 import {
   toRuntimeDirectoryImportResult,
-  toRuntimeImportedTextFile,
   toRuntimeTextImportResult,
   type RuntimeDirectoryImportResult,
-  type RuntimeImportedTextFile,
-  type RuntimeTextImportResult,
-  type RuntimeUnsupportedImportFile
+  type RuntimeTextImportResult
 } from './importRuntimePayloads';
+import { toRuntimeImportedTextFile, type RuntimeSelectedImportFile } from './importSelectedFilePayload';
 import { getRuntimeInvoke } from './runtimeInvoke';
 import { logRuntimeWarning } from './runtimeLogging';
 
@@ -25,7 +23,7 @@ export interface RuntimeTextImportOptions {
   webLinkPdfUrl?: string;
 }
 export type {
-  RuntimeDirectoryImportResult, RuntimeImportedTextFile, RuntimeTextImportResult, RuntimeUnsupportedImportFile
+  RuntimeDirectoryImportResult, RuntimeImportedTextFile, RuntimeTextImportResult
 } from './importRuntimePayloads';
 
 function toImportArgs(
@@ -47,7 +45,7 @@ function toImportArgs(
 export async function selectRuntimeImportTextFile(
   highlightPolicy?: ImportHighlightPolicy,
   titleStrategy?: ImportNodeTitleStrategy
-): Promise<(RuntimeImportedTextFile | RuntimeUnsupportedImportFile)[] | null> {
+): Promise<RuntimeSelectedImportFile[] | null> {
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) {
     return null;
@@ -60,7 +58,7 @@ export async function selectRuntimeImportTextFile(
     }
     const importedFiles = Array.isArray(result) ? result.map(toRuntimeImportedTextFile) : null;
     const importedFile = importedFiles?.length && importedFiles.every((file) => file !== null)
-      ? importedFiles as (RuntimeImportedTextFile | RuntimeUnsupportedImportFile)[]
+      ? importedFiles as RuntimeSelectedImportFile[]
       : null;
     if (!importedFile) {
       logRuntimeWarning('native import file payload invalid', {

@@ -2,7 +2,7 @@ import type { NativeHighlightImportPreview } from '../../../lib/platform/nativeH
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { AppLoadingState } from '../../shared/ui';
 
-import { isMostlyUnplaced } from './highlightImportCounts';
+import { isMostlyUnmatched } from './highlightImportCounts';
 
 function Facts(props: { limitReachedCount: number; preview: NativeHighlightImportPreview }) {
   const t = useTranslation();
@@ -50,7 +50,7 @@ export function HighlightImportPreviewPanel(props: {
       {props.targetChanged ? <Warning>{t('desktop.highlightImport.targetChanged')}</Warning> : null}
       <h3 className="text-ui-md text-foreground">{previewHeading(t, preview)}</h3>
       {preview.unplaced_count > 0 && preview.placed_count === 0 ? <Warning>{t('desktop.highlightImport.wrongBook')}</Warning> : null}
-      {isMostlyUnplaced(preview) ? <Warning>{t('desktop.highlightImport.otherEdition', { count: preview.unplaced_count })}</Warning> : null}
+      {isMostlyUnmatched(preview.placed_count, preview.unplaced_count) ? <Warning>{t('desktop.highlightImport.otherEdition', { count: preview.unplaced_count })}</Warning> : null}
       <Facts limitReachedCount={props.limitReachedCount} preview={preview} />
       {preview.unplaced_count > 0 ? (
         <label className="grid cursor-pointer grid-cols-[18px_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 text-ui-md text-foreground">

@@ -1,35 +1,24 @@
-import { randomUUID } from 'node:crypto';
-import { constants } from 'node:fs';
-import { open } from 'node:fs/promises';
 import path from 'node:path';
 
 import { dialog, type BrowserWindow } from 'electron';
 
-import { applyHighlightImport } from '../../lib/core/database/importHighlightsApply.js';
+import { createBookTextSampler, orderBooksByLikelihood } from '../../lib/core/database/highlightBookOrder.js';
+import { kindleBookTopicId } from '../../lib/core/database/importHighlightsIdentity.js';
 import { planHighlightImport } from '../../lib/core/database/importHighlightsPlan.js';
 import { canReceiveHighlights } from '../../lib/core/database/importHighlightsTarget.js';
-import { findHighlightSourceBookByTitle, groupHighlightSourceBooks, type HighlightSourceBook } from '../../lib/core/import/highlightSourceBooks.js';
-import { isKindleClippings, parseKindleClippings } from '../../lib/core/import/kindleClippings.js';
+import { readKindleBookTopic } from '../../lib/core/database/kindleBookHighlights.js';
+import { findHighlightSourceBookByTitle, type HighlightSourceBook } from '../../lib/core/import/highlightSourceBooks.js';
 import type {
   NativeHighlightImportPick, NativeHighlightImportPreviewResult, NativeHighlightImportRunResult
 } from '../../lib/platform/nativeHighlightImportContract.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
-import { loadOrCreateDesktopHostName } from '../database/hostProfile.js';
-import { flushNodeSyncVersionWithDriver } from '../database/nodeSyncVersions.js';
 import { rethrowImportAccessError } from '../ipc/importAccessError.js';
 import { persistSecurityScopedBookmark, shouldRequestSecurityScopedBookmarks } from '../securityScopedBookmarks.js';
 
-const MAX_SOURCE_BYTES = 32 * 1024 * 1024;
-
-/** One file at a time: opening another one replaces it. */
-let held: { books: HighlightSourceBook[]; id: string } | null = null;
-
-const heldBook = (sourceId: string, index: number) => (held?.id === sourceId ? held.books[index] ?? null : null);
-
-export function releaseHighlightImportSource(sourceId: string) {
-  if (held?.id === sourceId) held = null;
-  return null;
-}
+import {
+  type HeldHighlightBook, heldHighlightBook, holdHighlightImportSource, releaseHighlightImportSource, reorderHeldBooks
+} from './highlightImportSource.js';
+import { writeBookHighlights } from './highlightImportWrite.js';
 
 async function pickFile(window: BrowserWindow | null) {
   const options = {
@@ -43,18 +32,6 @@ async function pickFile(window: BrowserWindow | null) {
   return filePath ?? null;
 }
 
-/** Null when the file cannot be a clippings file at all. */
-async function readClippings(filePath: string) {
-  const file = await open(filePath, constants.O_RDONLY | constants.O_NONBLOCK);
-  try {
-    const stat = await file.stat();
-    if (!stat.isFile() || stat.size > MAX_SOURCE_BYTES) return null;
-    return (await file.readFile()).toString('utf8');
-  } finally {
-    await file.close();
-  }
-}
-
 function readTarget(nodeId: string) {
   const { driver } = openDatabaseConnection();
   if (!canReceiveHighlights(driver, nodeId)) return null;
@@ -65,20 +42,32 @@ export function loadHighlightImportActionState(nodeId: string) {
   return runWithDatabaseConnectionOwner(() => ({ available: readTarget(nodeId) !== null }));
 }
 
+/** The likeliest books first. Their text is only looked at when no title settles it. */
+async function orderBooks(books: HeldHighlightBook[], nodeId: string, title: string) {
+  const found: number[] = [];
+  if (findHighlightSourceBookByTitle(books, title) === null) {
+    const sample = await runWithDatabaseConnectionOwner(() => createBookTextSampler(openDatabaseConnection().driver, nodeId));
+    for (const book of books) {
+      found.push(sample(book));
+      await new Promise(setImmediate);
+    }
+  }
+  return orderBooksByLikelihood(books, title, found);
+}
+
 export async function pickHighlightImportSource(nodeId: string, window: BrowserWindow | null): Promise<NativeHighlightImportPick> {
   const target = await runWithDatabaseConnectionOwner(() => readTarget(nodeId));
   if (!target) return { status: 'target_unsupported' };
   const filePath = await pickFile(window);
   if (!filePath) return { status: 'cancelled' };
-  const text = await readClippings(filePath).catch(rethrowImportAccessError);
-  if (text === null || !isKindleClippings(text)) return { status: 'not_clippings' };
-  const { limitReachedByBook, records } = parseKindleClippings(text);
-  const books = groupHighlightSourceBooks(records);
-  held = { books, id: randomUUID() };
+  const held = await holdHighlightImportSource(filePath).catch(rethrowImportAccessError);
+  if (!held) return { status: 'not_clippings' };
+  const books = await orderBooks(held.books, nodeId, target.title);
+  reorderHeldBooks(held.id, books);
   return {
     source: {
-      books: books.map(({ author, bookLine, entries, title }) => ({
-        author, highlight_count: entries.length, limit_reached_count: limitReachedByBook.get(bookLine) ?? 0, title
+      books: books.map(({ author, entries, limitReachedCount, title }) => ({
+        author, highlight_count: entries.length, limit_reached_count: limitReachedCount, title
       })),
       file_name: path.basename(filePath),
       source_id: held.id,
@@ -88,16 +77,20 @@ export async function pickHighlightImportSource(nodeId: string, window: BrowserW
   };
 }
 
+/** Highlights of the book that were imported without its text come over when they are imported here. */
+const readKindleTopicOf = (book: HighlightSourceBook) => readKindleBookTopic(openDatabaseConnection().driver, kindleBookTopicId(book.bookLine));
+
 export function previewHighlightImport(input: { bookIndex: number; nodeId: string; sourceId: string }) {
-  const book = heldBook(input.sourceId, input.bookIndex);
+  const book = heldHighlightBook(input.sourceId, input.bookIndex);
   return runWithDatabaseConnectionOwner((): NativeHighlightImportPreviewResult => {
     if (!book) return { status: 'source_released' };
-    const plan = planHighlightImport(openDatabaseConnection().driver, { book, targetNodeId: input.nodeId });
+    const { driver } = openDatabaseConnection();
+    const plan = planHighlightImport(driver, { book, kindleTopicId: readKindleTopicOf(book), targetNodeId: input.nodeId });
     if (!plan) return { status: 'target_unsupported' };
     const placed = plan.highlights.filter(({ passage }) => passage).length;
     return {
       preview: {
-        already_imported_count: plan.alreadyImportedCount,
+        already_imported_count: plan.alreadyImportedCount + plan.leftBehind.length,
         body_hash: plan.bodyHash,
         kept_note_count: plan.keptNoteCount,
         note_count: plan.notes.length,
@@ -119,37 +112,18 @@ interface RunInput {
   sourceId: string;
 }
 
-function writeHighlights(book: HighlightSourceBook, input: RunInput) {
-  const { driver, sqlite } = openDatabaseConnection();
-  const importedAt = new Date().toISOString();
-  const hostName = loadOrCreateDesktopHostName(importedAt);
-  // Reserve the SQLite writer before the plan is read again, so nothing can change in between.
-  return sqlite.transaction(() => {
-    const result = applyHighlightImport(driver, { book, expectedBodyHash: input.expectedBodyHash, importedAt,
-      includeUnplaced: input.includeUnplaced, targetNodeId: input.nodeId });
-    if (result.status !== 'imported') return result;
-    const changed = [...result.addedNodeIds, ...result.notedNodeIds];
-    if (changed.length === 0) return { ...result, unplacedCount: 0 };
-    for (const nodeId of new Set([input.nodeId, ...result.parentNodeIds, ...changed])) flushNodeSyncVersionWithDriver(driver, nodeId, hostName, importedAt);
-    const unplaced = driver.queryOne<{ count: number }>(
-      `SELECT count(*) AS count FROM nodes WHERE id IN (SELECT value FROM json_each(?))
-         AND json_extract(anchor_link, '$.locator') IS NULL`, [JSON.stringify(result.addedNodeIds)]);
-    return { ...result, unplacedCount: unplaced?.count ?? 0 };
-  }).immediate();
-}
-
 export function runHighlightImport(input: RunInput) {
-  const book = heldBook(input.sourceId, input.bookIndex);
+  const book = heldHighlightBook(input.sourceId, input.bookIndex);
   return runWithDatabaseConnectionOwner((): { changedNodeIds: string[]; result: NativeHighlightImportRunResult } => {
     if (!book) return { changedNodeIds: [], result: { status: 'source_released' } };
-    const written = writeHighlights(book, input);
+    const written = writeBookHighlights({ book, expectedBodyHash: input.expectedBodyHash, includeUnplaced: input.includeUnplaced,
+      kindleTopicId: readKindleTopicOf(book), targetNodeId: input.nodeId });
     if (written.status !== 'imported') return { changedNodeIds: [], result: { status: 'target_changed' } };
     releaseHighlightImportSource(input.sourceId);
-    const { addedNodeIds, notedNodeIds, tooLongCount, unplacedCount } = written;
     return {
-      changedNodeIds: [...written.parentNodeIds, ...addedNodeIds, ...notedNodeIds],
-      result: { added_count: addedNodeIds.length, note_count: notedNodeIds.length,
-        status: 'imported', too_long_count: tooLongCount, unplaced_count: unplacedCount }
+      changedNodeIds: written.changedNodeIds,
+      result: { added_count: written.addedNodeIds.length + written.movedNodeIds.length, note_count: written.notedNodeIds.length,
+        status: 'imported', too_long_count: written.tooLongCount, unplaced_count: written.unplacedCount }
     };
   });
 }

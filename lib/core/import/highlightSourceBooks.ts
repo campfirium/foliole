@@ -1,5 +1,7 @@
 import { hashTextBody } from '../database/textBodyHash.js';
 
+import { comparableTitle } from './titleSimilarity.js';
+
 export interface HighlightSourceRecord {
   bookLine: string;
   kind: 'bookmark' | 'highlight' | 'note';
@@ -106,13 +108,6 @@ export function groupHighlightSourceBooks(records: HighlightSourceRecord[]): Hig
     else books.set(record.bookLine, [record]);
   }
   return [...books].map(([bookLine, bookRecords]) => buildBook(bookLine, bookRecords));
-}
-
-/** Leaves out what shops add in brackets, and how a title happens to be spaced, cased or punctuated. */
-function comparableTitle(title: string) {
-  const plain = (value: string) => value.toLowerCase().replace(/[\p{P}\p{S}\s]+/gu, '');
-  const normalized = title.normalize('NFKC');
-  return plain(normalized.replace(/\([^()]*\)|\[[^[\]]*\]|【[^【】]*】/gu, ' ')) || plain(normalized);
 }
 
 /** The one book with this title, or null when none or several have it. */
