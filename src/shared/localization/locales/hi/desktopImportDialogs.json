@@ -244,5 +244,12 @@
   "desktop.superMemoDrafts.backToImportSettings": "इम्पोर्ट की सेटिंग पर वापस जाएँ",
   "desktop.superMemoDrafts.importFailedTitle": "इम्पोर्ट नहीं हो सका",
   "desktop.superMemoDrafts.importResult": "इम्पोर्ट हुए {imported} · छोड़े गए {skipped} · अनसुलझे चित्र रेफ़रेंस {unresolvedImages}",
-  "desktop.superMemoDrafts.close": "बंद करें"
+  "desktop.superMemoDrafts.close": "बंद करें",
+  "desktop.importUnsupported.title": "असमर्थित फ़ाइल फ़ॉर्मैट",
+  "desktop.importUnsupported.description": "इन फ़ाइलों का फ़ॉर्मैट समर्थित नहीं है:",
+  "desktop.importUnsupported.formats": "आप Markdown, HTML, TXT, EPUB और PDF फ़ाइलें इम्पोर्ट कर सकते हैं। आप ऐसे ZIP पैकेज भी इम्पोर्ट कर सकते हैं जिनमें Markdown या HTML फ़ाइलें हों।",
+  "desktop.importUnsupported.clipboardFormats": "आप Markdown, HTML, TXT, EPUB और PDF फ़ाइलें और PNG, JPG, WebP, GIF, AVIF, BMP और SVG इमेज पेस्ट कर सकते हैं।",
+  "desktop.importUnsupported.folderTitle": "कुछ फ़ाइलें इम्पोर्ट नहीं हुईं",
+  "desktop.importUnsupported.folderDescription": "ये फ़ाइलें इम्पोर्ट नहीं हुईं:",
+  "desktop.importUnsupported.folderFormats": "फ़ोल्डर इम्पोर्ट करने पर सिर्फ़ Markdown और HTML फ़ाइलें इम्पोर्ट होती हैं। TXT, EPUB, PDF और ZIP फ़ाइलों के लिए “फ़ाइलें इम्पोर्ट करें” चुनें।"
 }

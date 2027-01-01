@@ -19,5 +19,6 @@
   "companion.capture.error.zipUnreadable": "Impossible de lire l’archive. Elle est peut-être endommagée ou protégée par un mot de passe.",
   "companion.capture.import.imagesUnavailable": "Texte importé. Certaines images locales du fichier sélectionné n’ont pas pu être importées.",
   "companion.capture.import.conversionIncomplete": "Fichier importé. Certains éléments de mise en forme ou contenus intégrés n’ont pas pu être convertis.",
-  "companion.capture.error.targetUnavailable": "Cet emplacement n’est plus disponible. Fermez la fenêtre de capture et choisissez un autre emplacement."
+  "companion.capture.error.targetUnavailable": "Cet emplacement n’est plus disponible. Fermez la fenêtre de capture et choisissez un autre emplacement.",
+  "companion.capture.error.unsupportedFormat": "Ce format de fichier n’est pas pris en charge. Vous pouvez importer des fichiers Markdown, HTML, TXT, EPUB et PDF ainsi que des archives ZIP contenant des fichiers Markdown ou HTML."
 }

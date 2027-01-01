@@ -158,5 +158,6 @@
   "desktop.copyLink.failed": "Foliole 링크를 복사하지 못했습니다.",
   "desktop.nodeLink.missing": "이 Foliole 링크가 가리키는 내용이 이 라이브러리에 없습니다.",
   "desktop.command.toggleBold": "굵게",
-  "desktop.command.toggleItalic": "기울임꼴"
+  "desktop.command.toggleItalic": "기울임꼴",
+  "desktop.command.structureView": "구조 보기"
 }

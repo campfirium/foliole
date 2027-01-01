@@ -158,5 +158,6 @@
   "desktop.copyLink.failed": "Impossibile copiare il link di Foliole.",
   "desktop.nodeLink.missing": "Il contenuto a cui rimanda questo link di Foliole non si trova in questa biblioteca.",
   "desktop.command.toggleBold": "Grassetto",
-  "desktop.command.toggleItalic": "Corsivo"
+  "desktop.command.toggleItalic": "Corsivo",
+  "desktop.command.structureView": "Vista struttura"
 }

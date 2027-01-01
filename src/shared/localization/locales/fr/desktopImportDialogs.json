@@ -244,5 +244,12 @@
   "desktop.superMemoDrafts.backToImportSettings": "Retour aux réglages d’import",
   "desktop.superMemoDrafts.importFailedTitle": "Échec de l’import",
   "desktop.superMemoDrafts.importResult": "Importés {imported} · ignorés {skipped} · {unresolvedImages} références d’images non résolues",
-  "desktop.superMemoDrafts.close": "Fermer"
+  "desktop.superMemoDrafts.close": "Fermer",
+  "desktop.importUnsupported.title": "Format de fichier non pris en charge",
+  "desktop.importUnsupported.description": "Le format des fichiers suivants n’est pas pris en charge :",
+  "desktop.importUnsupported.formats": "Vous pouvez importer des fichiers Markdown, HTML, TXT, EPUB et PDF ainsi que des archives ZIP contenant des fichiers Markdown ou HTML.",
+  "desktop.importUnsupported.clipboardFormats": "Vous pouvez coller des fichiers Markdown, HTML, TXT, EPUB et PDF ainsi que des images PNG, JPG, WebP, GIF, AVIF, BMP et SVG.",
+  "desktop.importUnsupported.folderTitle": "Certains fichiers n’ont pas été importés",
+  "desktop.importUnsupported.folderDescription": "Les fichiers suivants n’ont pas été importés :",
+  "desktop.importUnsupported.folderFormats": "Seuls les fichiers Markdown et HTML sont importés avec un dossier. Pour les fichiers TXT, EPUB, PDF et ZIP, utilisez « Importer des fichiers »."
 }

@@ -19,5 +19,6 @@
   "companion.capture.error.zipUnreadable": "Не удалось прочитать архив. Возможно, он повреждён или защищён паролем.",
   "companion.capture.import.imagesUnavailable": "Текст импортирован. Некоторые локальные изображения не удалось импортировать из выбранного файла.",
   "companion.capture.import.conversionIncomplete": "Файл импортирован. Часть форматирования или встроенного содержимого не удалось преобразовать.",
-  "companion.capture.error.targetUnavailable": "Это расположение больше недоступно. Закройте окно захвата и выберите другое расположение."
+  "companion.capture.error.targetUnavailable": "Это расположение больше недоступно. Закройте окно захвата и выберите другое расположение.",
+  "companion.capture.error.unsupportedFormat": "Этот формат файла не поддерживается. Можно импортировать файлы Markdown, HTML, TXT, EPUB и PDF, а также архивы ZIP с файлами Markdown или HTML."
 }
