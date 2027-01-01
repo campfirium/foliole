@@ -61,9 +61,9 @@ it('counts the selection and drops rows a tab hides', async () => {
 it('lists unreferenced files with days unused and deletes chosen ones only after confirmation', async () => {
   renderWithLocalization(<AttachmentManagerDialog onClose={vi.fn()} onOpenNode={vi.fn()} />);
   await screen.findByText('Book.pdf');
-  fireEvent.click(screen.getByRole('tab', { name: /^Unreferenced/ }));
+  fireEvent.click(screen.getByRole('tab', { name: /^Unused/ }));
 
-  expect(screen.getByRole('tab', { name: /^Unreferenced/ })).toHaveTextContent('14 MB');
+  expect(screen.getByRole('tab', { name: /^Unused/ })).toHaveTextContent('14 MB');
   expect(screen.getByText('18 days')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Delete…' })).toBeDisabled();
   fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
@@ -86,7 +86,7 @@ it('deletes a large selection in batches and writes pending editor text before e
   try {
     renderWithLocalization(<AttachmentManagerDialog onClose={vi.fn()} onOpenNode={vi.fn()} />);
     await screen.findByText('Book.pdf');
-    fireEvent.click(screen.getByRole('tab', { name: /^Unreferenced/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /^Unused/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
     const before = flushes;
     fireEvent.click(screen.getByRole('button', { name: 'Delete…' }));

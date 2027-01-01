@@ -1,6 +1,6 @@
 export const EN_DESKTOP_WEB_PAGE_REPAIR_TRANSLATIONS = {
   'desktop.webPageRepair.action': 'Fix page capture…',
-  'desktop.webPageRepair.prompt': 'This page was captured wrongly: ',
+  'desktop.webPageRepair.prompt': 'This page wasn’t captured correctly: ',
   'desktop.webPageRepair.listPrompt': 'The posts on this page were picked wrongly: ',
   'desktop.webPageRepair.noModel': 'Aide has no model to use. Copy the request for another agent instead.',
   'desktop.webPageRepair.copyForAgent': 'Copy for another agent',

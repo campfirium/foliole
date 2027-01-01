@@ -134,7 +134,7 @@ export const ZH_HANS_DESKTOP_FOLDER_LIST_TRANSLATIONS: Partial<Record<Translatio
   'desktop.folderList.pick.done.move': '已移动 {count} 篇',
   'desktop.folderList.pick.done.postpone': '已推迟 {count} 篇',
   'desktop.folderList.pick.done.priority': '已设置 {count} 篇的优先级',
-  'desktop.folderList.pick.done.relearn': '已重新学习 {count} 篇',
+  'desktop.folderList.pick.done.relearn': '已将 {count} 篇设为重新学习',
   'desktop.folderList.pick.done.sequential': '已更新 {count} 篇的顺序阅读',
   'desktop.folderList.pick.done.shelve': '已搁置 {count} 篇',
   'desktop.folderList.pick.done.unshelve': '已取消搁置 {count} 篇',

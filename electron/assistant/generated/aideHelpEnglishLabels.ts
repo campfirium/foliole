@@ -1011,8 +1011,8 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "english": "Compress"
   },
   "ui:settings.attachments.manager.tab.unreferenced": {
-    "current": "Unreferenced",
-    "english": "Unreferenced"
+    "current": "Unused",
+    "english": "Unused"
   },
   "ui:settings.attachments.manager.title": {
     "current": "Manage attachments",

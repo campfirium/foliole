@@ -19,7 +19,7 @@ const assistantRuntime = vi.hoisted(() => ({
 vi.mock('../../shared/platform/assistantRuntime', () => assistantRuntime);
 
 const PAGE = { kind: 'article', url: 'https://example.com/a' } as const;
-const PROMPT = 'https://example.com/a\nThis page was captured wrongly: ';
+const PROMPT = 'https://example.com/a\nThis page wasn’t captured correctly: ';
 const writeText = vi.fn();
 
 beforeEach(() => {

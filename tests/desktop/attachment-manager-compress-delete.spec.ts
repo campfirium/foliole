@@ -37,7 +37,7 @@ test('compresses a referenced image and permanently deletes an unreferenced file
   expect(fs.existsSync(path.join(assetsDir, referenced))).toBe(false);
   expect(fs.readdirSync(downloads, { recursive: true }).map(String).some((name) => name.endsWith('.png'))).toBe(true);
 
-  await manager.getByRole('tab', { name: /^(Unreferenced|未引用)/ }).click();
+  await manager.getByRole('tab', { name: /^(Unused|未引用)/ }).click();
   await manager.getByRole('checkbox', { name: /^(Select all|全选)$/ }).click();
   await manager.getByRole('button', { name: /^(Delete…|删除…)$/ }).click();
   const confirm = page.getByRole('dialog', { name: /^(Delete files \(1\)\?|删除 1 个文件？)$/ });

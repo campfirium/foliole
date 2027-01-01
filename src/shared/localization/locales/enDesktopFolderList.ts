@@ -132,7 +132,7 @@ export const EN_DESKTOP_FOLDER_LIST_TRANSLATIONS = {
   'desktop.folderList.pick.done.move': 'Moved {count}',
   'desktop.folderList.pick.done.postpone': 'Postponed {count}',
   'desktop.folderList.pick.done.priority': 'Set priority for {count}',
-  'desktop.folderList.pick.done.relearn': 'Relearned {count}',
+  'desktop.folderList.pick.done.relearn': 'Reset {count} to relearn',
   'desktop.folderList.pick.done.sequential': 'Updated sequential reading for {count}',
   'desktop.folderList.pick.done.shelve': 'Shelved {count}',
   'desktop.folderList.pick.done.unshelve': 'Unshelved {count}',
