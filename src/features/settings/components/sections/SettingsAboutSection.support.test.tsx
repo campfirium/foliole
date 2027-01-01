@@ -94,7 +94,6 @@ it('opens the Foliole homepage from the About community section', async () => {
 
   const community = within(screen.getByRole('region', { name: '社区入口区' }));
   expect(community.getByRole('heading', { name: '社区' })).toBeInTheDocument();
-  expect(community.getByText('项目与社区入口。')).toBeInTheDocument();
   fireEvent.click(community.getByRole('button', { name: 'Homepage' }));
 
   await waitFor(() => expect(window.electronAPI?.invoke).toHaveBeenCalledWith(

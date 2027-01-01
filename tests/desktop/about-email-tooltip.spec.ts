@@ -14,7 +14,7 @@ test('shows About support and community tooltips', async ({ desktopApp, desktopW
   });
   await expect(settingsDialog).toBeVisible();
   await settingsDialog.getByRole('button', { name: /^(About|关于)$/ }).click();
-  await expect(settingsDialog.getByText(/^(Project and community links\.|项目与社区入口。)$/)).toBeVisible();
+  await expect(settingsDialog.getByText(/^(Community|社区)$/)).toBeVisible();
   const githubButton = settingsDialog.getByRole('button', { name: 'GitHub' });
   const emailButton = settingsDialog.getByRole('button', { name: /^(Email|邮件联系)$/ });
 

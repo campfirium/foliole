@@ -21,9 +21,9 @@ vi.mock('@capacitor/core', async () => {
     registerPlugin: () => createCompanionNativeSyncStub() };
 });
 
-const selectionTitle = 'Only check when selected answer is longer than';
-const frontTitle = 'Then check if the question of the new item is longer than';
-const modeTitle = 'Long cloze mistake guard';
+const selectionTitle = 'Answer length threshold (characters)';
+const frontTitle = 'Question length limit (characters)';
+const modeTitle = 'When the question is too long';
 let library: Awaited<ReturnType<typeof createSearchLibrary>>;
 const answer = 'Selected answer';
 const content = `${answer} ${'Original context. '.repeat(45)}`;
@@ -51,7 +51,7 @@ function mountSettings() {
 }
 
 function openSetting(title: string) {
-  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${title}`) }));
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${title.replace(/[()]/g, '\\$&')}`) }));
   return screen.getByRole(title === modeTitle ? 'combobox' : 'spinbutton');
 }
 

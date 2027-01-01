@@ -74,7 +74,6 @@ function WorkspaceSurfaceColorSectionBody(props: {
     <SettingsSection
       actions={<WorkspaceSurfaceSectionActions editor={props.editor} onEnterPreview={props.onEnterPreview} />}
       ariaLabel={t('settings.appearance.surface.section.aria')}
-      description={t('settings.appearance.surface.section.description')}
       title={t('settings.appearance.surface.section.title')}
     >
       <WorkspaceSurfaceSectionContent

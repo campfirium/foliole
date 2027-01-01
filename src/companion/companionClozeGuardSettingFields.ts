@@ -6,7 +6,7 @@ import type { TranslationKey } from '../shared/localization/translations';
 export interface ClozeGuardSettingField {
   key: string;
   title: TranslationKey;
-  description: TranslationKey;
+  description?: TranslationKey;
   label: TranslationKey;
   limits?: { min: number; max: number };
   read(): string | number;
@@ -15,7 +15,7 @@ export interface ClozeGuardSettingField {
 
 export const CLOZE_GUARD_SETTING_FIELDS: ClozeGuardSettingField[] = [
   { key: 'mode', title: 'settings.search.editorLongCloze.title',
-    description: 'settings.search.editorLongCloze.description', label: 'settings.editor.clozeGuard.actionAria',
+    label: 'settings.editor.clozeGuard.actionAria',
     read: getLongClozeFrontGuardMode, save: setLongClozeFrontGuardMode },
   { key: 'selectionMin', title: 'settings.editor.clozeGuard.selectionTitle',
     description: 'settings.editor.clozeGuard.selectionDescription', label: 'settings.editor.clozeGuard.selectionAria',

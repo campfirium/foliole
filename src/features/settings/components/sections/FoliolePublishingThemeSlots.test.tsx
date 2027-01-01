@@ -48,7 +48,7 @@ function renderSettings() {
 
 it('uses one versioned theme selector while keeping both update actions', async () => {
   renderSettings();
-  expect(await screen.findByText('Set the publishing page theme.')).toBeVisible();
+  expect(await screen.findByText('Page style')).toBeVisible();
   expect(screen.getByRole('radio', { name: /^Default\s*v4$/ })).toBeChecked();
   const custom = screen.getByRole('radio', { name: /^Custom\s*v4$/ });
   fireEvent.click(custom);

@@ -25,7 +25,7 @@ export function ReadingParagraphSpacingRow(props: {
   const t = useTranslation();
 
   return (
-    <SettingsRow description={t('settings.appearance.paragraphSpacing.description')} title={t('settings.appearance.paragraphSpacing.title')}>
+    <SettingsRow title={t('settings.appearance.paragraphSpacing.title')}>
       <SettingsControlSlot className={SETTINGS_COMPOUND_CONTROL_WIDTH_CLASS_NAME}>
         <button
           aria-label={t('settings.appearance.paragraphSpacing.reset')}

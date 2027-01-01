@@ -56,7 +56,7 @@ function NumberField(props: {
 
 function TrailColorRow() {
   const t = useTranslation();
-  const { settings, setTrailColor, setTrailLineWidth } = useMouseGestureSettings();
+  const { settings, setTrailColor } = useMouseGestureSettings();
   return (
     <SettingsRow title={t('settings.search.gestureLineColor.title')}>
       <SettingsControlSlot className={SETTINGS_AUTO_CONTROL_WIDTH_CLASS_NAME}>
@@ -90,6 +90,17 @@ function TrailColorRow() {
           onChange={(event) => setTrailColor(event.target.value)}
           value={settings.trailColor}
         />
+      </SettingsControlSlot>
+    </SettingsRow>
+  );
+}
+
+function TrailLineWidthRow() {
+  const t = useTranslation();
+  const { settings, setTrailLineWidth } = useMouseGestureSettings();
+  return (
+    <SettingsRow title={t('settings.search.gestureLineWidth.title')}>
+      <SettingsControlSlot>
         <NumberField
           ariaLabel={t('settings.mouseGestures.trail.lineWidthAria')}
           max={12}
@@ -128,6 +139,7 @@ export function MouseGestureDisplayRows() {
         </SettingsControlSlot>
       </SettingsRow>
       <TrailColorRow />
+      <TrailLineWidthRow />
       <MouseGestureDisplayThresholdRows />
     </>
   );
@@ -139,19 +151,17 @@ function MouseGestureDisplayThresholdRows() {
   const { settings } = controls;
   return (
     <>
-      <SettingsRow
-        description={t('settings.mouseGestures.trail.opacity.description')}
-        title={t('settings.mouseGestures.trail.opacity.title')}
-      >
+      <SettingsRow title={t('settings.mouseGestures.trail.opacity.title')}>
         <SettingsControlSlot>
           <NumberField
             ariaLabel={t('settings.mouseGestures.trail.opacityAria')}
-            max={1}
-            min={0.05}
-            onChange={controls.setTrailOpacity}
-            step={0.05}
-            value={settings.trailOpacity}
+            max={100}
+            min={5}
+            onChange={(percent) => controls.setTrailOpacity(percent / 100)}
+            step={5}
+            value={Math.round(settings.trailOpacity * 100)}
           />
+          <span className="text-sm text-foreground/65">%</span>
         </SettingsControlSlot>
       </SettingsRow>
       <SettingsRow

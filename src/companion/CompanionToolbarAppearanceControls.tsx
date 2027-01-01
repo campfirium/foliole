@@ -45,7 +45,6 @@ export function CompanionImageFocusTransparencyControl() {
   const label = t('settings.appearance.imageFocusTransparency.title');
   return <div className="border-b border-companion-divider py-3">
     <span className="text-ui-lg font-normal text-foreground">{label}</span>
-    <p className="mt-1 text-sm leading-5 text-companion-text-secondary">{t('settings.appearance.imageFocusTransparency.description')}</p>
     <PercentSlider label={label} value={appearance.imageFocusTransparencyPercent}
       onChange={imageFocusTransparencyPercent => setSaveError(!updateCompanionToolbarAppearance({ imageFocusTransparencyPercent }))} />
     {saveError ? <p className="text-sm text-error" role="alert">{t('companion.reading.font.saveError')}</p> : null}

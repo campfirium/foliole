@@ -34,39 +34,39 @@ export type SettingsCategoryId =
 type Translate = (key: TranslationKey) => string;
 
 const SETTINGS_CATEGORY_DEFINITIONS: Array<{
-  descriptionKey: TranslationKey;
+  descriptionKey?: TranslationKey;
   id: SettingsCategoryId;
   labelKey: TranslationKey;
 }> = [
-  { id: 'about', labelKey: 'settings.category.about.label', descriptionKey: 'settings.category.about.description' },
-  { id: 'general', labelKey: 'settings.category.general.label', descriptionKey: 'settings.category.general.description' },
-  { id: 'appearance', labelKey: 'settings.category.appearance.label', descriptionKey: 'settings.category.appearance.description' },
-  { id: 'typography', labelKey: 'settings.category.typography.label', descriptionKey: 'settings.category.typography.description' },
-  { id: 'editor', labelKey: 'settings.category.editor.label', descriptionKey: 'settings.category.editor.description' },
+  { id: 'about', labelKey: 'settings.category.about.label' },
+  { id: 'general', labelKey: 'settings.category.general.label' },
+  { id: 'appearance', labelKey: 'settings.category.appearance.label' },
+  { id: 'typography', labelKey: 'settings.category.typography.label' },
+  { id: 'editor', labelKey: 'settings.category.editor.label' },
   { id: 'web-lookup', labelKey: 'settings.category.webLookup.label', descriptionKey: 'settings.category.webLookup.description' },
   { id: 'reminders', labelKey: 'settings.reminders.title', descriptionKey: 'settings.reminders.thisDevice' },
-  { id: 'review', labelKey: 'settings.scheduling.title', descriptionKey: 'settings.scheduling.description' },
-  { id: 'publishing', labelKey: 'settings.category.publishing.label', descriptionKey: 'settings.category.publishing.description' },
-  { id: 'rail', labelKey: 'settings.category.rail.label', descriptionKey: 'settings.category.rail.description' },
+  { id: 'review', labelKey: 'settings.scheduling.title' },
+  { id: 'publishing', labelKey: 'settings.category.publishing.label' },
+  { id: 'rail', labelKey: 'settings.category.rail.label' },
   { id: 'document-menu', labelKey: 'settings.category.documentMenu.label', descriptionKey: 'settings.category.documentMenu.description' },
-  { id: 'hotkeys', labelKey: 'settings.category.hotkeys.label', descriptionKey: 'settings.category.hotkeys.description' },
-  { id: 'mouse-gestures', labelKey: 'settings.category.mouseGestures.label', descriptionKey: 'settings.category.mouseGestures.description' },
-  { id: 'library', labelKey: 'settings.category.library.label', descriptionKey: 'settings.category.library.description' },
-  { id: 'companion-sync', labelKey: 'settings.category.companionSync.label', descriptionKey: 'settings.category.companionSync.description' },
+  { id: 'hotkeys', labelKey: 'settings.category.hotkeys.label' },
+  { id: 'mouse-gestures', labelKey: 'settings.category.mouseGestures.label' },
+  { id: 'library', labelKey: 'settings.category.library.label' },
+  { id: 'companion-sync', labelKey: 'settings.category.companionSync.label' },
   { id: 'webdav-sync', labelKey: 'settings.companionSync.webdav.category', descriptionKey: 'settings.companionSync.webdav.description' },
-  { id: 'backups', labelKey: 'settings.category.backups.label', descriptionKey: 'settings.category.backups.description' },
-  { id: 'import', labelKey: 'settings.category.intake.label', descriptionKey: 'settings.category.intake.description' },
+  { id: 'backups', labelKey: 'settings.category.backups.label' },
+  { id: 'import', labelKey: 'settings.category.intake.label' },
   { id: 'watched-folders', labelKey: 'settings.category.import.label', descriptionKey: 'settings.category.import.description' },
   { id: 'external-search', labelKey: 'settings.category.externalSearch.label', descriptionKey: 'settings.category.externalSearch.description' },
   { id: 'feed', labelKey: 'settings.category.feed.label', descriptionKey: 'settings.category.feed.description' },
   { id: 'readwise-reader', labelKey: 'settings.category.readwiseReader.label', descriptionKey: 'settings.category.readwiseReader.description' }
 ];
 
-export type SettingsCategoryOption = { description: string; id: SettingsCategoryId; label: string };
+export type SettingsCategoryOption = { description?: string; id: SettingsCategoryId; label: string };
 
 export function getSettingsCategories(t: Translate): SettingsCategoryOption[] {
   return SETTINGS_CATEGORY_DEFINITIONS.filter(category => isVisibleCategory(category.id)).map((category) => ({
-    description: t(category.descriptionKey),
+    ...(category.descriptionKey ? { description: t(category.descriptionKey) } : {}),
     id: category.id,
     label: t(category.id === 'companion-sync' && isVisibleCategory('webdav-sync')
       ? 'settings.companionSync.webdav.lanCategory' : category.labelKey)

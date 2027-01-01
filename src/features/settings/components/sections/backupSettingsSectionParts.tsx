@@ -50,7 +50,7 @@ export function getBackupFileName(filePath: string) {
 }
 
 function NumberRuleRow(props: {
-  description: string;
+  description?: string;
   disabled: boolean;
   onChange: (value: string) => void;
   title: string;
@@ -161,7 +161,7 @@ export function ExtraBackupCopySection(props: {
           ) : null}
         </SettingsRow>
       ) : null}
-      <NumberRuleRow description={t('settings.backups.extra.kept.description')} disabled={!props.isDesktopRuntime} onChange={(value) => props.onChangeField('extra_backup_max_count', value)} title={t('settings.backups.extra.kept.title')} value={String(props.draft.extra_backup_max_count)} />
+      <NumberRuleRow disabled={!props.isDesktopRuntime} onChange={(value) => props.onChangeField('extra_backup_max_count', value)} title={t('settings.backups.extra.kept.title')} value={String(props.draft.extra_backup_max_count)} />
     </SettingsSection>
   );
 }
@@ -197,7 +197,7 @@ export function BackupListSection(props: {
       </SettingsRow>
       {!props.isBackupActionsAvailable ? <SettingsRow description={t('settings.backups.desktopRequired.description')} readonly title={t('settings.backups.desktopRequired.title')} /> : null}
       {props.isBackupActionsAvailable && props.isLoadingBackups ? <SettingsLoadingState /> : null}
-      {props.isBackupActionsAvailable && !props.isLoadingBackups && props.backups.length === 0 ? <SettingsEmptyState description={t('settings.backups.empty.description')} title={t('settings.backups.empty.title')} /> : null}
+      {props.isBackupActionsAvailable && !props.isLoadingBackups && props.backups.length === 0 ? <SettingsEmptyState title={t('settings.backups.empty.title')} /> : null}
       {visibleBackups.map((entry) => (
         <SettingsRow description={formatBackupMeta(entry, locale, t)} key={entry.filePath} title={entry.fileName}>
           <SettingsControlSlot className={SETTINGS_AUTO_CONTROL_WIDTH_CLASS_NAME}>

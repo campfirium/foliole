@@ -887,8 +887,8 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "english": "Light"
   },
   "ui:settings.appearance.colorMode.row": {
-    "current": "Base color mode",
-    "english": "Base color mode"
+    "current": "Appearance mode",
+    "english": "Appearance mode"
   },
   "ui:settings.appearance.colorMode.system": {
     "current": "System",
@@ -899,8 +899,8 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "english": "Reading colors"
   },
   "ui:settings.appearance.dimImages.title": {
-    "current": "Dim images in dark mode",
-    "english": "Dim images in dark mode"
+    "current": "Dim Topic images in dark mode",
+    "english": "Dim Topic images in dark mode"
   },
   "ui:settings.appearance.displayScale.title": {
     "current": "App display size",
@@ -955,8 +955,8 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "english": "Warm"
   },
   "ui:settings.appearance.readingWidth.title": {
-    "current": "Reading width",
-    "english": "Reading width"
+    "current": "Maximum text width",
+    "english": "Maximum text width"
   },
   "ui:settings.appearance.sidebarLayout.add": {
     "current": "Add tier",

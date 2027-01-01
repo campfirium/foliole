@@ -81,7 +81,7 @@ it('presents local and Web views of the generated static pages', async () => {
   renderSettings();
   expect(await screen.findByRole('heading', { level: 4, name: 'Static pages' })).toBeVisible();
   expect(screen.getByRole('heading', { level: 4, name: 'Hosting' })).toBeVisible();
-  expect(screen.getByRole('heading', { level: 5, name: 'Theme' })).toBeVisible();
+  expect(screen.getByRole('heading', { level: 5, name: 'Page style' })).toBeVisible();
   expect(screen.getByRole('heading', { level: 5, name: 'Cloudflare Pages' })).toBeVisible();
   expect(screen.getByText('Generated each time you run “Publish to the site” on material.')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'View local' }));

@@ -30,7 +30,7 @@ interface SettingsSegmentedRowProps extends Omit<SettingsSegmentedControlProps, 
   ariaLabel?: string;
   controlAlignment?: 'center' | 'description';
   controlFooter?: ReactNode;
-  description: ReactNode;
+  description?: ReactNode;
   label: string;
 }
 

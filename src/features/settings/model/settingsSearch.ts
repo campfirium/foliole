@@ -4,7 +4,7 @@ type SettingsSearchResultKind = 'category' | 'row';
 
 export interface SettingsSearchRowMeta {
   categoryId: SettingsCategoryId;
-  description: string;
+  description?: string | undefined;
   id: string;
   searchTerms?: string[];
   title: string;
@@ -14,7 +14,7 @@ export type SettingsSearchRowId = SettingsSearchRowMeta['id'];
 
 export interface SettingsSearchResult {
   categoryId: SettingsCategoryId;
-  description: string;
+  description?: string | undefined;
   id: string;
   kind: SettingsSearchResultKind;
   rowId?: string;

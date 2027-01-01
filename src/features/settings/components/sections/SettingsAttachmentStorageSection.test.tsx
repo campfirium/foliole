@@ -18,10 +18,10 @@ beforeEach(() => {
 
 it('edits the mobile waiting period in a dialog, rejects invalid input and saves only on confirmation', async () => {
   const view = render(<SettingsAttachmentStorageSection mobile />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Days unused before deletion 30 days' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Unused time before deletion 30 days' }));
   const dialog = await screen.findByRole('dialog');
   fireEvent.click(within(dialog).getByRole('radio', { name: 'Custom days' }));
-  const input = within(dialog).getByRole('textbox', { name: 'Days unused before deletion' });
+  const input = within(dialog).getByRole('textbox', { name: 'Unused time before deletion' });
   fireEvent.change(input, { target: { value: '0' } });
   fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
   expect(within(dialog).getByRole('alert')).toBeInTheDocument();
@@ -29,7 +29,7 @@ it('edits the mobile waiting period in a dialog, rejects invalid input and saves
   fireEvent.change(input, { target: { value: '45' } });
   fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
   await waitFor(() => expect(fixture.run).toHaveBeenCalledWith({ action: 'configure', settings: { automatic: true, observationThreshold: 45 } }));
-  expect(await screen.findByRole('button', { name: 'Days unused before deletion 45 days' })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Unused time before deletion 45 days' })).toBeInTheDocument();
   view.unmount();
 });
 
@@ -47,7 +47,7 @@ it('offers only automatic deletion settings and storage used on mobile', async (
 
 it('offers touch choices without opening a keyboard and discards an unconfirmed change', async () => {
   render(<SettingsAttachmentStorageSection mobile />);
-  const open = await screen.findByRole('button', { name: 'Days unused before deletion 30 days' });
+  const open = await screen.findByRole('button', { name: 'Unused time before deletion 30 days' });
   fireEvent.click(open);
   const dialog = await screen.findByRole('dialog');
   expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument();
@@ -60,7 +60,7 @@ it('offers touch choices without opening a keyboard and discards an unconfirmed 
   fireEvent.click(screen.getByRole('radio', { name: '60 days' }));
   fireEvent.click(screen.getByRole('button', { name: 'Done' }));
   await waitFor(() => expect(fixture.run).toHaveBeenCalledWith({ action: 'configure', settings: { automatic: true, observationThreshold: 60 } }));
-  expect(await screen.findByRole('button', { name: 'Days unused before deletion 60 days' })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Unused time before deletion 60 days' })).toBeInTheDocument();
 });
 
 it('leaves per-file cleanup to Manage Attachments on desktop', async () => {

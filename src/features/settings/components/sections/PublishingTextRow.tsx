@@ -5,7 +5,7 @@ import { SettingsControlSlot, SettingsRow, settingsFieldClassName } from '../../
 import { PublishingSetupStep } from './PublishingSetupStep';
 
 export function PublishingTextRow(props: {
-  description: ReactNode;
+  description?: ReactNode;
   disabled: boolean;
   error?: string | undefined;
   label: string;

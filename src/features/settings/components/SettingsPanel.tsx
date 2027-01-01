@@ -77,7 +77,7 @@ function useSettingsPanelViewState(requestedCategory: SettingsCategoryId | null)
   const category = getSettingsCategoryOption(activeCategory, t);
   const visibleCategory = category ?? getSettingsCategoryOption('general', t);
   const title = visibleCategory?.label ?? t('settings.title');
-  const description = visibleCategory?.description ?? t('settings.description');
+  const description = visibleCategory?.description;
 
   return {
     activeCategory: visibleCategory?.id ?? 'general',
@@ -105,7 +105,7 @@ type SettingsPanelBodyProps = {
   isLoadingExternalSearchFolders: boolean;
   isSavingExternalSearchFolders: boolean;
   libraryHomePath: string;
-  description: string;
+  description?: string | undefined;
   contentNotice?: ReactNode;
   headerNotice?: ReactNode;
   mirrorLinkRebuildError: string | null;

@@ -81,7 +81,7 @@ it('changes the persisted global color mode from Reading Appearance', () => {
   fireEvent.click(within(sheet).getByRole('button', { name: 'Dark' }));
   expect(document.documentElement.dataset.resolvedBaseColor).toBe('dark');
   expect(localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.baseColor)).toBe('dark');
-  expect(within(sheet).queryByRole('switch', { name: 'Dim images in dark mode' })).not.toBeInTheDocument();
+  expect(within(sheet).queryByRole('switch', { name: 'Dim Topic images in dark mode' })).not.toBeInTheDocument();
   expect(within(sheet).queryByRole('radiogroup', { name: 'PDF in dark mode' })).not.toBeInTheDocument();
   expect(within(sheet).queryByLabelText('Accent color picker')).not.toBeInTheDocument();
   fireEvent.click(within(sheet).getByRole('button', { name: 'Increase Size' }));
@@ -115,7 +115,7 @@ it('uses system mode for invalid stored data and releases its system subscriptio
 
 it('defaults image dimming on and preserves its choice across themes and remounts', () => {
   const view = renderSettings();
-  const toggle = screen.getByRole('switch', { name: 'Dim images in dark mode' });
+  const toggle = screen.getByRole('switch', { name: 'Dim Topic images in dark mode' });
   expect(toggle).toHaveAttribute('aria-checked', 'true');
   expect(document.documentElement.dataset.dimImagesInDarkMode).toBe('true');
   setSystemDark(true);
@@ -128,9 +128,9 @@ it('defaults image dimming on and preserves its choice across themes and remount
   expect(toggle).toHaveAttribute('aria-checked', 'false');
   view.unmount();
   renderSettings();
-  expect(screen.getByRole('switch', { name: 'Dim images in dark mode' })).toHaveAttribute('aria-checked', 'false');
+  expect(screen.getByRole('switch', { name: 'Dim Topic images in dark mode' })).toHaveAttribute('aria-checked', 'false');
   expect(document.documentElement.dataset.dimImagesInDarkMode).toBe('false');
-  fireEvent.click(screen.getByRole('switch', { name: 'Dim images in dark mode' }));
+  fireEvent.click(screen.getByRole('switch', { name: 'Dim Topic images in dark mode' }));
   expect(document.documentElement.dataset.dimImagesInDarkMode).toBe('true');
   expect(localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.dimImagesInDarkMode)).toBe('true');
 });
@@ -139,9 +139,9 @@ it('keeps the saved image preference and reports failed writes without changing 
   localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.dimImagesInDarkMode, 'false');
   renderSettings();
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('Storage unavailable'); });
-  fireEvent.click(screen.getByRole('switch', { name: 'Dim images in dark mode' }));
+  fireEvent.click(screen.getByRole('switch', { name: 'Dim Topic images in dark mode' }));
   expect(screen.getByRole('alert')).toHaveTextContent('Could not save reading settings');
-  expect(screen.getByRole('switch', { name: 'Dim images in dark mode' })).toHaveAttribute('aria-checked', 'false');
+  expect(screen.getByRole('switch', { name: 'Dim Topic images in dark mode' })).toHaveAttribute('aria-checked', 'false');
   expect(document.documentElement.dataset.dimImagesInDarkMode).toBe('false');
   expect(localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.dimImagesInDarkMode)).toBe('false');
   expect(document.documentElement.dataset.resolvedBaseColor).toBe('light');

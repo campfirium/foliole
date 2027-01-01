@@ -26,12 +26,6 @@ const TITLE_KEY_BY_TIER = {
   weekly: 'settings.backups.rules.weekly.title',
   monthly: 'settings.backups.rules.monthly.title'
 } as const;
-const DESCRIPTION_KEY_BY_TIER = {
-  hourly: 'settings.backups.rules.hourly.description',
-  daily: 'settings.backups.rules.daily.description',
-  weekly: 'settings.backups.rules.weekly.description',
-  monthly: 'settings.backups.rules.monthly.description'
-} as const;
 
 function formatGigabytes(bytes: number) {
   if (bytes <= 0) return '0';
@@ -91,7 +85,7 @@ function PriorityRuleRow(props: {
     <SettingsRow
       className={`min-h-[76px] items-center pl-12 transition-opacity ${props.isDragged ? 'opacity-55' : ''}`}
       data-retention-tier={props.tier}
-      description={t(DESCRIPTION_KEY_BY_TIER[props.tier])}
+      description={props.tier === 'hourly' ? t('settings.backups.rules.hourly.description') : undefined}
       onDragOver={(event: DragEvent<HTMLDivElement>) => event.preventDefault()}
       onDrop={(event: DragEvent<HTMLDivElement>) => {
         const source = event.dataTransfer.getData('text/plain');

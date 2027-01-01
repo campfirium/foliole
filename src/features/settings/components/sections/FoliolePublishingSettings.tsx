@@ -92,7 +92,6 @@ function ThemeOverview({ state }: { state: FoliolePublishingSettingsState }) {
       <div className="flex items-start justify-between gap-6 max-[1080px]:flex-col max-[1080px]:items-start">
         <div className="min-w-0 flex-1">
           <h5 className="text-ui-lg font-semibold text-foreground">{t('settings.publishing.foliole.theme.title')}</h5>
-          <p className="mt-1 max-w-[840px] text-ui-md leading-6 text-foreground/64">{t('settings.publishing.foliole.theme.description')}</p>
         </div>
         <SettingsControlSlot>
           <SettingsSegmentedControl

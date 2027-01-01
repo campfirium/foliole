@@ -89,7 +89,7 @@ it('stores the reading width from typography settings', async () => {
   renderWithMouseGestureProvider(<SettingsPanel {...createProps()} />);
 
   fireEvent.click(screen.getByRole('button', { name: 'Typography' }));
-  fireEvent.change(screen.getByLabelText('Reading width'), { target: { value: '920' } });
+  fireEvent.change(screen.getByLabelText('Maximum text width'), { target: { value: '920' } });
 
   await waitFor(() => {
     expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.readingContentWidth)).toBe('920');

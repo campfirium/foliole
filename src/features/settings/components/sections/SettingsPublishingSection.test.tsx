@@ -171,7 +171,7 @@ it('uses concise Publish copy and the shared flow layout', async () => {
   expect(screen.getByRole('heading', { level: 3, name: 'Publish to WordPress' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 3, name: 'Publish to Discourse' })).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Discourse forum' })).toBeNull();
-  expect(screen.getByText('Enter forum address')).toBeInTheDocument();
+  expect(screen.getByText('Forum address')).toBeInTheDocument();
   expect(screen.getByText('Get authorization')).toBeInTheDocument();
   const flow = screen.getByText('Get authorization').closest('[data-settings-flow]');
   expect(flow).toBeInTheDocument();
@@ -182,7 +182,7 @@ it('uses concise Publish copy and the shared flow layout', async () => {
   expect(screen.getByText('Connected')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Test access' })).toBeNull();
   expect(forumUrl).toHaveClass('w-full');
-  expect(screen.getByText('Enter forum address').closest('.basis-settings-flow-copy-min')).toBeInTheDocument();
+  expect(screen.getByText('Forum address').closest('.basis-settings-flow-copy-min')).toBeInTheDocument();
   expect(forumUrl.closest('[data-settings-control-slot]')).toHaveClass('basis-settings-flow-control-min', 'grow');
   expect(screen.getByRole('button', { name: 'Disconnect' })).toHaveClass('border');
 });

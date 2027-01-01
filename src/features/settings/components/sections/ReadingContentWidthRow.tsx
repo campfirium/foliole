@@ -25,7 +25,7 @@ export function ReadingContentWidthRow(props: {
   const t = useTranslation();
 
   return (
-    <SettingsRow description={t('settings.appearance.readingWidth.description')} title={t('settings.appearance.readingWidth.title')}>
+    <SettingsRow title={t('settings.appearance.readingWidth.title')}>
       <SettingsControlSlot className={SETTINGS_COMPOUND_CONTROL_WIDTH_CLASS_NAME}>
         <button
           aria-label={t('settings.appearance.readingWidth.reset')}

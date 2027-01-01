@@ -25,10 +25,7 @@ export function WorkspaceDividerSettingsSection() {
 
   return (
     <SettingsSection ariaLabel={t('settings.appearance.dividers.sectionAria')} title={t('settings.appearance.dividers.section')}>
-      <SettingsRow
-        description={t('settings.appearance.dividers.opacity.description')}
-        title={t('settings.appearance.dividers.opacity.title')}
-      >
+      <SettingsRow title={t('settings.appearance.dividers.opacity.title')}>
         <SettingsControlSlot className={SETTINGS_COMPOUND_CONTROL_WIDTH_CLASS_NAME}>
           <input
             aria-label={t('settings.appearance.dividers.opacity.aria')}

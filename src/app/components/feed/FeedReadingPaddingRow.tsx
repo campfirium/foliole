@@ -23,7 +23,7 @@ export function FeedReadingPaddingRow() {
   const { t } = useLocalization();
   const padding = useFeedReadingInlinePadding();
   return (
-    <SettingsRow description={t('desktop.feed.display.paddingDescription')} title={t('desktop.feed.display.padding')}>
+    <SettingsRow title={t('desktop.feed.display.padding')}>
       <SettingsControlSlot>
         {padding === null ? null : (
           <>

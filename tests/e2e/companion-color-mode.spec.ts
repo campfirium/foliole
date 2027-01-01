@@ -50,7 +50,7 @@ test('mobile colors follow the system, stay readable, and persist through Appear
     await page.getByRole('button', { name: 'Reading appearance' }).click();
     const sheet = page.getByRole('dialog', { name: 'Appearance' });
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole('switch', { name: 'Dim images in dark mode' })).toHaveCount(0);
+    await expect(sheet.getByRole('switch', { name: 'Dim Topic images in dark mode' })).toHaveCount(0);
     await expect(sheet.getByRole('radiogroup', { name: 'PDF in dark mode' })).toHaveCount(0);
     await expect(sheet.getByLabel('Accent color picker')).toHaveCount(0);
     expect(await sheet.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);

@@ -24,9 +24,10 @@ export function CompanionClozeGuardSettingDialog(props: {
   }
   return <AppDialogPortal>
     <AppDialogOverlay />
-    <AppDialogContent className="max-h-[80dvh] w-[calc(100vw-2rem)] max-w-md overflow-y-auto p-5">
+    <AppDialogContent className="max-h-[80dvh] w-[calc(100vw-2rem)] max-w-md overflow-y-auto p-5"
+      {...(props.field.description ? {} : { 'aria-describedby': undefined })}>
       <AppDialogTitle className="text-base">{t(props.field.title)}</AppDialogTitle>
-      <AppDialogDescription className="mt-2 text-sm">{t(props.field.description)}</AppDialogDescription>
+      {props.field.description ? <AppDialogDescription className="mt-2 text-sm">{t(props.field.description)}</AppDialogDescription> : null}
       <form className="mt-5" onSubmit={submit}>
         {props.field.limits ? <AppInput autoFocus aria-label={t(props.field.label)} className="min-h-11 text-base tabular-nums"
           inputMode="numeric" min={props.field.limits.min} max={props.field.limits.max} step={1} type="number" required

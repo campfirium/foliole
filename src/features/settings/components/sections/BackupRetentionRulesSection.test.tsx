@@ -40,7 +40,7 @@ it('shows actual and configured values without a separate manual tier', () => {
   expect(within(hourlyRow as HTMLElement).getByText('6')).toBeInTheDocument();
   expect(within(hourlyRow as HTMLElement).getByRole('spinbutton')).toHaveValue(8);
   expect(screen.queryByText('Manual backups kept')).not.toBeInTheDocument();
-  expect(screen.getByText('Number of hourly backups to keep, including manual backups.')).toBeInTheDocument();
+  expect(screen.getByText('Includes manual backups.')).toBeInTheDocument();
   expect(screen.getByText('1.5')).toBeInTheDocument();
 });
 

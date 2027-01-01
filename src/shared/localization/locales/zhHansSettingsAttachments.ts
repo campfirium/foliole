@@ -80,7 +80,7 @@ export const ZH_HANS_SETTINGS_ATTACHMENTS_TRANSLATIONS: Partial<Record<Translati
   'settings.attachments.thresholdValue': '{count} 天',
   'settings.attachments.thresholdInvalid': '请输入大于 0 的整数。',
   'settings.attachments.threshold': '闲置多久后自动删除',
-  'settings.attachments.thresholdHint': '没有主题在用的图片和文件，闲置满这么多个使用日后由自动清理删除。只算打开 Foliole 的日子。',
+  'settings.attachments.thresholdHint': '没有主题在用的图片和文件才算闲置。只算打开 Foliole 的日子。',
   'settings.attachments.automatic': "自动清理",
   'settings.attachments.automaticHint': '闲置期满的附件会被永久删除。',
 };

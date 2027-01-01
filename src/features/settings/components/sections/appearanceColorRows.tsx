@@ -39,7 +39,6 @@ export function FontColorRow(props: {
     <SettingsColorRow
       colorInputAriaLabel={t('settings.appearance.fontColor.picker')}
       defaultValue={props.defaultFontColor || DEFAULT_FONT_COLOR_PRESET}
-      description={t('settings.appearance.fontColor.description')}
       onChange={props.setFontColorPreset}
       onReset={props.onFontColorPresetReset}
       resetButtonAriaLabel={t('settings.appearance.fontColor.reset')}
@@ -105,7 +104,6 @@ export function ClozeColorRow(props: {
     <SettingsColorRow
       colorInputAriaLabel={t('settings.appearance.clozeColor.picker')}
       defaultValue={props.defaultClozeColor || DEFAULT_CLOZE_COLOR_PRESET}
-      description={t('settings.appearance.clozeColor.description')}
       onChange={props.setClozeColorPreset}
       onReset={props.onClozeColorPresetReset}
       resetButtonAriaLabel={t('settings.appearance.clozeColor.reset')}

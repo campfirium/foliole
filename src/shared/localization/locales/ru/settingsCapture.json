@@ -16,10 +16,8 @@
   "settings.capture.permission.notRequired": "На этом устройстве не требуется дополнительное разрешение для доступа к выделенному содержимому.",
   "settings.capture.permission.unsupported": "Глобальный захват недоступен на этом устройстве.",
   "settings.capture.position.title": "Положение уведомления о захвате",
-  "settings.capture.position.description": "Выберите, где на этом Mac будут появляться подтверждения захвата.",
   "settings.capture.position.topRight": "Вверху справа",
   "settings.capture.position.bottomRight": "Внизу справа",
   "settings.capture.permission.checking": "Проверка доступа…",
-  "settings.category.intake.label": "Импорт",
-  "settings.category.intake.description": "Добавьте материалы в Foliole."
+  "settings.category.intake.label": "Импорт"
 }

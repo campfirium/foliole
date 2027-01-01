@@ -16,10 +16,8 @@
   "settings.capture.permission.notRequired": "このデバイスでは選択範囲へのアクセスに追加の権限は必要ありません。",
   "settings.capture.permission.unsupported": "このデバイスではグローバルキャプチャを利用できません。",
   "settings.capture.position.title": "完了通知の表示位置",
-  "settings.capture.position.description": "この Mac で取り込み完了の通知を表示する位置を選択します。",
   "settings.capture.position.topRight": "右上",
   "settings.capture.position.bottomRight": "右下",
   "settings.capture.permission.checking": "アクセスを確認しています…",
-  "settings.category.intake.label": "インポート",
-  "settings.category.intake.description": "学習資料を Foliole に取り込みます。"
+  "settings.category.intake.label": "インポート"
 }

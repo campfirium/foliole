@@ -9,10 +9,10 @@ import { createServer } from 'vite';
 import { answer, content, removeGuidedSample, selectAnswer, withDatabase } from './companionClozeGuard.test-support.mjs';
 
 async function edit(page, title, value) {
-  await page.getByRole('button', { name: new RegExp(`^${title}`) }).click();
+  await page.getByRole('button', { name: new RegExp(`^${title.replace(/[()]/g, '\\$&')}`) }).click();
   const dialog = page.getByRole('dialog');
-  const input = dialog.getByRole(title === 'Long cloze mistake guard' ? 'combobox' : 'spinbutton');
-  if (title === 'Long cloze mistake guard') await input.selectOption(value);
+  const input = dialog.getByRole(title === 'When the question is too long' ? 'combobox' : 'spinbutton');
+  if (title === 'When the question is too long') await input.selectOption(value);
   else await input.fill(value);
   await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
   await dialog.waitFor({ state: 'hidden' });
@@ -46,7 +46,7 @@ async function verifySavedCreation(page, file) {
   // A second settings visit changes the next action without rebuilding intermediate state.
   await page.locator('[data-node-id="guard-source"] .cm-line').last().click();
   await openSettings(page);
-  await edit(page, 'Long cloze mistake guard', 'remind');
+  await edit(page, 'When the question is too long', 'remind');
   await openTopic(page);
   await selectAnswer(page);
   assert.equal(children().length, 1);
@@ -58,9 +58,9 @@ async function verifySavedCreation(page, file) {
 }
 
 async function verifyRestoredSettings(page, output) {
-  await page.getByRole('button', { name: 'Long cloze mistake guard Off', exact: true }).waitFor();
-  assert.equal(await page.getByRole('button', { name: 'Only check when selected answer is longer than 0', exact: true }).count(), 1);
-  assert.equal(await page.getByRole('button', { name: 'Then check if the question of the new item is longer than 600', exact: true }).count(), 1);
+  await page.getByRole('button', { name: 'When the question is too long Cloze anyway', exact: true }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Answer length threshold (characters) 0', exact: true }).count(), 1);
+  assert.equal(await page.getByRole('button', { name: 'Question length limit (characters) 600', exact: true }).count(), 1);
   await page.screenshot({ path: path.join(output, 'settings-375.png') });
   await page.setViewportSize({ width: 320, height: 812 });
   await page.getByRole('button', { name: /^Then check if/ }).click();
@@ -102,9 +102,9 @@ async function main() {
     // Flow opens on the seeded topic, which is due.
     await page.getByRole('button', { name: 'Read', exact: true }).waitFor();
     await openSettings(page);
-    await edit(page, 'Only check when selected answer is longer than', '0');
-    await edit(page, 'Then check if the question of the new item is longer than', '600');
-    await edit(page, 'Long cloze mistake guard', 'off');
+    await edit(page, 'Answer length threshold (characters)', '0');
+    await edit(page, 'Question length limit (characters)', '600');
+    await edit(page, 'When the question is too long', 'off');
     await context.close();
     context = await launch();
     page = await context.newPage();
@@ -112,7 +112,7 @@ async function main() {
     page.on('pageerror', error => result.errors.push(error.message));
     await page.goto(url);
     await page.locator('[data-companion-preview-ready="true"]').waitFor({ state: 'attached' });
-    if (await page.getByRole('button', { name: 'Long cloze mistake guard Off', exact: true }).count() === 0) await openSettings(page);
+    if (await page.getByRole('button', { name: 'When the question is too long Cloze anyway', exact: true }).count() === 0) await openSettings(page);
     await verifyRestoredSettings(page, output);
     await verifySavedCreation(page, file);
     assert.deepEqual(result.errors, []);

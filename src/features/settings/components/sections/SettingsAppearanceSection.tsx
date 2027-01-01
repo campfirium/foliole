@@ -65,7 +65,6 @@ function AppearanceColorModeSection(props: ReturnType<typeof useAppearanceSectio
     <SettingsSection ariaLabel={t('settings.appearance.colorMode.aria')} title={t('settings.appearance.colorMode.section')}>
       <SettingsSegmentedRow
         ariaLabel={t('settings.appearance.colorMode.modeAria')}
-        description={t('settings.appearance.colorMode.description')}
         label={t('settings.appearance.colorMode.row')}
         onChange={(value) => appearance.setBaseColorMode(value as typeof appearance.baseColorMode)}
         options={[

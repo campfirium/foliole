@@ -16,10 +16,8 @@
   "settings.capture.permission.notRequired": "이 기기에서는 선택 영역에 접근하는 데 추가 권한이 필요하지 않습니다.",
   "settings.capture.permission.unsupported": "이 기기에서는 전역 캡처를 사용할 수 없습니다.",
   "settings.capture.position.title": "캡처 완료 알림 위치",
-  "settings.capture.position.description": "이 Mac에서 캡처 완료 알림을 표시할 위치를 선택하세요.",
   "settings.capture.position.topRight": "오른쪽 상단",
   "settings.capture.position.bottomRight": "오른쪽 하단",
   "settings.capture.permission.checking": "접근 권한 확인 중…",
-  "settings.category.intake.label": "가져오기",
-  "settings.category.intake.description": "자료를 Foliole로 가져옵니다."
+  "settings.category.intake.label": "가져오기"
 }

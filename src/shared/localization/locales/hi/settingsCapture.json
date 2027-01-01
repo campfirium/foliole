@@ -16,10 +16,8 @@
   "settings.capture.permission.notRequired": "इस डिवाइस पर चुनी हुई सामग्री के लिए अतिरिक्त अनुमति की ज़रूरत नहीं है।",
   "settings.capture.permission.unsupported": "इस डिवाइस पर सिस्टम में कहीं से भी कैप्चर करने की सुविधा उपलब्ध नहीं है।",
   "settings.capture.position.title": "पुष्टि संदेश की जगह",
-  "settings.capture.position.description": "चुनें कि इस Mac पर कैप्चर पूरा होने का संदेश कहाँ दिखे।",
   "settings.capture.position.topRight": "ऊपर दाईं ओर",
   "settings.capture.position.bottomRight": "नीचे दाईं ओर",
   "settings.capture.permission.checking": "पहुँच जाँची जा रही है…",
-  "settings.category.intake.label": "इम्पोर्ट",
-  "settings.category.intake.description": "Foliole में अध्ययन सामग्री लाएँ।"
+  "settings.category.intake.label": "इम्पोर्ट"
 }

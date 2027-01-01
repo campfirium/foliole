@@ -8,7 +8,7 @@ type Translate = (key: TranslationKey) => string;
 
 interface SearchRowDefinition {
   categoryId: SettingsCategoryId;
-  descriptionKey: TranslationKey;
+  descriptionKey?: TranslationKey;
   id: string;
   searchTermsKeys?: TranslationKey[];
   titleKey: TranslationKey;
@@ -33,10 +33,10 @@ const SETTINGS_SEARCH_ROW_DEFINITIONS: SearchRowDefinition[] = [
   row('about', 'about-foliole-desktop', 'settings.search.aboutVersion.title', 'settings.search.aboutVersion.description', 'settings.search.aboutVersion.terms'),
   row('about', 'about-feedback', 'settings.search.aboutFeedback.title', 'settings.search.aboutFeedback.description', 'settings.search.aboutFeedback.terms'),
   row('about', 'about-logs', 'supportLog.title', 'supportLog.desktopDescription'),
-  row('about', 'about-community', 'settings.search.aboutCommunity.title', 'settings.search.aboutCommunity.description', 'settings.search.aboutCommunity.terms'),
+  row('about', 'about-community', 'settings.search.aboutCommunity.title', null, 'settings.search.aboutCommunity.terms'),
   row('general', 'general-search-enhancement', 'settings.search.generalSearchEnhancement.title', 'settings.search.generalSearchEnhancement.description', 'settings.search.generalSearchEnhancement.terms'),
   row('general', 'general-search-aliases', 'settings.general.searchAliases.title', 'settings.general.searchAliases.description'),
-  row('general', 'general-language', 'settings.search.language.title', 'settings.search.language.description', 'settings.search.language.terms'),
+  row('general', 'general-language', 'settings.search.language.title', null, 'settings.search.language.terms'),
   row('general', 'general-open-at-login', 'settings.search.generalOpenAtLogin.title', 'settings.search.generalOpenAtLogin.description', 'settings.search.generalOpenAtLogin.terms'),
   row('import', SETTINGS_CAPTURE_SEARCH_ROW_ID, 'settings.capture.sectionTitle', 'settings.capture.searchDescription', 'settings.capture.searchTerms'),
   row('general', SETTINGS_MARKDOWN_ASSOCIATION_SEARCH_ROW_ID, 'settings.markdownAssociation.title', 'settings.markdownAssociation.description', 'settings.markdownAssociation.searchTerms'),
@@ -47,40 +47,40 @@ const SETTINGS_SEARCH_ROW_DEFINITIONS: SearchRowDefinition[] = [
   row('general', SETTINGS_LEARNING_IMPORT_SEARCH_ROW_ID, 'settings.general.agentControl.learningImport', 'settings.general.agentControl.learningImportDescription', 'settings.general.agentControl.searchTerms'),
   row('import', SETTINGS_SUPER_MEMO_SEARCH_ROW_ID, 'settings.general.dataMigration.superMemo', 'desktop.superMemoDrafts.description', 'desktop.superMemoDrafts.title', 'desktop.superMemoDrafts.searchTerms', 'settings.general.dataMigration.section'),
   row('general', SETTINGS_MODELS_SEARCH_ROW_ID, 'settings.general.aide.settingsRow', 'settings.general.aide.settingsDescription', 'settings.models.searchTerms'),
-  row('typography', 'typography-text-font', 'settings.appearance.textFont.title', 'settings.appearance.textFont.description'),
+  row('typography', 'typography-text-font', 'settings.appearance.textFont.title'),
   row('typography', 'typography-monospace-font', 'settings.appearance.monospaceFont.title', 'settings.appearance.monospaceFont.description'),
-  row('typography', 'typography-reading-font-size', 'settings.appearance.fontSize.title', 'settings.appearance.fontSize.description'),
+  row('typography', 'typography-reading-font-size', 'settings.appearance.fontSize.title'),
   row('typography', 'typography-reading-font-weight', 'settings.appearance.fontWeight.title', 'settings.appearance.fontWeight.description'),
-  row('typography', 'typography-reading-line-height', 'settings.appearance.lineHeight.title', 'settings.appearance.lineHeight.description'),
-  row('typography', 'typography-paragraph-spacing', 'settings.appearance.paragraphSpacing.title', 'settings.appearance.paragraphSpacing.description'),
-  row('typography', 'typography-reading-width', 'settings.appearance.readingWidth.title', 'settings.appearance.readingWidth.description'),
-  row('typography', 'typography-topic-list-font-size', 'settings.appearance.topicList.fontSize.title', 'settings.appearance.topicList.fontSize.description'),
-  row('typography', 'typography-navigation-row-spacing', 'settings.appearance.topicList.rowSpacing.title', 'settings.appearance.topicList.rowSpacing.description'),
-  row('typography', 'typography-topic-list-title-lines', 'settings.appearance.topicList.titleLines.title', 'settings.appearance.topicList.titleLines.description'),
+  row('typography', 'typography-reading-line-height', 'settings.appearance.lineHeight.title'),
+  row('typography', 'typography-paragraph-spacing', 'settings.appearance.paragraphSpacing.title'),
+  row('typography', 'typography-reading-width', 'settings.appearance.readingWidth.title'),
+  row('typography', 'typography-topic-list-font-size', 'settings.appearance.topicList.fontSize.title'),
+  row('typography', 'typography-navigation-row-spacing', 'settings.appearance.topicList.rowSpacing.title'),
+  row('typography', 'typography-topic-list-title-lines', 'settings.appearance.topicList.titleLines.title'),
   row('appearance', SETTINGS_CUSTOM_CSS_ROW_ID, 'companion.settings.appearance.css.title', 'companion.settings.appearance.css.globalDescription'),
-  row('appearance', 'appearance-folder-section-gap', 'settings.appearance.folderSections.gap', 'settings.appearance.folderSections.gapDescription'),
+  row('appearance', 'appearance-folder-section-gap', 'settings.appearance.folderSections.gap'),
   row('editor', 'editor-immersive-double-click-edit', 'settings.search.editorImmersiveDoubleClick.title', 'settings.search.editorImmersiveDoubleClick.description'),
   row('editor', 'editor-save-remote-images-locally', 'settings.search.editorRemoteImages.title', 'settings.search.editorRemoteImages.description', 'settings.search.editorRemoteImages.terms'),
   row('editor', 'editor-highlight-annotation-prefix', 'settings.search.editorHighlightPrefix.title', 'settings.search.editorHighlightPrefix.description'),
   row('editor', 'editor-frontmatter-meta', 'settings.search.editorFrontmatter.title', 'settings.search.editorFrontmatter.description'),
   row('editor', 'editor-feed-frontmatter-meta', 'settings.search.editorFeedFrontmatter.title', 'settings.search.editorFeedFrontmatter.description'),
-  row('editor', 'editor-long-cloze-mistake-guard', 'settings.search.editorLongCloze.title', 'settings.search.editorLongCloze.description'),
+  row('editor', 'editor-long-cloze-mistake-guard', 'settings.search.editorLongCloze.title', null, 'settings.editor.clozeGuard.section'),
   row('review', 'review-desired-retention', 'settings.search.reviewRetention.title', 'settings.scheduling.retention'),
   row('review', 'review-maximum-interval', 'settings.scheduling.intervalTitle', 'settings.scheduling.interval'),
   row('review', 'review-new-day-starts-at', 'settings.search.reviewDayStart.title', 'settings.search.reviewDayStart.description'),
   row('review', 'review-default-topic-priority', 'settings.search.reviewDefaultPriority.title', 'settings.search.reviewDefaultPriority.description'),
-  row('review', 'review-reading-vs-review-mix', 'settings.search.reviewMix.title', 'settings.scheduling.mix'),
+  row('review', 'review-reading-vs-review-mix', 'settings.search.reviewMix.title'),
   row('review', 'review-priority-weight', 'settings.scheduling.priorityTitle', 'settings.scheduling.prioritySearch', 'settings.review.priorityWeight.aria'),
   row('review', 'review-reading-initial-interval', 'settings.scheduling.readingInitialTitle', 'settings.search.reviewInitialInterval.description'),
   row('review', 'review-reading-interval-growth', 'settings.scheduling.readingGrowthTitle', 'settings.scheduling.readingGrowth'),
   row('review', 'review-reading-later', 'settings.scheduling.laterTitle', 'settings.review.later.description'),
   row('review', 'review-new-item-load-balancing', 'settings.scheduling.firstReviewTitle', 'settings.scheduling.firstReview', 'settings.review.newItemLoadBalancing.title'),
-  row('mouse-gestures', 'mouse-gestures-appearance', 'settings.mouseGestures.display.title', 'settings.category.mouseGestures.description',
+  row('mouse-gestures', 'mouse-gestures-appearance', 'settings.mouseGestures.display.title', null,
     'settings.search.gestureLineColor.title', 'settings.search.gestureLineWidth.title',
     'settings.search.gestureThreshold.title', 'settings.mouseGestures.trail.opacity.title',
     'settings.mouseGestures.thresholds.pointSpacing.title'),
   row('mouse-gestures', 'mouse-gestures-bindings', 'settings.mouseGestures.bindings.title', 'settings.mouseGestures.enabled.description'),
-  row('import', SETTINGS_CAPTURE_POSITION_SEARCH_ROW_ID, 'settings.capture.position.title', 'settings.capture.position.description'),
+  row('import', SETTINGS_CAPTURE_POSITION_SEARCH_ROW_ID, 'settings.capture.position.title'),
   row('backups', SETTINGS_BACKUP_SEARCH_ROW_ID, 'settings.backups.search.sectionTitle', 'settings.backups.search.description', 'settings.backups.search.terms'),
   row('backups', SETTINGS_LIBRARY_MERGE_SEARCH_ROW_ID, 'settings.backups.merge.title', 'settings.backups.merge.description', 'settings.backups.merge.searchTerms'),
   row('import', SETTINGS_WEB_PAGE_RULES_SEARCH_ROW_ID, 'settings.import.webRules.title', 'settings.import.webRules.description', 'settings.import.webRules.searchTerms'),
@@ -98,12 +98,12 @@ function row(
   categoryId: SettingsCategoryId,
   id: string,
   titleKey: TranslationKey,
-  descriptionKey: TranslationKey,
+  descriptionKey: TranslationKey | null = null,
   ...searchTermsKeys: TranslationKey[]
 ): SearchRowDefinition {
   return {
     categoryId,
-    descriptionKey,
+    ...(descriptionKey ? { descriptionKey } : {}),
     id,
     titleKey,
     ...(searchTermsKeys.length ? { searchTermsKeys } : {})
@@ -119,7 +119,7 @@ export function createSettingsSearchRows(t: Translate): SettingsSearchRowMeta[] 
     const searchTerms = definition.searchTermsKeys?.flatMap((key) => splitSearchTerms(t(key))) ?? [];
     return {
       categoryId: definition.categoryId,
-      description: t(definition.descriptionKey),
+      ...(definition.descriptionKey ? { description: t(definition.descriptionKey) } : {}),
       id: definition.id,
       title: t(definition.titleKey),
       ...(searchTerms.length ? { searchTerms } : {})

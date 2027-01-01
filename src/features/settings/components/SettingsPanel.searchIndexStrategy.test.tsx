@@ -69,8 +69,8 @@ it('persists full-text search language from General settings', async () => {
 
   const select = await screen.findByRole('combobox', { name: 'Full-text search language' });
   expect(select).toHaveValue('word-based');
-  expect(screen.getByText('Adjust general workspace behavior.')).toBeInTheDocument();
-  expect(screen.getByText(/Chinese, Japanese, or Korean uses more search data/)).toBeInTheDocument();
+  expect(screen.queryByText('Adjust how Foliole looks and behaves.')).not.toBeInTheDocument();
+  expect(screen.getByText(/Chinese, Japanese, or Korean takes more space/)).toBeInTheDocument();
   expect(screen.getByRole('option', { name: 'Languages with word spacing' })).toBeInTheDocument();
   expect(screen.getByRole('option', { name: 'Chinese, Japanese, or Korean' })).toBeInTheDocument();
   expect(screen.queryByText('Full-text search index')).not.toBeInTheDocument();

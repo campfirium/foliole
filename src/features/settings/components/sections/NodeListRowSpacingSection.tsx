@@ -14,7 +14,7 @@ export function NodeListRowSpacingSection() {
   const appearance = useAppearanceSettings();
   return (
     <SettingsSection ariaLabel={t('settings.appearance.topicList.sectionAria')} title={t('settings.appearance.topicList.section')}>
-      <SettingsRow data-settings-search-row-id="typography-topic-list-font-size" description={t('settings.appearance.topicList.fontSize.description', { defaultValue: DEFAULT_NAVIGATION_TITLE_FONT_SIZE })} title={t('settings.appearance.topicList.fontSize.title')}>
+      <SettingsRow data-settings-search-row-id="typography-topic-list-font-size" title={t('settings.appearance.topicList.fontSize.title')}>
         <SettingsControlSlot className={SETTINGS_AUTO_CONTROL_WIDTH_CLASS_NAME}>
           <button aria-label={t('settings.appearance.topicList.fontSize.reset')} className={settingsResetButtonClassName()} disabled={appearance.topicListFontSize === DEFAULT_NAVIGATION_TITLE_FONT_SIZE} onClick={appearance.resetTopicListFontSize} type="button"><RotateCcw aria-hidden="true" size={18} /></button>
           <label className="inline-flex items-center gap-2">
@@ -25,7 +25,7 @@ export function NodeListRowSpacingSection() {
           </label>
         </SettingsControlSlot>
       </SettingsRow>
-      <SettingsRow data-settings-search-row-id="typography-navigation-row-spacing" description={t('settings.appearance.topicList.rowSpacing.description', { defaultValue: DEFAULT_NODE_LIST_ROW_SPACING })} title={t('settings.appearance.topicList.rowSpacing.title')}>
+      <SettingsRow data-settings-search-row-id="typography-navigation-row-spacing" title={t('settings.appearance.topicList.rowSpacing.title')}>
         <SettingsControlSlot className={SETTINGS_AUTO_CONTROL_WIDTH_CLASS_NAME}>
           <button aria-label={t('settings.appearance.topicList.rowSpacing.reset')} className={settingsResetButtonClassName()} disabled={appearance.nodeListRowSpacing === DEFAULT_NODE_LIST_ROW_SPACING} onClick={appearance.resetNodeListRowSpacing} type="button"><RotateCcw aria-hidden="true" size={18} /></button>
           <label className="inline-flex items-center gap-2">
@@ -34,7 +34,7 @@ export function NodeListRowSpacingSection() {
           </label>
         </SettingsControlSlot>
       </SettingsRow>
-      <SettingsRow data-settings-search-row-id="typography-topic-list-title-lines" description={t('settings.appearance.topicList.titleLines.description')} title={t('settings.appearance.topicList.titleLines.title')}>
+      <SettingsRow data-settings-search-row-id="typography-topic-list-title-lines" title={t('settings.appearance.topicList.titleLines.title')}>
         <SettingsControlSlot className={SETTINGS_AUTO_CONTROL_WIDTH_CLASS_NAME}>
           <select aria-label={t('settings.appearance.topicList.titleLines.title')} className={settingsFieldClassName()} onChange={(event) => appearance.setTopicListTitleLines(event.target.value as TopicListTitleLines)} value={appearance.topicListTitleLines}>
             {TOPIC_LIST_TITLE_LINES.map((lines) => <option key={lines} value={lines}>{t(`settings.appearance.topicList.titleLines.${lines}`)}</option>)}

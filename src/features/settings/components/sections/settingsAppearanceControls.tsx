@@ -26,7 +26,7 @@ import {
 
 export function SettingsSelectRow(props: {
   ariaLabel?: string;
-  description: string;
+  description?: string | undefined;
   label: string;
   loading?: boolean;
   loadingLabel?: string;
@@ -68,7 +68,7 @@ export function FontSizeRow(props: {
   const t = useTranslation();
 
   return (
-    <SettingsRow description={t('settings.appearance.fontSize.description')} title={t('settings.appearance.fontSize.title')}>
+    <SettingsRow title={t('settings.appearance.fontSize.title')}>
       <SettingsControlSlot className={SETTINGS_COMPOUND_CONTROL_WIDTH_CLASS_NAME}>
         <button aria-label={t('settings.appearance.fontSize.reset')} className={settingsResetButtonClassName()} onClick={props.onInterfaceFontSizeReset} type="button">
           <RotateCcw aria-hidden="true" size={18} strokeWidth={1.9} />

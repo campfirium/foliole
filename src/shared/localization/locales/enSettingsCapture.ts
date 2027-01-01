@@ -1,6 +1,5 @@
 export const EN_SETTINGS_CAPTURE_TRANSLATIONS = {
   'settings.category.intake.label': 'Import',
-  'settings.category.intake.description': 'Bring material into Foliole.',
   'settings.capture.sectionAria': 'Global capture settings',
   'settings.capture.sectionTitle': 'Global capture',
   'settings.capture.sectionDescription': 'Select content in another app and press the shortcut to save it to your Foliole Inbox. With nothing selected, the shortcut opens a text box. Type text to save it, or leave it empty and press Enter to import the clipboard.',
@@ -19,7 +18,6 @@ export const EN_SETTINGS_CAPTURE_TRANSLATIONS = {
   'settings.capture.permission.notRequired': 'No additional selection permission is required on this device.',
   'settings.capture.permission.unsupported': 'Global capture is unavailable on this device.',
   'settings.capture.position.title': 'Confirmation position',
-  'settings.capture.position.description': 'Choose where capture confirmations appear on this Mac.',
   'settings.capture.position.topRight': 'Top right',
   'settings.capture.position.bottomRight': 'Bottom right'
 } as const;

@@ -18,7 +18,7 @@ async function openThemeSettings(desktopWindow: Parameters<typeof openSettingsDi
 test('shows Default and Custom as one persistent theme selector', async ({ desktopApp, desktopWindow }) => {
   await desktopWindow.evaluate(() => globalThis.window?.electronAPI?.invoke('load_foliole_publish_theme'));
   let settings = await openThemeSettings(desktopWindow);
-  await expect(settings.region.getByText(/^(Set the publishing page theme\.|设置发布页面主题。)$/u)).toBeVisible();
+  await expect(settings.region.getByText(/^(Page style|页面样式)$/u)).toBeVisible();
   await expect(settings.region.getByRole('radio', { name: 'Default v6' })).toBeChecked();
   await expect(settings.region.getByRole('radio', { name: 'Custom v6' })).toBeVisible();
   await expect(settings.region.getByRole('button', { name: /^(Update local|更新本地)$/u })).toBeVisible();

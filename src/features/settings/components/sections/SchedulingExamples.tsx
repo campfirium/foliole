@@ -35,7 +35,7 @@ export function ReviewMixExample({ reading, fsrs }: { reading: number; fsrs: num
 }
 
 export function ReadingGrowthDescription({ description, min, max, minimumIntervalMs }: {
-  description: string;
+  description?: string | undefined;
   min: number;
   max: number;
   minimumIntervalMs: number;

@@ -16,10 +16,8 @@
   "settings.capture.permission.notRequired": "Na tym urządzeniu nie są wymagane żadne dodatkowe uprawnienia dostępu do zaznaczenia.",
   "settings.capture.permission.unsupported": "Przechwytywanie globalne jest niedostępne na tym urządzeniu.",
   "settings.capture.position.title": "Położenie potwierdzenia",
-  "settings.capture.position.description": "Wybierz, gdzie na tym Macu mają pojawiać się potwierdzenia przechwytywania.",
   "settings.capture.position.topRight": "U góry po prawej",
   "settings.capture.position.bottomRight": "Prawy dolny róg",
   "settings.capture.permission.checking": "Sprawdzanie dostępu…",
-  "settings.category.intake.label": "Import",
-  "settings.category.intake.description": "Dodaj materiały do Foliole."
+  "settings.category.intake.label": "Import"
 }

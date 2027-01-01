@@ -51,7 +51,7 @@ it('applies toolbar opacity and image focus transparency through the shared desk
   fireEvent.change(screen.getByRole('slider', { name: 'Floating toolbar opacity' }), { target: { value: '40' } });
   expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.selectionToolbarOpacityPercent)).toBe('40');
   expect(document.documentElement.style.getPropertyValue('--app-selection-toolbar-opacity')).toBe('0.4');
-  fireEvent.change(screen.getByRole('slider', { name: 'Focus transparency' }), { target: { value: '70' } });
+  fireEvent.change(screen.getByRole('slider', { name: 'Image focus shade transparency' }), { target: { value: '70' } });
   expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.imageFocusTransparencyPercent)).toBe('70');
   expect(document.documentElement.style.getPropertyValue('--app-image-focus-opacity')).toBe('0.3');
   expect(screen.getByText('70%')).toBeInTheDocument();

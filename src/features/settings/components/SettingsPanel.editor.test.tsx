@@ -86,9 +86,9 @@ it('edits the long cloze front guard mode from editor settings', () => {
 
   expect(screen.getByRole('radio', { name: 'Remind' })).toHaveAttribute('aria-checked', 'true');
 
-  fireEvent.click(screen.getByRole('radio', { name: 'Off' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Cloze anyway' }));
 
-  expect(screen.getByRole('radio', { name: 'Off' })).toHaveAttribute('aria-checked', 'true');
+  expect(screen.getByRole('radio', { name: 'Cloze anyway' })).toHaveAttribute('aria-checked', 'true');
   expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.longClozeFrontGuardMode)).toBe('off');
 
   const selectionLimit = screen.getByLabelText('Cloze guard selected text limit');

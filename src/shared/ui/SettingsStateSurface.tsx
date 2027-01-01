@@ -12,7 +12,7 @@ import { cn } from '@/shared/lib/utils';
 interface SettingsStateSurfaceProps {
   action?: ReactNode;
   className?: string;
-  description: ReactNode;
+  description?: ReactNode;
   title: string;
 }
 
@@ -53,7 +53,7 @@ function SettingsStateSurface({
     >
       <div>
         <p className={cn('m-0 text-ui-lg font-normal', SETTINGS_STATE_TITLE_CLASS_NAMES[tone])}>{title}</p>
-        <p className="m-0 mt-0.5 text-ui-md text-foreground/65">{description}</p>
+        {description ? <p className="m-0 mt-0.5 text-ui-md text-foreground/65">{description}</p> : null}
       </div>
       {action ? <div className="flex items-center">{action}</div> : null}
     </div>

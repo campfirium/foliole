@@ -34,7 +34,7 @@ export function SettingsAttachmentStorageSection({ unavailable = false, mobile =
             if (status && Number.isSafeInteger(Number(threshold)) && Number(threshold) > 0) {
               void run({ action: 'configure', settings: { automatic: status.automatic, observationThreshold: Number(threshold) } });
             } else setThreshold(String(status?.observationThreshold ?? 30));
-          }} /></SettingsControlSlot>
+          }} /><span className="text-sm text-foreground/65">{t('settings.attachments.daysUnit')}</span></SettingsControlSlot>
       </SettingsRow>}
       <SettingsRow controlLayout="inline" title={t('settings.attachments.used')} {...(!mobile ? { description: status ? bytes(status.usedBytes) : '—' } : {})}>
         {mobile ? <SettingsControlSlot><span data-settings-inline-value>{status ? bytes(status.usedBytes) : '—'}</span></SettingsControlSlot> : <SettingsControlSlot><AppButton disabled={unavailable} onClick={requestAttachmentManager} size="sm">

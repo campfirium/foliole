@@ -12,7 +12,7 @@ export function SettingsColorRow(props: {
   colorInputAriaLabel: string;
   compact?: boolean;
   defaultValue: string;
-  description: string;
+  description?: string;
   onChange: (value: string) => void;
   onReset: () => void;
   resetButtonAriaLabel: string;

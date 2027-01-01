@@ -4,7 +4,7 @@ import { useDismissibleSurface } from '../../../../shared/ui/useDismissibleSurfa
 
 export interface SettingsFontComboboxProps {
   ariaLabel: string;
-  description: string;
+  description?: string;
   label: string;
   loading: boolean;
   onChange: (value: string) => void;

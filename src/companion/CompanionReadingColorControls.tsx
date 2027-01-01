@@ -14,7 +14,7 @@ export function CompanionReadingColorControls() {
     {(Object.keys(READING_COLOR_CONTROLS) as ReadingColor[]).map(key => {
       const label = READING_COLOR_CONTROLS[key].label;
       return <SettingsColorRow compact key={key}
-        title={t(`settings.appearance.${label}.title`)} description={t(`settings.appearance.${label}.description`)}
+        title={t(`settings.appearance.${label}.title`)}
         colorInputAriaLabel={t(`settings.appearance.${label}.picker`)}
         resetButtonAriaLabel={t(`settings.appearance.${label}.reset`)}
         value={settings.colors[key]} defaultValue={settings.colorDefaults[key]}

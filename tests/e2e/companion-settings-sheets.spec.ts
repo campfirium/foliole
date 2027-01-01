@@ -146,7 +146,7 @@ async function routeImageDimming(page: Page) {
 
 async function loadImageDimming(page: Page) {
   await page.goto('/__image-dimming');
-  await expect(page.getByRole('switch', { name: 'Dim images in dark mode' })).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Dim Topic images in dark mode' })).toBeVisible();
   const directory = path.resolve('dist/companion/assets');
   const stylesheet = readdirSync(directory).find(name => /^index-.*\.css$/.test(name));
   if (!stylesheet) throw new Error('Run npm run android:web:build before this test.');
@@ -168,7 +168,7 @@ test('matches desktop image dimming across reading surfaces, themes, preview and
   };
   const dimmed = 'brightness(0.86) contrast(0.94) saturate(0.92)';
   await checkFilter(dimmed);
-  const toggle = page.getByRole('switch', { name: 'Dim images in dark mode' });
+  const toggle = page.getByRole('switch', { name: 'Dim Topic images in dark mode' });
   const box = await toggle.boundingBox();
   expect(box!.width).toBeGreaterThanOrEqual(44);
   const touchInset = await toggle.evaluate(e => parseFloat(getComputedStyle(e, '::before').top));

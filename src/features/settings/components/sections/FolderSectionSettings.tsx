@@ -11,7 +11,7 @@ export function FolderSectionSettings() {
 
   return (
     <SettingsSection ariaLabel={title} title={title}>
-      <SettingsRow data-settings-search-row-id="appearance-folder-section-gap" title={gapLabel} description={t('settings.appearance.folderSections.gapDescription')}>
+      <SettingsRow data-settings-search-row-id="appearance-folder-section-gap" title={gapLabel}>
         <SettingsControlSlot>
           <label className="inline-flex items-center gap-2">
             <input aria-label={gapLabel} className={fieldClassName} type="number" min={0} max={MAX_FOLDER_SECTION_GAP}

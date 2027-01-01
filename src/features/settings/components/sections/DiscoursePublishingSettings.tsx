@@ -16,10 +16,10 @@ export function DiscoursePublishingSettings(props: { expanded: boolean; onExpand
   const t = useTranslation();
   const state = usePublishingSettings(Boolean(props.previewDesktopSettings));
   return (
-    <SettingsSection ariaLabel={t('settings.publishing.sectionAria')} description={t('settings.publishing.discourse.description')} expanded={props.expanded} onExpandedChange={props.onExpandedChange} title={t('settings.publishing.discourse.title')}>
+    <SettingsSection ariaLabel={t('settings.publishing.sectionAria')} expanded={props.expanded} onExpandedChange={props.onExpandedChange} title={t('settings.publishing.discourse.title')}>
       {state.error ? <AppErrorState description={t('settings.publishing.error.tryAgain')} surface="panel" title={state.error} /> : null}
       <SettingsFlow>
-        <PublishingSetupStep description={t('settings.publishing.site.description')} title={t('settings.publishing.site.title')}>
+        <PublishingSetupStep title={t('settings.publishing.site.title')}>
           <input aria-label={t('settings.publishing.site.aria')} autoComplete="off" className={settingsFieldClassName()} disabled={state.disabled || state.hasApiKey} name="discourse-publish-site-url" onBlur={state.saveForumUrl} onChange={(event) => state.updateForm({ siteUrl: event.target.value })} onKeyDown={(event) => { if (event.key === 'Enter') state.saveForumUrl(); }} spellCheck={false} type="url" value={state.form.siteUrl} />
         </PublishingSetupStep>
         <DiscourseAuthorizationRows

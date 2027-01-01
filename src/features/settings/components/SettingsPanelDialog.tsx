@@ -37,7 +37,7 @@ type SettingsPanelDialogProps = {
   activeResultIndex: number;
   categoryProps: SettingsPanelCategoryProps;
   contentNotice?: ReactNode;
-  description: string;
+  description?: string | undefined;
   headerNotice?: ReactNode;
   hiddenCategoryIds?: SettingsCategoryId[];
   hotkeys: ReturnType<typeof useHotkeySettings>;

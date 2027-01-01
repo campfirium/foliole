@@ -2,7 +2,6 @@ import type { TranslationKey } from '../translations';
 
 export const ZH_HANS_SETTINGS_CAPTURE_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
   'settings.category.intake.label': '导入',
-  'settings.category.intake.description': '把资料带进 Foliole。',
   'settings.capture.sectionAria': '全局剪辑设置',
   'settings.capture.sectionTitle': '全局剪辑',
   'settings.capture.sectionDescription': '在其他应用里选中内容，按快捷键就能存到 Foliole 的收件箱。没有选中内容时，快捷键会打开输入框。可以输入文字后保存，也可以留空直接按回车，导入剪贴板里的内容。',
@@ -21,7 +20,6 @@ export const ZH_HANS_SETTINGS_CAPTURE_TRANSLATIONS: Partial<Record<TranslationKe
   'settings.capture.permission.notRequired': '这台设备不需要额外的选区权限。',
   'settings.capture.permission.unsupported': '这台设备不支持全局剪辑。',
   'settings.capture.position.title': '完成提示位置',
-  'settings.capture.position.description': '选择剪辑完成提示在这台 Mac 上的显示位置。',
   'settings.capture.position.topRight': '右上角',
   'settings.capture.position.bottomRight': '右下角'
 };

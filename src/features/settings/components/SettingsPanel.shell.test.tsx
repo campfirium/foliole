@@ -36,7 +36,6 @@ it('uses the unified settings shell surfaces for sidebar and content area', () =
   expect(within(sidebar).queryByRole('textbox', { name: 'Search settings' })).not.toBeInTheDocument();
   expect(screen.getByRole('textbox', { name: 'Search settings' })).toBeVisible();
   expect(screen.getByRole('heading', { level: 2, name: 'Appearance' })).toBeVisible();
-  expect(screen.getByText('Adjust the look and density of the workspace.')).toBeVisible();
   expect(screen.queryByRole('heading', { name: 'Settings' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Appearance' }).className).toContain('bg-settings-selected');
   expect(screen.getByRole('button', { name: 'Appearance' }).className.split(' ')).not.toContain('bg-foreground');
@@ -70,7 +69,6 @@ it('keeps the WebDAV category hidden in a production browser renderer', () => {
   expect(within(sidebar).queryByRole('button', { name: 'Sync (WebDAV)' })).not.toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 2, name: 'Sync' })).toBeVisible();
   expect(screen.queryByText('In development · Not yet available')).not.toBeInTheDocument();
-  expect(screen.getByText('Manage this device and its Sync Group.')).toBeVisible();
 });
 
 afterEach(() => {

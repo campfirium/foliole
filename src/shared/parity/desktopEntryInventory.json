@@ -392,6 +392,7 @@
   {"id": "setting:settings.review.optimization", "mobile": "entry", "mobileEntry": "设置 → 学习 → 自动复习优化", "capmapRef": "scheduler-settings"},
   {"id": "setting:settings.scheduling.laterTitle", "mobile": "entry", "mobileEntry": "设置 → 学习 → Later 间隔", "capmapRef": "scheduler-settings"},
   {"id": "setting:settings.search.gestureLineColor.title", "mobile": "desktopOnly", "reason": "鼠标手势仅桌面", "capmapRef": "mouse-gestures"},
+  {"id": "setting:settings.search.gestureLineWidth.title", "mobile": "desktopOnly", "reason": "鼠标手势仅桌面", "capmapRef": "mouse-gestures"},
   {"id": "setting:settings.search.gestureThreshold.title", "mobile": "desktopOnly", "reason": "鼠标手势仅桌面", "capmapRef": "mouse-gestures"},
   {"id": "setting:src/app/components/ReadwiseMigrationFailures.tsx#SettingsRow", "mobile": "desktopOnly", "reason": "Readwise Reader 导入拍板等需求再做", "capmapRef": "readwise-reader"},
   {"id": "setting:src/features/nodes/components/NodeReviewSchedulingDialog.tsx#SettingsRow", "mobile": "entry", "mobileEntry": "主题／检测项／文件夹 ⋯ → 复习选项 → 优先级；文件夹另有强制优先级", "capmapRef": "review-priority"},

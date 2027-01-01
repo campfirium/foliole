@@ -16,10 +16,8 @@
   "settings.capture.permission.notRequired": "No se requiere permiso de selección adicional en este dispositivo.",
   "settings.capture.permission.unsupported": "La captura global no está disponible en este dispositivo.",
   "settings.capture.position.title": "Posición de confirmación",
-  "settings.capture.position.description": "Elige dónde aparecen las confirmaciones de captura en este Mac.",
   "settings.capture.position.topRight": "Arriba a la derecha",
   "settings.capture.position.bottomRight": "Abajo a la derecha",
   "settings.capture.permission.checking": "Comprobando el acceso…",
-  "settings.category.intake.label": "Importar",
-  "settings.category.intake.description": "Importa material a Foliole."
+  "settings.category.intake.label": "Importar"
 }

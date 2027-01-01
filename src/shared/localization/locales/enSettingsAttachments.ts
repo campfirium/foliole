@@ -77,8 +77,8 @@ export const EN_SETTINGS_ATTACHMENTS_TRANSLATIONS = {
   'settings.attachments.manager.empty': 'No attachments',
   'settings.attachments.thresholdValue': '{count} days',
   'settings.attachments.thresholdInvalid': 'Enter a whole number greater than 0.',
-  'settings.attachments.threshold': 'Days unused before deletion',
-  'settings.attachments.thresholdHint': 'Images and files no topic uses are deleted by automatic cleanup after staying unused for this many days of use. Only days you open Foliole count.',
+  'settings.attachments.threshold': 'Unused time before deletion',
+  'settings.attachments.thresholdHint': 'Images and files count as unused when no Topic uses them. Only days you open Foliole count.',
   'settings.attachments.automatic': "Automatic cleanup",
   'settings.attachments.automaticHint': 'Attachments that stay unused long enough are deleted permanently.',
 } as const;

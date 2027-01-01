@@ -44,7 +44,6 @@ export function WordPressPublishingSettings(props: { expanded: boolean; onExpand
   return (
     <SettingsSection
       ariaLabel={t('settings.publishing.wordpress.sectionAria')}
-      description={t('settings.publishing.wordpress.description')}
       expanded={props.expanded}
       onExpandedChange={props.onExpandedChange}
       title={t('settings.publishing.wordpress.title')}
@@ -52,7 +51,7 @@ export function WordPressPublishingSettings(props: { expanded: boolean; onExpand
       {state.error ? <AppErrorState description={t('settings.publishing.wordpress.error.tryAgain')} surface="panel" title={state.error} /> : null}
       <SettingsFlow>
         <PublishingTextRow description={<SiteDescription />} disabled={state.fieldsDisabled} error={state.siteUrlInvalid ? t('settings.publishing.wordpress.site.invalid') : undefined} label={t('settings.publishing.wordpress.site.aria')} name="wordpress-publish-site-url" onBlur={state.saveDraft} onChange={(siteUrl) => state.updateForm({ siteUrl })} onEnter={state.saveDraft} title={t('settings.publishing.wordpress.site.title')} type="url" value={state.form.siteUrl} />
-        <PublishingTextRow description={t('settings.publishing.wordpress.username.description')} disabled={state.fieldsDisabled} label={t('settings.publishing.wordpress.username.aria')} name="wordpress-publish-username" onBlur={state.saveDraft} onChange={(username) => state.updateForm({ username })} onEnter={state.saveDraft} title={t('settings.publishing.wordpress.username.title')} value={state.form.username} />
+        <PublishingTextRow disabled={state.fieldsDisabled} label={t('settings.publishing.wordpress.username.aria')} name="wordpress-publish-username" onBlur={state.saveDraft} onChange={(username) => state.updateForm({ username })} onEnter={state.saveDraft} title={t('settings.publishing.wordpress.username.title')} value={state.form.username} />
         <PublishingTextRow description={<PasswordDescription siteKind={state.siteKind} />} disabled={state.fieldsDisabled} error={state.applicationPasswordInvalid ? t(state.siteKind === 'wordpressCom' ? 'settings.publishing.wordpress.password.wordpressComInvalid' : 'settings.publishing.wordpress.password.coreInvalid') : undefined} label={t('settings.publishing.wordpress.password.aria')} name="wordpress-publish-application-password" onBlur={state.saveDraft} onChange={(applicationPassword) => state.updateForm({ applicationPassword })} onEnter={state.submit} {...(state.hasCredentials ? { placeholder: '****************' } : {})} title={t('settings.publishing.wordpress.password.title')} type="password" value={state.form.applicationPassword} />
       </SettingsFlow>
       <PublishingConnectionFooter

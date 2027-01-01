@@ -34,7 +34,6 @@ it('keeps the current update check description neutral after a successful check'
   renderWithLocalization(<SettingsAboutSection />);
 
   expect(screen.getByText('Up to date')).toBeInTheDocument();
-  expect(screen.getByText('Current Foliole desktop version.')).toBeInTheDocument();
   expect(screen.queryByText('Foliole is up to date.')).not.toBeInTheDocument();
 });
 

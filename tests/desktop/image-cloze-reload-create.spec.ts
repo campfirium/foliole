@@ -105,7 +105,7 @@ test('applies focus transparency immediately and saves it in appearance settings
   const mask = page.locator('.cm-md-image-focus-mask');
   await expect(mask).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.5)');
   const settings = await openSettingsCategory(page, 'Appearance');
-  const slider = settings.getByRole('slider', { name: 'Focus transparency' });
+  const slider = settings.getByRole('slider', { name: 'Image focus shade transparency' });
   await expect(slider).toHaveValue('50');
   await slider.press('Home');
   await expect(mask).toHaveCSS('background-color', 'rgb(0, 0, 0)');

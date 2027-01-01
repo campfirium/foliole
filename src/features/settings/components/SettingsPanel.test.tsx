@@ -173,7 +173,7 @@ it('updates mouse gesture settings from the dedicated section and persists them'
     target: { value: '4.5' }
   });
   fireEvent.change(screen.getByLabelText('Mouse gesture trail opacity'), {
-    target: { value: '0.6' }
+    target: { value: '60' }
   });
   fireEvent.change(screen.getByLabelText('Mouse gesture direction threshold'), {
     target: { value: '24' }

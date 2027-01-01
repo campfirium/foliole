@@ -113,7 +113,7 @@ it('shows attachment size and trash summaries in preview without technical notic
   const view = render(<SettingsHarness />);
   expect(await screen.findByText('16.2 MB')).toBeInTheDocument();
   fireEvent.click(screen.getByTestId('companion-settings-attachments'));
-  expect(await screen.findByRole('button', { name: 'Days unused before deletion 30 days' })).toBeEnabled();
+  expect(await screen.findByRole('button', { name: 'Unused time before deletion 30 days' })).toBeEnabled();
   expect(screen.queryByRole('button', { name: 'Mark ready to clean' })).not.toBeInTheDocument();
   expect(screen.queryByText(/available in the mobile app/)).not.toBeInTheDocument();
   view.unmount(); delete window.__folioleSettingsPreview;

@@ -16,10 +16,8 @@
   "settings.capture.permission.notRequired": "Auf diesem Gerät ist keine zusätzliche Auswahlberechtigung erforderlich.",
   "settings.capture.permission.unsupported": "Systemweites Erfassen ist auf diesem Gerät nicht verfügbar.",
   "settings.capture.position.title": "Bestätigungsposition",
-  "settings.capture.position.description": "Wählen Sie, wo dieser Mac die Bestätigung nach dem Erfassen anzeigt.",
   "settings.capture.position.topRight": "Oben rechts",
   "settings.capture.position.bottomRight": "Unten rechts",
   "settings.capture.permission.checking": "Zugriff wird geprüft…",
-  "settings.category.intake.label": "Importieren",
-  "settings.category.intake.description": "Material in Foliole importieren."
+  "settings.category.intake.label": "Importieren"
 }

@@ -25,7 +25,7 @@ export function ReadingLineHeightRow(props: {
   const t = useTranslation();
 
   return (
-    <SettingsRow description={t('settings.appearance.lineHeight.description')} title={t('settings.appearance.lineHeight.title')}>
+    <SettingsRow title={t('settings.appearance.lineHeight.title')}>
       <SettingsControlSlot className={SETTINGS_COMPOUND_CONTROL_WIDTH_CLASS_NAME}>
         <button
           aria-label={t('settings.appearance.lineHeight.reset')}

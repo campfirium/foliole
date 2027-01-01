@@ -44,7 +44,6 @@ function AppearancePdfReadingModeRow(props: { appearance: AppearanceSettings }) 
 
   return (
     <SettingsSegmentedRow
-      description={t('settings.appearance.pdfDarkMode.description')}
       label={t('settings.appearance.pdfDarkMode.title')}
       onChange={(value) => props.appearance.setPdfReadingMode(value as typeof props.appearance.pdfReadingMode)}
       options={[
@@ -62,10 +61,7 @@ function DimImagesInDarkModeRow(props: { appearance: AppearanceSettings }) {
   const { appearance } = props;
 
   return (
-    <SettingsRow
-      description={t('settings.appearance.dimImages.description')}
-      title={t('settings.appearance.dimImages.title')}
-    >
+    <SettingsRow title={t('settings.appearance.dimImages.title')}>
       <SettingsControlSlot className={SETTINGS_AUTO_CONTROL_WIDTH_CLASS_NAME}>
         <button
           aria-checked={appearance.dimImagesInDarkMode}
@@ -89,7 +85,7 @@ function ImageFocusTransparencyRow({ appearance }: { appearance: AppearanceSetti
   const t = useTranslation();
   const title = t('settings.appearance.imageFocusTransparency.title');
   return (
-    <SettingsRow title={title} description={t('settings.appearance.imageFocusTransparency.description')}>
+    <SettingsRow title={title}>
       <SettingsControlSlot className={SETTINGS_AUTO_CONTROL_WIDTH_CLASS_NAME}>
         <input aria-label={title} className={settingsRangeClassName(SETTINGS_RANGE_WIDTH_CLASS_NAME)}
           min={0} max={100} step={1} type="range" value={appearance.imageFocusTransparencyPercent}

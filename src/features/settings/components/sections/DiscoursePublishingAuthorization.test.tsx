@@ -44,7 +44,7 @@ function renderSettings() {
 
 it('opens the generated authorization page from the authorization step', async () => {
   renderSettings();
-  expect(await screen.findByText('Enter forum address')).toBeInTheDocument();
+  expect(await screen.findByText('Forum address')).toBeInTheDocument();
   expect(screen.getByText('Get authorization')).toBeInTheDocument();
   expect(screen.getByText('Discourse connection')).toBeInTheDocument();
   expect(screen.getByText('Not connected')).toBeInTheDocument();

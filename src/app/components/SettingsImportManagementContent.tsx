@@ -68,7 +68,6 @@ export function SettingsImportManagementContent(props: {
       <TitleStrategySection onChange={props.onChangeTitleStrategy} titleStrategy={props.titleStrategy} />
       <SettingsSection
         ariaLabel={t('settings.import.linkedFolders.aria')}
-        description={t('settings.import.linkedFolders.description')}
         title={t('settings.import.linkedFolders.title')}
       >
         <div className="min-w-0 overflow-hidden">

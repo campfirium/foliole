@@ -149,7 +149,7 @@ async function verifyDiscourseSetupSteps(
   await regions.wordpress.getByRole('button', { name: 'Publish to WordPress' }).click();
   const forumUrl = dialog.getByRole('textbox', { name: /^(Discourse forum URL|Discourse 论坛 URL)$/ });
   await expect(forumUrl).toBeVisible();
-  await expect(regions.discourse.getByText(/^(Enter forum address|输入论坛地址)$/)).toBeVisible();
+  await expect(regions.discourse.getByText(/^(Forum address|论坛地址)$/)).toBeVisible();
   await forumUrl.evaluate((element) => {
     let container = element.parentElement;
     while (container && !['auto', 'scroll'].includes(getComputedStyle(container).overflowY)) container = container.parentElement;

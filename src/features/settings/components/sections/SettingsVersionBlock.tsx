@@ -48,6 +48,7 @@ function statusDescription(status: ViewStatus, state: UpdateCheckState, percent:
   if (status === 'available') return t('settings.about.update.description.available', { version: state.latestVersion ?? '' });
   if (status === 'released') return t('settings.about.update.description.available', { version: state.latestVersion ?? '' });
   if (status === 'downloading') return t('settings.about.update.description.downloading', { percent: Math.round(percent ?? 0) });
+  if (status === 'idle' || status === 'current') return undefined;
   return t(`settings.about.update.description.${status}`);
 }
 

@@ -22,8 +22,7 @@ it('opens and highlights a setting selected from the command palette', async () 
     const input = within(palette).getByLabelText('Search commands');
     expect(within(palette).queryByRole('button', { name: /App language/ })).toBeNull();
 
-    fireEvent.change(input, { target: { value: 'interface text' } });
-    expect(within(palette).getByText('Choose the language used by Foliole interface text.')).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: 'app language' } });
     expect(within(palette).getByRole('button', { name: 'App language' })).toBeInTheDocument();
     expect(within(palette).queryByRole('button', { name: /Configure shortcut for App language/ })).toBeNull();
     expect(within(palette).getByRole('button', { name: 'App language' }).parentElement)
@@ -48,7 +47,7 @@ it('orders commands, settings, and tips and shows both parts of a tip immediatel
 
   fireEvent.change(input, { target: { value: 'review' } });
   const command = within(palette).getByRole('button', { name: /^open review statistics$/i });
-  const settings = within(palette).getByRole('button', { name: 'Scheduling' });
+  const settings = within(palette).getByRole('button', { name: 'Reading vs review mix' });
   const tipsHeading = within(palette).getByText('Action tips');
   expect(command.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(settings.compareDocumentPosition(tipsHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -74,8 +73,8 @@ it('finds commands, settings, and tips by English and displays their Chinese cop
   search('review statistics');
   expect(within(palette).getByRole('button', { name: '打开复习统计' })).toBeInTheDocument();
 
-  search('interface text');
-  expect(within(palette).getByText('选择 Foliole 界面文字使用的语言。')).toBeInTheDocument();
+  search('app language');
+  expect(within(palette).getByRole('button', { name: '应用语言' })).toBeInTheDocument();
 
   for (const query of ['Relearn', 'renaissance', '重新学习', '清除此主题的学习进度']) {
     search(query);

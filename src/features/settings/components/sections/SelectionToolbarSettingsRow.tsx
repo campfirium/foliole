@@ -22,7 +22,7 @@ export function SelectionToolbarSettingsRow() {
 
   return (
     <SettingsRow
-      description={t('settings.appearance.floatingToolbar.description')}
+      description={t('settings.appearance.floatingToolbar.desktopDescription')}
       title={t('settings.appearance.floatingToolbar.title')}
     >
       <SettingsControlSlot className={SETTINGS_AUTO_CONTROL_WIDTH_CLASS_NAME}>
