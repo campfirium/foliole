@@ -109,6 +109,14 @@ export function findPassages(index: BookTextIndex, texts: string[], limit: numbe
 /** The position of a place already stored as an offset in one of the texts. */
 export function positionOf(index: BookTextIndex, nodeId: string, from: number) {
   const section = index.sections.find((item) => item.nodeId === nodeId);
-  const at = section?.rawIndexes.findIndex((raw) => raw >= from) ?? -1;
-  return section && at >= 0 ? section.start + at : null;
+  if (!section) return null;
+  // Offsets only rise, and every highlight imported earlier is looked up here.
+  let low = 0;
+  let high = section.rawIndexes.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (section.rawIndexes[middle]! < from) low = middle + 1;
+    else high = middle;
+  }
+  return low < section.rawIndexes.length ? section.start + low : null;
 }
