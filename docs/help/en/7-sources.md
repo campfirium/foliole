@@ -241,7 +241,9 @@ Add the highlights and notes you made on a Kindle to a book that is already in F
 - The file holds every book. Pick the one for this topic if it is not selected yet, and check how many highlights were found in the text. Nothing is written until you choose to import.
 - Highlights are placed where their text is found. The ones not found can still be imported; they go after the others.
 - The Kindle keeps the old copy in the file when you adjust a highlight. Where one highlight lies inside another, only the longer one is added.
-- It works on a topic that holds the whole text. It is not offered on PDFs, on a book split into chapters, or on the chapters themselves.
+- In a book split into chapters, use it on the book itself: each highlight goes into the chapter it belongs to. The ones not found go to the end of the book.
+- A sentence that occurs more than once is placed by its position on the Kindle. If that does not settle it, it counts as not found.
+- It is not offered on PDFs or on single chapters.
 
 **Questions**
 

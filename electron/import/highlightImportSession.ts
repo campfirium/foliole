@@ -6,7 +6,8 @@ import path from 'node:path';
 import { dialog, type BrowserWindow } from 'electron';
 
 import { applyHighlightImport } from '../../lib/core/database/importHighlightsApply.js';
-import { planHighlightImport, readHighlightImportTarget } from '../../lib/core/database/importHighlightsPlan.js';
+import { planHighlightImport } from '../../lib/core/database/importHighlightsPlan.js';
+import { canReceiveHighlights } from '../../lib/core/database/importHighlightsTarget.js';
 import { findHighlightSourceBookByTitle, groupHighlightSourceBooks, type HighlightSourceBook } from '../../lib/core/import/highlightSourceBooks.js';
 import { isKindleClippings, parseKindleClippings } from '../../lib/core/import/kindleClippings.js';
 import type {
@@ -56,7 +57,7 @@ async function readClippings(filePath: string) {
 
 function readTarget(nodeId: string) {
   const { driver } = openDatabaseConnection();
-  if (!readHighlightImportTarget(driver, nodeId)) return null;
+  if (!canReceiveHighlights(driver, nodeId)) return null;
   return driver.queryOne<{ title: string }>('SELECT title FROM nodes WHERE id = ?', [nodeId]);
 }
 
@@ -93,7 +94,7 @@ export function previewHighlightImport(input: { bookIndex: number; nodeId: strin
     if (!book) return { status: 'source_released' };
     const plan = planHighlightImport(openDatabaseConnection().driver, { book, targetNodeId: input.nodeId });
     if (!plan) return { status: 'target_unsupported' };
-    const placed = plan.highlights.filter(({ anchored }) => anchored).length;
+    const placed = plan.highlights.filter(({ passage }) => passage).length;
     return {
       preview: {
         already_imported_count: plan.alreadyImportedCount,
@@ -129,7 +130,7 @@ function writeHighlights(book: HighlightSourceBook, input: RunInput) {
     if (result.status !== 'imported') return result;
     const changed = [...result.addedNodeIds, ...result.notedNodeIds];
     if (changed.length === 0) return { ...result, unplacedCount: 0 };
-    for (const nodeId of new Set([input.nodeId, ...changed])) flushNodeSyncVersionWithDriver(driver, nodeId, hostName, importedAt);
+    for (const nodeId of new Set([input.nodeId, ...result.parentNodeIds, ...changed])) flushNodeSyncVersionWithDriver(driver, nodeId, hostName, importedAt);
     const unplaced = driver.queryOne<{ count: number }>(
       `SELECT count(*) AS count FROM nodes WHERE id IN (SELECT value FROM json_each(?))
          AND json_extract(anchor_link, '$.locator') IS NULL`, [JSON.stringify(result.addedNodeIds)]);
@@ -146,7 +147,7 @@ export function runHighlightImport(input: RunInput) {
     releaseHighlightImportSource(input.sourceId);
     const { addedNodeIds, notedNodeIds, tooLongCount, unplacedCount } = written;
     return {
-      changedNodeIds: [...addedNodeIds, ...notedNodeIds],
+      changedNodeIds: [...written.parentNodeIds, ...addedNodeIds, ...notedNodeIds],
       result: { added_count: addedNodeIds.length, note_count: notedNodeIds.length,
         status: 'imported', too_long_count: tooLongCount, unplaced_count: unplacedCount }
     };

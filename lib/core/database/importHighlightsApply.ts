@@ -12,16 +12,19 @@ import { applyParentContentChange } from './parentContentMutation.js';
 
 export type HighlightImportResult =
   /** `tooLongCount` is how many highlights exceed what one text can hold and were left out. */
-  | { addedNodeIds: string[]; notedNodeIds: string[]; status: 'imported'; tooLongCount: number }
+  | { addedNodeIds: string[]; notedNodeIds: string[]; parentNodeIds: string[]; status: 'imported'; tooLongCount: number }
   | { status: 'target_changed' };
 
-function toHighlightRecord({ anchored, entry, nodeId }: PlannedHighlight) {
-  const content = formatHighlightCardContent({ note: entry.note, text: entry.text });
-  // Both computers of one user must arrive at the same marker for the same highlight.
-  const anchorId = `imported-highlight-${nodeId}`;
-  return anchored
-    ? { ...anchored, anchorId, content }
-    : { anchorId, content, kind: 'highlight' as const, label: null, nodeId, sourceText: entry.text };
+function toHighlightRecord({ entry, nodeId, passage }: PlannedHighlight, parentContent: string) {
+  const record = {
+    // Both computers of one user must arrive at the same marker for the same highlight.
+    anchorId: `imported-highlight-${nodeId}`,
+    content: formatHighlightCardContent({ note: entry.note, text: entry.text }),
+    kind: 'highlight' as const, label: null, nodeId
+  };
+  return passage
+    ? { ...record, from: passage.from, locatorText: parentContent.slice(passage.from, passage.to), to: passage.to }
+    : { ...record, sourceText: entry.text };
 }
 
 function readStart(driver: DatabaseDriver, nodeId: string) {
@@ -35,8 +38,8 @@ function orderAddedHighlights(driver: DatabaseDriver, parentNodeId: string, adde
   const addedIds = new Set(added.map(({ nodeId }) => nodeId));
   const order = readParentChildOrder(driver, parentNodeId).childIds.filter((id) => !addedIds.has(id))
     .map((id) => ({ id, start: readStart(driver, id) }));
-  for (const { anchored, nodeId } of added) {
-    const start = anchored?.from ?? null;
+  for (const { nodeId, passage } of added) {
+    const start = passage?.from ?? null;
     const next = start === null ? -1 : order.findIndex((item) => item.start !== null && item.start > start);
     order.splice(next < 0 ? order.length : next, 0, { id: nodeId, start });
   }
@@ -52,6 +55,17 @@ function addNotes(driver: DatabaseDriver, plan: HighlightImportPlan, importedAt:
   }
 }
 
+function addHighlights(driver: DatabaseDriver, input: {
+  added: PlannedHighlight[]; content: string; importedAt: string; parentNodeId: string;
+}) {
+  insertImportedHighlightNodes({ budgetFailures: [], driver, highlights: input.added.map((item) => toHighlightRecord(item, input.content)),
+    importedAt: input.importedAt, parentContent: input.content, parentNodeId: input.parentNodeId });
+  const childIds = new Set(readParentChildOrder(driver, input.parentNodeId).childIds);
+  const added = input.added.filter(({ nodeId }) => childIds.has(nodeId));
+  orderAddedHighlights(driver, input.parentNodeId, added);
+  return added.map(({ nodeId }) => nodeId);
+}
+
 /** Adds what the plan found and changes nothing else; the plan is made again so it cannot be out of date. */
 export function applyHighlightImport(driver: DatabaseDriver, input: {
   book: HighlightSourceBook;
@@ -63,18 +77,20 @@ export function applyHighlightImport(driver: DatabaseDriver, input: {
   return driver.transaction(() => {
     const plan = planHighlightImport(driver, input);
     if (!plan || plan.bodyHash !== input.expectedBodyHash) return { status: 'target_changed' };
-    const placed = plan.highlights.filter(({ anchored }) => anchored)
-      .sort((left, right) => left.anchored!.from! - right.anchored!.from!);
-    const added = input.includeUnplaced ? [...placed, ...plan.highlights.filter(({ anchored }) => !anchored)] : placed;
-    if (added.length > 0) {
-      insertImportedHighlightNodes({ budgetFailures: [], driver, highlights: added.map(toHighlightRecord), importedAt: input.importedAt,
-        parentContent: plan.content, parentNodeId: input.targetNodeId });
-      orderAddedHighlights(driver, input.targetNodeId, added);
+    const parentNodeIds: string[] = [];
+    const addedNodeIds: string[] = [];
+    for (const { content, nodeId } of plan.sections) {
+      const added = plan.highlights.filter(({ passage }) => passage?.nodeId === nodeId)
+        .sort((left, right) => left.passage!.from - right.passage!.from);
+      // What was not found anywhere goes after everything else in the book.
+      if (nodeId === input.targetNodeId && input.includeUnplaced) added.push(...plan.highlights.filter(({ passage }) => !passage));
+      if (added.length === 0) continue;
+      parentNodeIds.push(nodeId);
+      addedNodeIds.push(...addHighlights(driver, { added, content, importedAt: input.importedAt, parentNodeId: nodeId }));
     }
     addNotes(driver, plan, input.importedAt);
-    const childIds = new Set(readParentChildOrder(driver, input.targetNodeId).childIds);
-    const addedNodeIds = added.map(({ nodeId }) => nodeId).filter((id) => childIds.has(id));
-    return { addedNodeIds, notedNodeIds: plan.notes.map(({ nodeId }) => nodeId), status: 'imported',
-      tooLongCount: added.length - addedNodeIds.length };
+    const wantedCount = plan.highlights.filter(({ passage }) => passage || input.includeUnplaced).length;
+    return { addedNodeIds, notedNodeIds: plan.notes.map(({ nodeId }) => nodeId), parentNodeIds, status: 'imported',
+      tooLongCount: wantedCount - addedNodeIds.length };
   });
 }

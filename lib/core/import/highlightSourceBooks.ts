@@ -17,6 +17,7 @@ export interface HighlightSourceEntry {
   location: HighlightSourceRecord['location'];
   note: string | null;
   order: number;
+  page: string | null;
   text: string;
 }
 
@@ -85,11 +86,12 @@ function buildBook(bookLine: string, records: HighlightSourceRecord[]): Highligh
       if (!attached.includes(last.text)) notes.set(highlight, [...attached, last.text]);
       continue;
     }
-    entries.push({ identity: identify(first), kind: 'note', location: last.location, note: null, order: first.order, text: last.text });
+    entries.push({ identity: identify(first), kind: 'note', location: last.location, note: null, order: first.order, page: last.page, text: last.text });
   }
   for (const [identity, highlight] of highlights) {
     entries.push({ identity, kind: 'highlight', location: highlight.location,
-      note: notes.get(highlight)?.join('\n') ?? null, order: highlight.order, text: highlight.text });
+      note: notes.get(highlight)?.join('\n') ?? null, order: highlight.order,
+      page: highlight.page, text: highlight.text });
   }
   entries.sort((left, right) => (left.location?.start ?? Infinity) - (right.location?.start ?? Infinity) || left.order - right.order);
   return { ...splitBookLine(bookLine), bookLine, entries };

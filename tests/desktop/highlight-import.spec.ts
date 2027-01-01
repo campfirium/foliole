@@ -80,3 +80,34 @@ test('imports Kindle highlights into a topic, keeps them after reopening and add
   await expect(page.locator('.prompt-editor-host .cm-md-highlight')).toHaveCount(3);
   expect(await excerpts(page)).toBe(4);
 });
+
+test('places Kindle highlights in the chapters of a book', async ({ desktopApp, desktopWindow: page }, testInfo) => {
+  const file = testInfo.outputPath('My Clippings.txt');
+  await writeFile(file, FILE);
+  await page.evaluate(() => window.localStorage.setItem('foliole-app-language', 'en'));
+  await page.reload();
+  await expectWorkspaceShell(page);
+  await page.waitForFunction(() => window.__folioleWorkspaceDebug?.isHydrated());
+  await page.evaluate(async (id) => {
+    await window.__folioleWorkspaceDebug!.seedNodes!([
+      { content: '# The Long Winter', id, kind: 'topic', title: 'The Long Winter' },
+      { content: 'The river froze early that year.', id: 'chapter-one', kind: 'topic', parentNodeId: id, title: 'Ice' },
+      { content: 'By March the river was moving.', id: 'chapter-two', kind: 'topic', parentNodeId: id, title: 'Thaw' }
+    ]);
+    await window.__folioleWorkspaceDebug!.openNode(id);
+  }, TOPIC);
+  await choose(desktopApp, file);
+  await page.locator(`[data-node-id="${TOPIC}"]`).first().click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Import Highlights…' }).click();
+  const dialog = page.getByRole('dialog', { name: /^Import highlights/ });
+  await expect(dialog.getByText('2 found in the text, 1 not found')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Import 3' }).click();
+  await expect(dialog).toBeHidden();
+
+  await reopen(page);
+  expect(await excerpts(page)).toBe(3);
+  for (const [chapter, text] of [['chapter-one', 'The river froze early that year.'], ['chapter-two', 'By March the river was moving.']] as const) {
+    await page.evaluate((id) => window.__folioleWorkspaceDebug!.openNode(id), chapter);
+    await expect(page.locator('.prompt-editor-host .cm-md-highlight')).toHaveText([text]);
+  }
+});
