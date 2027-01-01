@@ -40,6 +40,18 @@ it('leaves a sentence that two chapters share without a place', () => {
   expect(importFile(peer, shared, { topic: 'book' }).plan.highlights).toMatchObject([{ passage: null }]);
 });
 
+it('settles a repeated sentence by page when the file has no locations', () => {
+  const text = (name: string) => Array.from({ length: 300 }, (_, index) => `Sentence ${index} belongs to ${name} alone.`).join('\n\n');
+  const repeated = 'Nobody knew what the bell was for.';
+  addTopic(peer, 'paged', '# Pages');
+  for (const name of ['north', 'south']) addTopic(peer, name, `${text(name)}\n\n${repeated}\n\n${text(`${name} shore`)}`, { parentNodeId: 'paged' });
+  const onPage = (page: number, body: string) => clipping('Highlight', '1-1', body).replace('Location 1-1', `page ${page}`);
+  const file = onPage(1, 'Sentence 5 belongs to north alone.') + onPage(49, 'Sentence 290 belongs to north shore alone.')
+    + onPage(51, 'Sentence 5 belongs to south alone.') + onPage(99, 'Sentence 290 belongs to south shore alone.');
+  const { plan } = importFile(peer, file + onPage(75, repeated), { topic: 'paged' });
+  expect(plan.highlights.map(({ passage }) => passage?.nodeId)).toEqual(['north', 'north', 'south', 'south', 'south']);
+});
+
 it('respects what the user highlighted in a chapter', () => {
   const text = 'The ferry was sold for timber.';
   addTopic(peer, 'own', text, { parentNodeId: 'second',
