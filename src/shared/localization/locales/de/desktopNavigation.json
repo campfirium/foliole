@@ -19,6 +19,7 @@
   "desktop.workspace.restartAndUpdate": "Neu starten und Update installieren",
   "desktop.workspace.restartFailed": "Neustart fehlgeschlagen. Versuchen Sie es erneut",
   "desktop.workspace.restarting": "Neustart... Dies kann einen Moment dauern.",
+  "desktop.workspace.whatsNew": "Neuigkeiten",
   "desktop.workspace.syncGate.title": "Hinweis zum Update",
   "desktop.workspace.syncGate.intro": "Dieses Update aktualisiert das Synchronisierungsprotokoll. Nach der Installation kann dieses Gerät nicht mit Geräten synchronisieren, auf denen eine ältere Version läuft.",
   "desktop.workspace.syncGate.pendingOnly": "{pending} wird noch geprüft.",

@@ -25,6 +25,7 @@
       ],
       "severity": "normal",
       "syncBreaking": false,
+      "whatsNew": true,
       "url": "https://github.com/campfirium/foliole/releases/tag/v0.9.3"
     },
     {

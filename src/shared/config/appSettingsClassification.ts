@@ -196,6 +196,7 @@ const RUNTIME_MIRRORED_APP_SETTING_NAMES = [
   'webLookupCopyPromptDismissed',
   'updateCheckState',
   'updateSyncWait',
+  'whatsNewReviewedVersion',
   'devReviewStatusBarPersistenceEnabled',
   'devReviewStatusBarOpen'
 ] as const satisfies readonly AppSettingsStorageName[];

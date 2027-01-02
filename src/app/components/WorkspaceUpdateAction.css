@@ -26,8 +26,13 @@
   50% { transform: translateY(-12px); }
 }
 
+.workspace-whats-new-hop {
+  animation: workspace-update-settle 700ms linear 1500ms 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .workspace-update-action-nudge {
+  .workspace-update-action-nudge,
+  .workspace-whats-new-hop {
     animation: none;
   }
 }

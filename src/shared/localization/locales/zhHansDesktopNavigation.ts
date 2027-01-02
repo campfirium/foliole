@@ -21,6 +21,7 @@ export const ZH_HANS_DESKTOP_NAVIGATION_TRANSLATIONS: Partial<Record<Translation
   'desktop.workspace.restartAndUpdate': '重启并安装更新',
   'desktop.workspace.restartFailed': '重启失败，请重试',
   'desktop.workspace.restarting': '正在重启，可能需要一点时间…',
+  'desktop.workspace.whatsNew': '新功能',
   'desktop.workspace.syncGate.title': '更新提示',
   'desktop.workspace.syncGate.intro': '本次更新涉及同步协议升级，更新后将暂时无法与旧版本设备同步。',
   'desktop.workspace.syncGate.pendingOnly': '目前 {pending} 版本仍在审核中。',

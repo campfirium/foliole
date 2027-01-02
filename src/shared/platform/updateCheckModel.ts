@@ -61,6 +61,8 @@ export interface UpdateRelease {
   syncBreaking?: boolean;
   url: string;
   version: string;
+  /** Set when the release brings features worth pointing out inside the app after updating. */
+  whatsNew?: boolean;
 }
 
 export interface UpdateManifest {
@@ -152,7 +154,8 @@ function normalizeRelease(value: unknown): UpdateRelease | null {
     ...(typeof raw.summary === 'string' ? { summary: raw.summary } : {}),
     ...(raw.syncBreaking === true ? { syncBreaking: true } : {}),
     url: releaseUrl,
-    version: raw.version
+    version: raw.version,
+    ...(raw.whatsNew === true ? { whatsNew: true } : {})
   };
 }
 

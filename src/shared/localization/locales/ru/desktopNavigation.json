@@ -19,6 +19,7 @@
   "desktop.workspace.restartAndUpdate": "Перезапустить и установить обновление",
   "desktop.workspace.restartFailed": "Перезапуск не удался. Попробуйте еще раз",
   "desktop.workspace.restarting": "Перезапуск… Это может занять некоторое время.",
+  "desktop.workspace.whatsNew": "Что нового",
   "desktop.workspace.syncGate.title": "Уведомление об обновлении",
   "desktop.workspace.syncGate.intro": "Это обновление меняет протокол синхронизации. После установки это устройство не сможет синхронизироваться с устройствами на старых версиях.",
   "desktop.workspace.syncGate.pendingOnly": "Обновление для {pending} ещё на проверке.",

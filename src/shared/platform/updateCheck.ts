@@ -4,7 +4,8 @@ import { showAppRuntimeNotice } from '../ui/AppRuntimeNotice';
 import { loadAppVersion } from './appVersion';
 import { checkDesktopUpdate, readDesktopUpdateState } from './desktopUpdate';
 import { openFolioleReleaseLink } from './releaseLinks';
-import { selectInstalledReleaseNoteSections } from './runtime/updateReleaseNotes';
+import { selectInstalledReleaseNoteSections, selectPlatformReleaseNoteSections } from './runtime/updateReleaseNotes';
+import { selectUnseenWhatsNewReleases } from './runtime/whatsNew';
 import { openExternalUrl } from './runtimeExternalNavigation';
 import { getWhitelistedLocalStorageItem, setWhitelistedLocalStorageItem } from './storage';
 import {
@@ -196,10 +197,25 @@ export async function loadInstalledReleaseNotes(currentVersion: string) {
   const hasNotes = ({ cachedManifest, cachedReleaseNotes }: UpdateCheckState) =>
     selectInstalledReleaseNoteSections(cachedManifest, cachedReleaseNotes?.en, currentVersion).length > 0;
   if (hasNotes(readUpdateCheckState())) return true;
-  const [, releaseNotes] = await Promise.all([refreshCachedUpdateManifest(), fetchReleaseNotes(getManifestUrl())]);
-  const state = readUpdateCheckState();
-  if (releaseNotes) writeUpdateCheckState({ ...state, cachedReleaseNotes: releaseNotes });
+  await refreshCachedReleaseNotes();
   return hasNotes(readUpdateCheckState());
+}
+
+/** Everything between the last reviewed version and the running one, fetched when a marked release is missing. */
+export async function loadReleaseNotesSince(reviewedVersion: string, currentVersion: string) {
+  const { cachedManifest, cachedReleaseNotes } = readUpdateCheckState();
+  const complete = selectUnseenWhatsNewReleases(cachedManifest, reviewedVersion, currentVersion)
+    .every(({ version }) => cachedReleaseNotes?.en?.[version]);
+  if (!complete) await refreshCachedReleaseNotes();
+  const state = readUpdateCheckState();
+  return selectPlatformReleaseNoteSections(
+    state.cachedManifest, state.cachedReleaseNotes?.en, reviewedVersion, currentVersion
+  ).length > 0;
+}
+
+async function refreshCachedReleaseNotes() {
+  const [, releaseNotes] = await Promise.all([refreshCachedUpdateManifest(), fetchReleaseNotes(getManifestUrl())]);
+  if (releaseNotes) writeUpdateCheckState({ ...readUpdateCheckState(), cachedReleaseNotes: releaseNotes });
 }
 
 /** Re-reads the manifest and mobile channel status only for the sync gate; never touches the download state. */

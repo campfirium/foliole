@@ -19,6 +19,7 @@
   "desktop.workspace.restartAndUpdate": "अपडेट इंस्टॉल करने के लिए फिर से शुरू करें",
   "desktop.workspace.restartFailed": "फिर से शुरू नहीं हो सका। फिर कोशिश करें",
   "desktop.workspace.restarting": "फिर से शुरू हो रहा है… इसमें कुछ समय लग सकता है।",
+  "desktop.workspace.whatsNew": "नया क्या है",
   "desktop.workspace.syncGate.title": "अपडेट की सूचना",
   "desktop.workspace.syncGate.intro": "इस अपडेट में सिंक प्रोटोकॉल का नया संस्करण है। इसे इंस्टॉल करने के बाद यह डिवाइस पुराने संस्करण वाले डिवाइसों से सिंक नहीं कर पाएगा।",
   "desktop.workspace.syncGate.pendingOnly": "{pending} की समीक्षा अभी जारी है।",

@@ -6,11 +6,13 @@ import {
   readDesktopUpdateState,
   subscribeDesktopUpdateState
 } from '../../shared/platform/desktopUpdate';
+import { useDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
 import { ToolbarActionGroup } from '../../shared/ui';
 import { useDesktopUpdateSyncGate } from '../../shared/ui/useDesktopUpdateSyncGate';
 
 
 import { WorkspaceRailTooltipButton } from './WorkspaceRailTooltipButton';
+import { WorkspaceWhatsNewAction } from './WorkspaceWhatsNewAction';
 import './WorkspaceUpdateAction.css';
 
 const UPDATE_REMINDER_INTERVAL_MS = 60 * 1000;
@@ -19,6 +21,7 @@ const UPDATE_BUTTON_CLASS_NAME =
 
 export function WorkspaceUpdateAction() {
   const t = useTranslation();
+  const { isDemo } = useDemoRuntimeState();
   const [state, setState] = useState(readDesktopUpdateState);
   const [nudgeSequence, setNudgeSequence] = useState(0);
   const gate = useDesktopUpdateSyncGate(state.version, state.phase === 'ready');
@@ -32,15 +35,14 @@ export function WorkspaceUpdateAction() {
     );
     return () => window.clearInterval(interval);
   }, [state.phase, state.version]);
-  if (state.phase !== 'ready' && state.phase !== 'restarting') return null;
-  if (gate.hidden) return null;
+  const visible = (state.phase === 'ready' || state.phase === 'restarting') && !gate.hidden;
 
   const restarting = state.phase === 'restarting';
   const restartFailed = state.phase === 'ready' && state.errorCode?.startsWith('install-');
   const label = t(restarting
     ? 'desktop.workspace.restarting'
     : restartFailed ? 'desktop.workspace.restartFailed' : 'desktop.workspace.restartAndUpdate');
-  return (
+  const updateButton = visible ? (
     <ToolbarActionGroup ariaLabel={label} className="w-full gap-0" fullWidth orientation="vertical">
       <div className="flex h-[var(--workspace-top-toolbar-height)] w-full items-center justify-center">
         <WorkspaceRailTooltipButton
@@ -57,5 +59,6 @@ export function WorkspaceUpdateAction() {
         />
       </div>
     </ToolbarActionGroup>
-  );
+  ) : null;
+  return <>{updateButton}{isDemo ? null : <WorkspaceWhatsNewAction suppressed={visible} />}</>;
 }

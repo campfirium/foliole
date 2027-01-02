@@ -205,6 +205,7 @@ export const APP_SETTINGS_STORAGE_KEYS = {
   feedbackRememberedContact: 'foliole-feedback-remembered-contact',
   updateCheckState: 'foliole-update-check-state',
   updateSyncWait: 'foliole-update-sync-wait',
+  whatsNewReviewedVersion: 'foliole-whats-new-reviewed-version',
   manualComparisonDrafts: 'foliole-manual-comparison-drafts',
   devReviewStatusBarPersistenceEnabled: 'foliole-dev-review-status-bar-persistence-enabled',
   devReviewStatusBarOpen: 'foliole-dev-review-status-bar-open',

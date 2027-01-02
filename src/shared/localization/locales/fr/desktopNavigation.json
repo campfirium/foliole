@@ -19,6 +19,7 @@
   "desktop.workspace.restartAndUpdate": "Redémarrer pour installer la mise à jour",
   "desktop.workspace.restartFailed": "Échec du redémarrage. Réessayez",
   "desktop.workspace.restarting": "Redémarrage… Cela peut prendre un moment.",
+  "desktop.workspace.whatsNew": "Nouveautés",
   "desktop.workspace.syncGate.title": "Avis de mise à jour",
   "desktop.workspace.syncGate.intro": "Cette mise à jour modifie le protocole de synchronisation. Après l’installation, cet appareil ne pourra plus se synchroniser avec ceux qui utilisent une ancienne version.",
   "desktop.workspace.syncGate.pendingOnly": " La validation de {pending} est toujours en cours.",
