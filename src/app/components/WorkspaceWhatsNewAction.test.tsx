@@ -34,7 +34,7 @@ function seed(options: { lastCheckedAt?: string | null; marked?: string[]; revie
   if (options.reviewed) window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.whatsNewReviewedVersion, options.reviewed);
 }
 
-const button = () => screen.queryByRole('button', { name: "What's New" });
+const button = () => screen.queryByRole('button', { name: 'Changelog' });
 
 beforeEach(() => {
   window.localStorage.clear();

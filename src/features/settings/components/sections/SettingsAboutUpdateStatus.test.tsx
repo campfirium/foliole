@@ -98,5 +98,5 @@ it('does not claim an automatic update is available on an inapplicable distribut
 
   expect(screen.getByText('Not checked')).toBeInTheDocument();
   expect(screen.queryByText('Update available')).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'View update details' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Changelog' })).toBeInTheDocument();
 });

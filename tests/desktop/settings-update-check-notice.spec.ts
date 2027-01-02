@@ -140,7 +140,7 @@ test('shows shared skipped-version notes without another platform limited fix', 
   await settingsDialog.getByRole('button', { name: ABOUT_CATEGORY }).click();
   await settingsDialog.getByRole('button', { name: CHECK_UPDATES }).click();
 
-  const releaseNotesDialog = desktopWindow.getByRole('dialog', { name: /^(Update details|更新内容)$/ });
+  const releaseNotesDialog = desktopWindow.getByRole('dialog', { name: /^(Changelog|更新日志)$/ });
   await expect(releaseNotesDialog.getByText('A shared change from 0.8.1.')).toBeVisible();
   await expect(releaseNotesDialog.getByText('A macOS fix.')).toBeVisible();
   await expect(releaseNotesDialog.getByText('A Windows-only fix.')).toHaveCount(0);

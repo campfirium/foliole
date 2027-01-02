@@ -19,7 +19,7 @@ import './WorkspaceUpdateAction.css';
 let hoppedThisLaunch = false;
 
 function WhatsNewButton(props: { onClick: () => void; open: boolean }) {
-  const label = useTranslation()('desktop.workspace.whatsNew');
+  const label = useTranslation()('desktop.changelog.title');
   const [hops] = useState(() => !hoppedThisLaunch);
   useEffect(() => { hoppedThisLaunch = true; }, []);
   return (
@@ -27,7 +27,8 @@ function WhatsNewButton(props: { onClick: () => void; open: boolean }) {
       <div className="flex h-[var(--workspace-top-toolbar-height)] w-full items-center justify-center">
         <WorkspaceRailTooltipButton
           aria-pressed={props.open}
-          {...(hops ? { className: 'workspace-whats-new-hop' } : {})}
+          // The hop is the only thing that draws attention here: no fill, not even under the pointer.
+          className={`hover:bg-transparent hover:text-foreground/70 ${hops ? 'workspace-whats-new-hop' : ''}`}
           icon={<CircleLetterN aria-hidden="true" size={18} strokeWidth={1.75} />}
           label={label}
           onClick={props.onClick}

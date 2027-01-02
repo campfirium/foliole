@@ -137,9 +137,9 @@ it('shows release notes for the available update in About settings', async () =>
 
   renderWithLocalization(<SettingsAboutSection />);
 
-  await waitFor(() => expect(screen.getByRole('button', { name: 'View update details' })).toBeInTheDocument());
-  fireEvent.click(screen.getByRole('button', { name: 'View update details' }));
-  expect(screen.getByRole('dialog', { name: 'Update details' })).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Changelog' })).toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: 'Changelog' }));
+  expect(screen.getByRole('dialog', { name: 'Changelog' })).toBeInTheDocument();
   expect(screen.getByText('v0.6.2')).toBeInTheDocument();
   expect(screen.getByText('Improved').tagName).toBe('H4');
   expect(screen.getByText('Fixed').tagName).toBe('H4');
@@ -184,16 +184,16 @@ it('shows release notes in Simplified Chinese', async () => {
 
   renderWithLocalization(<SettingsAboutSection />);
 
-  await waitFor(() => expect(screen.getByRole('button', { name: '查看更新内容' })).toBeInTheDocument());
-  fireEvent.click(screen.getByRole('button', { name: '查看更新内容' }));
-  expect(screen.getByRole('dialog', { name: '更新内容' })).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('button', { name: '更新日志' })).toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: '更新日志' }));
+  expect(screen.getByRole('dialog', { name: '更新日志' })).toBeInTheDocument();
   expect(screen.getByText('v0.6.2')).toBeInTheDocument();
   expect(screen.getByText('已加入初步的简体中文界面支持。')).toBeInTheDocument();
   expect(screen.getByText('关于设置现在会显示可用更新包含的变化。')).toBeInTheDocument();
   expect(screen.queryByText('Initial Simplified Chinese interface support is now available.')).not.toBeInTheDocument();
 });
 
-it("points at What's New when no update is waiting", async () => {
+it("points at the changelog when no update is waiting", async () => {
   window.electronAPI!.invoke = vi.fn(async (command: string) =>
     command === NATIVE_COMMANDS.appGetVersion ? '0.6.2' : null
   ) as unknown as NativeInvoke;
@@ -204,18 +204,18 @@ it("points at What's New when no update is waiting", async () => {
   renderWithLocalization(<SettingsAboutSection />);
 
   await screen.findByText(/0\.6\.2/);
-  fireEvent.click(screen.getByRole('button', { name: 'View update details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Changelog' }));
   expect(openWhatsNew).toHaveBeenCalledOnce();
-  expect(screen.queryByRole('dialog', { name: 'Update details' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('dialog', { name: 'Changelog' })).not.toBeInTheDocument();
   unsubscribe();
 });
 
-it('shows About sections in application, support, and community order', () => {
+it('shows About sections in application, support, and links order', () => {
   renderWithLocalization(<SettingsAboutSection />);
 
   const appTitle = screen.getByRole('heading', { level: 3, name: 'App' });
   const supportTitle = screen.getByRole('heading', { level: 3, name: 'Support' });
-  const communityTitle = screen.getByText('Community', { selector: 'h3' });
+  const communityTitle = screen.getByText('Links', { selector: 'h3' });
   expect(appTitle.compareDocumentPosition(supportTitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(supportTitle.compareDocumentPosition(communityTitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(screen.queryByRole('combobox', { name: 'Full-text search language' })).not.toBeInTheDocument();
@@ -253,6 +253,6 @@ it('localizes About and General settings rows in Simplified Chinese', () => {
   expect(screen.getByRole('combobox', { name: '全文搜索语言' })).toBeInTheDocument();
   expect(screen.getByText('中文、日文或韩文会占用更多空间。')).toBeInTheDocument();
   expect(screen.queryByText('Diagnostic report')).not.toBeInTheDocument();
-  expect(screen.queryByText('Community', { selector: 'h3' })).not.toBeInTheDocument();
+  expect(screen.queryByText('Links', { selector: 'h3' })).not.toBeInTheDocument();
   expect(screen.queryByRole('combobox', { name: 'Full-text search language' })).not.toBeInTheDocument();
 });

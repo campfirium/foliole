@@ -99,7 +99,7 @@ export function SettingsVersionBlock(props: { onRunSupportCommand?: ((commandId:
           <SettingsSupportButton commandId={APP_COMMAND_IDS.openLatestRelease} onRunSupportCommand={props.onRunSupportCommand}>
             {t('settings.about.openReleases')}
           </SettingsSupportButton>
-          <SettingsSupportButton onRunAction={handleViewDetails}>{t('settings.about.viewUpdateDetails')}</SettingsSupportButton>
+          <SettingsSupportButton onRunAction={handleViewDetails}>{t('settings.about.changelog')}</SettingsSupportButton>
           {(update.desktop.phase === 'ready' && !gate.hidden) || update.desktop.phase === 'restarting' ? (
             <SettingsSupportButton onRunAction={update.desktop.phase === 'ready'
               ? () => void gate.onInstallClick()

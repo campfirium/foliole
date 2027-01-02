@@ -27,7 +27,7 @@ function WhatsNewSeriesColumn() {
   const { t } = useLocalization();
   const { releases, series } = useWhatsNewStore();
   const rows = [
-    { count: releases.length, label: t('desktop.whatsNew.allVersions'), series: null },
+    { count: releases.length, label: t('desktop.changelog.allVersions'), series: null },
     ...listWhatsNewSeries(releases).map((entry) => ({ ...entry, label: entry.series }))
   ];
   return (
@@ -41,7 +41,7 @@ function WhatsNewSeriesColumn() {
           type="button"
         >
           <ChevronLeft aria-hidden="true" className="shrink-0 text-foreground/60" size={15} strokeWidth={1.9} />
-          <span className="truncate">{t('desktop.workspace.whatsNew')}</span>
+          <span className="truncate">{t('desktop.changelog.title')}</span>
         </button>
       </AppToolbar>
       <div className="min-h-0 flex-1">
@@ -78,7 +78,7 @@ function WhatsNewVersionColumn() {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <AppToolbar as="header" className={HEADER_CLASS_NAME}>
-        <h2 className="sr-only">{t('desktop.workspace.whatsNew')}</h2>
+        <h2 className="sr-only">{t('desktop.changelog.title')}</h2>
       </AppToolbar>
       <div className="app-scrollbar workspace-region-main-topic min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pb-4 pt-0.5" role="list">
         {selectWhatsNewReleases(state).map((release) => (
@@ -120,10 +120,10 @@ export function WhatsNewDocumentColumn() {
   const release = useWhatsNewStore(selectCurrentWhatsNewRelease);
   const status = useWhatsNewStore((state) => state.status);
   return (
-    <section aria-label={t('desktop.workspace.whatsNew')} className="workspace-region-main-document relative flex min-h-0 min-w-0 flex-1 flex-col" data-whats-new-version={release?.version}>
+    <section aria-label={t('desktop.changelog.title')} className="workspace-region-main-document relative flex min-h-0 min-w-0 flex-1 flex-col" data-whats-new-version={release?.version}>
       {release ? <WhatsNewReader release={release} /> : status === 'failed' ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-ui-md text-foreground/60" role="status">
-          <p>{t('desktop.whatsNew.loadFailed')}</p>
+          <p>{t('desktop.changelog.loadFailed')}</p>
           <AppButton onClick={() => void loadWhatsNew(locale)} variant="default">{t('desktop.nodeList.retry')}</AppButton>
         </div>
       ) : null}

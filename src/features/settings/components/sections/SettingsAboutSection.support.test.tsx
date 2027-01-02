@@ -88,12 +88,12 @@ it('runs support commands from About settings', async () => {
   expect(onRunSupportCommand).toHaveBeenNthCalledWith(4, APP_COMMAND_IDS.openSupportEmail);
 });
 
-it('opens the Foliole homepage from the About community section', async () => {
+it('opens the Foliole homepage from the About links section', async () => {
   window.localStorage.setItem(APP_LANGUAGE_STORAGE_KEY, 'zh-Hans');
   renderWithLocalization(<SettingsAboutSection />);
 
-  const community = within(screen.getByRole('region', { name: '社区入口区' }));
-  expect(community.getByRole('heading', { name: '社区' })).toBeInTheDocument();
+  const community = within(screen.getByRole('region', { name: '链接' }));
+  expect(community.getByRole('heading', { name: '链接' })).toBeInTheDocument();
   fireEvent.click(community.getByRole('button', { name: 'Homepage' }));
 
   await waitFor(() => expect(window.electronAPI?.invoke).toHaveBeenCalledWith(
@@ -139,7 +139,7 @@ it('opens update details when a manual update check finds an available release',
   expect(await screen.findByText('Version 0.7.0')).toBeInTheDocument();
   fireEvent.click(await screen.findByRole('button', { name: 'Check for Updates' }));
 
-  expect(await screen.findByRole('dialog', { name: 'Update details' })).toBeInTheDocument();
+  expect(await screen.findByRole('dialog', { name: 'Changelog' })).toBeInTheDocument();
   expect(screen.getByText('v0.7.1')).toBeInTheDocument();
   expect(screen.getByText('Fixed')).toBeInTheDocument();
 });

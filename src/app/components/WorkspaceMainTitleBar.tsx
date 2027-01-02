@@ -82,7 +82,7 @@ export function WorkspaceMainTitleBar({
   const externalTitle = resolveExternalTitleBarTitle(externalLibrary);
   const feedTitle = feed
     ? (feed.current?.title.trim() || t('desktop.feed.title'))
-    : isWhatsNewOpen ? t('desktop.workspace.whatsNew') : null;
+    : isWhatsNewOpen ? t('desktop.changelog.title') : null;
   return (
       <WindowTitleBar
         activeRightPanelId={activeRightPanelId}

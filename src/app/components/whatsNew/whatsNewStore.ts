@@ -99,7 +99,7 @@ export function useWhatsNewOutlineDocument() {
     activePosition: 0,
     content: release ? formatWhatsNewMarkdown(release, locale) : '',
     contextId: `whats-new:${release?.version ?? ''}`,
-    emptyDescription: t('desktop.workspace.whatsNew'),
+    emptyDescription: t('desktop.changelog.title'),
     onRevealPosition: (position: number) => getActiveFeedReaderAdapter()?.revealPosition(position)
   } : undefined, [locale, open, release, t]);
 }
