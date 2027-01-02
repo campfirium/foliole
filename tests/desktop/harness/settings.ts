@@ -4,7 +4,7 @@ const BACKUPS_HEADING_NAME = /^(Backups|备份)$/;
 const CATEGORY_NAMES = {
   Appearance: /^(Appearance|外观)$/,
   Backups: /^(Backups|备份)$/,
-  ExternalFolder: /^(External folders|外部文件夹)$/,
+  ExternalFolder: /^(External folders|参考文件夹)$/,
   General: /^(General|通用)$/,
   Hotkeys: /^(Hotkeys|快捷键)$/,
   Import: /^(Import|导入)$/,
@@ -118,7 +118,7 @@ export async function connectAndCutoverReadwiseApi(
   await waitForVisible(setup);
   await setup.getByRole('button', { name: /^(Continue setup|继续设置)$/ }).click();
   if (destination) {
-    const name = destination === 'inbox' ? /^(Inbox|收件箱)$/ : /^(External document library|外部文档库)$/;
+    const name = destination === 'inbox' ? /^(Inbox|收件箱)$/ : /^(External document library|参考)$/;
     await settingsDialog.getByRole('combobox', {
       name: /^(Source articles without highlights destination|无高亮的来源文章导入位置)$/
     }).click();

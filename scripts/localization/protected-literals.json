@@ -31,27 +31,6 @@
     "settings.about.issues": [
       "Issues"
     ],
-    "settings.category.externalSearch.label": [
-      "External folders"
-    ],
-    "settings.externalSources.desktopRequired": [
-      "External folders"
-    ],
-    "settings.externalSources.feedback.allMirrorsUpdated": [
-      "External folders"
-    ],
-    "settings.externalSources.sectionAria": [
-      "External folders"
-    ],
-    "settings.externalSources.tableAria": [
-      "External folders"
-    ],
-    "settings.externalSources.title": [
-      "External folders"
-    ],
-    "settings.externalSources.unavailable": [
-      "External folders"
-    ],
     "settings.search.aboutCommunity.terms": [
       "Issues",
       "Discussions"

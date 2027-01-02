@@ -15,7 +15,7 @@ export const ZH_HANS_SETTINGS_DEMO_PREVIEW_TRANSLATIONS: Partial<Record<Translat
   'settings.demoPreview.mouseGestures.title': '鼠标手势行为',
   'settings.demoPreview.readwise.status': 'Readwise Reader 状态',
   'settings.demoPreview.note.label': '文件夹访问',
-  'settings.demoPreview.note.externalFolders': '此 Demo 中的外部文件夹功能经过简化。桌面版包含完整体验。',
+  'settings.demoPreview.note.externalFolders': '此 Demo 中的参考文件夹功能经过简化。桌面版包含完整体验。',
   'settings.demoPreview.rail.readwise': '从 Readwise Reader 导入',
   'settings.demoPreview.superMemo.sample.title': '示例资料库',
   'settings.demoPreview.superMemo.sample.description': '内置的只读示例，含 {topics} 个主题和 {items} 个检测项。不会读取你的文件。',

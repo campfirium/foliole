@@ -71,7 +71,7 @@ export const ZH_HANS_DESKTOP_NAVIGATION_TRANSLATIONS: Partial<Record<Translation
   'desktop.workspace.resizeTopicList': '调整主题列表宽度',
   'desktop.workspace.resizeFolderList': '调整文件夹列表宽度',
   'desktop.workspace.resizeVirtualSection': '调整虚拟区高度',
-  'desktop.workspace.resizeExternalSection': '调整外部文件夹区高度',
+  'desktop.workspace.resizeExternalSection': '调整参考区高度',
   'desktop.workspace.resizeInspectorSidebar': '调整检查器侧栏宽度',
   'desktop.workspace.inspector': '检查器',
   'desktop.demo.narrow.aria': 'Demo 桌面宽度提示',

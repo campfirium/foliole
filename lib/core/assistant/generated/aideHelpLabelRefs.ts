@@ -279,6 +279,7 @@ export const AIDE_HELP_COPY_KEYS = [
   "settings.category.companionSync.label",
   "settings.category.documentMenu.label",
   "settings.category.editor.label",
+  "settings.category.externalSearch.label",
   "settings.category.general.label",
   "settings.category.hotkeys.label",
   "settings.category.import.label",

@@ -101,7 +101,7 @@ test('keeps this device External library local after leaving the group', async (
   await desktopWindow.reload();
   await expectWorkspaceShell(desktopWindow);
   const dialog = await openSettingsCategory(desktopWindow, 'ExternalFolder');
-  const local = dialog.getByRole('table', { name: /^(External folders|外部文件夹)$/ });
+  const local = dialog.getByRole('table', { name: /^(External folders|参考文件夹)$/ });
   await expect(local.getByRole('button', { name: /^(Choose folder|Select folder|选择文件夹)$/ })
     .filter({ hasText: path.basename(folderPath) })).toBeEnabled();
   await expect(dialog.getByRole('region', { name: /^(Other hosts|其他主机)$/ })).toHaveCount(0);

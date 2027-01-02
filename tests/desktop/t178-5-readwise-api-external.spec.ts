@@ -114,7 +114,7 @@ test('browses, searches, previews, opens, and explicitly imports a Reader API Ex
     await configureExternalImport(desktopWindow);
     await openSidebarSections(desktopWindow);
 
-    const externalTree = desktopWindow.getByRole('tree', { name: /^(External folder tree|外部文件夹树)$/ });
+    const externalTree = desktopWindow.getByRole('tree', { name: /^(External folder tree|参考文件夹树)$/ });
     const readwiseGroup = externalTree.getByRole('treeitem', { name: /Readwise/ });
     await expect(readwiseGroup).toBeVisible();
     if (await readwiseGroup.getAttribute('aria-expanded') === 'false') {
@@ -126,7 +126,7 @@ test('browses, searches, previews, opens, and explicitly imports a Reader API Ex
     await currentFolder.getByRole('button', { name: /^(Open title search|打开标题搜索)$/ }).click();
     await desktopWindow.getByRole('searchbox', { name: /^(Search topic titles|搜索主题标题)$/ })
       .fill('Remote External');
-    const article = desktopWindow.getByRole('tree', { name: /^(External folder contents|外部文件夹内容)$/ })
+    const article = desktopWindow.getByRole('tree', { name: /^(External folder contents|参考文件夹内容)$/ })
       .getByRole('treeitem', { name: /Remote External Article/ });
     await expect(article).toBeVisible();
     await article.click();

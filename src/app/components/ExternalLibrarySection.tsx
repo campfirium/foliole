@@ -19,7 +19,6 @@ import { canSelectExternalSourceFolderPath } from '../../shared/platform/externa
 
 import {
   ExternalFolderContextMenu,
-  openExternalSetupContextMenu,
   type ExternalFolderContextMenuState
 } from './ExternalFolderContextMenu';
 import { ExternalFolderSetupDialog } from './ExternalFolderSetupDialog';
@@ -33,8 +32,8 @@ import {
   createExternalRowKeyDown,
   type ExternalTreeRowRecord
 } from './ExternalLibrarySectionModel';
-import { ExternalLibrarySetupRow } from './ExternalLibrarySetupRow';
 import { OpenedFilesContextMenu, openedRowContextMenu, type OpenedFilesContextMenuState } from './OpenedFilesContextMenu';
+import { useExternalLibrarySetup } from './useExternalLibrarySetup';
 
 const EXTERNAL_HEADING_ID = 'external-library-heading';
 
@@ -104,31 +103,6 @@ export function ExternalLibrarySection(props: ExternalLibrarySectionProps) {
     : null;
 }
 
-// Samples alone still leave the user without a folder of their own.
-function renderExternalSetupRows(
-  hasHeading: boolean,
-  props: ExternalLibrarySectionProps,
-  t: ReturnType<typeof useTranslation>,
-  setContextMenu: (menu: ExternalFolderContextMenuState) => void,
-  openSetupDialog: () => void
-) {
-  if (!canSelectExternalSourceFolderPath() || !props.folders.every((folder) => folder.isSample)) return [];
-  const isEmpty = props.folders.length === 0;
-  return [
-    <ExternalLibrarySetupRow
-      key="setup"
-      depth={hasHeading ? 1 : 0}
-      label={hasHeading || !isEmpty ? t('desktop.externalLibrary.menu.connectFolder') : t('desktop.externalLibrary.setupLabel')}
-      isSelected={!hasHeading && isEmpty && props.isExternalViewOpen && props.selection.kind === 'root'}
-      onContextMenu={(event) => openExternalSetupContextMenu(event, setContextMenu)}
-      onOpenRoot={() => {
-        props.onOpenExternalSelection({ kind: 'root' });
-        openSetupDialog();
-      }}
-    />
-  ];
-}
-
 function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
   const t = useTranslation();
   const rowSpacing = getNodeListRowSpacing();
@@ -138,7 +112,7 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
   const [collapsedIds, setCollapsedIds] = useExternalCollapsedIds(orderedFolders);
   const [contextMenu, setContextMenu] = useState<ExternalFolderContextMenuState | null>(null);
   const [openedMenu, setOpenedMenu] = useState<OpenedFilesContextMenuState | null>(null);
-  const [isSetupDialogOpen, setIsSetupDialogOpen] = useState(false);
+  const setup = useExternalLibrarySetup(Boolean(stack), props, setContextMenu);
   const rows = useExternalTreeRows({ ...props, folders: orderedFolders }, collapsedIds, Boolean(stack));
   const [sectionCollapsed, toggleSection] = useExternalSectionCollapse(Boolean(stack), rows, collapsedIds, setCollapsedIds);
   const onRowKeyDown = useExternalRowKeyDown(collapsedIds, rows, props.onOpenExternalSelection, setCollapsedIds);
@@ -166,7 +140,7 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
                 onOpenedContextMenu={openedRowContextMenu(row, props.entriesByFolderId, setOpenedMenu)}
               />
             )),
-            ...renderExternalSetupRows(Boolean(stack), props, t, setContextMenu, () => setIsSetupDialogOpen(true))
+            ...setup.rows
           ])
         ]} />
       </section>
@@ -177,8 +151,8 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
       />
       <OpenedFilesContextMenu menu={openedMenu} onClose={() => setOpenedMenu(null)} />
       <ExternalFolderSetupDialog
-        open={isSetupDialogOpen}
-        onClose={() => setIsSetupDialogOpen(false)}
+        open={setup.isDialogOpen}
+        onClose={setup.closeDialog}
         {...(props.onOpenExternalLibrarySettings ? { onConnectFolder: props.onOpenExternalLibrarySettings } : {})}
       />
     </div>

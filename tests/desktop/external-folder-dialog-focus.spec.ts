@@ -24,7 +24,7 @@ for (const language of LANGUAGES) {
 
     await desktopWindow.getByRole('treeitem', { name: /^(Connect folder|连接文件夹)$/ }).click();
 
-    const dialog = desktopWindow.getByRole('dialog', { name: /^(Connect an external folder|连接外部文件夹)$/ });
+    const dialog = desktopWindow.getByRole('dialog', { name: /^(Connect an external folder|连接参考文件夹)$/ });
     await expect(dialog).toBeVisible();
     const cancelButton = dialog.getByRole('button', { name: /^(Cancel|取消)$/ });
     await expect(cancelButton).toBeVisible();

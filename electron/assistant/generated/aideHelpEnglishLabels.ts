@@ -1146,6 +1146,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Editor",
     "english": "Editor"
   },
+  "ui:settings.category.externalSearch.label": {
+    "current": "External folders",
+    "english": "External folders"
+  },
   "ui:settings.category.general.label": {
     "current": "General",
     "english": "General"

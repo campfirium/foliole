@@ -14,7 +14,10 @@ beforeAll(async () => {
   ]);
 });
 
-beforeEach(openAllFolderSections);
+beforeEach(() => {
+  window.localStorage.clear();
+  openAllFolderSections();
+});
 
 it('describes external folders in a setup dialog before connecting a folder', () => {
   const onOpenExternalLibrarySettings = vi.fn();
@@ -51,5 +54,5 @@ it('shows the localized reference section and setup action in Chinese', () => {
 
   expect(screen.getByRole('treeitem', { name: '参考' })).toBeInTheDocument();
   expect(screen.getByRole('treeitem', { name: '连接文件夹' })).toBeVisible();
-  expect(screen.queryByRole('treeitem', { name: '外部文件夹' })).toBeNull();
+  expect(screen.queryByRole('treeitem', { name: '参考文件夹' })).toBeNull();
 });

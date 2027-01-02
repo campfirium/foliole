@@ -144,6 +144,7 @@ const RUNTIME_MIRRORED_APP_SETTING_NAMES = [
   'viewHideDismissedTopics',
   'externalFoldersEnabled',
   'externalLibraryCollapsed',
+  'externalLibrarySetupOpened',
   'externalLibraryFolderOrder',
   'externalDocumentLastOpenedAt',
   'listCollapsed',

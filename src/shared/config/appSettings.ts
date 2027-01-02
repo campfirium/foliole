@@ -144,6 +144,7 @@ export const APP_SETTINGS_STORAGE_KEYS = {
   viewHideDismissedTopics: 'foliole-view-hide-dismissed-topics',
   externalFoldersEnabled: 'foliole-external-folders-enabled',
   externalLibraryCollapsed: 'foliole-external-library-collapsed',
+  externalLibrarySetupOpened: 'foliole-external-library-setup-opened',
   externalLibraryFolderOrder: 'foliole-external-library-folder-order',
   externalDocumentLastOpenedAt: 'foliole-external-document-last-opened-at',
   listCollapsed: 'foliole-workspace-list-collapsed',

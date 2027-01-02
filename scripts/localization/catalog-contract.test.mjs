@@ -32,7 +32,7 @@ const ordinaryLabels = [
   ['desktop.sourceUpdate.dismiss', 'Dismiss', '不采用'],
   ['companion.sync.issuesToResolve', 'Issues to resolve', '待处理问题'],
   ['ordinary.flow', 'Flow', '流程'],
-  ['ordinary.external', 'External folders', '外部文件夹'],
+  ['settings.externalSources.title', 'External folders', '参考文件夹'],
   ['ordinary.publish', 'Publish to the site', '发布到网站']
 ];
 
@@ -45,8 +45,7 @@ it.each([
   ['desktop.reviewActions.reading.read', 'Read', '阅读'],
   ['desktop.actionHelp.review.read.title', 'Read', '阅读'],
   ['companion.tabs.learn', 'Flow', '流程'],
-  ['settings.about.issues', 'Issues', '问题'],
-  ['settings.externalSources.title', 'External folders', '外部文件夹']
+  ['settings.about.issues', 'Issues', '问题']
 ])('preserves designated literal at %s in input and checks', (key, english, translation) => {
   expect(protectedOccurrences(english, protectedLiterals, key)).toContain(english);
   expect(compareEntry(key, english, translation, protectedLiterals))
