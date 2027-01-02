@@ -4,7 +4,7 @@ import { requestNodeListDelete } from '../../features/nodes/components/nodeListD
 import { isProtectedRootNode } from '../../features/nodes/model/specialNodes';
 import { onWindowKeydown } from '../../shared/platform/keyboard';
 import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
-import { useFeedViewOpen } from '../components/feed/feedViewStore';
+import { useLibraryCovered } from '../components/feed/feedViewStore';
 import { isStructureViewOpen } from '../components/structure-view/structureViewStore';
 
 import type { useWorkspaceControllerState, useWorkspaceSelectors } from './appControllerState';
@@ -15,7 +15,7 @@ export function useCurrentNodeKeyboardShortcuts(args: {
   isStudyMode: boolean;
   ws: ReturnType<typeof useWorkspaceSelectors>;
 }) {
-  const isFeedViewOpen = useFeedViewOpen();
+  const isFeedViewOpen = useLibraryCovered();
   const editingDisabled = isCurrentNodeEditingDisabled(args, isFeedViewOpen);
   const transientSurfaceOpen = isCurrentNodeTransientSurfaceOpen(args.controller);
   const shortcutsBlocked = isCurrentNodeKeyboardBlocked(args, isFeedViewOpen);

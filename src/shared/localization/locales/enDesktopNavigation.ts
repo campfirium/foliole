@@ -19,6 +19,8 @@ export const EN_DESKTOP_NAVIGATION_TRANSLATIONS = {
   'desktop.workspace.restartAndUpdate': 'Restart to install update',
   'desktop.workspace.restartFailed': 'Restart failed. Try again',
   'desktop.workspace.restarting': 'Restarting… This may take a moment.',
+  'desktop.whatsNew.allVersions': 'All versions',
+  'desktop.whatsNew.loadFailed': "Could not load what's new.",
   'desktop.workspace.whatsNew': "What's New",
   'desktop.workspace.syncGate.title': 'Update notice',
   'desktop.workspace.syncGate.intro': 'This update upgrades the sync protocol. After installing, this device cannot sync with devices on older versions.',

@@ -110,7 +110,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     listCssSnippetFiles openCssSnippetFolder openAttachmentsFolder loadDatabaseUpgradeStatus appGetVersion folioleCliInstall
     appendReadingPositionTraceLog desktopUpdateCheck desktopUpdateDownload desktopUpdateInstall listSystemFonts
     loadDesktopHostCapabilities loadInitialLibrarySetup loadLoginItemSettings loadSplitTopicPreferences
-    loadPerformanceMemorySnapshot openExternalUrl openGlobalCaptureAccessibilitySettings openImportPermissionSettings
+    loadPerformanceMemorySnapshot openExternalUrl loadChangelog openGlobalCaptureAccessibilitySettings openImportPermissionSettings
     openSyncGroupLocalNetworkSettings openWindowsDefaultAppSettings openImportRoot chooseInitialLibraryLocation
     confirmInitialLibrarySetup desktopSupportLog copyDiagnosticReport resolveAppPaths clearLinkPanelBrowsingData readLinkPanelArticle
     setAppDisplayScale windowClose windowSidebarLayoutMetrics windowIsMaximized windowMinimize windowRestartDevApp

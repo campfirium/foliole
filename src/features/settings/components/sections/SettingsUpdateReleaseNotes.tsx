@@ -3,7 +3,6 @@ import { useLocalization } from '../../../../shared/localization/LocalizationPro
 import { openExternalUrl } from '../../../../shared/platform/runtimeExternalNavigation';
 import {
   groupReleaseNotes,
-  selectInstalledReleaseNoteSections,
   selectPlatformReleaseNoteSections,
   type UpdateRelease,
   type UpdateCheckState,
@@ -24,8 +23,6 @@ interface SettingsUpdateReleaseNotesProps {
   currentVersion: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
-  /** Shows what arrived after this version instead of the pending update. */
-  sinceVersion?: string;
   state: UpdateCheckState;
 }
 
@@ -75,15 +72,10 @@ function ReleaseNotesList(props: {
   );
 }
 
-export function SettingsUpdateReleaseNotes({ currentVersion, onOpenChange, open, sinceVersion, state }: SettingsUpdateReleaseNotesProps) {
+export function SettingsUpdateReleaseNotes({ currentVersion, onOpenChange, open, state }: SettingsUpdateReleaseNotesProps) {
   const { locale, t } = useLocalization();
   const catalog = getReleaseNotesCatalog(state, locale);
-  const pending = sinceVersion === undefined && state.lastCheckStatus === 'available';
-  const sections = pending
-    ? selectPlatformReleaseNoteSections(state.cachedManifest, catalog, currentVersion, state.latestVersion)
-    : sinceVersion !== undefined
-      ? selectPlatformReleaseNoteSections(state.cachedManifest, catalog, sinceVersion, currentVersion)
-      : selectInstalledReleaseNoteSections(state.cachedManifest, catalog, currentVersion);
+  const sections = selectPlatformReleaseNoteSections(state.cachedManifest, catalog, currentVersion, state.latestVersion);
   if (!sections.length) return null;
 
   return (
@@ -91,7 +83,6 @@ export function SettingsUpdateReleaseNotes({ currentVersion, onOpenChange, open,
       <AppDialogPortal>
         <AppDialogOverlay />
         <AppDialogContent
-          {...(pending ? {} : { 'aria-describedby': undefined })}
           className={settingsNestedDialogSurfaceClassName(
             'shell',
             'grid max-h-[min(760px,calc(100dvh-36px))] w-[min(720px,calc(100vw-36px))] grid-rows-[auto_minmax(0,1fr)] overflow-hidden p-0'
@@ -99,7 +90,7 @@ export function SettingsUpdateReleaseNotes({ currentVersion, onOpenChange, open,
         >
           <header className="space-y-1.5 px-6 pb-3 pt-5">
             <AppDialogTitle className="text-ui-lg">{t('settings.about.update.pending.title')}</AppDialogTitle>
-            {pending ? <AppDialogDescription>{t('settings.about.update.pending.description')}</AppDialogDescription> : null}
+            <AppDialogDescription>{t('settings.about.update.pending.description')}</AppDialogDescription>
           </header>
           <div className="app-scrollbar min-h-0 overflow-auto px-6 pb-5 pt-3 [--app-scrollbar-thumb-color:rgb(var(--role-ink-rgb)/0.05)] [--app-scrollbar-thumb-hover-color:rgb(var(--role-ink-rgb)/0.12)]">
             <div className="space-y-4">

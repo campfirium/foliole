@@ -19,6 +19,8 @@
   "desktop.workspace.restartAndUpdate": "再起動してアップデートをインストール",
   "desktop.workspace.restartFailed": "再起動に失敗しました。もう一度試してください",
   "desktop.workspace.restarting": "再起動しています…これには少し時間がかかる場合があります。",
+  "desktop.whatsNew.allVersions": "すべてのバージョン",
+  "desktop.whatsNew.loadFailed": "更新内容を読み込めませんでした。",
   "desktop.workspace.whatsNew": "新機能",
   "desktop.workspace.syncGate.title": "アップデートのお知らせ",
   "desktop.workspace.syncGate.intro": "このアップデートで同期プロトコルが更新されます。インストール後、このデバイスは旧バージョンのデバイスと同期できなくなります。",

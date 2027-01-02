@@ -19,6 +19,8 @@
   "desktop.workspace.restartAndUpdate": "Reiniciar para instalar la actualización",
   "desktop.workspace.restartFailed": "Error al reiniciar. Inténtalo de nuevo",
   "desktop.workspace.restarting": "Reiniciando... Esto puede tardar un momento.",
+  "desktop.whatsNew.allVersions": "Todas las versiones",
+  "desktop.whatsNew.loadFailed": "No se pudieron cargar las novedades.",
   "desktop.workspace.whatsNew": "Novedades",
   "desktop.workspace.syncGate.title": "Aviso de actualización",
   "desktop.workspace.syncGate.intro": "Esta actualización cambia el protocolo de sincronización. Tras instalarla, este dispositivo no podrá sincronizarse con dispositivos que usen versiones anteriores.",

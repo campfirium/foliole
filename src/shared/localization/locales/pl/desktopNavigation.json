@@ -19,6 +19,8 @@
   "desktop.workspace.restartAndUpdate": "Uruchom ponownie, aby zainstalować aktualizację",
   "desktop.workspace.restartFailed": "Ponowne uruchomienie nie powiodło się. Spróbuj ponownie",
   "desktop.workspace.restarting": "Ponowne uruchamianie… To może chwilę potrwać.",
+  "desktop.whatsNew.allVersions": "Wszystkie wersje",
+  "desktop.whatsNew.loadFailed": "Nie udało się wczytać listy zmian.",
   "desktop.workspace.whatsNew": "Co nowego",
   "desktop.workspace.syncGate.title": "Informacja o aktualizacji",
   "desktop.workspace.syncGate.intro": "Ta aktualizacja wprowadza nową wersję protokołu synchronizacji. Po jej zainstalowaniu to urządzenie nie będzie mogło synchronizować się z urządzeniami ze starszą wersją.",

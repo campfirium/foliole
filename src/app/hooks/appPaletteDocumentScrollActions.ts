@@ -1,5 +1,5 @@
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
-import { getActiveFeedReaderAdapter, isFeedViewOpen } from '../components/feed/feedViewStore';
+import { getActiveFeedReaderAdapter, isLibraryCovered } from '../components/feed/feedViewStore';
 import { isPdfSurfaceActive, requestActivePdfEdge } from '../components/pdfSurfaceRegistration';
 
 function getScrollableMetrics(adapter: EditorAdapter | null) {
@@ -9,11 +9,11 @@ function getScrollableMetrics(adapter: EditorAdapter | null) {
 }
 
 function resolveVisibleScrollEditor(editorRef: { current: EditorAdapter | null }) {
-  return isFeedViewOpen() ? getActiveFeedReaderAdapter() : editorRef.current;
+  return isLibraryCovered() ? getActiveFeedReaderAdapter() : editorRef.current;
 }
 
 function isPdfInView() {
-  return !isFeedViewOpen() && isPdfSurfaceActive();
+  return !isLibraryCovered() && isPdfSurfaceActive();
 }
 
 export function canScrollCurrentDocument(adapter: EditorAdapter | null) {

@@ -47,6 +47,7 @@ export const NATIVE_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.loadLoginItemSettings, route: 'windowAndUtility', capability: 'read' },
   { command: NATIVE_COMMANDS.loadPerformanceMemorySnapshot, route: 'windowAndUtility', capability: 'diagnostic' },
   { command: NATIVE_COMMANDS.openExternalUrl, route: 'windowAndUtility', capability: 'externalOpen' },
+  { command: NATIVE_COMMANDS.loadChangelog, route: 'windowAndUtility', capability: 'read' },
   ...NATIVE_SYSTEM_SETTINGS_COMMAND_REGISTRY,
   { command: NATIVE_COMMANDS.openImportRoot, route: 'storage', capability: 'filesystemOpen' },
   { command: NATIVE_COMMANDS.listCssSnippetFiles, route: 'storage', capability: 'read' },

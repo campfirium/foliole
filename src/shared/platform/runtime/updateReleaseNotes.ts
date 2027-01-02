@@ -72,18 +72,6 @@ export function selectPlatformReleaseNoteSections(
     .sort((left, right) => compareVersionStrings(right.release.version, left.release.version));
 }
 
-/** What the running version brought, for reading after the update is installed. */
-export function selectInstalledReleaseNoteSections(
-  manifest: UpdateManifest | null,
-  catalog: UpdateReleaseNotesCatalog | null | undefined,
-  currentVersion: string,
-  target: UpdateTarget = resolveRuntimeUpdateTarget()
-): PlatformReleaseNotesSection[] {
-  const release = manifest?.releases.find((entry) => compareVersionStrings(entry.version, currentVersion) === 0);
-  const releaseNotes = release ? resolvePlatformReleaseNotes(catalog?.[release.version], target.platform) : null;
-  return release && releaseNotes ? [{ release, releaseNotes }] : [];
-}
-
 export function selectSkippedPlatformReleases(
   manifest: UpdateManifest | null,
   currentVersion: string | null,

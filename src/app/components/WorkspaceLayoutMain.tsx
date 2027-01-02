@@ -141,7 +141,7 @@ function WorkspaceMainContent(props: WorkspaceLayoutProps) {
   const { imports, layoutChrome, navigation, settings, trash } = props;
   const pdfTopBars = usePdfTopBars();
   const isStructureOpen = useStructureViewController(props);
-  useWorkspaceShellBridges();
+  useWorkspaceShellBridges(settings);
   const { activeRightPanelId, handleSelectRightPanel, setActiveRightPanelId } = useWorkspaceRightPanel(layoutChrome);
   const immersiveSource = useMemo(() => selectImmersiveReadingModeSource(props), [props]);
   const immersive = useImmersiveReadingMode(immersiveSource);

@@ -16,7 +16,7 @@ import { getHistoryCommandState } from '../../store/historyCommands';
 import { isNodeInSubtree } from '../../store/workspaceNodeTreeOrder';
 import { resolveUndoCommandTarget } from '../../store/workspaceUndoRouter';
 import { useFeedReaderMounted } from '../components/feed/feedSelectionAnnotation';
-import { useFeedViewOpen } from '../components/feed/feedViewStore';
+import { useLibraryCovered } from '../components/feed/feedViewStore';
 
 import { buildAppPaletteItems } from './appCommands';
 import type { useWorkspaceControllerState, useWorkspaceSelectors } from './appControllerState';
@@ -174,7 +174,7 @@ export function useAppPaletteItems(args: {
   const undoRouterOwner = useUndoRouterOwner();
   const undoRouterContentDocumentId = useUndoRouterContentDocumentId();
   const t = useTranslation();
-  const feedViewOpen = useFeedViewOpen();
+  const feedViewOpen = useLibraryCovered();
   const hasFeedReader = useFeedReaderMounted();
   const hasNavigableNodes = useMemo(
     () => args.ws.nodeOrder.some((nodeId) => !args.ws.trashedNodeIds.includes(nodeId) && Boolean(args.ws.nodesById[nodeId])),

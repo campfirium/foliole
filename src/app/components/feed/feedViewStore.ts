@@ -23,9 +23,11 @@ interface FeedViewState {
   requestedSubscriptionId: string | null;
   /** Post explicitly requested from outside Feed (e.g. global search). */
   requestedPost: FeedPostOpenRequest | null;
+  /** What's New is showing. It takes the library's place the way Feed does, so the two exclude each other. */
+  whatsNew: boolean;
 }
 
-let state: FeedViewState = { dataRevision: 0, enabled: true, managing: false, open: false, requestedPost: null, requestedSubscriptionId: null };
+let state: FeedViewState = { dataRevision: 0, enabled: true, managing: false, open: false, requestedPost: null, requestedSubscriptionId: null, whatsNew: false };
 /** Feed was opened as a place to read, not for a given post, the management page or a color preview. */
 let enteredToRead = false;
 let postRequestSeq = 0;
@@ -38,11 +40,11 @@ export function setActiveFeedReaderAdapter(adapter: EditorAdapter | null) {
 }
 
 export function getActiveFeedReaderAdapter() {
-  return state.open && !state.managing ? activeReaderAdapter : null;
+  return (state.open && !state.managing) || state.whatsNew ? activeReaderAdapter : null;
 }
 
 function update(next: Partial<FeedViewState>) {
-  state = { ...state, ...next };
+  state = { ...state, ...next, ...(next.open ? { whatsNew: false } : {}) };
   if ('open' in next) {
     setActiveWorkspaceSurfaceTarget(state.open ? 'feed' : 'main');
   }
@@ -77,10 +79,32 @@ export function isFeedEnteredToRead() {
   return enteredToRead;
 }
 
+/** Brings the library back, from Feed or from What's New. */
 export function closeFeedView() {
   enteredToRead = false;
   activeReaderAdapter = null;
-  if (state.open || state.managing) update({ managing: false, open: false });
+  if (state.open || state.managing || state.whatsNew) update({ managing: false, open: false, whatsNew: false });
+}
+
+export function openWhatsNewView() {
+  if (state.whatsNew) return;
+  runBeforeEnterFeed();
+  enteredToRead = false;
+  activeReaderAdapter = null;
+  update({ managing: false, open: false, whatsNew: true });
+}
+
+export function useWhatsNewViewOpen() {
+  return useSyncExternalStore(subscribe, () => state.whatsNew, () => false);
+}
+
+/** Feed or What's New stands in front of the library, whose content stays mounted but out of reach. */
+export function isLibraryCovered() {
+  return state.open || state.whatsNew;
+}
+
+export function useLibraryCovered() {
+  return useSyncExternalStore(subscribe, isLibraryCovered, () => false);
 }
 
 /** Temporarily swaps the Feed surface for Settings → Appearance preview without leaving Flow. */

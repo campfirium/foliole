@@ -8,13 +8,13 @@ import {
   useReviewQueueEmptyDialogState
 } from '../hooks/useReviewQueueEmptyDialogState';
 
-import { useFeedViewOpen } from './feed/feedViewStore';
+import { useLibraryCovered } from './feed/feedViewStore';
 import { ReviewQueueEmptyDialog, ReviewQueueEmptyNotice } from './ReviewQueueEmptyDialog';
 import { WorkspaceLayout } from './WorkspaceLayout';
 import type { WorkspaceLayoutProps } from './workspaceLayoutGroupedProps';
 
 export function WorkspaceLayoutWithReviewQueueDialog({ controller }: { controller: ReturnType<typeof useAppController> }) {
-  const isFeedOpen = useFeedViewOpen();
+  const isFeedOpen = useLibraryCovered();
   const workspaceLayoutProps = buildWorkspaceLayoutProps(controller);
   const openedCompletedSessionRef = useRef<string | null>(null);
   const dialog = useReviewQueueEmptyDialogState(workspaceLayoutProps.review.reviewFlowWindow, {

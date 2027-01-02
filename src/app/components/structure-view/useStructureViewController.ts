@@ -4,7 +4,7 @@ import { bindConnectedEditorAdapter } from '../../../features/editor/adapters/ed
 import { useFeaturePreviewVisible } from '../../../shared/config/featurePreviews';
 import { useDismissibleSurface } from '../../../shared/ui/useDismissibleSurface';
 import { DiveFlowCheckpointContext } from '../diveFlowActionContext';
-import { useFeedViewOpen } from '../feed/feedViewStore';
+import { useLibraryCovered } from '../feed/feedViewStore';
 import type { WorkspaceLayoutProps } from '../workspaceLayoutGroupedProps';
 
 import { commitStructureDraft } from './structureDraft';
@@ -21,7 +21,7 @@ function useStructureViewAvailable(props: WorkspaceLayoutProps) {
     isEditorReadOnly: props.document.isEditorReadOnly,
     isExternalViewOpen: props.externalLibrary.isExternalViewOpen,
     isFeatureVisible: useFeaturePreviewVisible('structureView'),
-    isFeedViewOpen: useFeedViewOpen(),
+    isFeedViewOpen: useLibraryCovered(),
     isImmersiveMode: props.layoutChrome.isImmersiveMode,
     isReviewing: props.review.isStudyMode || Boolean(checkpoint),
     isTrashViewOpen: props.trash.isTrashViewOpen || props.trash.isViewingTrashNode,

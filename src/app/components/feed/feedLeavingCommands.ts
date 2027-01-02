@@ -1,7 +1,7 @@
 import { DESKTOP_REMINDER_OPEN_FLOW } from '../../../../lib/platform/nativeReminderContract';
 import { APP_COMMAND_IDS } from '../../../shared/commands/ids';
 
-import { closeFeedView, isFeedViewOpen } from './feedViewStore';
+import { closeFeedView, isLibraryCovered } from './feedViewStore';
 
 /**
  * Commands whose result only shows in the library workspace, so Feed steps aside before they run.
@@ -41,7 +41,7 @@ export function isFeedLeavingCommand(commandId: string) {
 }
 
 export function isCommandBlockedInFeed(commandId: string) {
-  return isFeedViewOpen() && FEED_BLOCKED_MAIN_COMMAND_IDS.has(commandId);
+  return isLibraryCovered() && FEED_BLOCKED_MAIN_COMMAND_IDS.has(commandId);
 }
 
 export function leaveFeedForCommand(commandId: string) {

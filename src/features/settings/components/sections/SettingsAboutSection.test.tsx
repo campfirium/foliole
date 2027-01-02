@@ -7,6 +7,7 @@ import packageJson from '../../../../../package.json';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../../../shared/config/appSettings';
 import { APP_LANGUAGE_STORAGE_KEY } from '../../../../shared/localization/appLanguage';
 import { renderWithLocalization } from '../../../../shared/localization/testLocalization';
+import { subscribeWhatsNewRequests } from '../../../../shared/platform/runtime/whatsNewRequests';
 
 import { SettingsAboutSection } from './SettingsAboutSection';
 import { SettingsGeneralSection } from './SettingsGeneralSection';
@@ -192,30 +193,21 @@ it('shows release notes in Simplified Chinese', async () => {
   expect(screen.queryByText('Initial Simplified Chinese interface support is now available.')).not.toBeInTheDocument();
 });
 
-it('shows what the running version brought when no update is waiting', async () => {
+it("points at What's New when no update is waiting", async () => {
   window.electronAPI!.invoke = vi.fn(async (command: string) =>
     command === NATIVE_COMMANDS.appGetVersion ? '0.6.2' : null
   ) as unknown as NativeInvoke;
-  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.updateCheckState, JSON.stringify({
-    cachedManifest: {
-      releases: [
-        { platforms: ['windows'], url: 'https://github.com/campfirium/foliole/releases/tag/v0.6.2', version: '0.6.2' },
-        { platforms: ['windows'], url: 'https://github.com/campfirium/foliole/releases/tag/v0.6.1', version: '0.6.1' }
-      ],
-      schemaVersion: 1
-    },
-    cachedReleaseNotes: { en: { '0.6.1': { notes: ['An older change.'] }, '0.6.2': { notes: ['A change in this version.'] } } },
-    lastCheckStatus: 'current'
-  }));
+  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.updateCheckState, JSON.stringify({ lastCheckStatus: 'current' }));
+  const openWhatsNew = vi.fn();
+  const unsubscribe = subscribeWhatsNewRequests(openWhatsNew);
 
   renderWithLocalization(<SettingsAboutSection />);
 
   await screen.findByText(/0\.6\.2/);
   fireEvent.click(screen.getByRole('button', { name: 'View update details' }));
-  expect(await screen.findByRole('dialog', { name: 'Update details' })).toBeInTheDocument();
-  expect(screen.getByText('A change in this version.')).toBeInTheDocument();
-  expect(screen.queryByText('An older change.')).not.toBeInTheDocument();
-  expect(screen.queryByText('These changes will be included after you update.')).not.toBeInTheDocument();
+  expect(openWhatsNew).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('dialog', { name: 'Update details' })).not.toBeInTheDocument();
+  unsubscribe();
 });
 
 it('shows About sections in application, support, and community order', () => {

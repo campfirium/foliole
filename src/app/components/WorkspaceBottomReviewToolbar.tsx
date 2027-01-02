@@ -10,7 +10,7 @@ import { findEnabledSequentialReadingSourceId } from '../../store/workspaceSeque
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { DiveFlowCheckpointContext } from './diveFlowActionContext';
-import { useFeedViewOpen } from './feed/feedViewStore';
+import { useLibraryCovered } from './feed/feedViewStore';
 import { FlowNextTopicActions } from './FlowNextTopicActions';
 import { useReadActionAdvanceState } from './readActionAdvanceState';
 import { ReviewModeToolbar } from './ReviewModeToolbar';
@@ -208,7 +208,7 @@ function WorkspaceBottomReviewToolbarContent(props: WorkspaceBottomReviewToolbar
 }
 
 export function WorkspaceBottomReviewToolbar(props: WorkspaceBottomReviewToolbarProps) {
-  const isFeedOpen = useFeedViewOpen();
+  const isFeedOpen = useLibraryCovered();
   const readActionAdvanceReady = useReadActionAdvanceState({
     editorAdapterRef: props.editorAdapterRef,
     enabled: props.isStudyMode && !isFeedOpen && props.isCurrentReviewItemVisible && !props.isCurrentReviewItemGradable && props.isSequentialReadingReviewTopic,

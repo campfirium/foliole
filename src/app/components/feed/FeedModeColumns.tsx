@@ -14,26 +14,32 @@ import { FeedShortcutsOverlay } from './FeedShortcutsOverlay';
 import { collectFeedCollapsibleGroupKeys, FeedSubscriptionColumn } from './FeedSubscriptionColumn';
 import { FEED_SUBSCRIPTION_ADDRESS_ID } from './FeedSubscriptionForm';
 import { getFeedSessionCollapsedGroups, setFeedSessionCollapsedGroups } from './feedViewSession';
-import { closeFeedManagement, openFeedManagement, setActiveFeedReaderAdapter, useFeedManaging } from './feedViewStore';
+import { closeFeedManagement, openFeedManagement, setActiveFeedReaderAdapter, useFeedManaging, useWhatsNewViewOpen } from './feedViewStore';
 
 const FEED_DUAL_LIST_WIDTH = { load: () => loadFeedDualListWidthPreference(FEED_FOLDER_WIDTH_DEFAULT), save: saveFeedDualListWidthPreference };
 
 /**
- * Shows Feed in one workspace column while Feed is open. The library content stays mounted
+ * Shows Feed or What's New in one workspace column while it is open. The library content stays mounted
  * underneath, inert and hidden from assistive tech, so its Topic and editor survive untouched.
  */
-export function FeedModeSwap({ children, layer }: { children: ReactNode; layer: (feed: FeedModeValue) => ReactNode }) {
+export function FeedModeSwap({ children, layer, whatsNewLayer }: {
+  children: ReactNode;
+  layer: (feed: FeedModeValue) => ReactNode;
+  whatsNewLayer: ReactNode;
+}) {
   const feed = useFeedMode();
+  const whatsNewOpen = useWhatsNewViewOpen();
+  const shown = feed ? layer(feed) : whatsNewOpen ? whatsNewLayer : null;
   return (
     <>
       <div
-        aria-hidden={feed ? true : undefined}
-        className={feed ? 'contents invisible' : 'contents'}
-        inert={Boolean(feed)}
+        aria-hidden={shown ? true : undefined}
+        className={shown ? 'contents invisible' : 'contents'}
+        inert={Boolean(shown)}
       >
         {children}
       </div>
-      {feed ? <div className="absolute inset-0 z-local-raised flex min-h-0 min-w-0 overflow-hidden" data-feed-mode-layer="">{layer(feed)}</div> : null}
+      {shown ? <div className="absolute inset-0 z-local-raised flex min-h-0 min-w-0 overflow-hidden" data-feed-mode-layer="">{shown}</div> : null}
     </>
   );
 }

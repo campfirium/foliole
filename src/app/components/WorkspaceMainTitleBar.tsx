@@ -5,6 +5,7 @@ import type { ExternalLibraryBrowseEntry } from '../../shared/platform/externalL
 
 import type { ExternalLibrarySelection } from './externalLibraryBrowseModel';
 import { useFeedMode } from './feed/FeedModeContext';
+import { useWhatsNewViewOpen } from './feed/feedViewStore';
 import { useStructureViewOpen } from './structure-view/structureViewStore';
 import { WindowTitleBar } from './WindowTitleBar';
 import type { WorkspaceLayoutProps } from './workspaceLayoutGroupedProps';
@@ -73,6 +74,7 @@ export function WorkspaceMainTitleBar({
   const isStructureViewOpen = useStructureViewOpen();
   const t = useTranslation();
   const feed = useFeedMode();
+  const isWhatsNewOpen = useWhatsNewViewOpen();
   const { externalLibrary, layoutChrome, navigation, nodeList, review, trash } = props;
   if (layoutChrome.isImmersiveMode || isStructureViewOpen) {
     return null;
@@ -80,7 +82,7 @@ export function WorkspaceMainTitleBar({
   const externalTitle = resolveExternalTitleBarTitle(externalLibrary);
   const feedTitle = feed
     ? (feed.current?.title.trim() || t('desktop.feed.title'))
-    : null;
+    : isWhatsNewOpen ? t('desktop.workspace.whatsNew') : null;
   return (
       <WindowTitleBar
         activeRightPanelId={activeRightPanelId}

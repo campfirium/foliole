@@ -16,6 +16,7 @@ import {
   selectWorkspaceTopicEditorFocusRoundTripInput,
   useWorkspaceTopicEditorFocusRoundTrip
 } from './useWorkspaceTopicEditorFocusRoundTrip';
+import { useWhatsNewOutlineDocument } from './whatsNew/whatsNewStore';
 import { selectWorkspaceDocumentSurfaceProps } from './workspaceDocumentSurfaceProps';
 import { getWorkspaceGridColumns } from './workspaceGridColumns';
 import { useWorkspaceGridContentDiagnostic } from './workspaceGridContentDiagnostic';
@@ -52,8 +53,8 @@ export function WorkspaceGridContent({
   const structureView = useStructureViewColumns(props);
   const listNodesById = useProjectedListNodesById(props.nodeList.nodesById);
   const externalPreviewController = useExternalPreviewController(props);
-  const feedOutlineDocument = useFeedOutlineDocument();
-  const isFeedOpen = Boolean(feedOutlineDocument);
+  const coveringOutlineDocument = useCoveringOutlineDocument();
+  const isFeedOpen = Boolean(coveringOutlineDocument);
   const focusRoundTrip = useWorkspaceTopicEditorFocusRoundTrip(selectWorkspaceTopicEditorFocusRoundTripInput(props, listNodesById));
   const documentSurfaceProps = useWorkspaceGridDocumentSurfaceProps({
     activeRightPanelId,
@@ -88,7 +89,7 @@ export function WorkspaceGridContent({
           documentNodeId,
           documentSurfaceProps,
           listNodesById,
-          externalOutlineDocument: feedOutlineDocument ?? externalPreviewController.outlineDocument,
+          externalOutlineDocument: coveringOutlineDocument ?? externalPreviewController.outlineDocument,
           isFeedOpen,
           outlineActivePosition,
           onSelectNode,
@@ -97,6 +98,13 @@ export function WorkspaceGridContent({
         }), isImmersiveAideOpen, structureView })}
     </WorkspaceLayoutGridFrame>
   );
+}
+
+/** The outline of what stands in front of the library: Feed or What's New. */
+function useCoveringOutlineDocument() {
+  const feedOutlineDocument = useFeedOutlineDocument();
+  const whatsNewOutlineDocument = useWhatsNewOutlineDocument();
+  return feedOutlineDocument ?? whatsNewOutlineDocument;
 }
 
 function useWorkspaceGridDocumentSurfaceProps({

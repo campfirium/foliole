@@ -3,6 +3,7 @@ import { app, shell } from 'electron';
 import { normalizeOpenExternalUrl } from '../../lib/platform/externalUrl.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { resolveFolioleAppVersion } from '../appVersion.js';
+import { loadChangelog } from '../changelog.js';
 import { loadDatabaseUpgradeStatus } from '../database/databaseUpgradeStatus.js';
 import { runDesktopSupportLogAction } from '../diagnostics/desktopSupportLog.js';
 import { copyDiagnosticReport } from '../diagnostics/diagnosticBundle.js';
@@ -103,6 +104,7 @@ function handleUtilityCommand(request: InvokeRequest) {
     if (!url) return null;
     return shell.openExternal(url).then(() => null);
   }
+  if (request.command === NATIVE_COMMANDS.loadChangelog) return loadChangelog(args);
   if (request.command === NATIVE_COMMANDS.openLocalPath) {
     const targetPath = resolveAllowedLocalOpenPath(asString(args.path, 'path'), resolveAppPaths());
     if (!targetPath) {

@@ -19,6 +19,8 @@
   "desktop.workspace.restartAndUpdate": "重新啟動以安裝更新",
   "desktop.workspace.restartFailed": "重啟失敗。再試一次",
   "desktop.workspace.restarting": "正在重新啟動...這可能需要一些時間。",
+  "desktop.whatsNew.allVersions": "所有版本",
+  "desktop.whatsNew.loadFailed": "無法載入更新內容。",
   "desktop.workspace.whatsNew": "新功能",
   "desktop.workspace.syncGate.title": "更新提示",
   "desktop.workspace.syncGate.intro": "這次更新會升級同步協定。安裝後，這部裝置將無法與使用舊版本的裝置同步。",

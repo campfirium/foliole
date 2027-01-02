@@ -17,6 +17,7 @@ import { DiveFlowCheckpointContext } from './diveFlowActionContext';
 import type { ExternalLibrarySelection } from './externalLibraryBrowseModel';
 import { FeedDocumentColumn, FeedListColumns, FeedModeSwap } from './feed/FeedModeColumns';
 import type { FeedModeValue } from './feed/FeedModeContext';
+import { WhatsNewDocumentColumn, WhatsNewListColumns } from './whatsNew/WhatsNewColumns';
 import { useDiveCheckpointTitle } from './WorkspaceDiveFlowChoice';
 import { WorkspaceDocumentSurface } from './WorkspaceDocumentSurface';
 import type { WorkspaceDocumentSurfaceProps } from './workspaceDocumentSurfaceProps';
@@ -98,7 +99,7 @@ export const WorkspaceListArea = memo(function WorkspaceListArea(props: Workspac
 
   return (
     <div className="workspace-region-main-folder relative flex min-h-0 flex-1 flex-col overflow-hidden text-foreground" data-undo-history-owner="workspace">
-      <FeedModeSwap layer={renderFeedListColumns}>
+      <FeedModeSwap layer={renderFeedListColumns} whatsNewLayer={WHATS_NEW_LIST_COLUMNS}>
         {renderWorkspaceListBody({
           ...props,
           shouldShowEmptyState,
@@ -161,6 +162,8 @@ function renderWorkspaceListBody(
   );
 }
 
+const WHATS_NEW_LIST_COLUMNS = <WhatsNewListColumns />;
+const WHATS_NEW_DOCUMENT_COLUMN = <WhatsNewDocumentColumn />;
 const renderFeedListColumns = (feed: FeedModeValue) => <FeedListColumns feed={feed} />;
 
 export const WorkspaceDocumentArea = memo(function WorkspaceDocumentArea({
@@ -183,7 +186,7 @@ export const WorkspaceDocumentArea = memo(function WorkspaceDocumentArea({
           feed={feed}
           {...(showFeedDocumentOutline === undefined ? {} : { showDocumentOutline: showFeedDocumentOutline })}
         />
-      )}>
+      )} whatsNewLayer={WHATS_NEW_DOCUMENT_COLUMN}>
       {diveTitle !== undefined && checkpoint ? (
         <StudySessionCompleteSummary title={diveTitle} completedAt={null} sessionStartedAt={null}
           createdItemCount={0} createdTopicCount={0} reviewSessionMode={checkpoint.dive.mode} {...checkpoint.totals}

@@ -10,7 +10,7 @@ import { WorkspaceSideToolbar } from '../WorkspaceSideToolbar';
 
 import { FeedModeSwap } from './FeedModeColumns';
 import { FeedModeProvider } from './FeedModeContext';
-import { closeFeedView, openFeedView, useFeedViewOpen } from './feedViewStore';
+import { closeFeedView, openFeedView, openWhatsNewView, useFeedViewOpen } from './feedViewStore';
 
 beforeAll(async () => {
   await preloadTranslationCatalog('en');
@@ -22,7 +22,7 @@ afterEach(() => {
 
 function Column() {
   return (
-    <FeedModeSwap layer={() => <p>feed layer</p>}>
+    <FeedModeSwap layer={() => <p>feed layer</p>} whatsNewLayer={<p>whats new layer</p>}>
       <p data-testid="library">library</p>
     </FeedModeSwap>
   );
@@ -48,6 +48,22 @@ it('shows Feed over a column without remounting the library underneath', () => {
   expect(screen.getByTestId('library')).toBe(library);
   expect(library.parentElement?.hasAttribute('inert')).toBe(false);
   expect(library.parentElement?.className).not.toContain('invisible');
+});
+
+it("lets What's New and Feed take each other's place over the library", () => {
+  renderWithLocalization(<FeedModeProvider onOpenNode={vi.fn()} onOpenSettings={vi.fn()} onOpenWebPageRules={vi.fn()}><Column /></FeedModeProvider>);
+  act(() => openWhatsNewView());
+  expect(screen.getByText('whats new layer')).toBeInTheDocument();
+  expect(screen.getByTestId('library').parentElement?.hasAttribute('inert')).toBe(true);
+
+  act(() => openFeedView());
+  expect(screen.queryByText('whats new layer')).toBeNull();
+  act(() => openWhatsNewView());
+  expect(screen.queryByText('feed layer')).toBeNull();
+
+  act(() => closeFeedView());
+  expect(screen.queryByText('whats new layer')).toBeNull();
+  expect(screen.getByTestId('library').parentElement?.hasAttribute('inert')).toBe(false);
 });
 
 function FeedOpenProbe() {
