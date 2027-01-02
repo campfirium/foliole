@@ -106,6 +106,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "View another text version",
     "english": "View another text version"
   },
+  "ui:companion.reading.alwaysShowReviewActions": {
+    "current": "Always show review buttons",
+    "english": "Always show review buttons"
+  },
   "ui:companion.reading.copyArticle": {
     "current": "Copy full text",
     "english": "Copy full text"
@@ -165,6 +169,14 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
   "ui:companion.reading.readNextTopic": {
     "current": "Read & Next Topic",
     "english": "Read & Next Topic"
+  },
+  "ui:companion.reading.restorePlacement.inbox": {
+    "current": "Move to Inbox",
+    "english": "Move to Inbox"
+  },
+  "ui:companion.reading.restorePlacement.path": {
+    "current": "Restore its path",
+    "english": "Restore its path"
   },
   "ui:companion.reading.shareArticle": {
     "current": "Share topic",
@@ -430,9 +442,17 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Save mine",
     "english": "Save mine"
   },
+  "ui:desktop.externalLibrary.menu.clearList": {
+    "current": "Clear list",
+    "english": "Clear list"
+  },
   "ui:desktop.externalLibrary.menu.connectFolder": {
     "current": "Connect folder",
     "english": "Connect folder"
+  },
+  "ui:desktop.externalLibrary.menu.removeFromList": {
+    "current": "Remove from list",
+    "english": "Remove from list"
   },
   "ui:desktop.externalLibrary.preview.importToFoliole": {
     "current": "Import to Foliole",
@@ -582,6 +602,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Empty trash",
     "english": "Empty trash"
   },
+  "ui:desktop.nodeList.hideDismissedAndShelvedTopics": {
+    "current": "Hide dismissed and shelved topics",
+    "english": "Hide dismissed and shelved topics"
+  },
   "ui:desktop.nodeList.menu.addToDive": {
     "current": "Add to Dive",
     "english": "Add to Dive"
@@ -634,6 +658,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Get original PDF",
     "english": "Get original PDF"
   },
+  "ui:desktop.nodeList.showAllTopics": {
+    "current": "Show all topics",
+    "english": "Show all topics"
+  },
   "ui:desktop.nodeReview.desiredRetention": {
     "current": "Desired retention",
     "english": "Desired retention"
@@ -654,6 +682,14 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Move & Go",
     "english": "Move & Go"
   },
+  "ui:desktop.pdf.compress.action": {
+    "current": "Compress PDF",
+    "english": "Compress PDF"
+  },
+  "ui:desktop.pdf.compress.tier.textOnly": {
+    "current": "Text layer only",
+    "english": "Text layer only"
+  },
   "ui:desktop.pdf.export.action": {
     "current": "Export PDF",
     "english": "Export PDF"
@@ -670,9 +706,21 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Region excerpt (Quick)",
     "english": "Region excerpt (Quick)"
   },
+  "ui:desktop.pdf.replace.action": {
+    "current": "Replace PDF",
+    "english": "Replace PDF"
+  },
   "ui:desktop.pdf.selection.highlight": {
     "current": "Highlight",
     "english": "Highlight"
+  },
+  "ui:desktop.pdf.topBars.autoHide": {
+    "current": "Auto-hide top bars",
+    "english": "Auto-hide top bars"
+  },
+  "ui:desktop.pdf.zoom.expandWidth": {
+    "current": "Automatically expand width",
+    "english": "Automatically expand width"
   },
   "ui:desktop.pdf.zoom.fitWidth": {
     "current": "Fit width",
@@ -809,6 +857,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
   "ui:desktop.wordpressPublish.status.draft": {
     "current": "Draft",
     "english": "Draft"
+  },
+  "ui:settings.about.changelog": {
+    "current": "Changelog",
+    "english": "Changelog"
   },
   "ui:settings.about.cli.action.install": {
     "current": "Install command",

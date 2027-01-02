@@ -15,15 +15,15 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "reading.immersive",
     "keywords": "full screen, focus mode, distraction free, hide sidebars, read only, lock text, accidental edit",
     "platforms": "desktop",
-    "text": "Hides the rest of the interface and leaves only the text.\n\n- **Where**: run the command [[ui:desktop.command.enterImmersiveReading]]; leave with [[ui:desktop.command.exitImmersiveReading]].\n- You can still highlight, annotate, and see the outline.\n- To edit, press Enter or double-click the text.\n- The phone reading page already fills the screen. Tap the text to show or hide the toolbar.\n\n**Questions**\n\n- **Can I lock the text so I do not edit it by accident?** Read in this mode and turn off [[ui:settings.search.editorImmersiveDoubleClick.title]] in settings. Outside it the text is always editable, because incremental reading means trimming and rewriting as you read.",
+    "text": "Hides the rest of the interface and leaves only the text.\n\n- **Where**: run the command [[ui:desktop.command.enterImmersiveReading]]; leave with [[ui:desktop.command.exitImmersiveReading]].\n- You can still highlight, annotate, and see the outline.\n- Press A, or use the Aide button on the selection toolbar, to open Aide beside the text. Esc closes it. Press ? for all the shortcuts here.\n- To edit, press Enter or double-click the text.\n- The phone reading page already fills the screen. Tap the text to show or hide the toolbar.\n\n**Questions**\n\n- **Can I lock the text so I do not edit it by accident?** Read in this mode and turn off [[ui:settings.search.editorImmersiveDoubleClick.title]] in settings. Outside it the text is always editable, because incremental reading means trimming and rewriting as you read.",
     "title": "Immersive reading"
   },
   {
     "group": "Reading, editing, and excerpting",
     "id": "reading.mobile-paging",
-    "keywords": "tap to turn pages, page turning, finished reading, next chapter, e-reader",
+    "keywords": "tap to turn pages, page turning, finished reading, next chapter, e-reader, review buttons disappear",
     "platforms": "mobile",
-    "text": "Turn pages by tapping, as in an e-reader, then finish a topic and go straight to the next one.\n\n- **Where**: the ⋯ menu on the reading page → [[ui:companion.reading.font]] → [[ui:companion.reading.mode]], then choose [[ui:companion.reading.mode.paged]].\n- Tap the left side for the previous page, the right side for the next, and the middle for the toolbar. The other layout turns to the next page from either side and goes back from the top; switch with [[ui:companion.reading.pageTap]] in settings.\n- At the end of a topic in Flow, if the book or imported material has another section, the buttons [[ui:companion.reading.readNextTopic]] and [[ui:companion.reading.dismissNextTopic]] appear.\n\n**Questions**\n\n- **Why do some topics not show these buttons?** They appear only in Flow, in material with several parts, when another part follows.",
+    "text": "Turn pages by tapping, as in an e-reader, then finish a topic and go straight to the next one.\n\n- **Where**: the ⋯ menu on the reading page → [[ui:companion.reading.font]] → [[ui:companion.reading.mode]], then choose [[ui:companion.reading.mode.paged]].\n- Tap the left side for the previous page, the right side for the next, and the middle for the toolbar. The other layout turns to the next page from either side and goes back from the top; switch with [[ui:companion.reading.pageTap]] in settings.\n- In a long topic in Flow, the review buttons hide as you read on. They return at the end of the topic or when you tap the text to show the toolbar. Turn on [[ui:companion.reading.alwaysShowReviewActions]] under [[ui:companion.reading.font]] to keep them.\n- At the end of a topic in Flow, if the book or imported material has another section, the buttons [[ui:companion.reading.readNextTopic]] and [[ui:companion.reading.dismissNextTopic]] appear.\n\n**Questions**\n\n- **Why do some topics not show these buttons?** They appear only in Flow, in material with several parts, when another part follows.",
     "title": "Paged reading and end-of-topic actions on the phone"
   },
   {
@@ -63,7 +63,7 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "reading.pdf",
     "keywords": "original pages, scanned document, zoom, rotate, page number, ocr",
     "platforms": "all",
-    "text": "Shows a PDF in its original layout, with page navigation, zoom, and rotation.\n\n- **Where**: on a computer, open a PDF topic to see its toolbar, which also has find and [[ui:desktop.pdf.zoom.fitWidth]]. On the phone, tap [[ui:companion.reading.openPdf]] in the text version and [[ui:companion.reading.info.text]] to go back.\n- The reader does not show the bookmarks stored in a PDF. Use the page number or find instead. On the phone, a library search result can open the matching page.\n- Text cannot be selected in a scan without a text layer. Foliole does not do text recognition (OCR).\n\n**Questions**\n\n- **The original PDF will not open on my phone?** Android needs a recent system WebView. Update it and try again; the text version still works.",
+    "text": "Shows a PDF in its original layout, with page navigation, zoom, and rotation.\n\n- **Where**: on a computer, open a PDF topic to see its toolbar, which also has find and [[ui:desktop.pdf.zoom.fitWidth]]. On the phone, tap [[ui:companion.reading.openPdf]] in the text version and [[ui:companion.reading.info.text]] to go back.\n- On a computer, turn on [[ui:desktop.pdf.zoom.expandWidth]] in the toolbar to let the reading area grow with the page as you zoom in. [[ui:desktop.pdf.topBars.autoHide]] leaves more room for the page.\n- The reader does not show the bookmarks stored in a PDF. Use the page number or find instead. On the phone, a library search result can open the matching page.\n- Text cannot be selected in a scan without a text layer. Foliole does not do text recognition (OCR).\n\n**Questions**\n\n- **The original PDF will not open on my phone?** Android needs a recent system WebView. Update it and try again; the text version still works.",
     "title": "PDF reading"
   },
   {
@@ -165,9 +165,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Reading, editing, and excerpting",
     "id": "reading.markdown-edit",
-    "keywords": "edit text, fix typo, source mode, remote images",
+    "keywords": "edit text, fix typo, source mode, remote images, bold, italic, cursor, stop bold, type after bold",
     "platforms": "all",
-    "text": "The text can be edited at any time and supports Markdown.\n\n- **Where**: on a computer, type directly in the text; the menu has [[ui:desktop.document.switchToSource]]. On the phone, tap the edit button for [[ui:companion.reading.editContent]] and finish with [[ui:companion.reading.doneEditing]].\n- Editing does not change excerpts and items already made from the text.\n- If you delete a highlighted passage, its excerpt remains.\n- On a computer, [[ui:settings.search.editorRemoteImages.title]] is on by default. It keeps a copy of web images so they remain visible if the website disappears.",
+    "text": "The text can be edited at any time and supports Markdown.\n\n- **Where**: on a computer, type directly in the text; the menu has [[ui:desktop.document.switchToSource]]. On the phone, tap the edit button for [[ui:companion.reading.editContent]] and finish with [[ui:companion.reading.doneEditing]].\n- On the phone, [[ui:desktop.document.switchToSource]] is in the ⋯ menu while you are editing.\n- Formatting markers such as `**` stay hidden. At the edge of bold, italic, strikethrough, or highlighted text, the foot of the cursor shows whether what you type goes inside or outside the formatting. Press the left or right arrow key to switch.\n- Editing does not change excerpts and items already made from the text.\n- If you delete a highlighted passage, its excerpt remains.\n- On a computer, [[ui:settings.search.editorRemoteImages.title]] is on by default. It keeps a copy of web images so they remain visible if the website disappears.",
     "title": "Markdown editing"
   },
   {
@@ -431,9 +431,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Organizing and finding",
     "id": "organize.sort",
-    "keywords": "order, by date, alphabetical, manual order, newest first",
+    "keywords": "order, by date, alphabetical, manual order, newest first, hide dismissed, hide shelved, topic focus",
     "platforms": "all",
-    "text": "Change the order of a list.\n\n- **Where**: the sort button above the list on a computer, [[ui:companion.browse.sort]] in the list menu on the phone.\n- Sort by date modified, last opened, date imported, or name, or arrange by hand.",
+    "text": "Change the order of a list.\n\n- **Where**: the sort button above the list on a computer, [[ui:companion.browse.sort]] in the list menu on the phone.\n- Sort by date modified, last opened, date imported, or name, or arrange by hand.\n- To leave finished material out of a list, choose [[ui:desktop.nodeList.hideDismissedAndShelvedTopics]] above the topic list on a computer or at the top of a folder on the phone. [[ui:desktop.nodeList.showAllTopics]] brings it back.",
     "title": "Sorting"
   },
   {
@@ -505,7 +505,7 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
       "rule.trash-restore",
       "rule.permanent-delete"
     ],
-    "text": "Deleted material goes here first. It can be restored or deleted permanently.\n\n- **Where**: the left sidebar on a computer, the directory on the phone.\n- On a computer, use [[ui:desktop.nodeList.menu.restore]] or [[ui:desktop.nodeList.menu.deletePermanently]] on a deleted entry, which also acts on what was deleted with it, or [[ui:desktop.nodeList.emptyTrash]]. On the phone, use [[ui:companion.batch.emptyTrash]] or select several.\n- Permanent deletion cannot be undone. The phone can permanently delete only material that has been synced and is not published.\n- If a deleted topic is published to your website, a computer asks you to unpublish it first. On the phone, go to a computer to unpublish it.",
+    "text": "Deleted material goes here first. It can be restored or deleted permanently.\n\n- **Where**: the left sidebar on a computer, the directory on the phone.\n- On a computer, use [[ui:desktop.nodeList.menu.restore]] or [[ui:desktop.nodeList.menu.deletePermanently]] on a deleted entry, which also acts on what was deleted with it, or [[ui:desktop.nodeList.emptyTrash]]. On the phone, use [[ui:companion.batch.emptyTrash]] or select several.\n- On the phone, if the folder or topic that contained the material is also in Trash, choose [[ui:companion.reading.restorePlacement.path]] or [[ui:companion.reading.restorePlacement.inbox]] when restoring.\n- Permanent deletion cannot be undone. The phone can permanently delete only material that has been synced and is not published.\n- If a deleted topic is published to your website, a computer asks you to unpublish it first. On the phone, go to a computer to unpublish it.",
     "title": "Trash"
   },
   {
@@ -543,9 +543,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Workspace",
     "id": "workspace.update",
-    "keywords": "new version, upgrade, check for updates, version number, app store",
+    "keywords": "new version, upgrade, check for updates, version number, app store, changelog, what's new, release notes",
     "platforms": "desktop",
-    "text": "See the current version, and check for and install new ones.\n\n- **Where**: settings → [[ui:settings.category.about.label]].\n- The Windows version from the releases page checks automatically and downloads updates in the background. It updates only after you choose [[ui:settings.about.restartToInstall]].\n- The Mac version is updated through the App Store.\n- [[ui:settings.about.openReleases]] shows all versions.",
+    "text": "See the current version, and check for and install new ones.\n\n- **Where**: settings → [[ui:settings.category.about.label]].\n- The Windows version from the releases page checks automatically and downloads updates in the background. It updates only after you choose [[ui:settings.about.restartToInstall]].\n- The Mac version is updated through the App Store.\n- [[ui:settings.about.openReleases]] shows all versions.\n- [[ui:settings.about.changelog]] lists what changed in each version. If an update is waiting, it shows what that update brings.\n- Some updates cannot sync with older versions. If the phone version is not out yet, Foliole tells you before installing and can remind you when it is ready.",
     "title": "Updates"
   },
   {
@@ -607,9 +607,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Workspace",
     "id": "workspace.typography",
-    "keywords": "text too small, change font, line spacing, page width, font size",
+    "keywords": "text too small, change font, line spacing, page width, side margins, font size",
     "platforms": "all",
-    "text": "Adjust the fonts and layout used for reading.\n\n- **Computer**: settings → [[ui:settings.category.typography.label]]. Change [[ui:settings.appearance.textFont.title]], [[ui:settings.appearance.monospaceFont.title]], [[ui:settings.appearance.fontSize.title]], [[ui:settings.appearance.fontWeight.title]], [[ui:settings.appearance.lineHeight.title]], [[ui:settings.appearance.paragraphSpacing.title]], and [[ui:settings.appearance.readingWidth.title]], as well as the font size and line height of the topic list.\n- **Phone**: [[ui:companion.reading.font]] in the menu of the reading page. Change the size, line height, paragraph spacing, font, and text contrast, or use [[ui:companion.reading.font.import]] to import a TTF or OTF file.\n- How far [[ui:settings.appearance.fontWeight.title]] can be adjusted depends on the font.",
+    "text": "Adjust the fonts and layout used for reading.\n\n- **Computer**: settings → [[ui:settings.category.typography.label]]. Change [[ui:settings.appearance.textFont.title]], [[ui:settings.appearance.monospaceFont.title]], [[ui:settings.appearance.fontSize.title]], [[ui:settings.appearance.fontWeight.title]], [[ui:settings.appearance.lineHeight.title]], [[ui:settings.appearance.paragraphSpacing.title]], and [[ui:settings.appearance.readingWidth.title]], as well as the font size and line height of the topic list.\n- **Phone**: [[ui:companion.reading.font]] in the menu of the reading page. Change the size, line height, paragraph spacing, margins, font, and text contrast, or use [[ui:companion.reading.font.import]] to import a TTF or OTF file.\n- How far [[ui:settings.appearance.fontWeight.title]] can be adjusted depends on the font.",
     "title": "Fonts and typography"
   },
   {
@@ -711,9 +711,9 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Data",
     "id": "data.storage-space",
-    "keywords": "disk usage, free up space, compress pdf, delete attachments, compact database",
+    "keywords": "disk usage, free up space, compress pdf, replace pdf, delete attachments, compact database",
     "platforms": "all",
-    "text": "See how much space attachments take and remove unused ones. A computer can also compress files and compact the database.\n\n- **Where**: [[ui:settings.attachments.title]], in settings → [[ui:settings.category.library.label]] on a computer and in settings on the phone.\n- With [[ui:settings.attachments.automatic]] on, attachments no topic uses are permanently deleted after the number of days you set. Only days on which Foliole was opened count.\n- On a computer, [[ui:settings.attachments.manager.title]] can delete [[ui:settings.attachments.manager.tab.unreferenced]] attachments or [[ui:settings.attachments.manager.compress.start]] PDFs and images that are in use. The files before compression are kept in the \"Foliole Original Files\" folder in Downloads. The phone has no manual cleanup or compression.\n- [[ui:settings.backups.database.action]], in [[ui:settings.category.backups.label]] in settings on a computer, reclaims database space and deletes no material.\n\n**Questions**\n\n- **Can cleanup delete attachments still in use?** Attachments the library still refers to are not deleted. References in backups do not count: if you later restore an old backup, images or PDFs in it may be missing and cannot be recovered.",
+    "text": "See how much space attachments take and remove unused ones. A computer can also compress files and compact the database.\n\n- **Where**: [[ui:settings.attachments.title]], in settings → [[ui:settings.category.library.label]] on a computer and in settings on the phone.\n- With [[ui:settings.attachments.automatic]] on, attachments no topic uses are permanently deleted after the number of days you set. Only days on which Foliole was opened count.\n- On a computer, [[ui:settings.attachments.manager.title]] can delete [[ui:settings.attachments.manager.tab.unreferenced]] attachments or [[ui:settings.attachments.manager.compress.start]] PDFs and images that are in use. The files before compression are kept in the \"Foliole Original Files\" folder in Downloads. The phone has no manual cleanup or compression.\n- For a single PDF on a computer, choose [[ui:desktop.pdf.compress.action]] in the right-click menu of the topic and compare the result with the original before applying it. [[ui:desktop.pdf.compress.tier.textOnly]] removes the images and keeps searchable text. After compressing, [[ui:desktop.pdf.replace.action]] in the same menu lets you put back the original or use another file.\n- [[ui:settings.backups.database.action]], in [[ui:settings.category.backups.label]] in settings on a computer, reclaims database space and deletes no material.\n\n**Questions**\n\n- **Can cleanup delete attachments still in use?** Attachments the library still refers to are not deleted. References in backups do not count: if you later restore an old backup, images or PDFs in it may be missing and cannot be recovered.",
     "title": "Attachment and database space"
   },
   {
@@ -767,14 +767,14 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Data",
     "id": "data.backup",
-    "keywords": "recover data, restore library, snapshot, new phone, new computer, lost data, missing pdf after restore",
+    "keywords": "recover data, restore library, snapshot, new phone, new computer, lost data, missing pdf after restore, damaged library, cannot open library",
     "platforms": "all",
     "related": [
       "rule.backup-kept",
       "rule.backup-phone",
       "rule.backup-contents"
     ],
-    "text": "Save a copy of the library and use it to replace the current one when something goes wrong.\n\n- **Where**: [[ui:settings.category.backups.label]] in settings on a computer. Use [[ui:settings.backups.create.title]], view and restore automatic backups, or set [[ui:settings.backups.location.title]], [[ui:settings.backups.extra.title]], and [[ui:settings.backups.rules.title]]. Old backups beyond the rules are moved to the system Trash or Recycle Bin.\n- **Backups on a computer do not include attachments**: keep imported PDFs, images, and external originals separately.\n- Before restoring, a computer saves a safety snapshot. If neither the current library nor the backup is in a sync group, restoring starts at once without asking again.\n- If their sync groups differ, first choose which sync settings to use. If you choose the side with a sync group, also choose between overwriting the whole group now, or pausing sync and restoring only this device. Resuming sync later still overwrites the whole group with this device's data.\n- **Phone**: choose a folder under [[ui:companion.settings.storage.databaseBackup]], then use [[ui:companion.settings.storage.backupNow]] or turn on [[ui:companion.settings.storage.automaticBackup]]. Backups include the attachments on the phone. [[ui:companion.settings.storage.restore]] replaces the library on this phone and clears the backup folder setting, so choose the folder again afterwards to continue automatic backups.\n\n**Questions**\n\n- **Can I go back if I restored the wrong backup on the phone?** Yes, with [[ui:companion.settings.storage.revert]]. Only the latest one is kept; another restore deletes the one before.\n- **Why are PDFs and images missing after I restored a backup on another computer?** The backup does not contain them. Close Foliole on both computers and copy the contents of the attachments folder to the one on the other computer; files already there can be skipped. The folder is shown in settings → [[ui:settings.category.library.label]]. If you use several computers regularly, use sync instead of moving backups.\n- **Can a backup from a computer be restored on the phone?** No. Use a sync group to bring material to the phone. A phone already in a sync group must leave it before restoring a backup.",
+    "text": "Save a copy of the library and use it to replace the current one when something goes wrong.\n\n- **Where**: [[ui:settings.category.backups.label]] in settings on a computer. Use [[ui:settings.backups.create.title]], view and restore automatic backups, or set [[ui:settings.backups.location.title]], [[ui:settings.backups.extra.title]], and [[ui:settings.backups.rules.title]]. Old backups beyond the rules are moved to the system Trash or Recycle Bin.\n- **Backups on a computer do not include attachments**: keep imported PDFs, images, and external originals separately.\n- Before restoring, a computer saves a safety snapshot. If neither the current library nor the backup is in a sync group, restoring starts at once without asking again.\n- If their sync groups differ, first choose which sync settings to use. If you choose the side with a sync group, also choose between overwriting the whole group now, or pausing sync and restoring only this device. Resuming sync later still overwrites the whole group with this device's data.\n- **Phone**: choose a folder under [[ui:companion.settings.storage.databaseBackup]], then use [[ui:companion.settings.storage.backupNow]] or turn on [[ui:companion.settings.storage.automaticBackup]]. Backups include the attachments on the phone. [[ui:companion.settings.storage.restore]] replaces the library on this phone and clears the backup folder setting, so choose the folder again afterwards to continue automatic backups.\n\n**Questions**\n\n- **Can I go back if I restored the wrong backup on the phone?** Yes, with [[ui:companion.settings.storage.revert]]. Only the latest one is kept; another restore deletes the one before.\n- **Foliole says my library can’t be opened?** On a computer, if the library file is damaged, choose Restore from Backup in that message and pick a backup. The damaged file is kept.\n- **Why are PDFs and images missing after I restored a backup on another computer?** The backup does not contain them. Close Foliole on both computers and copy the contents of the attachments folder to the one on the other computer; files already there can be skipped. The folder is shown in settings → [[ui:settings.category.library.label]]. If you use several computers regularly, use sync instead of moving backups.\n- **Can a backup from a computer be restored on the phone?** No. Use a sync group to bring material to the phone. A phone already in a sync group must leave it before restoring a backup.",
     "title": "Backup and restore"
   },
   {
@@ -836,7 +836,7 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
     "id": "sources.global-clip",
     "keywords": "clip from other apps, system shortcut, save selection, shortcut not working, accessibility",
     "platforms": "desktop",
-    "text": "Select something in another app and press a shortcut to save it to the Foliole Inbox.\n\n- **Where**: see and change the shortcut in settings → [[ui:settings.category.intake.label]] → [[ui:settings.capture.sectionTitle]]. Available on Mac and Windows.\n- With nothing selected, the shortcut opens a text box. Write something and save it, or press Enter with the box empty to import the clipboard.\n- On Mac, first give Foliole the [[ui:settings.capture.accessibility.title]] in System Settings.\n\n**Questions**\n\n- **Nothing happens when I press the shortcut?** Foliole must be running. On Mac, also check the Accessibility permission. Make sure no other app uses the same shortcut.",
+    "text": "Select something in another app and press a shortcut to save it to the Foliole Inbox.\n\n- **Where**: see and change the shortcut in settings → [[ui:settings.category.intake.label]] → [[ui:settings.capture.sectionTitle]]. Available on Mac and Windows.\n- With nothing selected, the shortcut opens a text box. Write something and save it, enter only a web link to import the article, or press Enter with the box empty to import the clipboard.\n- On Mac, first give Foliole the [[ui:settings.capture.accessibility.title]] in System Settings.\n\n**Questions**\n\n- **Nothing happens when I press the shortcut?** Foliole must be running. On Mac, also check the Accessibility permission. Make sure no other app uses the same shortcut.",
     "title": "Global capture"
   },
   {
@@ -899,24 +899,24 @@ export const AIDE_HELP_ENTRIES: readonly AideHelpEntry[] = [
   {
     "group": "Sources",
     "id": "sources.local-markdown",
-    "keywords": "md editor, default app, edit file directly, double-click file",
+    "keywords": "md editor, default app, edit file directly, double-click file, opened files, clear list",
     "platforms": "desktop",
     "related": [
       "rule.live-files"
     ],
-    "text": "Open Markdown files on disk to read and edit them without importing.\n\n- **Where**: [[ui:desktop.command.openFile]] in the left toolbar. Settings → [[ui:settings.category.general.label]] → [[ui:settings.markdownAssociation.title]] explains how to make Foliole the default app.\n- Changes are saved to the original file. If another app changed it at the same time, choose [[ui:desktop.externalLibrary.localFile.saveMine]] or [[ui:desktop.externalLibrary.localFile.reload]].\n- TXT files can be opened too.",
+    "text": "Open Markdown files on disk to read and edit them without importing.\n\n- **Where**: [[ui:desktop.command.openFile]] in the left toolbar. Settings → [[ui:settings.category.general.label]] → [[ui:settings.markdownAssociation.title]] explains how to make Foliole the default app.\n- Changes are saved to the original file. If another app changed it at the same time, choose [[ui:desktop.externalLibrary.localFile.saveMine]] or [[ui:desktop.externalLibrary.localFile.reload]].\n- Opened files stay listed under [[ui:desktop.externalLibrary.rootTitle]] in the sidebar. [[ui:desktop.externalLibrary.menu.removeFromList]] and [[ui:desktop.externalLibrary.menu.clearList]] in the right-click menu do not delete the files.\n- TXT files can be opened too.",
     "title": "Open Markdown files on the computer"
   },
   {
     "group": "Sources",
     "id": "sources.feed-reading",
-    "keywords": "rss reader, subscribed articles, news, unread, old articles removed",
+    "keywords": "rss reader, subscribed articles, news, unread, old articles removed, feed shortcuts, mark as read",
     "platforms": "all",
     "related": [
       "rule.feed-kept"
     ],
     "status": "preview",
-    "text": "Read the articles you subscribe to in one place and save the ones worth studying. Read state and progress sync between devices.\n\n- **Where**: Feed in the left toolbar on a computer, in the bottom bar or directory on the phone.\n- [[ui:desktop.feed.save]] puts an article in the Inbox. Highlighting, annotating, or making a cloze in an unsaved article saves it first.\n- The phone can read, search, save, and mark articles, but not add or manage subscriptions.\n\n**Questions**\n\n- **Are unsaved articles removed?** They stay in the list. Unread and saved articles keep their full text. Read articles older than [[ui:desktop.feed.fetch.retention]] keep only the beginning and are fetched again when opened. Articles without a web page always keep their full text. Unsubscribing removes the unsaved articles of that subscription.",
+    "text": "Read the articles you subscribe to in one place and save the ones worth studying. Read state and progress sync between devices.\n\n- **Where**: Feed in the left toolbar on a computer, in the bottom bar or directory on the phone.\n- [[ui:desktop.feed.save]] puts an article in the Inbox. Highlighting, annotating, or making a cloze in an unsaved article saves it first.\n- On a computer, J and K go to the next and previous article, and Shift+J and Shift+K to the next and previous subscription or folder. M marks an article as read or unread, and Shift+M marks the articles below it as read. Press ? for the full list.\n- The phone can read, search, save, and mark articles, but not add or manage subscriptions.\n\n**Questions**\n\n- **Are unsaved articles removed?** They stay in the list. Unread and saved articles keep their full text. Read articles older than [[ui:desktop.feed.fetch.retention]] keep only the beginning and are fetched again when opened. Articles without a web page always keep their full text. Unsubscribing removes the unsaved articles of that subscription.",
     "title": "Reading in Feed"
   },
   {

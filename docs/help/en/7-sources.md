@@ -51,7 +51,7 @@ Type a few lines and save them as a new topic.
 Select something in another app and press a shortcut to save it to the Foliole Inbox.
 
 - **Where**: see and change the shortcut in settings → [[ui:settings.category.intake.label]] → [[ui:settings.capture.sectionTitle]]. Available on Mac and Windows.
-- With nothing selected, the shortcut opens a text box. Write something and save it, or press Enter with the box empty to import the clipboard.
+- With nothing selected, the shortcut opens a text box. Write something and save it, enter only a web link to import the article, or press Enter with the box empty to import the clipboard.
 - On Mac, first give Foliole the [[ui:settings.capture.accessibility.title]] in System Settings.
 
 **Questions**
@@ -144,25 +144,27 @@ Browse and search folders outside the library without turning their contents int
 
 ## [sources.local-markdown] Open Markdown files on the computer
 <!-- platforms: desktop -->
-<!-- keywords: md editor, default app, edit file directly, double-click file -->
+<!-- keywords: md editor, default app, edit file directly, double-click file, opened files, clear list -->
 <!-- related: rule.live-files -->
 
 Open Markdown files on disk to read and edit them without importing.
 
 - **Where**: [[ui:desktop.command.openFile]] in the left toolbar. Settings → [[ui:settings.category.general.label]] → [[ui:settings.markdownAssociation.title]] explains how to make Foliole the default app.
 - Changes are saved to the original file. If another app changed it at the same time, choose [[ui:desktop.externalLibrary.localFile.saveMine]] or [[ui:desktop.externalLibrary.localFile.reload]].
+- Opened files stay listed under [[ui:desktop.externalLibrary.rootTitle]] in the sidebar. [[ui:desktop.externalLibrary.menu.removeFromList]] and [[ui:desktop.externalLibrary.menu.clearList]] in the right-click menu do not delete the files.
 - TXT files can be opened too.
 
 ## [sources.feed-reading] Reading in Feed
 <!-- platforms: all -->
 <!-- status: preview -->
-<!-- keywords: rss reader, subscribed articles, news, unread, old articles removed -->
+<!-- keywords: rss reader, subscribed articles, news, unread, old articles removed, feed shortcuts, mark as read -->
 <!-- related: rule.feed-kept -->
 
 Read the articles you subscribe to in one place and save the ones worth studying. Read state and progress sync between devices.
 
 - **Where**: Feed in the left toolbar on a computer, in the bottom bar or directory on the phone.
 - [[ui:desktop.feed.save]] puts an article in the Inbox. Highlighting, annotating, or making a cloze in an unsaved article saves it first.
+- On a computer, J and K go to the next and previous article, and Shift+J and Shift+K to the next and previous subscription or folder. M marks an article as read or unread, and Shift+M marks the articles below it as read. Press ? for the full list.
 - The phone can read, search, save, and mark articles, but not add or manage subscriptions.
 
 **Questions**

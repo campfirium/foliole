@@ -42,7 +42,7 @@ Start Foliole when you log in, and keep it running after the window is closed.
 
 ## [workspace.update] Updates
 <!-- platforms: desktop -->
-<!-- keywords: new version, upgrade, check for updates, version number, app store -->
+<!-- keywords: new version, upgrade, check for updates, version number, app store, changelog, what's new, release notes -->
 
 See the current version, and check for and install new ones.
 
@@ -50,6 +50,8 @@ See the current version, and check for and install new ones.
 - The Windows version from the releases page checks automatically and downloads updates in the background. It updates only after you choose [[ui:settings.about.restartToInstall]].
 - The Mac version is updated through the App Store.
 - [[ui:settings.about.openReleases]] shows all versions.
+- [[ui:settings.about.changelog]] lists what changed in each version. If an update is waiting, it shows what that update brings.
+- Some updates cannot sync with older versions. If the phone version is not out yet, Foliole tells you before installing and can remind you when it is ready.
 
 ## [workspace.guided-sample] Guided sample
 <!-- platforms: all -->
@@ -129,12 +131,12 @@ Change the look of the app with your own CSS snippets, each with its own switch.
 
 ## [workspace.typography] Fonts and typography
 <!-- platforms: all -->
-<!-- keywords: text too small, change font, line spacing, page width, font size -->
+<!-- keywords: text too small, change font, line spacing, page width, side margins, font size -->
 
 Adjust the fonts and layout used for reading.
 
 - **Computer**: settings → [[ui:settings.category.typography.label]]. Change [[ui:settings.appearance.textFont.title]], [[ui:settings.appearance.monospaceFont.title]], [[ui:settings.appearance.fontSize.title]], [[ui:settings.appearance.fontWeight.title]], [[ui:settings.appearance.lineHeight.title]], [[ui:settings.appearance.paragraphSpacing.title]], and [[ui:settings.appearance.readingWidth.title]], as well as the font size and line height of the topic list.
-- **Phone**: [[ui:companion.reading.font]] in the menu of the reading page. Change the size, line height, paragraph spacing, font, and text contrast, or use [[ui:companion.reading.font.import]] to import a TTF or OTF file.
+- **Phone**: [[ui:companion.reading.font]] in the menu of the reading page. Change the size, line height, paragraph spacing, margins, font, and text contrast, or use [[ui:companion.reading.font.import]] to import a TTF or OTF file.
 - How far [[ui:settings.appearance.fontWeight.title]] can be adjusted depends on the font.
 
 ## [workspace.display-scale] Display size and zoom

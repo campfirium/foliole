@@ -17,6 +17,7 @@ Hides the rest of the interface and leaves only the text.
 
 - **Where**: run the command [[ui:desktop.command.enterImmersiveReading]]; leave with [[ui:desktop.command.exitImmersiveReading]].
 - You can still highlight, annotate, and see the outline.
+- Press A, or use the Aide button on the selection toolbar, to open Aide beside the text. Esc closes it. Press ? for all the shortcuts here.
 - To edit, press Enter or double-click the text.
 - The phone reading page already fills the screen. Tap the text to show or hide the toolbar.
 
@@ -26,12 +27,13 @@ Hides the rest of the interface and leaves only the text.
 
 ## [reading.mobile-paging] Paged reading and end-of-topic actions on the phone
 <!-- platforms: mobile -->
-<!-- keywords: tap to turn pages, page turning, finished reading, next chapter, e-reader -->
+<!-- keywords: tap to turn pages, page turning, finished reading, next chapter, e-reader, review buttons disappear -->
 
 Turn pages by tapping, as in an e-reader, then finish a topic and go straight to the next one.
 
 - **Where**: the ⋯ menu on the reading page → [[ui:companion.reading.font]] → [[ui:companion.reading.mode]], then choose [[ui:companion.reading.mode.paged]].
 - Tap the left side for the previous page, the right side for the next, and the middle for the toolbar. The other layout turns to the next page from either side and goes back from the top; switch with [[ui:companion.reading.pageTap]] in settings.
+- In a long topic in Flow, the review buttons hide as you read on. They return at the end of the topic or when you tap the text to show the toolbar. Turn on [[ui:companion.reading.alwaysShowReviewActions]] under [[ui:companion.reading.font]] to keep them.
 - At the end of a topic in Flow, if the book or imported material has another section, the buttons [[ui:companion.reading.readNextTopic]] and [[ui:companion.reading.dismissNextTopic]] appear.
 
 **Questions**
@@ -97,6 +99,7 @@ An imported book is split into topics by chapter and read one chapter at a time.
 Shows a PDF in its original layout, with page navigation, zoom, and rotation.
 
 - **Where**: on a computer, open a PDF topic to see its toolbar, which also has find and [[ui:desktop.pdf.zoom.fitWidth]]. On the phone, tap [[ui:companion.reading.openPdf]] in the text version and [[ui:companion.reading.info.text]] to go back.
+- On a computer, turn on [[ui:desktop.pdf.zoom.expandWidth]] in the toolbar to let the reading area grow with the page as you zoom in. [[ui:desktop.pdf.topBars.autoHide]] leaves more room for the page.
 - The reader does not show the bookmarks stored in a PDF. Use the page number or find instead. On the phone, a library search result can open the matching page.
 - Text cannot be selected in a scan without a text layer. Foliole does not do text recognition (OCR).
 
@@ -234,11 +237,13 @@ Opens web links from the text in a small floating window, so you do not leave wh
 
 ## [reading.markdown-edit] Markdown editing
 <!-- platforms: all -->
-<!-- keywords: edit text, fix typo, source mode, remote images -->
+<!-- keywords: edit text, fix typo, source mode, remote images, bold, italic, cursor, stop bold, type after bold -->
 
 The text can be edited at any time and supports Markdown.
 
 - **Where**: on a computer, type directly in the text; the menu has [[ui:desktop.document.switchToSource]]. On the phone, tap the edit button for [[ui:companion.reading.editContent]] and finish with [[ui:companion.reading.doneEditing]].
+- On the phone, [[ui:desktop.document.switchToSource]] is in the ⋯ menu while you are editing.
+- Formatting markers such as `**` stay hidden. At the edge of bold, italic, strikethrough, or highlighted text, the foot of the cursor shows whether what you type goes inside or outside the formatting. Press the left or right arrow key to switch.
 - Editing does not change excerpts and items already made from the text.
 - If you delete a highlighted passage, its excerpt remains.
 - On a computer, [[ui:settings.search.editorRemoteImages.title]] is on by default. It keeps a copy of web images so they remain visible if the website disappears.

@@ -83,12 +83,13 @@ Move material somewhere else, or handle several pieces at once.
 
 ## [organize.sort] Sorting
 <!-- platforms: all -->
-<!-- keywords: order, by date, alphabetical, manual order, newest first -->
+<!-- keywords: order, by date, alphabetical, manual order, newest first, hide dismissed, hide shelved, topic focus -->
 
 Change the order of a list.
 
 - **Where**: the sort button above the list on a computer, [[ui:companion.browse.sort]] in the list menu on the phone.
 - Sort by date modified, last opened, date imported, or name, or arrange by hand.
+- To leave finished material out of a list, choose [[ui:desktop.nodeList.hideDismissedAndShelvedTopics]] above the topic list on a computer or at the top of a folder on the phone. [[ui:desktop.nodeList.showAllTopics]] brings it back.
 
 ## [organize.search] Search the library
 <!-- platforms: all -->
@@ -176,5 +177,6 @@ Deleted material goes here first. It can be restored or deleted permanently.
 
 - **Where**: the left sidebar on a computer, the directory on the phone.
 - On a computer, use [[ui:desktop.nodeList.menu.restore]] or [[ui:desktop.nodeList.menu.deletePermanently]] on a deleted entry, which also acts on what was deleted with it, or [[ui:desktop.nodeList.emptyTrash]]. On the phone, use [[ui:companion.batch.emptyTrash]] or select several.
+- On the phone, if the folder or topic that contained the material is also in Trash, choose [[ui:companion.reading.restorePlacement.path]] or [[ui:companion.reading.restorePlacement.inbox]] when restoring.
 - Permanent deletion cannot be undone. The phone can permanently delete only material that has been synced and is not published.
 - If a deleted topic is published to your website, a computer asks you to unpublish it first. On the phone, go to a computer to unpublish it.
