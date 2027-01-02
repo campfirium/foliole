@@ -82,6 +82,7 @@ function renderWorkspaceActivityNotice(controller: ReturnType<typeof useWorkspac
   return (
     <WorkspaceActivityNotice
       message={controller.notice.message}
+      offersClipper={controller.notice.offersClipper === true}
       tone={controller.notice.tone}
       {...definedProps({
         onOpen: controller.notice.nodeId ? controller.openImportedTopic : undefined,

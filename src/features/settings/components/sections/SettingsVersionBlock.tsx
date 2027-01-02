@@ -7,8 +7,10 @@ import {
   readDesktopUpdateState,
   subscribeDesktopUpdateState
 } from '../../../../shared/platform/desktopUpdate';
+import { openFolioleReleaseLink } from '../../../../shared/platform/releaseLinks';
 import {
   checkForFolioleUpdates,
+  loadInstalledReleaseNotes,
   readUpdateCheckState,
   subscribeUpdateCheckState,
   type UpdateCheckState
@@ -81,6 +83,11 @@ export function SettingsVersionBlock(props: { onRunSupportCommand?: ((commandId:
     update.setIsChecking(false);
     if (result.status === 'available') setReleaseNotesOpen(true);
   };
+  const handleViewDetails = async () => {
+    const hasNotes = update.manifest.lastCheckStatus === 'available' || await loadInstalledReleaseNotes(appVersion);
+    if (hasNotes) setReleaseNotesOpen(true);
+    else await openFolioleReleaseLink('releases');
+  };
 
   return (
     <>
@@ -94,9 +101,7 @@ export function SettingsVersionBlock(props: { onRunSupportCommand?: ((commandId:
           <SettingsSupportButton commandId={APP_COMMAND_IDS.openLatestRelease} onRunSupportCommand={props.onRunSupportCommand}>
             {t('settings.about.openReleases')}
           </SettingsSupportButton>
-          {update.manifest.lastCheckStatus === 'available' ? (
-            <SettingsSupportButton onRunAction={() => setReleaseNotesOpen(true)}>{t('settings.about.viewUpdateDetails')}</SettingsSupportButton>
-          ) : null}
+          <SettingsSupportButton onRunAction={() => void handleViewDetails()}>{t('settings.about.viewUpdateDetails')}</SettingsSupportButton>
           {(update.desktop.phase === 'ready' && !gate.hidden) || update.desktop.phase === 'restarting' ? (
             <SettingsSupportButton onRunAction={update.desktop.phase === 'ready'
               ? () => void gate.onInstallClick()

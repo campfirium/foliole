@@ -103,7 +103,7 @@ When a website is always captured wrongly, tell Foliole which part is the text o
 
 Save the web page you are viewing to Foliole with a browser extension.
 
-- **Where**: the extension's icon in the browser.
+- **Where**: install it from [[ui:settings.import.clipper.title]] under [[ui:settings.category.intake.label]] in settings, then use the extension's icon in the browser.
 - Select a passage first to save it as a highlight in the article at the same time.
 - Foliole must be open on the computer. Allow the extension in Foliole the first time.
 - If the page is already in your library, the extension offers to open it or update it. Updating replaces the article's text with the page as it is now, including any changes you made to it. Highlights stay with their text.

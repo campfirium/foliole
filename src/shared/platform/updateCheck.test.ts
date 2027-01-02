@@ -8,6 +8,7 @@ import {
   checkForFolioleUpdates,
   compareVersionStrings,
   getNextUpdateCheckDelayMs,
+  loadInstalledReleaseNotes,
   normalizeReleaseNotesCatalog,
   normalizeUpdateManifest,
   openFolioleLatestRelease,
@@ -282,4 +283,18 @@ it('notifies subscribers when the persisted update state changes', async () => {
 
   expect(subscriber).toHaveBeenCalledTimes(1);
   unsubscribe();
+});
+
+it('fetches the notes of the running version once when a fresh install has none', async () => {
+  const notes = { '0.1.3': { notes: ['New', 'A change.'] } };
+  vi.mocked(globalThis.fetch).mockImplementation(async (url) =>
+    String(url).includes('/notes/') ? Response.json(notes)
+      : String(url).endsWith('update-manifest.json') ? Response.json(createManifest()) : new Response(null, { status: 404 }));
+
+  await expect(loadInstalledReleaseNotes('0.1.3')).resolves.toBe(true);
+  const calls = vi.mocked(globalThis.fetch).mock.calls.length;
+  await expect(loadInstalledReleaseNotes('0.1.3')).resolves.toBe(true);
+  expect(globalThis.fetch).toHaveBeenCalledTimes(calls);
+  await expect(loadInstalledReleaseNotes('0.1.9')).resolves.toBe(false);
+  expect(readUpdateCheckState().cachedReleaseNotes?.en?.['0.1.3']).toBeDefined();
 });

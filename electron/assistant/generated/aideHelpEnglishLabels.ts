@@ -1250,6 +1250,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Material icons",
     "english": "Material icons"
   },
+  "ui:settings.import.clipper.title": {
+    "current": "Foliole Web Clipper",
+    "english": "Foliole Web Clipper"
+  },
   "ui:settings.import.webRules.add": {
     "current": "Add rule",
     "english": "Add rule"

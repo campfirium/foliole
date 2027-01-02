@@ -1,6 +1,8 @@
 import { ArrowUpRight, CheckCircle2, XCircle } from 'lucide-react';
 
-import { useTranslation } from '../../shared/localization/LocalizationProvider';
+import { useLocalization, useTranslation } from '../../shared/localization/LocalizationProvider';
+import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation';
+import { webClipperDownloadUrl } from '../../shared/platform/webClipperLinks';
 import { AppButton, appFloatingSurfaceClassName, AppSpinner } from '../../shared/ui';
 
 export type WorkspaceActivityNoticeTone = 'loading' | 'success' | 'error';
@@ -18,14 +20,36 @@ function renderIcon(tone: WorkspaceActivityNoticeTone) {
   return <XCircle aria-hidden="true" className={staticIconClassName} strokeWidth={1.75} />;
 }
 
+const CLIPPER_PLACEHOLDER = '{clipper}';
+
+function ClipperMessage({ message }: { message: string }) {
+  const { locale, t } = useLocalization();
+  const [before, after] = message.split(CLIPPER_PLACEHOLDER);
+  return (
+    <>
+      {before}
+      <button
+        className="text-left underline decoration-foreground/35 underline-offset-2 hover:decoration-foreground/65"
+        onClick={() => void openExternalUrl(webClipperDownloadUrl(locale))}
+        type="button"
+      >
+        {t('desktop.workspaceActivity.import.webLink.clipper')}
+      </button>
+      {after}
+    </>
+  );
+}
+
 export function WorkspaceActivityNotice({
   message,
+  offersClipper = false,
   onOpen,
   onRepair,
   openLabel,
   tone
 }: {
   message: string;
+  offersClipper?: boolean;
   onOpen?: () => void;
   onRepair?: () => void;
   openLabel?: string;
@@ -36,7 +60,7 @@ export function WorkspaceActivityNotice({
   const content = (
     <>
       {renderIcon(tone)}
-      <span className="min-w-0 flex-1">{message}</span>
+      <span className="min-w-0 flex-1">{offersClipper ? <ClipperMessage message={message} /> : message}</span>
       {onOpen ? (
         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground/70 group-hover:text-foreground">
           {t('desktop.workspaceActivity.openTopic')}
@@ -49,7 +73,7 @@ export function WorkspaceActivityNotice({
   return (
     <div
       aria-live="polite"
-      className={appFloatingSurfaceClassName('popover', `absolute left-[calc(var(--workspace-rail-width)+theme(spacing.2))] top-[calc(var(--workspace-top-toolbar-height)+theme(spacing.2))] z-workspace-overlay max-w-80 text-ui-md text-foreground ${onOpen || onRepair ? 'pointer-events-auto' : 'pointer-events-none'}`)}
+      className={appFloatingSurfaceClassName('popover', `absolute left-[calc(var(--workspace-rail-width)+theme(spacing.2))] top-[calc(var(--workspace-top-toolbar-height)+theme(spacing.2))] z-workspace-overlay max-w-80 text-ui-md text-foreground ${onOpen || onRepair || offersClipper ? 'pointer-events-auto' : 'pointer-events-none'}`)}
       data-testid="clipboard-import-notice"
       role="status"
     >

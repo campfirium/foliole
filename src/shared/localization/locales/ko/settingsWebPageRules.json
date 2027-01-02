@@ -1,4 +1,6 @@
 {
+  "settings.import.clipper.title": "Foliole Web Clipper",
+  "settings.import.clipper.searchTerms": "브라우저 확장 프로그램 | 웹 클리퍼 | Chrome | Firefox | 페이지 저장",
   "settings.import.webRules.title": "웹페이지 규칙",
   "settings.import.webRules.description": "제대로 읽히지 않는 사이트에 대해 페이지의 어느 부분을 사용할지 지정합니다. Aide나 다른 에이전트가 해당 부분을 찾아 규칙을 저장할 수도 있습니다.",
   "settings.import.webRules.searchTerms": "웹사이트 | 웹 클리퍼 | CSS 선택자 | 전체 본문",

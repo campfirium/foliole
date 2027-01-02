@@ -1,6 +1,8 @@
 import type { EN_SETTINGS_WEB_PAGE_RULE_TRANSLATIONS } from './enSettingsWebPageRules';
 
 export const ZH_HANS_SETTINGS_WEB_PAGE_RULE_TRANSLATIONS: Record<keyof typeof EN_SETTINGS_WEB_PAGE_RULE_TRANSLATIONS, string> = {
+  'settings.import.clipper.title': 'Foliole Web Clipper',
+  'settings.import.clipper.searchTerms': '浏览器扩展 | 网页剪藏 | Chrome | Firefox | 保存网页',
   'settings.import.webRules.title': '网页抓取规则',
   'settings.import.webRules.description': '某个网站抓取不对时，指定使用网页的哪些部分。也可以让 Aide 或其他 Agent 找出位置并保存规则。',
   'settings.import.webRules.searchTerms': '网站 | 网页剪藏 | CSS 选择器 | 全文',

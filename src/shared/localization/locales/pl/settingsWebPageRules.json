@@ -1,4 +1,6 @@
 {
+  "settings.import.clipper.title": "Foliole Web Clipper",
+  "settings.import.clipper.searchTerms": "rozszerzenie przeglądarki | narzędzie do zapisywania stron | Chrome | Firefox | zapisz stronę",
   "settings.import.webRules.title": "Reguły stron WWW",
   "settings.import.webRules.description": "Dla witryn odczytywanych błędnie wskaż, których części strony używać. Aide lub inny agent może też znaleźć odpowiednie elementy i zapisać regułę.",
   "settings.import.webRules.searchTerms": "witryna | narzędzie do zapisywania stron | selektor CSS | pełny tekst",

@@ -1,4 +1,6 @@
 export const EN_SETTINGS_WEB_PAGE_RULE_TRANSLATIONS = {
+  'settings.import.clipper.title': 'Foliole Web Clipper',
+  'settings.import.clipper.searchTerms': 'browser extension | web clipper | Chrome | Firefox | save page',
   'settings.import.webRules.title': 'Web page rules',
   'settings.import.webRules.description': 'For sites that are read wrongly, choose which parts of the page to use. Aide or another agent can also find the parts and save a rule.',
   'settings.import.webRules.searchTerms': 'website | web clipper | CSS selector | full text',

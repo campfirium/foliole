@@ -305,6 +305,7 @@ export const AIDE_HELP_COPY_KEYS = [
   "settings.icons.node.pending",
   "settings.icons.node.scheduled",
   "settings.icons.node.title",
+  "settings.import.clipper.title",
   "settings.import.webRules.add",
   "settings.import.webRules.title",
   "settings.library.changeLocation",

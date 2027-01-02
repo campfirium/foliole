@@ -1,4 +1,6 @@
 {
+  "settings.import.clipper.title": "Foliole Web Clipper",
+  "settings.import.clipper.searchTerms": "瀏覽器擴充功能 | 網頁剪藏 | Chrome | Firefox | 儲存網頁",
   "settings.import.webRules.title": "網頁擷取規則",
   "settings.import.webRules.description": "針對擷取不正確的網站，指定要使用網頁的哪些部分。也可以讓 Aide 或其他 Agent 找出對應位置並儲存規則。",
   "settings.import.webRules.searchTerms": "網站 | 網頁剪藏 | CSS 選擇器 | 全文",

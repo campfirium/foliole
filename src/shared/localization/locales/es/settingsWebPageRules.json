@@ -1,4 +1,6 @@
 {
+  "settings.import.clipper.title": "Foliole Web Clipper",
+  "settings.import.clipper.searchTerms": "extensión del navegador | recortador web | Chrome | Firefox | guardar página",
   "settings.import.webRules.title": "Reglas para páginas web",
   "settings.import.webRules.description": "Para sitios que se capturan mal, elige qué partes de la página usar. Aide u otro agente también puede encontrar esas partes y guardar una regla.",
   "settings.import.webRules.searchTerms": "sitio web | capturador web | selector CSS | texto completo",

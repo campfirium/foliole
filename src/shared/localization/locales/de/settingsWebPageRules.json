@@ -1,4 +1,6 @@
 {
+  "settings.import.clipper.title": "Foliole Web Clipper",
+  "settings.import.clipper.searchTerms": "Browsererweiterung | Webclipper | Chrome | Firefox | Seite speichern",
   "settings.import.webRules.title": "Webseitenregeln",
   "settings.import.webRules.description": "Legen Sie für fehlerhaft erfasste Websites fest, welche Teile der Seite verwendet werden sollen. Auch Aide oder ein anderer Agent kann die passenden Bereiche finden und eine Regel speichern.",
   "settings.import.webRules.searchTerms": "Website | Webclipper | CSS-Selektor | Volltext",

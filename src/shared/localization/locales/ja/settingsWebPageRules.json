@@ -1,4 +1,6 @@
 {
+  "settings.import.clipper.title": "Foliole Web Clipper",
+  "settings.import.clipper.searchTerms": "ブラウザー拡張機能 | ウェブクリッパー | Chrome | Firefox | ページを保存",
   "settings.import.webRules.title": "ウェブページのルール",
   "settings.import.webRules.description": "正しく取得できないサイトについて、ページのどの部分を使うか指定できます。Aide や他のエージェントに箇所を見つけさせてルールを保存することもできます。",
   "settings.import.webRules.searchTerms": "ウェブサイト | ウェブクリッパー | CSS セレクター | 全文",

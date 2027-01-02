@@ -19,6 +19,8 @@ interface WorkspaceActivityNoticeState {
   id: number;
   message: string;
   nodeId: string | null;
+  /** Fills `{clipper}` in the message with a link to the browser extension. */
+  offersClipper?: boolean;
   /** The page, when the result may come from how it is read. */
   repair?: WebPageRepairTarget;
   /** The topic opens and the notice still stays, to say why the result is not what was asked for. */
@@ -28,6 +30,8 @@ interface WorkspaceActivityNoticeState {
 type SetWorkspaceActivityNotice = (notice: WorkspaceActivityNoticeState | null) => void;
 
 const NOTICE_TIMEOUT_MS = 3600;
+/** Long enough to read the reason and still reach the link. */
+const LINKED_NOTICE_TIMEOUT_MS = 15_000;
 /** Long enough to read why only the link was saved and what to do instead. */
 const EXPLAINING_NOTICE_TIMEOUT_MS = 8000;
 type ImportNoticeKind = 'clipboard' | 'file';
@@ -84,6 +88,7 @@ function resolveImportNotice(
     const repair = ['no_article', 'rule_missed'].includes(webLink.reason) ? articleRepairTarget(webLink.url) : null;
     return {
       ...(repair ? { repair } : {}),
+      ...(webLink.reason === 'blocked' ? { offersClipper: true } : {}),
       id,
       message: t(`desktop.workspaceActivity.import.webLink.${webLink.reason}`),
       nodeId: webLink.nodeId ?? nodeId,
@@ -167,7 +172,7 @@ function useNoticeTimeout(notice: WorkspaceActivityNoticeState | null,
     }
     const timeout = window.setTimeout(
       () => setNotice((current) => (current?.id === notice.id ? null : current)),
-      notice.staysAfterOpen ? EXPLAINING_NOTICE_TIMEOUT_MS : NOTICE_TIMEOUT_MS
+      notice.offersClipper ? LINKED_NOTICE_TIMEOUT_MS : notice.staysAfterOpen ? EXPLAINING_NOTICE_TIMEOUT_MS : NOTICE_TIMEOUT_MS
     );
     return () => window.clearTimeout(timeout);
   }, [notice, setNotice]);

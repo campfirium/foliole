@@ -2,6 +2,7 @@ import type { AppLocale } from '../../../../shared/localization/appLanguage';
 import { useLocalization } from '../../../../shared/localization/LocalizationProvider';
 import {
   groupReleaseNotes,
+  selectInstalledReleaseNoteSections,
   selectPlatformReleaseNoteSections,
   type UpdateRelease,
   type UpdateCheckState,
@@ -60,17 +61,19 @@ function ReleaseNotesList(props: {
 
 export function SettingsUpdateReleaseNotes({ currentVersion, onOpenChange, open, state }: SettingsUpdateReleaseNotesProps) {
   const { locale, t } = useLocalization();
-  const sections = selectPlatformReleaseNoteSections(
-    state.cachedManifest, getReleaseNotesCatalog(state, locale), currentVersion, state.latestVersion
-  );
-  const visible = state.lastCheckStatus === 'available' && sections.length > 0;
-  if (!visible) return null;
+  const catalog = getReleaseNotesCatalog(state, locale);
+  const pending = state.lastCheckStatus === 'available';
+  const sections = pending
+    ? selectPlatformReleaseNoteSections(state.cachedManifest, catalog, currentVersion, state.latestVersion)
+    : selectInstalledReleaseNoteSections(state.cachedManifest, catalog, currentVersion);
+  if (!sections.length) return null;
 
   return (
     <AppDialog open={open} onOpenChange={onOpenChange}>
       <AppDialogPortal>
         <AppDialogOverlay />
         <AppDialogContent
+          {...(pending ? {} : { 'aria-describedby': undefined })}
           className={settingsNestedDialogSurfaceClassName(
             'shell',
             'grid max-h-[min(760px,calc(100dvh-36px))] w-[min(720px,calc(100vw-36px))] grid-rows-[auto_minmax(0,1fr)] overflow-hidden p-0'
@@ -78,7 +81,7 @@ export function SettingsUpdateReleaseNotes({ currentVersion, onOpenChange, open,
         >
           <header className="space-y-1.5 px-6 pb-3 pt-5">
             <AppDialogTitle className="text-ui-lg">{t('settings.about.update.pending.title')}</AppDialogTitle>
-            <AppDialogDescription>{t('settings.about.update.pending.description')}</AppDialogDescription>
+            {pending ? <AppDialogDescription>{t('settings.about.update.pending.description')}</AppDialogDescription> : null}
           </header>
           <div className="app-scrollbar min-h-0 overflow-auto px-6 pb-5 pt-3 [--app-scrollbar-thumb-color:rgb(var(--role-ink-rgb)/0.05)] [--app-scrollbar-thumb-hover-color:rgb(var(--role-ink-rgb)/0.12)]">
             <div className="space-y-4">

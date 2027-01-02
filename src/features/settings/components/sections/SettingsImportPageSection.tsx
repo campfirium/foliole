@@ -9,6 +9,7 @@ import { SETTINGS_SUPER_MEMO_SEARCH_ROW_ID } from '../../model/settingsSearchRow
 import { SettingsCaptureSection } from './SettingsCaptureSection';
 import { ImportPathRows } from './settingsImportSectionLibraryRows';
 import type { SettingsImportSectionProps } from './settingsImportSectionTypes';
+import { SettingsWebClipperRow } from './SettingsWebClipperRow';
 
 /** Settings → Import: everything that brings material in, except sources that have a page of their own. */
 export function SettingsImportPageSection(props: SettingsImportSectionProps & {
@@ -23,6 +24,11 @@ export function SettingsImportPageSection(props: SettingsImportSectionProps & {
       <SettingsSection ariaLabel={t('settings.library.importSectionAria')} title={t('settings.library.importTitle')}>
         <ImportPathRows {...props} />
       </SettingsSection>
+      {showDesktopGroups ? (
+        <SettingsSection ariaLabel={t('settings.import.clipper.title')}>
+          <SettingsWebClipperRow />
+        </SettingsSection>
+      ) : null}
       {props.webPageRulesContent}
       {showDesktopGroups ? (
         <SettingsSection searchRowId={SETTINGS_SUPER_MEMO_SEARCH_ROW_ID} title={t('settings.general.dataMigration.section')}>

@@ -1,4 +1,6 @@
 {
+  "settings.import.clipper.title": "Foliole Web Clipper",
+  "settings.import.clipper.searchTerms": "расширение браузера | веб-клиппер | Chrome | Firefox | сохранить страницу",
   "settings.import.webRules.title": "Правила для веб-страниц",
   "settings.import.webRules.description": "Если содержимое сайта извлекается неправильно, укажите, какие части страницы использовать. Aide или другой агент может найти их и сохранить правило.",
   "settings.import.webRules.searchTerms": "сайт | веб-клиппер | CSS-селектор | полный текст",

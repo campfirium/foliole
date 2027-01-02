@@ -1,4 +1,6 @@
 {
+  "settings.import.clipper.title": "Foliole Web Clipper",
+  "settings.import.clipper.searchTerms": "ब्राउज़र एक्सटेंशन | वेब क्लिपर | Chrome | Firefox | पेज सहेजें",
   "settings.import.webRules.title": "वेब पेज के नियम",
   "settings.import.webRules.description": "जो वेबसाइटें सही ढंग से नहीं पढ़ी जातीं, उनके लिए चुनें कि पेज के कौन-से हिस्से उपयोग हों। Aide या कोई अन्य एजेंट भी हिस्से ढूँढकर नियम सहेज सकता है।",
   "settings.import.webRules.searchTerms": "वेबसाइट | वेब क्लिपर | CSS सेलेक्टर | पूरा पाठ",

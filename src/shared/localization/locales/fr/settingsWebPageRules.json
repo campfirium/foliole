@@ -1,4 +1,6 @@
 {
+  "settings.import.clipper.title": "Foliole Web Clipper",
+  "settings.import.clipper.searchTerms": "extension de navigateur | capture web | Chrome | Firefox | enregistrer la page",
   "settings.import.webRules.title": "Règles pour les pages web",
   "settings.import.webRules.description": "Si le contenu d’un site est mal extrait, choisissez les parties de la page à utiliser. Aide ou un autre agent peut aussi les repérer et enregistrer une règle.",
   "settings.import.webRules.searchTerms": "site web | capture web | sélecteur CSS | texte intégral",
