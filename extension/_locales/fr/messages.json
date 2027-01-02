@@ -112,5 +112,47 @@
   },
   "updated": {
     "message": "Mis à jour dans Foliole"
+  },
+  "copy": {
+    "message": "Copier le contenu"
+  },
+  "copying": {
+    "message": "Copie en cours…"
+  },
+  "copied": {
+    "message": "Copié"
+  },
+  "copy_again": {
+    "message": "Copier"
+  },
+  "copy_ready": {
+    "message": "Cliquez sur « Copier » pour terminer."
+  },
+  "copy_rule_missed": {
+    "message": "Copié. La règle personnalisée de ce site n’a rien trouvé. La page a donc été capturée avec la méthode par défaut."
+  },
+  "copy_blocked": {
+    "message": "Cette page vous demande de vous connecter ou refuse l’accès. Rien n’a été copié."
+  },
+  "copy_closed": {
+    "message": "Foliole n’est pas ouvert. Rien n’a été copié."
+  },
+  "copy_denied": {
+    "message": "Vous n’avez pas autorisé cette extension dans Foliole. Rien n’a été copié."
+  },
+  "copy_interrupted": {
+    "message": "La connexion à Foliole a été interrompue. Rien n’a été copié."
+  },
+  "copy_no_article": {
+    "message": "Aucun article trouvé sur cette page. Rien n’a été copié."
+  },
+  "copy_no_transcript": {
+    "message": "Aucune transcription trouvée. Rien n’a été copié."
+  },
+  "copy_page_too_large": {
+    "message": "Cette page est trop volumineuse pour être copiée."
+  },
+  "copy_unknown": {
+    "message": "Foliole n’a pas pu copier cette page."
   }
 }

@@ -112,5 +112,47 @@
   },
   "updated": {
     "message": "Foliole에서 업데이트됨"
+  },
+  "copy": {
+    "message": "내용 복사"
+  },
+  "copying": {
+    "message": "복사 중…"
+  },
+  "copied": {
+    "message": "복사했습니다"
+  },
+  "copy_again": {
+    "message": "복사"
+  },
+  "copy_ready": {
+    "message": "‘복사’를 클릭해 완료하세요."
+  },
+  "copy_rule_missed": {
+    "message": "복사했습니다. 이 사이트의 사용자 지정 규칙으로 내용을 찾지 못해 기본 방식으로 페이지를 가져왔습니다."
+  },
+  "copy_blocked": {
+    "message": "이 페이지는 로그인이 필요하거나 접근을 거부합니다. 아무것도 복사되지 않았습니다."
+  },
+  "copy_closed": {
+    "message": "Foliole이 실행 중이 아닙니다. 아무것도 복사되지 않았습니다."
+  },
+  "copy_denied": {
+    "message": "Foliole에서 이 확장 프로그램을 허용하지 않았습니다. 아무것도 복사되지 않았습니다."
+  },
+  "copy_interrupted": {
+    "message": "Foliole과의 연결이 끊어졌습니다. 아무것도 복사되지 않았습니다."
+  },
+  "copy_no_article": {
+    "message": "이 페이지에서 기사를 찾지 못했습니다. 아무것도 복사되지 않았습니다."
+  },
+  "copy_no_transcript": {
+    "message": "스크립트를 찾지 못했습니다. 아무것도 복사되지 않았습니다."
+  },
+  "copy_page_too_large": {
+    "message": "페이지가 너무 커서 복사할 수 없습니다."
+  },
+  "copy_unknown": {
+    "message": "Foliole에서 이 페이지를 복사하지 못했습니다."
   }
 }

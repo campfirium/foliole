@@ -42,12 +42,22 @@ const NOTICES = {
   updated: { actions: [OPEN_ARTICLE], titled: true }
 };
 
-/** How the answers to copying look that are not the same as for saving. The button's mark stays for saved pages. */
+/**
+ * The same for copying, whose problems need words that do not speak of saving. Any other answer looks as above.
+ * The button's mark stays for saved pages.
+ */
 const COPY_NOTICES = {
   copied: { icon: 'idle', titled: true },
-  no_transcript: { tone: 'warning' },
-  ready: { actions: [COPY_AGAIN], icon: 'idle', tone: 'warning' },
-  rule_missed: { actions: [REPAIR], icon: 'idle', tone: 'warning' }
+  copy_blocked: { tone: 'warning' },
+  copy_closed: { actions: [OPEN_FOLIOLE], tone: 'warning' },
+  copy_denied: { tone: 'warning' },
+  copy_interrupted: { tone: 'warning' },
+  copy_no_article: { actions: [REPAIR], tone: 'warning' },
+  copy_no_transcript: { tone: 'warning' },
+  copy_page_too_large: { tone: 'warning' },
+  copy_ready: { actions: [COPY_AGAIN], icon: 'idle', tone: 'warning' },
+  copy_rule_missed: { actions: [REPAIR], icon: 'idle', tone: 'warning' },
+  copy_unknown: { tone: 'warning' }
 };
 
 /** Selected text matters more than an article that was already there. */
@@ -81,11 +91,11 @@ function sendFromTab(tabId, path, page) {
   });
 }
 
-/** Says how copying went. Most problems have words of their own, since those for saving speak of saving. */
+/** Says how copying went. */
 async function notifyCopy(tabId, name, title) {
-  const look = COPY_NOTICES[name] ?? NOTICES[name] ?? { tone: 'warning' };
-  const message = [`copy_${name}`, name].find((key) => chrome.i18n.getMessage(key)) ?? 'copy_unknown';
-  await notify(tabId, message, { ...look, title });
+  const notices = { ...NOTICES, ...COPY_NOTICES };
+  const message = [`copy_${name}`, name].find((key) => notices[key]) ?? 'copy_unknown';
+  await notify(tabId, message, { ...notices[message], title });
   return name;
 }
 

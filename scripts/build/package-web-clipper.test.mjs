@@ -30,7 +30,7 @@ it('gives each browser the same files with a manifest it accepts', () => {
 
 it('has every message the extension shows, in every language', () => {
   const scripts = fs.readFileSync(path.join(sourceRoot, 'background.js'), 'utf8');
-  const notices = /const NOTICES = \{([\s\S]*?)\n\};/.exec(scripts)[1];
+  const notices = [...scripts.matchAll(/const (?:COPY_)?NOTICES = \{([\s\S]*?)\n\};/g)].map(([, body]) => body).join('\n');
   const used = [
     ...[...notices.matchAll(/^ {2}(\w+):/gm)].map(([, name]) => name),
     ...[...scripts.matchAll(/(?:label: |notify\(tabId, |getMessage\()'(\w+)'/g)].map(([, name]) => name),

@@ -112,5 +112,47 @@
   },
   "updated": {
     "message": "In Foliole aktualisiert"
+  },
+  "copy": {
+    "message": "Inhalt kopieren"
+  },
+  "copying": {
+    "message": "Wird kopiert…"
+  },
+  "copied": {
+    "message": "Kopiert"
+  },
+  "copy_again": {
+    "message": "Kopieren"
+  },
+  "copy_ready": {
+    "message": "Klicken Sie zum Abschluss auf „Kopieren“."
+  },
+  "copy_rule_missed": {
+    "message": "Kopiert. Die eigene Regel für diese Website fand nichts. Die Seite wurde daher mit der Standardmethode erfasst."
+  },
+  "copy_blocked": {
+    "message": "Diese Seite erfordert eine Anmeldung oder verweigert den Zugriff. Nichts kopiert."
+  },
+  "copy_closed": {
+    "message": "Foliole ist nicht geöffnet. Nichts kopiert."
+  },
+  "copy_denied": {
+    "message": "Sie haben diese Erweiterung in Foliole nicht zugelassen. Nichts kopiert."
+  },
+  "copy_interrupted": {
+    "message": "Die Verbindung zu Foliole wurde unterbrochen. Nichts kopiert."
+  },
+  "copy_no_article": {
+    "message": "Auf dieser Seite wurde kein Artikel gefunden. Nichts kopiert."
+  },
+  "copy_no_transcript": {
+    "message": "Kein Transkript gefunden. Nichts kopiert."
+  },
+  "copy_page_too_large": {
+    "message": "Diese Seite ist zu groß zum Kopieren."
+  },
+  "copy_unknown": {
+    "message": "Foliole konnte diese Seite nicht kopieren."
   }
 }

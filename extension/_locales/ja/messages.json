@@ -112,5 +112,47 @@
   },
   "updated": {
     "message": "Foliole で更新しました"
+  },
+  "copy": {
+    "message": "本文をコピー"
+  },
+  "copying": {
+    "message": "コピー中…"
+  },
+  "copied": {
+    "message": "コピーしました"
+  },
+  "copy_again": {
+    "message": "コピー"
+  },
+  "copy_ready": {
+    "message": "「コピー」をクリックして完了してください。"
+  },
+  "copy_rule_missed": {
+    "message": "コピーしました。このサイトのカスタムルールでは何も見つからなかったため、標準の方法でページを取得しました。"
+  },
+  "copy_blocked": {
+    "message": "ログインが必要か、アクセスが拒否されています。何もコピーされませんでした。"
+  },
+  "copy_closed": {
+    "message": "Foliole が起動していません。何もコピーされませんでした。"
+  },
+  "copy_denied": {
+    "message": "Foliole でこの拡張機能を許可しなかったため、何もコピーされませんでした。"
+  },
+  "copy_interrupted": {
+    "message": "Foliole との接続が切れました。何もコピーされませんでした。"
+  },
+  "copy_no_article": {
+    "message": "このページに記事が見つかりませんでした。何もコピーされませんでした。"
+  },
+  "copy_no_transcript": {
+    "message": "字幕が見つかりませんでした。何もコピーされませんでした。"
+  },
+  "copy_page_too_large": {
+    "message": "このページはサイズが大きすぎてコピーできません。"
+  },
+  "copy_unknown": {
+    "message": "Foliole でこのページをコピーできませんでした。"
   }
 }

@@ -56,7 +56,7 @@ it('copies with one more click when the user keeps the clipboard from the extens
 
   canWrite = true;
   receive(notices.at(-1).actions[0].message, { tab: TAB });
-  await vi.waitFor(() => expect(notices.at(-1).text).toBe('copy_copied'));
+  await vi.waitFor(() => expect(notices.at(-1).text).toBe('copied'));
 });
 
 it('does not ask for the clipboard to fix a page', async () => {

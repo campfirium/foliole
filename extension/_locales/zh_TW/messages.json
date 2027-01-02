@@ -112,5 +112,47 @@
   },
   "updated": {
     "message": "已在 Foliole 中更新"
+  },
+  "copy": {
+    "message": "複製正文"
+  },
+  "copying": {
+    "message": "正在複製…"
+  },
+  "copied": {
+    "message": "已複製"
+  },
+  "copy_again": {
+    "message": "複製"
+  },
+  "copy_ready": {
+    "message": "請按一下「複製」完成操作。"
+  },
+  "copy_rule_missed": {
+    "message": "已複製。此網站的自訂規則未找到任何內容，已改用預設方式擷取網頁。"
+  },
+  "copy_blocked": {
+    "message": "此網頁要求登入或拒絕存取。未複製任何內容。"
+  },
+  "copy_closed": {
+    "message": "尚未開啟 Foliole。未複製任何內容。"
+  },
+  "copy_denied": {
+    "message": "你未在 Foliole 中允許此擴充功能。未複製任何內容。"
+  },
+  "copy_interrupted": {
+    "message": "與 Foliole 的連線已中斷。未複製任何內容。"
+  },
+  "copy_no_article": {
+    "message": "在此網頁上找不到文章正文。未複製任何內容。"
+  },
+  "copy_no_transcript": {
+    "message": "找不到字幕。未複製任何內容。"
+  },
+  "copy_page_too_large": {
+    "message": "此網頁太大，無法複製。"
+  },
+  "copy_unknown": {
+    "message": "Foliole 未能複製此網頁。"
   }
 }
