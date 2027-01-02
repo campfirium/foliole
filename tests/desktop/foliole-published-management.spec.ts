@@ -36,8 +36,8 @@ async function seedPublishedTopic(desktopWindow: Page, libraryHome: string) {
 async function openPublishSettings(desktopWindow: Page) {
   const dialog = await openSettingsDialog(desktopWindow);
   await dialog.getByRole('button', { name: /^(Publish|发布)$/ }).click();
-  const region = dialog.getByRole('region', { name: /^(Publish to the site settings|Publish to the site 设置)$/ });
-  const section = region.getByRole('button', { name: /^Publish to the site$/ });
+  const region = dialog.getByRole('region', { name: /^(Publish to the site settings|发布到站点设置)$/ });
+  const section = region.getByRole('button', { name: /^(Publish to the site|发布到站点)$/u });
   if (await section.getAttribute('aria-expanded') === 'false') await section.click();
   return { dialog, region };
 }

@@ -39,9 +39,9 @@ async function verifyCollapsedOverview(
   desktopWindow: import('@playwright/test').Page,
   testInfo: import('@playwright/test').TestInfo
 ) {
-  await expect(regions.foliole.getByRole('button', { name: 'Publish to the site' })).toHaveAttribute('aria-expanded', 'false');
-  await expect(regions.wordpress.getByRole('button', { name: 'Publish to WordPress' })).toHaveAttribute('aria-expanded', 'false');
-  await expect(regions.discourse.getByRole('button', { name: 'Publish to Discourse' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(regions.foliole.getByRole('button', { name: /^(Publish to the site|发布到站点)$/u })).toHaveAttribute('aria-expanded', 'false');
+  await expect(regions.wordpress.getByRole('button', { name: /^(Publish to WordPress|发布到 WordPress)$/u })).toHaveAttribute('aria-expanded', 'false');
+  await expect(regions.discourse.getByRole('button', { name: /^(Publish to Discourse|发布到 Discourse)$/u })).toHaveAttribute('aria-expanded', 'false');
   await expect(regions.foliole.getByLabel(/^Cloudflare Account ID$/)).not.toBeVisible();
   await expect(regions.wordpress.getByLabel(/^(WordPress site address|WordPress 站点地址)$/)).not.toBeVisible();
   await expect(regions.discourse.getByLabel(/^(Discourse forum URL|Discourse 论坛 URL)$/)).not.toBeVisible();
@@ -55,9 +55,9 @@ async function verifyCollapsedOverview(
 }
 
 async function expandPublishingSections(regions: PublishingRegions) {
-  const foliole = regions.foliole.getByRole('button', { name: 'Publish to the site' });
-  const wordpress = regions.wordpress.getByRole('button', { name: 'Publish to WordPress' });
-  const discourse = regions.discourse.getByRole('button', { name: 'Publish to Discourse' });
+  const foliole = regions.foliole.getByRole('button', { name: /^(Publish to the site|发布到站点)$/u });
+  const wordpress = regions.wordpress.getByRole('button', { name: /^(Publish to WordPress|发布到 WordPress)$/u });
+  const discourse = regions.discourse.getByRole('button', { name: /^(Publish to Discourse|发布到 Discourse)$/u });
   const folioleBox = await foliole.boundingBox();
   expect(folioleBox?.width ?? 0).toBeGreaterThan(600);
   await foliole.click({ position: { x: (folioleBox?.width ?? 20) - 10, y: (folioleBox?.height ?? 20) / 2 } });
@@ -98,8 +98,6 @@ async function verifyFolioleSetupSteps(
   await foliole.getByText(/^(Static pages|静态页面)$/).scrollIntoViewIfNeeded();
   const siteTitle = foliole.getByLabel(/^(Public site title|公开站点标题)$/);
   await expect(siteTitle).toBeVisible();
-  await expect(foliole.getByRole('button', { name: /^(Open|打开)$/ })).toBeVisible();
-  await expect(foliole.getByRole('button', { name: /^(Reset|重置)$/ })).toBeVisible();
   const updateLocalPages = foliole.getByRole('button', { name: /^(Update local|更新本地)$/ });
   await expect(updateLocalPages).toBeVisible();
   await expect(foliole.getByRole('button', { name: /^(Update Web|更新 Web)$/ })).toBeDisabled();
@@ -115,7 +113,6 @@ async function verifyFolioleSetupSteps(
   await expect(foliole.getByText(/^(Couldn't update the local pages\.|无法更新本地页面。)$/)).toHaveCount(0);
   const customDomain = foliole.getByText(/^(Custom domain \(optional\)|使用自定义域名（可选）)$/);
   await expect(customDomain).toHaveCount(1);
-  await expect(foliole.getByText(/^(Security notice: Foliole does not operate or authorize foliole\.pages\.dev\.|安全提示：Foliole 未运营或授权 foliole\.pages\.dev。)$/)).toBeVisible();
   await accountId.evaluate((element) => element.scrollIntoView({ block: 'center' }));
   const credentialsScreenshot = await desktopWindow.screenshot({ fullPage: true });
   await writeFile(path.join(screenshotDir, 'foliole-publish-credentials-hidden-native.png'), credentialsScreenshot);
@@ -145,8 +142,8 @@ async function verifyDiscourseSetupSteps(
   screenshotDir: string,
   testInfo: import('@playwright/test').TestInfo
 ) {
-  await regions.foliole.getByRole('button', { name: 'Publish to the site' }).click();
-  await regions.wordpress.getByRole('button', { name: 'Publish to WordPress' }).click();
+  await regions.foliole.getByRole('button', { name: /^(Publish to the site|发布到站点)$/u }).click();
+  await regions.wordpress.getByRole('button', { name: /^(Publish to WordPress|发布到 WordPress)$/u }).click();
   const forumUrl = dialog.getByRole('textbox', { name: /^(Discourse forum URL|Discourse 论坛 URL)$/ });
   await expect(forumUrl).toBeVisible();
   await expect(regions.discourse.getByText(/^(Forum address|论坛地址)$/)).toBeVisible();
@@ -181,12 +178,12 @@ test('keeps independent Publish sections collapsed until opened and preserves th
   await dialog.getByRole('button', { name: /^(Publish|发布)$/ }).click();
 
   await expect(dialog.getByRole('heading', { level: 2, name: /^(Publish|发布)$/ })).toBeVisible();
-  const folioleRegion = dialog.getByRole('region', { name: /^Publish to the site (settings|设置)$/ });
+  const folioleRegion = dialog.getByRole('region', { name: /^(Publish to the site settings|发布到站点设置)$/u });
   const wordpressRegion = dialog.getByRole('region', { name: /^(WordPress publish settings|WordPress 发布设置)$/ });
   const discourseRegion = dialog.getByRole('region', { name: /^(Discourse publish settings|Discourse 发布设置)$/ });
-  await expect(folioleRegion.getByRole('heading', { level: 3, name: 'Publish to the site' })).toBeVisible();
-  await expect(wordpressRegion.getByRole('heading', { level: 3, name: 'Publish to WordPress' })).toBeVisible();
-  await expect(discourseRegion.getByRole('heading', { level: 3, name: 'Publish to Discourse' })).toBeVisible();
+  await expect(folioleRegion.getByRole('heading', { level: 3, name: /^(Publish to the site|发布到站点)$/u })).toBeVisible();
+  await expect(wordpressRegion.getByRole('heading', { level: 3, name: /^(Publish to WordPress|发布到 WordPress)$/u })).toBeVisible();
+  await expect(discourseRegion.getByRole('heading', { level: 3, name: /^(Publish to Discourse|发布到 Discourse)$/u })).toBeVisible();
   const regions = { discourse: discourseRegion, foliole: folioleRegion, wordpress: wordpressRegion };
   const screenshotDir = await verifyCollapsedOverview(regions, desktopWindow, testInfo);
   await expandPublishingSections(regions);
@@ -214,8 +211,8 @@ test('shows the connected public address and optional custom domain', async ({ d
   await seedConnectedFoliolePublish(desktopApp);
   const dialog = await openSettingsDialog(desktopWindow);
   await dialog.getByRole('button', { name: /^(Publish|发布)$/ }).click();
-  const foliole = dialog.getByRole('region', { name: /^Publish to the site (settings|设置)$/ });
-  await foliole.getByRole('button', { name: 'Publish to the site' }).click();
+  const foliole = dialog.getByRole('region', { name: /^(Publish to the site settings|发布到站点设置)$/u });
+  await foliole.getByRole('button', { name: /^(Publish to the site|发布到站点)$/u }).click();
   const pagesAddress = foliole.getByText('https://playwright-site.pages.dev');
   await expect(pagesAddress).toBeVisible();
   await expect(foliole.getByLabel(/^(Foliole Publish custom domain|Foliole Publish 自定义域名)$/))

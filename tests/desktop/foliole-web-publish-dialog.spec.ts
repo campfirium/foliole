@@ -92,7 +92,7 @@ async function openPublishDialog(desktopWindow: Page) {
       title: 'Local preview'
     } }));
   });
-  return desktopWindow.getByRole('dialog', { name: 'Publish to the site' });
+  return desktopWindow.getByRole('dialog', { name: /^(Publish to the site|发布到站点)$/u });
 }
 
 async function verifyHomeAndArticle(site: Page) {

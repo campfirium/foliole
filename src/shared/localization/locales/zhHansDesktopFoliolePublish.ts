@@ -1,5 +1,5 @@
 export const ZH_HANS_DESKTOP_FOLIOLE_PUBLISH_TRANSLATIONS = {
-  'desktop.foliolePublish.title': 'Publish to the site',
+  'desktop.foliolePublish.title': '发布到站点',
   'desktop.foliolePublish.fields': '字段',
   'desktop.foliolePublish.addField': '添加字段',
   'desktop.foliolePublish.keyPlaceholder': 'YAML 键名',

@@ -10,8 +10,8 @@ const API_TOKEN = 'Sn3lZJTBX6kkg7OdcBUAxOO963GEIyGQqnFTOFYY';
 async function openFoliolePublishSettings(desktopWindow: Parameters<typeof openSettingsDialog>[0]) {
   const dialog = await openSettingsDialog(desktopWindow);
   await dialog.getByRole('button', { name: /^(Publish|发布)$/ }).click();
-  const foliole = dialog.getByRole('region', { name: 'Publish to the site settings' });
-  const section = foliole.getByRole('button', { name: 'Publish to the site' });
+  const foliole = dialog.getByRole('region', { name: /^(Publish to the site settings|发布到站点设置)$/u });
+  const section = foliole.getByRole('button', { name: /^(Publish to the site|发布到站点)$/u });
   if (await section.getAttribute('aria-expanded') === 'false') await section.click();
   return { dialog, foliole };
 }
@@ -46,8 +46,8 @@ test('keeps an undeployed Publish draft after leaving and reopening settings', a
   await first.dialog.getByRole('button', { name: /^(General|通用)$/ }).click();
 
   await first.dialog.getByRole('button', { name: /^(Publish|发布)$/ }).click();
-  const returned = first.dialog.getByRole('region', { name: 'Publish to the site settings' });
-  const returnedSection = returned.getByRole('button', { name: 'Publish to the site' });
+  const returned = first.dialog.getByRole('region', { name: /^(Publish to the site settings|发布到站点设置)$/u });
+  const returnedSection = returned.getByRole('button', { name: /^(Publish to the site|发布到站点)$/u });
   if (await returnedSection.getAttribute('aria-expanded') === 'false') await returnedSection.click();
   await expect(returned.getByLabel(/^Cloudflare Account ID$/)).toHaveValue(ACCOUNT_ID);
   await expect(returned.getByLabel(/^(pages.dev subdomain|pages.dev 子域名)$/)).toHaveValue('my-durable-site');

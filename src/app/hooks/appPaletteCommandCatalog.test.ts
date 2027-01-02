@@ -79,7 +79,7 @@ describe('getAppPaletteCommands localization', () => {
     expect(items.find((item) => item.id === APP_COMMAND_IDS.goParent)?.title).toBe('返回上级');
     expect(items.find((item) => item.id === APP_COMMAND_IDS.openYouTubePlaylist)?.title).toBe('打开 YouTube');
     expect(items.find((item) => item.id === APP_COMMAND_IDS.publishToFoliole)?.title).toBe(
-      'Publish to the site'
+      '发布到站点'
     );
     expect(sections.map((section) => section.title).slice(0, 4)).toEqual([
       '导航',
@@ -115,6 +115,8 @@ describe('getAppPaletteCommands localization', () => {
     for (const query of ['url', 'link', 'web page', 'blog', 'arxiv']) {
       expect(matchedIds('en', query)).toContain(APP_COMMAND_IDS.clipboardImport);
     }
+    expect(matchedIds('zh-Hans', 'publish to the site')).toContain(APP_COMMAND_IDS.publishToFoliole);
+    expect(matchedIds('zh-Hans', '发布到')).toContain(APP_COMMAND_IDS.publishToFoliole);
     for (const query of ['网址', '链接', '博客']) {
       expect(matchedIds('zh-Hans', query)).toContain(APP_COMMAND_IDS.clipboardImport);
     }

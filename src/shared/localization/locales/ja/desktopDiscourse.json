@@ -1,5 +1,5 @@
 {
-  "desktop.discoursePublish.title": "Publish to Discourse",
+  "desktop.discoursePublish.title": "Discourse に公開",
   "desktop.discoursePublish.description": "このトピックを Discourse に送信する前に送信先を確認してください。",
   "desktop.discoursePublish.topic": "トピック:",
   "desktop.discoursePublish.target": "送信先:",

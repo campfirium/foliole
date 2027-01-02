@@ -81,7 +81,7 @@ test('shows WordPress taxonomy choices in the shared publish panel', async ({ de
     }));
   }, wordpressCatalog);
 
-  const dialog = desktopWindow.getByRole('dialog', { name: 'Publish to WordPress' });
+  const dialog = desktopWindow.getByRole('dialog', { name: /^(Publish to WordPress|发布到 WordPress)$/u });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel(/^(Post status|文章状态)$/)).toHaveValue('publish');
   await expect(dialog.getByLabel(/^(Category|分类)$/).first()).toContainText('Product');

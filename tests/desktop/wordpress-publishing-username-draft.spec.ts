@@ -7,7 +7,7 @@ async function openWordPressSettings(desktopWindow: import('@playwright/test').P
   const region = dialog.getByRole('region', {
     name: /^(WordPress publish settings|WordPress 发布设置)$/
   });
-  const section = region.getByRole('button', { name: 'Publish to WordPress' });
+  const section = region.getByRole('button', { name: /^(Publish to WordPress|发布到 WordPress)$/u });
   if (await section.getAttribute('aria-expanded') === 'false') await section.click();
   return { dialog, region };
 }

@@ -20,7 +20,7 @@ test('uses compact field actions and chip editing for site publish values', asyn
     } }));
   });
 
-  const dialog = desktopWindow.getByRole('dialog', { name: 'Publish to the site' });
+  const dialog = desktopWindow.getByRole('dialog', { name: /^(Publish to the site|发布到站点)$/u });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: /^(Remove design|移除 design)$/u })).toBeVisible();
   await expect(dialog.getByRole('button', { name: /^(Remove reading|移除 reading)$/u })).toBeVisible();

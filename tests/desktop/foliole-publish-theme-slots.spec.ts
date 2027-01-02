@@ -9,8 +9,8 @@ const SCREENSHOT = path.resolve('.tmp/artifacts/desktop-acceptance/foliole-publi
 async function openThemeSettings(desktopWindow: Parameters<typeof openSettingsDialog>[0]) {
   const dialog = await openSettingsDialog(desktopWindow);
   await dialog.getByRole('button', { name: /^(Publish|发布)$/u }).click();
-  const region = dialog.getByRole('region', { name: /^Publish to the site (settings|设置)$/u });
-  const disclosure = region.getByRole('button', { name: 'Publish to the site' });
+  const region = dialog.getByRole('region', { name: /^(Publish to the site settings|发布到站点设置)$/u });
+  const disclosure = region.getByRole('button', { name: /^(Publish to the site|发布到站点)$/u });
   if (await disclosure.getAttribute('aria-expanded') !== 'true') await disclosure.click();
   return { dialog, region };
 }
