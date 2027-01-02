@@ -72,7 +72,7 @@ async function removeFromSidebar(desktopWindow: Page) {
   const folder = desktopWindow.getByRole('treeitem', { name: /removal-sync-folder/u });
   await folder.click({ button: 'right' });
   await desktopWindow.getByText(/^(Remove folder|移除文件夹)$/u).click();
-  const dialog = desktopWindow.getByRole('dialog', { name: /^(Remove external source|移除外部来源)$/u });
+  const dialog = desktopWindow.getByRole('dialog', { name: /^(Remove external source|移除参考文件夹)$/u });
   await expect(dialog).toBeVisible();
   const screenshot = path.resolve('.tmp/artifacts/T933-1/e2e/sidebar-removal-confirm.png');
   await mkdir(path.dirname(screenshot), { recursive: true });
