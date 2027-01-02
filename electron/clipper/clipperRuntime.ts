@@ -9,6 +9,7 @@ import { requestWebPageRepair } from '../webPageRepairRequest.js';
 
 import { confirmClipperConnection } from './clipperConnectionDialog.js';
 import { createClipperConnectionRequests } from './clipperConnectionRequests.js';
+import { copyClippedPage } from './clipperPageCopy.js';
 import { importClippedPage } from './clipperPageImport.js';
 import { repairClippedPage } from './clipperPageRepair.js';
 import { createClipperHttpServer } from './clipperServer.js';
@@ -45,6 +46,7 @@ export async function startClipper(openMainWindow: () => Promise<BrowserWindow |
         saveClipperSettings({ ...current, grants: [...current.grants, grant] });
       }
     }),
+    copyPage: copyClippedPage,
     importPage: (page) => importClippedPage(page, { notifyImported: notifyManagedInboxUpdated }),
     instance: settings.instance,
     isAuthorized: (origin, authorization) => isClipperKeyGranted(loadClipperSettings().grants, origin, authorization),

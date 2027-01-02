@@ -112,5 +112,47 @@
   },
   "updated": {
     "message": "已更新"
+  },
+  "copy": {
+    "message": "复制正文"
+  },
+  "copying": {
+    "message": "正在复制…"
+  },
+  "copied": {
+    "message": "已复制"
+  },
+  "copy_again": {
+    "message": "复制"
+  },
+  "copy_ready": {
+    "message": "点一下“复制”完成。"
+  },
+  "copy_rule_missed": {
+    "message": "已复制。自定义规则没有生效，已按默认方式抓取。"
+  },
+  "copy_blocked": {
+    "message": "此网页需要登录或不允许访问，没有复制。"
+  },
+  "copy_closed": {
+    "message": "Foliole 没有打开，没有复制。"
+  },
+  "copy_denied": {
+    "message": "你在 Foliole 里没有允许此扩展，没有复制。"
+  },
+  "copy_interrupted": {
+    "message": "与 Foliole 的连接断开了，没有复制。"
+  },
+  "copy_no_article": {
+    "message": "没有在此网页上找到正文，没有复制。"
+  },
+  "copy_no_transcript": {
+    "message": "没有取到字幕，没有复制。"
+  },
+  "copy_page_too_large": {
+    "message": "此网页太大，无法复制。"
+  },
+  "copy_unknown": {
+    "message": "Foliole 没能复制此网页。"
   }
 }

@@ -99,7 +99,7 @@ When a website is always captured wrongly, tell Foliole which part is the text o
 
 ## [sources.clipper] Browser clipper
 <!-- platforms: desktop -->
-<!-- keywords: browser extension, plugin, chrome, save page, web highlight -->
+<!-- keywords: browser extension, plugin, chrome, save page, web highlight, copy page as markdown, copy youtube transcript -->
 
 Save the web page you are viewing to Foliole with a browser extension.
 
@@ -108,6 +108,7 @@ Save the web page you are viewing to Foliole with a browser extension.
 - Foliole must be open on the computer. Allow the extension in Foliole the first time.
 - If the page is already in your library, the extension offers to open it or update it. Updating replaces the article's text with the page as it is now, including any changes you made to it. Highlights stay with their text.
 - In a ChatGPT or Gemini conversation, every message loaded in the page is saved, in order. Scroll up first if earlier messages have not loaded; an ellipsis at the top marks where they are missing.
+- To use a page's text elsewhere, such as in an AI chat, right-click the extension's icon and choose Copy content. It copies the text as Markdown, following your web page rules, and saves nothing. For a YouTube video it copies the transcript. The browser asks once to allow the clipboard.
 
 ## [sources.watched-folders] Watched folders
 <!-- platforms: desktop -->

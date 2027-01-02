@@ -1,5 +1,5 @@
 import type { WebLinkPageRead } from '../../lib/core/import/webLinkArticleSource.js';
-import { readYoutubeVideo } from '../../lib/core/import/youtubeVideo.js';
+import { readYoutubeVideo, type YoutubeRequests } from '../../lib/core/import/youtubeVideo.js';
 import type { FeedFetch } from '../feed/feedHttp.js';
 
 import { webLinkFallback, type WebLinkFallbackOutcome, type WebPageArticle } from './webPageRead.js';
@@ -7,7 +7,8 @@ import { webLinkFallback, type WebLinkFallbackOutcome, type WebPageArticle } fro
 const TIMEOUT_MS = 30_000;
 
 /** Reads a YouTube video's article, whose text is its transcript. */
-export async function readYoutubeArticle(fetch: FeedFetch, videoId: string, knownTitle?: string):
+export async function readYoutubeArticle(fetch: FeedFetch, videoId: string,
+  { knownTitle, transcriptOnly }: Omit<YoutubeRequests, 'post'> = {}):
   Promise<WebLinkPageRead<WebPageArticle, WebLinkFallbackOutcome>> {
   const post = async (url: string, body: object): Promise<unknown> => {
     try {
@@ -20,6 +21,6 @@ export async function readYoutubeArticle(fetch: FeedFetch, videoId: string, know
       return null;
     }
   };
-  const read = await readYoutubeVideo(videoId, { knownTitle, post });
+  const read = await readYoutubeVideo(videoId, { knownTitle, post, transcriptOnly });
   return read.kind === 'article' ? read : { kind: 'failed', outcome: webLinkFallback(read.reason) };
 }

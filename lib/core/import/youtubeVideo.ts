@@ -8,6 +8,8 @@ export interface YoutubeRequests {
   knownTitle?: string | undefined;
   /** Sends JSON to YouTube and reads its JSON answer; null when nothing usable came back. */
   post: (url: string, body: object) => Promise<unknown>;
+  /** Leaves out the description, cover and figures around the transcript. */
+  transcriptOnly?: boolean | undefined;
 }
 
 export interface YoutubeVideoArticle {
@@ -119,7 +121,7 @@ export function readYoutubeTranscript(response: unknown): YoutubeChapter[] {
 }
 
 /** Reads a video as an article: its transcript in the language it is spoken in, or without one, only what is known about it. */
-export async function readYoutubeVideo(videoId: string, { knownTitle, post }: YoutubeRequests): Promise<YoutubeVideoRead> {
+export async function readYoutubeVideo(videoId: string, { knownTitle, post, transcriptOnly }: YoutubeRequests): Promise<YoutubeVideoRead> {
   const ask = (path: string, hl: string, body: object) =>
     post(`${API}/${path}?prettyPrint=false`, { context: { client: { ...CLIENT, hl } }, ...body });
   const player = await ask('player', 'en', {
@@ -138,7 +140,10 @@ export async function readYoutubeVideo(videoId: string, { knownTitle, post }: Yo
   const finalUrl = youtubeWatchUrl(videoId);
   const views = /^\d+$/.test(player?.videoDetails?.viewCount ?? '') ? Number(player?.videoDetails?.viewCount) : null;
   const published = /^\d{4}-\d{2}-\d{2}/.exec(player?.microformat?.playerMicroformatRenderer?.publishDate ?? '')?.[0] ?? null;
-  const html = youtubeVideoHtml({ channel, chapters, description, id: videoId, published, thumbnail: coverOf(player), views });
+  const about = transcriptOnly
+    ? { description: '', published: null, thumbnail: null, views: null }
+    : { description, published, thumbnail: coverOf(player), views };
+  const html = youtubeVideoHtml({ ...about, channel, chapters, id: videoId });
   return {
     article: {
       finalUrl, html, kind: 'article', title, titleInHtml: false, wordCount: countFeedWords(feedHtmlToPlainText(html, finalUrl)),

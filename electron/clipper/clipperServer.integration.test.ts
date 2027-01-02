@@ -53,7 +53,7 @@ beforeEach(async () => {
   networkFetch.mockClear();
   vi.stubGlobal('fetch', networkFetch);
   server = createClipperHttpServer({
-    connect: () => ({ status: 'denied' }), importPage: (page) => importClippedPage(page, { notifyImported }), instance: 'test',
+    connect: () => ({ status: 'denied' }), copyPage: async () => ({ status: 'no_article' }), importPage: (page) => importClippedPage(page, { notifyImported }), instance: 'test',
     isAuthorized: (origin, authorization) => origin === ORIGIN && authorization === 'Bearer dev-key',
     openArticle,
     repairPage: (page) => repairClippedPage(page, { openMainWindow, requestRepair })

@@ -25,6 +25,8 @@ export interface WebLinkContentDeps {
     resourceReferences: Parameters<typeof linkLocalizedImagesToNode>[1];
     text: string;
   }>;
+  /** Leaves out what a video says about itself around its transcript. */
+  transcriptOnly?: boolean;
 }
 
 /** Finds the article behind a link. An import and an update of an earlier import both read it here. */
@@ -42,7 +44,7 @@ export function readWebLinkSource(url: string, deps: WebLinkContentDeps) {
   };
   return readWebLinkArticle(url, (pageUrl, paperOnly) =>
     readWebPageArticle({ extract, fetchPage: deps.fetchPage ?? ((address) => fetchWebPage(fetch, address)), resolveRule }, pageUrl, paperOnly),
-  (videoId) => readYoutubeArticle(fetch, videoId, deps.knownTitle));
+  (videoId) => readYoutubeArticle(fetch, videoId, deps));
 }
 
 /** The Markdown of an article, with its images stored as attachments. */

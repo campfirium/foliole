@@ -1,7 +1,10 @@
+import { writeClipboard } from './clipboard.js';
 import { sendPage } from './foliole.js';
 import { LEAF_PATH, showIcon } from './icon.js';
 import { showNotice } from './notice.js';
 
+const COPY = { label: 'copy', message: 'copy' };
+const COPY_AGAIN = { label: 'copy_again', message: 'copy-again' };
 const GET_FOLIOLE = { href: 'https://foliole.app/', label: 'get_foliole' };
 const OPEN_ARTICLE = { label: 'open', message: 'open' };
 const OPEN_FOLIOLE = { href: 'foliole://open', label: 'open_foliole' };
@@ -39,6 +42,14 @@ const NOTICES = {
   updated: { actions: [OPEN_ARTICLE], titled: true }
 };
 
+/** How the answers to copying look that are not the same as for saving. The button's mark stays for saved pages. */
+const COPY_NOTICES = {
+  copied: { icon: 'idle', titled: true },
+  no_transcript: { tone: 'warning' },
+  ready: { actions: [COPY_AGAIN], icon: 'idle', tone: 'warning' },
+  rule_missed: { actions: [REPAIR], icon: 'idle', tone: 'warning' }
+};
+
 /** Selected text matters more than an article that was already there. */
 function noticeName({ highlight, status }) {
   if (!highlight || status === 'rule_missed' || status === 'no_transcript') return status;
@@ -55,10 +66,47 @@ async function notify(tabId, message, { actions = [], icon, nodeId, title, title
   await chrome.scripting.executeScript({ args: [notice], func: showNotice, target: { tabId } });
 }
 
+async function collectPage(tabId) {
+  const [{ result }] = await chrome.scripting.executeScript({ files: ['collectPage.js'], target: { tabId } });
+  return result;
+}
+
+/** Sends the page, and tells the user once when Foliole waits for them to allow this extension. */
+function sendFromTab(tabId, path, page) {
+  let asked = false;
+  return sendPage(path, page, async () => {
+    if (asked) return;
+    asked = true;
+    await notify(tabId, 'asking', { tone: 'busy' });
+  });
+}
+
+/** Says how copying went. Most problems have words of their own, since those for saving speak of saving. */
+async function notifyCopy(tabId, name, title) {
+  const look = COPY_NOTICES[name] ?? NOTICES[name] ?? { tone: 'warning' };
+  const message = [`copy_${name}`, name].find((key) => chrome.i18n.getMessage(key)) ?? 'copy_unknown';
+  await notify(tabId, message, { ...look, title });
+  return name;
+}
+
+async function writeToClipboard(tabId, text) {
+  const [{ result }] = await chrome.scripting.executeScript({ args: [text], func: writeClipboard, target: { tabId } });
+  return result;
+}
+
+/** Puts the page's text on the clipboard as Markdown. Foliole reads it the way it would be saved, but keeps nothing. */
+export async function copyTab(tabId, { canReachFoliole = true } = {}) {
+  const { html, title, url } = await collectPage(tabId);
+  if (!canReachFoliole) return notifyCopy(tabId, 'permission');
+  await notify(tabId, 'copying', { title, titled: true, tone: 'busy' });
+  const { status, text } = await sendFromTab(tabId, 'copies', { html, url });
+  if (!text) return notifyCopy(tabId, status);
+  return notifyCopy(tabId, await writeToClipboard(tabId, text) ? status : 'ready', title);
+}
+
 export async function clipTab(tabId, { canReachFoliole = true, repair = false, restore = false, update = false } = {}) {
   // The page is read first, so the notice is never part of it.
-  const [{ result }] = await chrome.scripting.executeScript({ files: ['collectPage.js'], target: { tabId } });
-  const { title, ...page } = result;
+  const { title, ...page } = await collectPage(tabId);
   if (!canReachFoliole) {
     await notify(tabId, 'permission', NOTICES.permission);
     return 'permission';
@@ -66,12 +114,7 @@ export async function clipTab(tabId, { canReachFoliole = true, repair = false, r
   if (repair) await notify(tabId, 'repair_opening', { tone: 'busy' });
   else if (update) await notify(tabId, 'updating', { title, titled: true, tone: 'busy' });
   else await notify(tabId, 'saving', { title, titled: true, tone: 'busy' });
-  let asked = false;
-  const answer = await sendPage(repair ? 'repairs' : 'pages', { ...page, restore, update }, async () => {
-    if (asked) return;
-    asked = true;
-    await notify(tabId, 'asking', { tone: 'busy' });
-  });
+  const answer = await sendFromTab(tabId, repair ? 'repairs' : 'pages', { ...page, restore, update });
   const name = noticeName(answer);
   // Some articles cannot be updated from the page, such as a PDF.
   const actions = NOTICES[name]?.actions?.filter((action) => action !== UPDATE || answer.can_update);
@@ -91,10 +134,10 @@ async function openArticle(tabId, nodeId) {
 }
 
 // Lets a development check run the same steps as a click.
-globalThis.clipTab = clipTab;
+Object.assign(globalThis, { clipTab, copyTab });
 
-function run(tabId, options) {
-  void clipTab(tabId, options).catch(async (error) => {
+function run(tabId, { copy, ...options }) {
+  void (copy ? copyTab : clipTab)(tabId, options).catch(async (error) => {
     console.warn('[clipper]', error);
     // A page the browser does not let extensions read, such as its own settings, has no room for a notice either.
     await showIcon(tabId, 'warning');
@@ -104,21 +147,27 @@ function run(tabId, options) {
 
 // Granted on installation unless the user took it away; asking again shows nothing while it is still there.
 // The browser only allows asking directly after a click, so nothing may be awaited before.
+// The clipboard is asked for with the first copy. Without it copying still works, with one more click on the page.
 function runFromClick(tab, options) {
-  void chrome.permissions.request({ origins: ['http://127.0.0.1/*'] })
+  const foliole = { origins: ['http://127.0.0.1/*'] };
+  void chrome.permissions.request(options?.copy ? { ...foliole, permissions: ['clipboardWrite'] } : foliole)
+    .then((granted) => granted || chrome.permissions.contains(foliole))
     .catch(() => true)
     .then((canReachFoliole) => run(tab.id, { ...options, canReachFoliole }));
 }
 
 chrome.action.onClicked.addListener((tab) => runFromClick(tab));
 
-// In the menu of the extension's own button, for an article that turns out wrong only after it was saved.
+// The menu of the extension's own button: copying, and the repair of an article that turns out wrong only after it was saved.
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ contexts: ['action'], id: REPAIR.message, title: chrome.i18n.getMessage(REPAIR.label) });
+    for (const { label, message } of [COPY, REPAIR]) {
+      chrome.contextMenus.create({ contexts: ['action'], id: message, title: chrome.i18n.getMessage(label) });
+    }
   });
 });
 chrome.contextMenus.onClicked.addListener(({ menuItemId }, tab) => {
+  if (menuItemId === COPY.message && tab) runFromClick(tab, { copy: true });
   if (menuItemId === REPAIR.message && tab) runFromClick(tab, { repair: true });
 });
 
@@ -127,6 +176,10 @@ chrome.runtime.onMessage.addListener(({ nodeId, type }, sender) => {
   if (!sender.tab) return;
   const tabId = sender.tab.id;
   if (type === OPEN_ARTICLE.message) void openArticle(tabId, nodeId).catch((error) => console.warn('[clipper]', error));
+  if (type === COPY_AGAIN.message) {
+    void writeToClipboard(tabId, null).then((written) => notifyCopy(tabId, written ? 'copied' : 'unknown'))
+      .catch((error) => console.warn('[clipper]', error));
+  }
   if (type === REPAIR.message) run(tabId, { repair: true });
   if (type === RESTORE.message) run(tabId, { restore: true });
   if (type === UPDATE.message) run(tabId, { update: true });

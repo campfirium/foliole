@@ -68,7 +68,7 @@ function readVideoTitle(html: string) {
 }
 
 /** Has the sent page read in place of a download. */
-function sentPageDeps(page: ClippedPage, { localizeImages }: ClipperImportDeps): WebLinkContentDeps {
+export function sentPageDeps(page: Pick<ClippedPage, 'html' | 'url'>, { localizeImages }: Pick<ClipperImportDeps, 'localizeImages'> = {}): WebLinkContentDeps {
   return {
     ...(localizeImages ? { localizeImages } : {}),
     ...(parseArxivLink(page.url) ? {} : { fetchPage: async () => toWebPage(page) }),

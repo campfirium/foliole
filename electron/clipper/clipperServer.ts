@@ -7,10 +7,12 @@ import { REMOTE_WEB_PAGE_MAX_BYTES } from '../../lib/platform/remoteImageResourc
 import { readPublicPageUrl } from '../import/publicPageUrl.js';
 
 import type { ClipperConnectionAnswer } from './clipperConnectionRequests.js';
+import type { CopyOutcome } from './clipperPageCopy.js';
 import type { ClipOutcome, ClippedPage } from './clipperPageImport.js';
 
 export const CLIPPER_PATHS = {
   connections: '/clipper/v1/connections',
+  copies: '/clipper/v1/copies',
   opens: '/clipper/v1/opens',
   pages: '/clipper/v1/pages',
   repairs: '/clipper/v1/repairs',
@@ -23,6 +25,8 @@ const EXTENSION_ORIGIN = /^(?:chrome-extension:\/\/[a-p]{32}|moz-extension:\/\/[
 
 export interface ClipperServerOptions {
   connect: (origin: string, requestId: string | null) => ClipperConnectionAnswer;
+  /** Reads the page's text without saving anything. */
+  copyPage: (page: ClippedPage) => Promise<CopyOutcome>;
   importPage: (page: ClippedPage) => Promise<ClipOutcome>;
   instance: string;
   isAuthorized: (origin: string, authorization: string | undefined) => boolean;
@@ -141,13 +145,14 @@ export function createClipperHttpServer(options: ClipperServerOptions) {
     if (request.url === CLIPPER_PATHS.connections) return connect(origin, request, response);
     if (request.url === CLIPPER_PATHS.opens) return open(origin, request, response);
     if (request.url === CLIPPER_PATHS.pages) return receivePage(origin, request, response, importOnce);
+    if (request.url === CLIPPER_PATHS.copies) return receivePage(origin, request, response, options.copyPage);
     if (request.url === CLIPPER_PATHS.repairs) return receivePage(origin, request, response, repair);
     return sendJson(response, 404, { error: 'not_found' });
   };
 
   return http.createServer((request, response) => {
     void handle(request, response).catch((error) => {
-      console.warn('[clipper] page could not be saved', error);
+      console.warn('[clipper] request failed', error);
       sendJson(response, 500, { error: 'internal_error' });
     });
   });
