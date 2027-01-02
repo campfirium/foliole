@@ -5,6 +5,9 @@ import { buildGoToNodeState } from './appControllerHelpers';
 import type { useWorkspaceSelectors } from './appControllerState';
 
 interface GoToNodeStateArgs {
+  externalView?: {
+    closeExternalView: () => void;
+  };
   nav: {
     handleSelectNode: (nodeId: string, focusAnchor?: null, browseRootIntent?: WorkspaceBrowseRootIntent) => void;
   };
@@ -49,6 +52,7 @@ export function buildControllerGoToNodeState(args: GoToNodeStateArgs): AppGoToNo
     (nodeId) => {
       args.runtime.recordRecentNode(nodeId);
       args.trash.closeTrashView();
+      args.externalView?.closeExternalView();
       args.virtualView?.restoreBrowseView();
       args.nav.handleSelectNode(nodeId, null, 'target-context');
       args.runtime.setIsGoToNodePaletteOpen(false);

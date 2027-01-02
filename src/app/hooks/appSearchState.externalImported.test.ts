@@ -3,12 +3,14 @@ import { expect, it, vi } from 'vitest';
 import { buildControllerSearchState } from './appSearchState';
 
 it('opens imported external search results as internal Topics', () => {
+  const closeExternalView = vi.fn();
   const handleSelectNode = vi.fn();
   const openExternalSelection = vi.fn();
   const openSearchPreview = vi.fn();
   const setIsSearchPaletteOpen = vi.fn();
   const state = buildControllerSearchState({
     externalLibrary: {
+      closeExternalView,
       openExternalSelection
     },
     searchPreview: {
@@ -55,6 +57,7 @@ it('opens imported external search results as internal Topics', () => {
   });
 
   expect(handleSelectNode).toHaveBeenCalledWith('node-imported', null, 'target-context');
+  expect(closeExternalView).toHaveBeenCalledOnce();
   expect(openExternalSelection).not.toHaveBeenCalled();
   expect(openSearchPreview).not.toHaveBeenCalled();
   expect(setIsSearchPaletteOpen).toHaveBeenCalledWith(false);

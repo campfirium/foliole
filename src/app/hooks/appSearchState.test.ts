@@ -147,6 +147,7 @@ it('opens the search preview panel for modified external search results', () => 
 
 it('opens the Removed virtual view for removed search results', () => {
   setSelectedRemovedSource(null);
+  const closeExternalView = vi.fn();
   const openVirtualView = vi.fn();
   const setIsSearchPaletteOpen = vi.fn();
   const entry = {
@@ -163,6 +164,7 @@ it('opens the Removed virtual view for removed search results', () => {
     title: 'Removed launch'
   };
   const state = buildControllerSearchState({
+    externalLibrary: { closeExternalView, openExternalSelection: () => undefined },
     nav: {
       handleSelectNode: () => undefined
     },
@@ -199,6 +201,7 @@ it('opens the Removed virtual view for removed search results', () => {
   });
 
   expect(getSelectedRemovedSource()).toBe(entry);
+  expect(closeExternalView).toHaveBeenCalledOnce();
   expect(openVirtualView).toHaveBeenCalledWith('special-virtual-removed');
   expect(setIsSearchPaletteOpen).toHaveBeenCalledWith(false);
 });

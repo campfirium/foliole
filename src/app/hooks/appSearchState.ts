@@ -40,6 +40,7 @@ interface SearchReadingPositionRuntime {
 
 interface SearchStateArgs {
   externalLibrary?: {
+    closeExternalView?: () => void;
     openExternalSelection: (
       selection: { absolutePath: string; folderId: string; kind: 'document' } | { itemId: string; kind: 'feed_item'; sourceId: string }
     ) => void;
@@ -141,6 +142,7 @@ function openInternalSearchResult(args: SearchStateArgs, result: WorkspaceSearch
       }
     });
   }
+  args.externalLibrary?.closeExternalView?.();
   args.virtualView?.restoreBrowseView();
   args.nav.handleSelectNode(result.id, null, 'target-context');
   requestNodeMatchJump({ result, runtime: args.runtime });
@@ -174,6 +176,7 @@ export function buildControllerSearchState(args: SearchStateArgs): AppSearchStat
     (result, options) => {
       args.trash.closeTrashView();
       if (result.kind === 'external' && result.externalMatch?.importedNodeId) {
+        args.externalLibrary?.closeExternalView?.();
         args.virtualView?.restoreBrowseView();
         args.nav.handleSelectNode(result.externalMatch.importedNodeId, null, 'target-context');
         args.runtime.setIsSearchPaletteOpen(false);
@@ -193,6 +196,7 @@ export function buildControllerSearchState(args: SearchStateArgs): AppSearchStat
       }
       if (result.kind === 'removed' && result.removedMatch) {
         setSelectedRemovedSource(result.removedMatch.entry);
+        args.externalLibrary?.closeExternalView?.();
         args.virtualView?.openVirtualView?.(VIRTUAL_REMOVED_NODE_ID);
         args.runtime.setIsSearchPaletteOpen(false);
         return;

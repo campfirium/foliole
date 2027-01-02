@@ -54,3 +54,36 @@ test('indexes and opens an External document through its Source Location', async
   await testInfo.attach('t135-17-external-index-open', { path: screenshotPath, contentType: 'image/png' });
   expect(fixture.documentPath).toBe(path.join(fixture.sourceRoot, 'topic.md'));
 });
+
+for (const entry of ['search', 'go-to'] as const) {
+  test(`leaves External for the topic opened from ${entry}`, async ({ desktopApp, desktopWindow: page }) => {
+    await expectWorkspaceShell(page);
+    await seedIndexedExternalSource(desktopApp);
+    await page.evaluate(async () => {
+      window.localStorage.setItem('foliole-app-language', 'en');
+      window.localStorage.setItem('foliole-search-enhancement-prompt-dismissed', 'true');
+      await window.__folioleWorkspaceDebug!.seedNodes([
+        { content: 'Quartz body reached from External', id: 'quartz-topic', kind: 'topic', title: 'Quartz library topic' }
+      ], { persist: true });
+    });
+    await page.reload();
+    await expectWorkspaceShell(page);
+
+    const external = page.getByRole('treeitem', { name: 'External', exact: true });
+    await external.click();
+    await expect(external).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press(entry === 'search' ? 'Meta+Shift+F' : 'Meta+Shift+P');
+    if (entry === 'go-to') {
+      const commands = page.getByRole('dialog', { name: 'Command palette' });
+      await commands.getByRole('textbox').fill('Go to...');
+      await commands.getByRole('button', { name: /^Go to\.\.\./u }).click();
+    }
+    const dialog = page.getByRole('dialog', { exact: true, name: entry === 'search' ? 'Workspace search' : 'Go to' });
+    await dialog.getByRole('textbox').fill('Quartz');
+    await dialog.getByRole('button', { name: /Quartz library topic/u }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(external).toHaveAttribute('aria-selected', 'false');
+    await expect(page.locator('.prompt-editor-host').getByText('Quartz body reached from External')).toBeVisible();
+  });
+}

@@ -70,6 +70,7 @@ function buildAuxiliarySearchState(args: {
 }) {
   return buildControllerSearchState({
     externalLibrary: {
+      closeExternalView: args.controller.externalView.closeExternalView,
       openExternalSelection: args.layoutProps.externalLibrary.onOpenExternalSelection
     },
     searchPreview: {
@@ -118,6 +119,7 @@ export function useControllerAuxiliaryState(args: {
     ws: args.ws
   });
   const goToNodeState = buildControllerGoToNodeState({
+    externalView: args.controller.externalView,
     nav: args.controller.nav,
     runtime: args.controller.runtime,
     trash: args.controller.trash,
