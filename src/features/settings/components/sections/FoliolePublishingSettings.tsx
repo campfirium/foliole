@@ -89,7 +89,7 @@ function ThemeOverview({ state }: { state: FoliolePublishingSettingsState }) {
   };
   return (
     <div className="ml-6 mt-5 border-t border-settings-divider/70 py-6">
-      <div className="flex items-start justify-between gap-6 max-[1080px]:flex-col max-[1080px]:items-start">
+      <div className="flex items-center justify-between gap-6 max-[1080px]:flex-col max-[1080px]:items-start">
         <div className="min-w-0 flex-1">
           <h5 className="text-ui-lg font-semibold text-foreground">{t('settings.publishing.foliole.theme.title')}</h5>
         </div>

@@ -23,11 +23,14 @@ export function SettingsRow({
   ...rest
 }: SettingsRowProps) {
   const hasCopy = Boolean(title || description || detail);
+  // A lone title lines up with the middle of its control instead of sitting above it.
+  const titleOnly = Boolean(title) && !description && !detail;
 
   return (
     <div
       className={cn(
         'relative flex min-h-settings-row items-start justify-between gap-6 px-settings-panel-x py-settings-panel-y before:absolute before:left-settings-panel-x before:right-settings-panel-x before:top-0 before:hidden before:border-t before:border-settings-divider/70 first:before:hidden max-[1080px]:flex-col max-[1080px]:items-start',
+        titleOnly && 'items-center',
         readonly && 'text-foreground/80',
         className
       )}

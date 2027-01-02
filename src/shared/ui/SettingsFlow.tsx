@@ -10,7 +10,12 @@ export function SettingsFlow({ children, className }: { children: ReactNode; cla
   );
 }
 
-export function SettingsFlowItem({ children, control }: { children: ReactNode; control?: ReactNode }) {
+export function SettingsFlowItem({ children, control, controlAlign = 'center' }: {
+  children: ReactNode;
+  control?: ReactNode;
+  /** Use 'title' for a step without a description, so the control lines up with its title and marker. */
+  controlAlign?: 'center' | 'title';
+}) {
   return (
     <div
       className="relative grid min-h-settings-row grid-cols-[1rem_minmax(0,1fr)] gap-3 px-settings-panel-x py-settings-panel-y before:pointer-events-none before:absolute before:-bottom-7 before:left-7 before:top-7 before:w-px before:bg-settings-divider/70 last:before:hidden after:absolute after:bottom-0 after:left-12 after:right-settings-panel-x after:border-t after:border-settings-divider/70 last:after:hidden"
@@ -23,7 +28,10 @@ export function SettingsFlowItem({ children, control }: { children: ReactNode; c
         <div className="min-w-0 basis-settings-flow-copy-min grow-[2] shrink">{children}</div>
         {control ? (
           <div
-            className="inline-flex min-w-0 basis-settings-flow-control-min grow shrink items-center justify-end gap-2 self-center"
+            className={cn(
+              'inline-flex min-w-0 basis-settings-flow-control-min grow shrink items-center justify-end gap-2',
+              controlAlign === 'title' ? '-mt-1.5 self-start' : 'self-center'
+            )}
             data-settings-control-slot
           >
             {control}

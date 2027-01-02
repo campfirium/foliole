@@ -26,6 +26,7 @@ function QuickLinksBlock({ onRunSupportCommand }: SettingsSupportSectionProps) {
   return (
     <SettingsRow
       {...settingsSearchRowProps(communityRow)}
+      className="justify-end"
       description={communityRow.description}
     >
       <SettingsControlSlot className="flex-wrap">

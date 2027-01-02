@@ -5,7 +5,7 @@ import { cn } from '@/shared/lib/utils';
 
 export interface SettingsSectionProps {
   actions?: ReactNode;
-  /** Centers a single action beside a long description instead of pinning it to the title. */
+  /** Centers a single action beside a long description instead of pinning it to the title. A lone title is always centered. */
   actionsAlign?: 'center' | 'start';
   ariaLabel?: string;
   children: ReactNode;
@@ -94,8 +94,9 @@ function StaticSettingsSectionHeader(props: {
   title: string | undefined;
   titleActions: ReactNode;
 }) {
+  const centerActions = props.actionsAlign === 'center' || !props.description;
   return (
-    <div className={cn('flex justify-between gap-4', props.actionsAlign === 'center' ? 'items-center' : 'items-start')}>
+    <div className={cn('flex justify-between gap-4', centerActions ? 'items-center' : 'items-start')}>
       <div className="min-w-0">
         {props.title ? (
           <div className="flex items-center gap-2">
