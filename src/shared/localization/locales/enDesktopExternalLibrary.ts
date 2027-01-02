@@ -25,6 +25,7 @@ export const EN_DESKTOP_EXTERNAL_LIBRARY_TRANSLATIONS = {
   'desktop.externalLibrary.folderIcon': 'External folder',
   'desktop.externalLibrary.menu.addFolder': 'Add folder',
   'desktop.externalLibrary.menu.connectFolder': 'Connect folder',
+  'desktop.externalLibrary.menu.settings': 'External folder settings…',
   'desktop.externalLibrary.menu.changeFolder': 'Change folder',
   'desktop.externalLibrary.menu.rescan': 'Rescan',
   'desktop.externalLibrary.menu.stopScan': 'Stop scanning',

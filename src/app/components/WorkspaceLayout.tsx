@@ -7,6 +7,7 @@ import { FlowExitHereContext } from '../../shared/ui/FlowExitHereContext';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { DiveFlowActionContext, DiveFlowCheckpointContext, type DiveCheckpointTotals } from './diveFlowActionContext';
+import { ExternalFolderSettingsActionContext } from './externalFolderSettingsActionContext';
 import type { WorkspaceLayoutProps } from './workspaceLayoutGroupedProps';
 import { WorkspaceLayoutMain } from './WorkspaceLayoutMain';
 export type { WorkspaceLayoutProps } from './workspaceLayoutGroupedProps';
@@ -44,12 +45,15 @@ export function WorkspaceLayout(props: WorkspaceLayoutProps) {
     && !props.externalLibrary.isExternalViewOpen && !props.trash.isTrashViewOpen;
   const { onOpenSettings } = props.settings;
   const openReminders = useCallback(() => onOpenSettings('reminders'), [onOpenSettings]);
+  const openExternalFolderSettings = useCallback(() => onOpenSettings('external-search'), [onOpenSettings]);
   return <FlowExitHereContext.Provider value={canExitHere ? props.review.onExitFlowHere ?? null : null}>
     <DiveFlowActionContext.Provider value={props.review.onOpenDiveFlow}>
       <DiveFlowCheckpointContext.Provider value={checkpoint}>
         <FlowCurrentNodeContext.Provider value={props.review.isStudyMode ? props.review.reviewCurrentNodeId : null}>
           <ReminderDraftProvider openReminders={openReminders}>
-            <WorkspaceLayoutMain {...props} />
+            <ExternalFolderSettingsActionContext.Provider value={openExternalFolderSettings}>
+              <WorkspaceLayoutMain {...props} />
+            </ExternalFolderSettingsActionContext.Provider>
           </ReminderDraftProvider>
         </FlowCurrentNodeContext.Provider>
       </DiveFlowCheckpointContext.Provider>

@@ -454,6 +454,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "Remove from list",
     "english": "Remove from list"
   },
+  "ui:desktop.externalLibrary.menu.settings": {
+    "current": "External folder settings",
+    "english": "External folder settings"
+  },
   "ui:desktop.externalLibrary.preview.importToFoliole": {
     "current": "Import to Foliole",
     "english": "Import to Foliole"

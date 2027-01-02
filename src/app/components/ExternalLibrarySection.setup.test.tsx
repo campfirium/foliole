@@ -5,6 +5,7 @@ import { openAllFolderSections } from '../../features/nodes/components/folderSec
 import { FolderSectionStack } from '../../features/nodes/components/FolderSectionStack';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 
+import { ExternalFolderSettingsActionContext } from './externalFolderSettingsActionContext';
 import { ExternalLibrarySection } from './ExternalLibrarySection';
 
 function externalFolder(id: string, folderPath: string) {
@@ -64,4 +65,21 @@ it('stops offering Connect folder after it was opened once, including after a re
   renderSection([opened]);
   expect(screen.getByRole('treeitem', { name: 'External' })).toBeInTheDocument();
   expect(connectRow()).toBeNull();
+});
+
+it.each([['no folder', []], ['a connected folder', [connected]]])('opens External folder settings from the heading menu with %s', (_name, folders) => {
+  const openSettings = vi.fn();
+  renderWithLocalization(
+    <ExternalFolderSettingsActionContext.Provider value={openSettings}>
+      <FolderSectionStack>
+        <ExternalLibrarySection entriesByFolderId={{}} folders={folders} isExternalViewOpen={false}
+          onOpenExternalLibrarySettings={vi.fn()} onOpenExternalSelection={vi.fn()} selection={{ kind: 'root' }} />
+      </FolderSectionStack>
+    </ExternalFolderSettingsActionContext.Provider>
+  );
+  fireEvent.contextMenu(screen.getByRole('treeitem', { name: 'External' }));
+  expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['External folder settings…']);
+  fireEvent.click(screen.getByRole('menuitem'));
+  expect(openSettings).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('menuitem')).toBeNull();
 });

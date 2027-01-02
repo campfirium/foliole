@@ -134,7 +134,7 @@ Choose a folder, and new documents in it are imported as topics automatically.
 
 Browse and search folders outside the library without turning their contents into topics.
 
-- **Where**: on a computer, [[ui:settings.category.externalSearch.label]] in settings. For the first folder, the sidebar also offers [[ui:desktop.externalLibrary.menu.connectFolder]] under [[ui:desktop.externalLibrary.rootTitle]] until you have clicked it once. On the phone, [[ui:companion.directory.section.external]] in the directory shows connected sources; new folders cannot be connected there.
+- **Where**: on a computer, [[ui:settings.category.externalSearch.label]] in settings, or right-click [[ui:desktop.externalLibrary.rootTitle]] in the sidebar and choose [[ui:desktop.externalLibrary.menu.settings]] to go there. For the first folder, the sidebar also offers [[ui:desktop.externalLibrary.menu.connectFolder]] under [[ui:desktop.externalLibrary.rootTitle]] until you have clicked it once. On the phone, [[ui:companion.directory.section.external]] in the directory shows connected sources; new folders cannot be connected there.
 - Shows Markdown and TXT files only, as a read-only preview.
 - To study a document, choose [[ui:desktop.externalLibrary.preview.importToFoliole]] and a topic is created in the library.
 - On Windows, folders above a connected folder may not be renamable or movable. Quit Foliole completely first if you need to.

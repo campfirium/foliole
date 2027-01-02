@@ -27,6 +27,7 @@ export const ZH_HANS_DESKTOP_EXTERNAL_LIBRARY_TRANSLATIONS: Partial<Record<Trans
   'desktop.externalLibrary.folderIcon': '参考文件夹',
   'desktop.externalLibrary.menu.addFolder': '添加文件夹',
   'desktop.externalLibrary.menu.connectFolder': '连接文件夹',
+  'desktop.externalLibrary.menu.settings': '参考文件夹设置…',
   'desktop.externalLibrary.menu.changeFolder': '更改文件夹',
   'desktop.externalLibrary.menu.rescan': '重新扫描',
   'desktop.externalLibrary.menu.stopScan': '停止扫描',

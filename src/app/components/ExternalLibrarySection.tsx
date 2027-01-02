@@ -19,6 +19,7 @@ import { canSelectExternalSourceFolderPath } from '../../shared/platform/externa
 
 import {
   ExternalFolderContextMenu,
+  openExternalHeadingContextMenu,
   type ExternalFolderContextMenuState
 } from './ExternalFolderContextMenu';
 import { ExternalFolderSetupDialog } from './ExternalFolderSetupDialog';
@@ -66,13 +67,15 @@ function renderExternalHeading(
   rowSpacing: number,
   collapsed: boolean,
   toggle: () => void,
-  props: ExternalLibrarySectionProps
+  props: ExternalLibrarySectionProps,
+  setContextMenu: (menu: ExternalFolderContextMenuState) => void
 ) {
   const selected = props.isExternalViewOpen && props.selection.kind === 'root';
   return [
     <NodeTreeRow key="heading" depth={0} hasChildren isActive={selected} isCollapsed={collapsed}
       isSelected={selected} label={title} nodeId={EXTERNAL_HEADING_ID}
       rowSpacing={rowSpacing} showIcon={false} showLeafChevronPlaceholder={false}
+      onContextMenu={(_id, event) => openExternalHeadingContextMenu(event, setContextMenu)}
       onKeyDown={(_id, event) => {
         if (event.key !== (collapsed ? 'ArrowRight' : 'ArrowLeft')) return;
         event.preventDefault();
@@ -121,7 +124,7 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
     <div className="mt-1 flex min-w-0 flex-col">
       <section aria-label={t('desktop.externalLibrary.folderTree')} className="flex flex-col pb-2 pt-1" role="tree">
         <FolderSectionRows rows={[
-          ...(stack ? renderExternalHeading(t('desktop.externalLibrary.setupLabel'), rowSpacing, sectionCollapsed, toggleSection, props) : []),
+          ...(stack ? renderExternalHeading(t('desktop.externalLibrary.setupLabel'), rowSpacing, sectionCollapsed, toggleSection, props, setContextMenu) : []),
           ...(sectionCollapsed ? [] : [
             ...rows.map((row) => (
               <ExternalLibraryRow
