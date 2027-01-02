@@ -1,6 +1,7 @@
 import type { AppLocale } from '../../../../shared/localization/appLanguage';
 import { useLocalization } from '../../../../shared/localization/LocalizationProvider';
 import {
+  groupReleaseNotes,
   selectPlatformReleaseNoteSections,
   type UpdateRelease,
   type UpdateCheckState,
@@ -24,31 +25,9 @@ interface SettingsUpdateReleaseNotesProps {
   state: UpdateCheckState;
 }
 
-type ReleaseNoteSection = {
-  heading: string | null;
-  notes: string[];
-};
-
-const RELEASE_NOTE_SECTION_HEADINGS = new Set(['New', 'Improved', 'Fixed', 'Changed', '新增', '优化', '修复', '变更']);
-
 function getReleaseNotesCatalog(state: UpdateCheckState, locale: AppLocale) {
   const releaseNotesLocale = locale === 'zh-Hans' ? locale : 'en';
   return state.cachedReleaseNotes?.[releaseNotesLocale] ?? state.cachedReleaseNotes?.en ?? null;
-}
-
-function groupReleaseNotes(notes: string[]): ReleaseNoteSection[] {
-  const sections: ReleaseNoteSection[] = [];
-  let current: ReleaseNoteSection = { heading: null, notes: [] };
-  for (const note of notes) {
-    if (RELEASE_NOTE_SECTION_HEADINGS.has(note)) {
-      if (current.notes.length) sections.push(current);
-      current = { heading: note, notes: [] };
-      continue;
-    }
-    current.notes.push(note);
-  }
-  if (current.notes.length) sections.push(current);
-  return sections;
 }
 
 function ReleaseNotesList(props: {
@@ -67,8 +46,8 @@ function ReleaseNotesList(props: {
         </h3>
         {props.releaseNotes?.summary ? <p className="mt-1 text-ui-sm leading-6 text-foreground/62">{props.releaseNotes.summary}</p> : null}
       </header>
-      {sections.map((section, index) => (
-        <section className="space-y-1.5" key={`${section.heading ?? 'changes'}-${index}`}>
+      {sections.map((section) => (
+        <section className="space-y-1.5" key={section.heading ?? 'changes'}>
           {section.heading ? <h4 className="text-ui-sm font-medium text-foreground/76">{section.heading}</h4> : null}
           <ul className="list-disc space-y-1 pl-5 text-ui-sm leading-6 text-foreground/70">
             {section.notes.map((note) => <li key={note}>{note}</li>)}

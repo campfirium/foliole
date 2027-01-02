@@ -12,6 +12,38 @@ export interface PlatformReleaseNotesSection {
   releaseNotes: UpdateReleaseNotes;
 }
 
+export interface ReleaseNoteGroup {
+  heading: string | null;
+  notes: string[];
+}
+
+// Display order of change groups. Published catalogs use these fixed English and Simplified Chinese headings.
+const RELEASE_NOTE_HEADING_ORDER = new Map([
+  ['New', 0], ['新增', 0],
+  ['Improved', 1], ['优化', 1], ['改进', 1],
+  ['Changed', 2], ['变更', 2],
+  ['Fixed', 3], ['修复', 3]
+]);
+
+// Shared and platform-limited notes each carry their own headings, so equal headings are merged for display.
+export function groupReleaseNotes(notes: string[]): ReleaseNoteGroup[] {
+  const groups = new Map<string | null, string[]>();
+  let heading: string | null = null;
+  for (const note of notes) {
+    if (RELEASE_NOTE_HEADING_ORDER.has(note)) {
+      heading = note;
+      continue;
+    }
+    const group = groups.get(heading);
+    if (group) group.push(note);
+    else groups.set(heading, [note]);
+  }
+  const rank = (value: string | null) => value === null ? -1 : RELEASE_NOTE_HEADING_ORDER.get(value) ?? -1;
+  return [...groups]
+    .map(([groupHeading, groupNotes]) => ({ heading: groupHeading, notes: groupNotes }))
+    .sort((left, right) => rank(left.heading) - rank(right.heading));
+}
+
 export function resolvePlatformReleaseNotes(notes: UpdateReleaseNotes | null | undefined, platform: string) {
   if (!notes) return null;
   const combined = [...notes.notes, ...(notes.platformNotes?.[platform] ?? [])];

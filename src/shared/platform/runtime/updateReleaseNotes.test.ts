@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { selectPlatformReleaseNoteSections } from './updateReleaseNotes';
+import { groupReleaseNotes, selectPlatformReleaseNoteSections } from './updateReleaseNotes';
 
 const WINDOWS = { architecture: 'x64', platform: 'windows' } as const;
 const MACOS = { architecture: 'arm64', platform: 'macos' } as const;
@@ -28,5 +28,22 @@ describe('cross-version platform release notes', () => {
     const sections = selectPlatformReleaseNoteSections(manifest, catalog, '0.8.0', '0.8.2', WINDOWS);
     expect(sections.flatMap(({ releaseNotes }) => releaseNotes.notes)).toContain('A Windows fix.');
     expect(sections.flatMap(({ releaseNotes }) => releaseNotes.notes)).not.toContain('A macOS fix.');
+  });
+});
+
+describe('release note groups', () => {
+  it('merges shared and platform fixes into one group after new features', () => {
+    expect(groupReleaseNotes(['修复', '共用修复。', '新增', '桌面新功能。', '修复', '桌面修复。'])).toEqual([
+      { heading: '新增', notes: ['桌面新功能。'] },
+      { heading: '修复', notes: ['共用修复。', '桌面修复。'] }
+    ]);
+  });
+
+  it('keeps an introduction without a heading first', () => {
+    expect(groupReleaseNotes(['Intro.', 'Fixed', 'A fix.', 'Improved', 'A change.'])).toEqual([
+      { heading: null, notes: ['Intro.'] },
+      { heading: 'Improved', notes: ['A change.'] },
+      { heading: 'Fixed', notes: ['A fix.'] }
+    ]);
   });
 });

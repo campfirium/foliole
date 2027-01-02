@@ -28,7 +28,7 @@ export {
   normalizeUpdateManifest,
   selectLatestPlatformRelease
 } from './updateCheckModel';
-export { selectPlatformReleaseNoteSections, selectSkippedPlatformReleases } from './runtime/updateReleaseNotes';
+export { groupReleaseNotes, selectPlatformReleaseNoteSections, selectSkippedPlatformReleases } from './runtime/updateReleaseNotes';
 export type { UpdateCheckState, UpdateRelease, UpdateReleaseNotes } from './updateCheckModel';
 
 const DEFAULT_MANIFEST_URL = 'https://campfirium.github.io/foliole/releases/update-manifest.json';
