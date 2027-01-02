@@ -7,7 +7,6 @@ export const ZH_HANS_SETTINGS_DEMO_PREVIEW_TRANSLATIONS: Partial<Record<Translat
   'settings.demoPreview.control.previewOnly': '仅预览',
   'settings.demoPreview.downloadDesktop': '下载桌面端',
   'settings.demoPreview.empty': '暂无预览',
-  'settings.demoPreview.emptyDescription': '这个设置分类已在桌面端提供。',
   'settings.demoPreview.about.title': '关于 Foliole',
   'settings.demoPreview.hotkeys.title': '键盘快捷键',
   'settings.demoPreview.hotkeys.search': '搜索快捷键',

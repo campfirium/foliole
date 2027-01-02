@@ -19,7 +19,6 @@ export const EN_SETTINGS_AIDE_TRANSLATIONS = {
   'settings.aide.instructions.count': '{count} / {max}',
   'settings.aide.instructions.saveFailed': 'Custom instructions could not be saved.',
   'settings.models.section': 'Model connections',
-  'settings.models.description': 'Connect and choose the models used by Foliole Aide.',
   'settings.models.searchTerms': 'model|models|ChatGPT|API|AI|Aide|connection|conversation data|storage',
   'settings.models.aria': 'Aide model settings',
   'settings.models.header.use': 'Use',

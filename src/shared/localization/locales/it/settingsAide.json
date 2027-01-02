@@ -1,6 +1,5 @@
 {
   "settings.models.section": "Connessioni ai modelli",
-  "settings.models.description": "Connetti e scegli i modelli usati da Foliole Aide.",
   "settings.models.searchTerms": "modello|modelli|ChatGPT|API|AI|Aide|connessione|dati delle conversazioni|archiviazione",
   "settings.models.aria": "Impostazioni dei modelli Aide",
   "settings.models.header.use": "Usa",

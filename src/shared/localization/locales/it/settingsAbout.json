@@ -1,6 +1,5 @@
 {
   "settings.search.aboutVersion.title": "Versione",
-  "settings.search.aboutVersion.description": "Versione attuale di Foliole per desktop e verifica degli aggiornamenti.",
   "settings.search.aboutVersion.terms": "controlla aggiornamenti|note di rilascio",
   "settings.search.aboutCli.title": "Foliole CLI",
   "settings.search.aboutCli.description": "Consenti al terminale e agli agenti locali di leggere e aggiornare Foliole.",

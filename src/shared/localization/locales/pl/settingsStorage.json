@@ -211,7 +211,6 @@
   "settings.backups.kind.preMigration": "Migawka bezpieczeństwa przed aktualizacją",
   "settings.backups.kind.snapshot": "Migawka bezpieczeństwa",
   "settings.readwise.row.title": "Ustawienia Readwise Reader",
-  "settings.readwise.row.description": "W jednym miejscu zarządzaj folderem głównym Readwise, regułami parsera i przełącznikami importu.",
   "settings.readwise.row.configured": "Stan: skonfigurowany",
   "settings.readwise.row.needsSetup": "Stan: wymaga konfiguracji",
   "settings.readwise.row.open": "Otwórz ustawienia Readwise Reader",

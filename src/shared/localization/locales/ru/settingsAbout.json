@@ -1,6 +1,5 @@
 {
   "settings.search.aboutVersion.title": "Версия",
-  "settings.search.aboutVersion.description": "Текущая настольная версия Foliole и проверка обновлений.",
   "settings.search.aboutVersion.terms": "проверка обновлений|описание изменений",
   "settings.search.aboutCli.title": "Foliole CLI",
   "settings.search.aboutCli.description": "Разрешите чтение и обновление данных Foliole через терминал и локальных агентов.",

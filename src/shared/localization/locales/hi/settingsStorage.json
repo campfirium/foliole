@@ -230,7 +230,6 @@
   "settings.backups.kind.preMigration": "अपग्रेड से पहले का सुरक्षा स्नैपशॉट",
   "settings.backups.kind.snapshot": "सुरक्षा स्नैपशॉट",
   "settings.readwise.row.title": "Readwise Reader की सेटिंग",
-  "settings.readwise.row.description": "एक जगह से Readwise का रूट फ़ोल्डर, फ़ाइल पढ़ने के नियम और इम्पोर्ट के स्विच प्रबंधित करें।",
   "settings.readwise.row.configured": "स्थिति: सेटअप हो गया",
   "settings.readwise.row.needsSetup": "स्थिति: सेटअप करना बाकी है",
   "settings.readwise.row.open": "Readwise Reader की सेटिंग खोलें",

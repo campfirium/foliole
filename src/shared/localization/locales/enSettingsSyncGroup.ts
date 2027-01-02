@@ -90,7 +90,6 @@ export const EN_SETTINGS_SYNC_GROUP_TRANSLATIONS = {
   'settings.companionSync.group.removing.confirmed': 'Confirmed devices',
   'settings.companionSync.group.title': 'Sync Groups',
   'settings.companionSync.group.named': "{name}'s Sync Group",
-  'settings.companionSync.group.description': 'This name is saved when the group is created.',
   'settings.companionSync.group.empty.description': 'Create a new Sync Group or join one from an active Device on this network.',
   'settings.companionSync.group.join.title': 'Join requests',
   'settings.companionSync.group.join.description': 'Approve only devices you recognize.',

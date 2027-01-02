@@ -1,6 +1,5 @@
 {
   "settings.search.aboutVersion.title": "バージョン",
-  "settings.search.aboutVersion.description": "現在の Foliole デスクトップのバージョンとアップデートのチェック。",
   "settings.search.aboutVersion.terms": "アップデートを確認|リリースノート",
   "settings.search.aboutCli.title": "Foliole CLI",
   "settings.search.aboutCli.description": "ターミナルとローカル エージェントに Foliole を読み取って更新させます。",

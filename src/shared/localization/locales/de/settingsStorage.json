@@ -211,7 +211,6 @@
   "settings.backups.kind.preMigration": "Sicherheitsschnappschuss vor dem Upgrade",
   "settings.backups.kind.snapshot": "Sicherheitsschnappschuss",
   "settings.readwise.row.title": "Einstellungen für Readwise Reader",
-  "settings.readwise.row.description": "Verwalten Sie den Readwise-Stammordner, Parserregeln und Importschalter von einem Ort aus.",
   "settings.readwise.row.configured": "Status: konfiguriert",
   "settings.readwise.row.needsSetup": "Status: Einrichtung erforderlich",
   "settings.readwise.row.open": "Einstellungen für Readwise Reader öffnen",

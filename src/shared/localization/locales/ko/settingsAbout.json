@@ -1,6 +1,5 @@
 {
   "settings.search.aboutVersion.title": "버전",
-  "settings.search.aboutVersion.description": "현재 Foliole 데스크톱 버전 및 업데이트 확인.",
   "settings.search.aboutVersion.terms": "업데이트 확인|릴리스 노트",
   "settings.search.aboutCli.title": "Foliole CLI",
   "settings.search.aboutCli.description": "터미널 및 로컬 에이전트가 Foliole을 읽고 업데이트하도록 합니다.",

@@ -3,7 +3,6 @@
   "settings.companionSync.group.removing.confirmed": "已確認的裝置",
   "settings.companionSync.group.title": "同步群組",
   "settings.companionSync.group.named": "{name} 的同步群組",
-  "settings.companionSync.group.description": "群組名稱會在建立時儲存。",
   "settings.companionSync.group.empty.description": "建立新的同步群組，或加入目前網路中活躍裝置提供的同步群組。",
   "settings.companionSync.group.join.title": "加入要求",
   "settings.companionSync.group.join.description": "只核准你認得的裝置。",

@@ -1,6 +1,5 @@
 {
   "settings.models.section": "模型連線",
-  "settings.models.description": "連接並選擇 Foliole Aide 使用的模型。",
   "settings.models.searchTerms": "模型|ChatGPT|API|AI|Aide|連線|對話資料|儲存空間",
   "settings.models.aria": "Aide 模型設定",
   "settings.models.header.use": "使用",

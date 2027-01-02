@@ -92,7 +92,6 @@ export const ZH_HANS_SETTINGS_SYNC_GROUP_TRANSLATIONS: Partial<Record<Translatio
   'settings.companionSync.group.removing.confirmed': '已确认设备',
   'settings.companionSync.group.title': '同步组',
   'settings.companionSync.group.named': '{name} 的同步组',
-  'settings.companionSync.group.description': '组名会在创建时保存。',
   'settings.companionSync.group.empty.description': '建立新的同步组，或加入当前网络中活跃设备提供的同步组。',
   'settings.companionSync.group.join.title': '加入请求',
   'settings.companionSync.group.join.description': '只批准你认识的设备。',

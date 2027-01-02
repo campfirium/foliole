@@ -211,7 +211,6 @@
   "settings.backups.kind.preMigration": "업그레이드 전 안전 스냅샷",
   "settings.backups.kind.snapshot": "안전 스냅샷",
   "settings.readwise.row.title": "Readwise Reader 설정",
-  "settings.readwise.row.description": "Readwise 루트 폴더, 파서 규칙 및 가져오기 스위치를 한 곳에서 관리하세요.",
   "settings.readwise.row.configured": "상태: 구성됨",
   "settings.readwise.row.needsSetup": "상태: 설정 필요",
   "settings.readwise.row.open": "Readwise Reader 설정 열기",

@@ -3,7 +3,6 @@
   "settings.companionSync.group.removing.confirmed": "Dispositivi che hanno confermato",
   "settings.companionSync.group.title": "Gruppi di sincronizzazione",
   "settings.companionSync.group.named": "Gruppo di sincronizzazione di {name}",
-  "settings.companionSync.group.description": "Questo nome viene salvato quando viene creato il gruppo.",
   "settings.companionSync.group.empty.description": "Crea un gruppo di sincronizzazione o unisciti a quello di un dispositivo attivo su questa rete.",
   "settings.companionSync.group.join.title": "Richieste di accesso",
   "settings.companionSync.group.join.description": "Approva solo i dispositivi che riconosci.",

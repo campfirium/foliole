@@ -5,7 +5,6 @@ export const EN_SETTINGS_DEMO_PREVIEW_TRANSLATIONS = {
   'settings.demoPreview.control.previewOnly': 'Preview only',
   'settings.demoPreview.downloadDesktop': 'Download desktop app',
   'settings.demoPreview.empty': 'Preview unavailable',
-  'settings.demoPreview.emptyDescription': 'This settings category is represented in the desktop app.',
   'settings.demoPreview.about.title': 'About Foliole',
   'settings.demoPreview.hotkeys.title': 'Keyboard shortcuts',
   'settings.demoPreview.hotkeys.search': 'Search shortcut',

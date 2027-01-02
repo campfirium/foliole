@@ -90,7 +90,6 @@
   "settings.companionSync.group.removing.confirmed": "पुष्टि करने वाले डिवाइस",
   "settings.companionSync.group.title": "सिंक समूह",
   "settings.companionSync.group.named": "{name} का सिंक समूह",
-  "settings.companionSync.group.description": "समूह बनाते समय यह नाम सहेजा जाता है।",
   "settings.companionSync.group.empty.description": "नया सिंक समूह बनाएँ या इस नेटवर्क पर किसी सक्रिय डिवाइस के समूह में शामिल हों।",
   "settings.companionSync.group.join.title": "शामिल होने के अनुरोध",
   "settings.companionSync.group.join.description": "सिर्फ़ पहचाने हुए डिवाइस मंज़ूर करें।",

@@ -1,6 +1,5 @@
 {
   "settings.models.section": "Modellverbindungen",
-  "settings.models.description": "Verbinden Sie die Modelle und wählen Sie aus, welche Foliole Aide verwenden soll.",
   "settings.models.searchTerms": "Modell|Modelle|ChatGPT|API|KI|Aide|Verbindung|Unterhaltungsdaten|Speicher",
   "settings.models.aria": "Aide-Modelleinstellungen",
   "settings.models.header.use": "Verwenden",

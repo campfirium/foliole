@@ -1,6 +1,5 @@
 {
   "settings.search.aboutVersion.title": "Wersja",
-  "settings.search.aboutVersion.description": "Aktualna wersja komputerowa Foliole i sprawdzenie aktualizacji.",
   "settings.search.aboutVersion.terms": "sprawdź aktualizacje|informacje o wydaniu",
   "settings.search.aboutCli.title": "Foliole CLI",
   "settings.search.aboutCli.description": "Zezwól na odczyt i aktualizowanie danych Foliole z terminala i przez lokalnych agentów.",

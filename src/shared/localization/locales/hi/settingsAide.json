@@ -1,6 +1,5 @@
 {
   "settings.models.section": "मॉडल कनेक्शन",
-  "settings.models.description": "Foliole Aide के लिए मॉडल कनेक्ट करें और चुनें।",
   "settings.models.searchTerms": "मॉडल|मॉडल कनेक्शन|ChatGPT|API|AI|Aide|कनेक्शन|बातचीत का डेटा|स्टोरेज",
   "settings.models.aria": "Aide के मॉडल की सेटिंग",
   "settings.models.header.use": "इस्तेमाल करें",

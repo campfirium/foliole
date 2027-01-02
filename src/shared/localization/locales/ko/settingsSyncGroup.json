@@ -3,7 +3,6 @@
   "settings.companionSync.group.removing.confirmed": "확인한 기기",
   "settings.companionSync.group.title": "동기화 그룹",
   "settings.companionSync.group.named": "{name}의 동기화 그룹",
-  "settings.companionSync.group.description": "그룹을 만들 때 이 이름이 저장됩니다.",
   "settings.companionSync.group.empty.description": "새 동기화 그룹을 만들거나 이 네트워크에서 사용 중인 기기가 제공하는 그룹에 참여하세요.",
   "settings.companionSync.group.join.title": "참여 요청",
   "settings.companionSync.group.join.description": "아는 기기만 승인하세요.",

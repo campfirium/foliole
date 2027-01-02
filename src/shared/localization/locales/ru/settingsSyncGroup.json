@@ -3,7 +3,6 @@
   "settings.companionSync.group.removing.confirmed": "Подтвердившие устройства",
   "settings.companionSync.group.title": "Группы синхронизации",
   "settings.companionSync.group.named": "Группа синхронизации {name}",
-  "settings.companionSync.group.description": "Это имя сохраняется при создании группы.",
   "settings.companionSync.group.empty.description": "Создайте группу синхронизации или вступите в группу, которую предлагает активное устройство в этой сети.",
   "settings.companionSync.group.join.title": "Запросы на присоединение",
   "settings.companionSync.group.join.description": "Одобряйте только знакомые устройства.",

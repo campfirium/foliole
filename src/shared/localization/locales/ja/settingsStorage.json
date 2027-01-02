@@ -211,7 +211,6 @@
   "settings.backups.kind.preMigration": "アップグレード前の保護用スナップショット",
   "settings.backups.kind.snapshot": "保護用スナップショット",
   "settings.readwise.row.title": "Readwise Readerの設定",
-  "settings.readwise.row.description": "Readwise ルート フォルダー、パーサー ルール、インポート スイッチを 1 か所から管理します。",
   "settings.readwise.row.configured": "ステータス: 設定済み",
   "settings.readwise.row.needsSetup": "ステータス: セットアップが必要です",
   "settings.readwise.row.open": "Readwise Reader の設定を開く",

@@ -2,7 +2,6 @@ import type { TranslationKey } from '../translations';
 
 export const ZH_HANS_SETTINGS_ABOUT_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
   'settings.search.aboutVersion.title': '版本',
-  'settings.search.aboutVersion.description': '当前 Foliole 桌面版本和更新检查。',
   'settings.search.aboutVersion.terms': '检查更新|发布说明',
   'settings.search.aboutCli.title': 'Foliole CLI',
   'settings.search.aboutCli.description': '供终端与本地 Agent 读取和更新 Foliole。',

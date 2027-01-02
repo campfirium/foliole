@@ -211,7 +211,6 @@
   "settings.backups.kind.preMigration": "Istantanea di sicurezza prima dell'aggiornamento",
   "settings.backups.kind.snapshot": "Istantanea di sicurezza",
   "settings.readwise.row.title": "Impostazioni di Readwise Reader",
-  "settings.readwise.row.description": "Gestisci la cartella radice Readwise, le regole del parser e le opzioni di importazione da un'unica posizione.",
   "settings.readwise.row.configured": "Stato: configurato",
   "settings.readwise.row.needsSetup": "Stato: da configurare",
   "settings.readwise.row.open": "Apri le impostazioni di Readwise Reader",

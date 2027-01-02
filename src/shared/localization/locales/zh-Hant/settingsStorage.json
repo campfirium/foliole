@@ -211,7 +211,6 @@
   "settings.backups.kind.preMigration": "升級前的安全快照",
   "settings.backups.kind.snapshot": "安全快照",
   "settings.readwise.row.title": "Readwise Reader設定",
-  "settings.readwise.row.description": "從一處管理 Readwise 根資料夾、解析器規則和匯入開關。",
   "settings.readwise.row.configured": "狀態：已配置",
   "settings.readwise.row.needsSetup": "狀態：需要設定",
   "settings.readwise.row.open": "開啟 Readwise Reader設定",

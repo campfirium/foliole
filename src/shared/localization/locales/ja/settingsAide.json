@@ -1,6 +1,5 @@
 {
   "settings.models.section": "モデルの接続",
-  "settings.models.description": "Foliole Aide で使用するモデルを接続して選択します。",
   "settings.models.searchTerms": "モデル|ChatGPT|API|AI|Aide|接続|会話データ|ストレージ",
   "settings.models.aria": "Aide のモデル設定",
   "settings.models.header.use": "使用",

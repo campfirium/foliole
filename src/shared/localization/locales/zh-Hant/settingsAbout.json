@@ -1,6 +1,5 @@
 {
   "settings.search.aboutVersion.title": "版本",
-  "settings.search.aboutVersion.description": "Foliole 桌面版目前的版本與更新檢查。",
   "settings.search.aboutVersion.terms": "檢查更新|版本說明",
   "settings.search.aboutCli.title": "Foliole CLI",
   "settings.search.aboutCli.description": "讓終端機和本機代理程式讀取並更新 Foliole。",

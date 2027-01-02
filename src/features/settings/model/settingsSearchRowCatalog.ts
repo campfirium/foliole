@@ -30,7 +30,7 @@ export const SETTINGS_LOCAL_ATTACHMENTS_SEARCH_ROW_ID = 'library-local-attachmen
 export const SETTINGS_CUSTOM_CSS_ROW_ID = 'appearance-css-snippets';
 
 const SETTINGS_SEARCH_ROW_DEFINITIONS: SearchRowDefinition[] = [
-  row('about', 'about-foliole-desktop', 'settings.search.aboutVersion.title', 'settings.search.aboutVersion.description', 'settings.search.aboutVersion.terms'),
+  row('about', 'about-foliole-desktop', 'settings.search.aboutVersion.title', null, 'settings.search.aboutVersion.terms'),
   row('about', 'about-feedback', 'settings.search.aboutFeedback.title', 'settings.search.aboutFeedback.description', 'settings.search.aboutFeedback.terms'),
   row('about', 'about-logs', 'supportLog.title', 'supportLog.desktopDescription'),
   row('about', 'about-community', 'settings.search.aboutCommunity.title', null, 'settings.search.aboutCommunity.terms'),

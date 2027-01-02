@@ -211,7 +211,6 @@
   "settings.backups.kind.preMigration": "Страховочный снимок перед обновлением",
   "settings.backups.kind.snapshot": "Страховочный снимок",
   "settings.readwise.row.title": "Настройки Readwise Reader",
-  "settings.readwise.row.description": "Управляйте корневой папкой Readwise, правилами синтаксического анализатора и переключателями импорта из одного места.",
   "settings.readwise.row.configured": "Статус: настроен",
   "settings.readwise.row.needsSetup": "Статус: требует настройки",
   "settings.readwise.row.open": "Открыть настройки Readwise Reader",

@@ -1,6 +1,5 @@
 {
   "settings.search.aboutVersion.title": "संस्करण",
-  "settings.search.aboutVersion.description": "Foliole डेस्कटॉप का मौजूदा संस्करण और अपडेट की जाँच।",
   "settings.search.aboutVersion.terms": "अपडेट जाँचें|रिलीज़ नोट्स",
   "settings.search.aboutCli.title": "Foliole CLI",
   "settings.search.aboutCli.description": "Terminal और स्थानीय एजेंटों को Foliole की जानकारी पढ़ने और बदलने दें।",

@@ -1,6 +1,5 @@
 export const EN_SETTINGS_ABOUT_TRANSLATIONS = {
   'settings.search.aboutVersion.title': 'Version',
-  'settings.search.aboutVersion.description': 'Current Foliole desktop version and update check.',
   'settings.search.aboutVersion.terms': 'check updates|release notes',
   'settings.search.aboutCli.title': 'Foliole CLI',
   'settings.search.aboutCli.description': 'Let Terminal and local agents read and update Foliole.',

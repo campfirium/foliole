@@ -245,7 +245,6 @@ export const EN_SETTINGS_STORAGE_TRANSLATIONS = {
   'settings.backups.kind.preMigration': 'Safety snapshot before upgrade',
   'settings.backups.kind.snapshot': 'Safety snapshot',
   'settings.readwise.row.title': 'Readwise Reader settings',
-  'settings.readwise.row.description': 'Manage the Readwise root folder, parser rules, and import switches from one place.',
   'settings.readwise.row.configured': 'Status: configured',
   'settings.readwise.row.needsSetup': 'Status: needs setup',
   'settings.readwise.row.open': 'Open Readwise Reader settings'

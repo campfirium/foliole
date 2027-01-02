@@ -246,7 +246,6 @@ export const ZH_HANS_SETTINGS_STORAGE_TRANSLATIONS: Partial<Record<TranslationKe
   'settings.backups.kind.preMigration': '升级前安全快照',
   'settings.backups.kind.snapshot': '安全快照',
   'settings.readwise.row.title': 'Readwise Reader 设置',
-  'settings.readwise.row.description': '在一个位置管理 Readwise 根文件夹、解析规则和导入开关。',
   'settings.readwise.row.configured': '状态：已配置',
   'settings.readwise.row.needsSetup': '状态：需要设置',
   'settings.readwise.row.open': '打开 Readwise Reader 设置',
