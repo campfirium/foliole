@@ -11,6 +11,7 @@
   "lib/platform/nativeDiscoursePublishContract.ts",
   "lib/platform/nativeCssSnippetCommandMap.ts",
   "lib/platform/nativeReminderContract.ts",
+  "lib/platform/nativeChangelogContract.ts",
   "lib/platform/nativeDisplayScaleContract.ts",
   "lib/platform/nativeEditorOperationHistoryContract.ts",
   "lib/platform/nativeExternalSearchCommandMap.ts",

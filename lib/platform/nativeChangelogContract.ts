@@ -1,4 +1,4 @@
-import type { NATIVE_CHANGELOG_COMMANDS } from './nativeChangelogCommands.js';
+import type { NATIVE_COMMANDS } from './nativeCommands.js';
 
 export interface ChangelogRelease {
   /** Markdown, as the website shows it. */
@@ -10,7 +10,7 @@ export interface ChangelogRelease {
 
 export interface NativeChangelogCommandMap {
   /** The website's changelog, newest first: the saved copy, or a fresh one that replaces it. Null when there is none. */
-  [NATIVE_CHANGELOG_COMMANDS.loadChangelog]: {
+  [NATIVE_COMMANDS.loadChangelog]: {
     args: { locale: string; source: 'network' | 'saved' };
     result: ChangelogRelease[] | null;
   };
