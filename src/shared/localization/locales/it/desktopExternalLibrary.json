@@ -20,8 +20,6 @@
   "desktop.externalLibrary.folderListView": "Visualizzazione elenco cartelle",
   "desktop.externalLibrary.folderTree": "Albero delle cartelle esterne",
   "desktop.externalLibrary.setupLabel": "Esterno",
-  "desktop.externalLibrary.setup.title": "Collega una cartella esterna",
-  "desktop.externalLibrary.setup.description": "L'accesso alle cartelle esterne è semplificato in questa demo. L'app desktop include l'esperienza completa: mantiene le cartelle connesse come una biblioteca di documenti esterni per la ricerca, l'anteprima e l'importazione, mentre i file originali rimangono all'esterno di Foliole.",
   "desktop.externalLibrary.folderIcon": "Cartella esterna",
   "desktop.externalLibrary.menu.addFolder": "Aggiungi cartella",
   "desktop.externalLibrary.menu.connectFolder": "Connetti la cartella",

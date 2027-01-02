@@ -19,7 +19,7 @@ beforeEach(() => {
   openAllFolderSections();
 });
 
-it('describes external folders in a setup dialog before connecting a folder', () => {
+it('opens External folder settings from the Connect folder row', () => {
   const onOpenExternalLibrarySettings = vi.fn();
   const onOpenExternalSelection = vi.fn();
 
@@ -32,16 +32,9 @@ it('describes external folders in a setup dialog before connecting a folder', ()
   const setupRow = screen.getByRole('treeitem', { name: 'Connect folder' });
   expect(screen.getByRole('treeitem', { name: 'External' })).toHaveAttribute('aria-selected', 'true');
   expect(setupRow).toHaveAttribute('aria-selected', 'false');
-  expect(screen.queryByRole('dialog', { name: 'Connect an external folder' })).toBeNull();
 
   fireEvent.click(setupRow);
   expect(onOpenExternalSelection).toHaveBeenCalledWith({ kind: 'root' });
-  expect(onOpenExternalLibrarySettings).not.toHaveBeenCalled();
-  expect(screen.getByRole('dialog', { name: 'Connect an external folder' })).toBeInTheDocument();
-  expect(screen.getByRole('dialog', { name: 'Connect an external folder' })).toHaveAccessibleDescription(/browse, search, and import/);
-
-  fireEvent.click(screen.getByRole('button', { name: 'Connect folder' }));
-
   expect(onOpenExternalLibrarySettings).toHaveBeenCalledTimes(1);
 });
 

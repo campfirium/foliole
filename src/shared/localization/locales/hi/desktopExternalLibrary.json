@@ -20,8 +20,6 @@
   "desktop.externalLibrary.folderListView": "फ़ोल्डर सूची व्यू",
   "desktop.externalLibrary.folderTree": "बाहरी फ़ोल्डर का ट्री",
   "desktop.externalLibrary.setupLabel": "बाहरी",
-  "desktop.externalLibrary.setup.title": "बाहरी फ़ोल्डर जोड़ें",
-  "desktop.externalLibrary.setup.description": "इस डेमो में बाहरी फ़ोल्डर की सुविधाएँ सीमित हैं। डेस्कटॉप ऐप जुड़े हुए फ़ोल्डर को बाहरी दस्तावेज़ों की लाइब्रेरी के तौर पर रखता है, जिसमें आप खोज, झलक और इम्पोर्ट कर सकते हैं। मूल फ़ाइलें Foliole के बाहर बनी रहती हैं।",
   "desktop.externalLibrary.folderIcon": "बाहरी फ़ोल्डर",
   "desktop.externalLibrary.menu.addFolder": "फ़ोल्डर जोड़ें",
   "desktop.externalLibrary.menu.connectFolder": "फ़ोल्डर कनेक्ट करें",

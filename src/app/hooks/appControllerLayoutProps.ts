@@ -40,7 +40,8 @@ import type { StartStudyModeOptions } from './reviewModeSessionActions';
 import { runNodeCreationWithEditorFocus } from './runNodeCreationWithEditorFocus';
 import {
   createCloseSettingsHandler,
-  createOpenSettingsHandler
+  createOpenSettingsHandler,
+  openExternalLibrarySettings
 } from './settingsOverlayRequest';
 import type { useAppRuntime } from './useAppRuntime';
 import type { useEditorContextCommands } from './useEditorContextCommands';
@@ -184,7 +185,7 @@ function createLayoutHandlerArgs(
     onOpenSettings: createOpenSettingsHandler(args.runtime),
     onOpenExternalView: args.externalView.openExternalFolder,
     onOpenExternalSelection: createOpenExternalSelection(args),
-    onOpenExternalLibrarySettings: () => void args.externalView.connectExternalFolder(),
+    onOpenExternalLibrarySettings: () => openExternalLibrarySettings(args.runtime),
     onChangeExternalFolder: args.externalView.changeExternalFolder,
     onRemoveExternalFolder: args.externalView.removeExternalFolder,
     onRescanExternalFolder: args.externalView.rescanExternalFolder,

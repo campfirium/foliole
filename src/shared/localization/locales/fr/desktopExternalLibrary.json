@@ -20,8 +20,6 @@
   "desktop.externalLibrary.folderListView": "Affichage de la liste des dossiers",
   "desktop.externalLibrary.folderTree": "Arborescence des dossiers externes",
   "desktop.externalLibrary.setupLabel": "Externe",
-  "desktop.externalLibrary.setup.title": "Connecter un dossier externe",
-  "desktop.externalLibrary.setup.description": "L'accès aux dossiers externes est simplifié dans cette démo. L'application de bureau inclut l'expérience complète : elle conserve les dossiers connectés en tant que bibliothèque de documents externes pour la recherche, la prévisualisation et l'importation, tandis que les fichiers originaux restent en dehors de Foliole.",
   "desktop.externalLibrary.folderIcon": "Dossier externe",
   "desktop.externalLibrary.menu.addFolder": "Ajouter un dossier",
   "desktop.externalLibrary.menu.connectFolder": "Connecter un dossier",

@@ -93,7 +93,8 @@ it('selects the Readwise group independently of its chevron', () => {
   expect(screen.queryByRole('treeitem', { name: /Articles/i })).toBeNull();
 });
 
-it('opens the external root from the setup row keyboard path', () => {
+it('opens the external root and folder settings from the setup row keyboard path', () => {
+  const onOpenExternalLibrarySettings = vi.fn();
   const onOpenExternalSelection = vi.fn();
 
   renderWithLocalization(
@@ -101,6 +102,7 @@ it('opens the external root from the setup row keyboard path', () => {
       entriesByFolderId={{}}
       folders={[]}
       isExternalViewOpen
+      onOpenExternalLibrarySettings={onOpenExternalLibrarySettings}
       onOpenExternalSelection={onOpenExternalSelection}
       selection={{ kind: 'root' }}
     />
@@ -109,7 +111,7 @@ it('opens the external root from the setup row keyboard path', () => {
   fireEvent.keyDown(screen.getByRole('treeitem', { name: 'External' }), { key: 'Home' });
 
   expect(onOpenExternalSelection).toHaveBeenCalledWith({ kind: 'root' });
-  expect(screen.getByRole('dialog', { name: 'Connect an external folder' })).toBeInTheDocument();
+  expect(onOpenExternalLibrarySettings).toHaveBeenCalledOnce();
 });
 
 it('keeps external folder tree left and right arrow behavior on hierarchical rows', () => {

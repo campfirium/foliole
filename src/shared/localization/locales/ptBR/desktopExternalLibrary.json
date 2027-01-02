@@ -20,8 +20,6 @@
   "desktop.externalLibrary.folderListView": "Visualização de lista de pastas",
   "desktop.externalLibrary.folderTree": "Árvore de pastas externas",
   "desktop.externalLibrary.setupLabel": "Externo",
-  "desktop.externalLibrary.setup.title": "Conectar uma pasta externa",
-  "desktop.externalLibrary.setup.description": "O acesso a pastas externas é simplificado nesta demonstração. O aplicativo para desktop inclui a experiência completa: mantém as pastas conectadas como uma biblioteca de documentos externos para pesquisa, visualização e importação, enquanto os arquivos originais ficam fora do Foliole.",
   "desktop.externalLibrary.folderIcon": "Pasta externa",
   "desktop.externalLibrary.menu.addFolder": "Adicionar pasta",
   "desktop.externalLibrary.menu.connectFolder": "Conectar pasta",

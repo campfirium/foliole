@@ -118,20 +118,17 @@ it('keeps the folder when the removal is cancelled', async () => {
   expect(folderIds(view)).toContain('docs');
 });
 
-it.each([
-  ['adding', (view: Awaited<ReturnType<typeof renderView>>) => view.result.current.connectExternalFolder(), 6],
-  ['changing', (view: Awaited<ReturnType<typeof renderView>>) => view.result.current.changeExternalFolder('docs'), 5]
-])('saves only this device folders and keeps managed groups after %s a folder', async (_label, run, count) => {
+it('saves only this device folders and keeps managed groups after changing a folder', async () => {
   const invoke = installBackend();
   const view = await renderView();
 
-  await act(async () => run(view));
+  await act(async () => view.result.current.changeExternalFolder('docs'));
 
   await waitFor(() => expect(invoke.mock.calls.map(([command]) => command))
     .toContain(NATIVE_COMMANDS.rebuildExternalSearchIndex));
   await waitFor(() => expect(folderIds(view)).toEqual(expect.arrayContaining([OPENED, READWISE])));
-  expect(folderIds(view)).toHaveLength(count);
-  expect(savedIds(invoke)).toHaveLength(count - 3);
+  expect(folderIds(view)).toHaveLength(5);
+  expect(savedIds(invoke)).toHaveLength(2);
   for (const id of [OPENED, READWISE, 'mirror']) expect(savedIds(invoke)).not.toContain(id);
 });
 

@@ -1,4 +1,4 @@
-import { useContext, type MouseEvent as ReactMouseEvent } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import {
@@ -9,8 +9,6 @@ import {
   AppSelectionDropdownMenu,
   AppSelectionDropdownMenuItem
 } from '../../shared/ui';
-
-import { ExternalFolderSettingsActionContext } from './externalFolderSettingsActionContext';
 
 export type ExternalFolderContextMenuState =
   | { folderId: string; kind: 'folder'; left: number; top: number }
@@ -42,11 +40,14 @@ export function openExternalFolderContextMenu(
   setContextMenu({ folderId, kind: 'folder', left: event.clientX, top: event.clientY });
 }
 
-/** Connecting a folder also means choosing its attachments and exclusions, so the heading leads to settings. */
-function ExternalHeadingContextMenu({ left, onClose, top }: { left: number; onClose: () => void; top: number }) {
+/** Connecting a folder also means choosing its attachments and exclusions, so every connect action leads to settings. */
+function ExternalHeadingContextMenu({ left, onClose, openSettings, top }: {
+  left: number;
+  onClose: () => void;
+  openSettings: () => void;
+  top: number;
+}) {
   const t = useTranslation();
-  const openSettings = useContext(ExternalFolderSettingsActionContext);
-  if (!openSettings) return null;
   return (
     <AppSelectionDropdownMenu left={left} onClose={onClose} top={top}>
       <AppSelectionDropdownMenuItem onClick={() => runMenuAction(openSettings, onClose)}>
@@ -61,6 +62,7 @@ export function ExternalFolderContextMenu(props: {
   onChangeFolder?: (folderId: string) => void;
   onClose: () => void;
   onConnectFolder?: () => void;
+  onOpenSettings?: () => void;
   onRemoveFolder?: (folderId: string) => void;
   onRescanFolder?: (folderId: string) => void;
 }) {
@@ -68,7 +70,9 @@ export function ExternalFolderContextMenu(props: {
   const scans = useRuntimeExternalFolderScans();
   if (!props.menu) return null;
   if (props.menu.kind === 'heading') {
-    return <ExternalHeadingContextMenu left={props.menu.left} onClose={props.onClose} top={props.menu.top} />;
+    return props.onOpenSettings
+      ? <ExternalHeadingContextMenu left={props.menu.left} onClose={props.onClose} openSettings={props.onOpenSettings} top={props.menu.top} />
+      : null;
   }
   const folderId = props.menu.kind === 'folder' ? props.menu.folderId : null;
   if (!folderId && !props.onConnectFolder) return null;

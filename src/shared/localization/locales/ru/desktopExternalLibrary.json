@@ -20,8 +20,6 @@
   "desktop.externalLibrary.folderListView": "Просмотр списка папок",
   "desktop.externalLibrary.folderTree": "Дерево внешних папок",
   "desktop.externalLibrary.setupLabel": "Внешние",
-  "desktop.externalLibrary.setup.title": "Подключить внешнюю папку",
-  "desktop.externalLibrary.setup.description": "В этой демонстрации упрощен доступ к внешней папке. Настольное приложение включает в себя полный набор возможностей: оно сохраняет подключенные папки в качестве внешней библиотеки документов для поиска, предварительного просмотра и импорта, а исходные файлы остаются за пределами Foliole.",
   "desktop.externalLibrary.folderIcon": "Внешняя папка",
   "desktop.externalLibrary.menu.addFolder": "Добавить папку",
   "desktop.externalLibrary.menu.connectFolder": "Подключить папку",

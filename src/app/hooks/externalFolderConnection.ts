@@ -3,24 +3,12 @@ import type { useTranslation } from '../../shared/localization/LocalizationProvi
 import { reloadExternalLibraryFolders, type ExternalLibraryFolder } from '../../shared/platform/externalLibraryBrowseRepository';
 import { refreshRuntimeExternalSearchFolders } from '../../shared/platform/externalSearchRuntimeRepository';
 import {
-  createDraftExternalSourceFolder,
   invalidateExternalSourceSettingsFoldersCache,
   rebuildExternalSourceSettingsIndex,
   saveExternalSourceSettingsFolders,
   selectExternalSourceSettingsFolderPath
 } from '../../shared/platform/externalSourceSettingsRepository';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
-
-export interface ExternalFolderConnectionResult {
-  folderId: string;
-  folders: ExternalLibraryFolder[];
-}
-
-function findConnectedFolder(folders: ExternalLibraryFolder[], draft: ExternalLibraryFolder) {
-  return folders.find((folder) => folder.id === draft.id)
-    ?? folders.find((folder) => folder.folderPath === draft.folderPath)
-    ?? draft;
-}
 
 // Save and rebuild results omit managed groups, so the sidebar takes its list from a fresh load.
 async function reloadAfterChange(fallback: ExternalLibraryFolder[]) {
@@ -32,25 +20,6 @@ function startExternalFolderScan(folderId: string) {
   void rebuildExternalSourceSettingsIndex(folderId)
     .then(() => refreshRuntimeExternalSearchFolders())
     .catch((error) => showAppRuntimeNotice(getExternalFolderConnectionErrorMessage(error), 'error'));
-}
-
-export async function connectExternalFolder(currentFolders: ExternalLibraryFolder[]): Promise<ExternalFolderConnectionResult | null> {
-  const selectedPath = await selectExternalSourceSettingsFolderPath();
-  if (!selectedPath) {
-    return null;
-  }
-
-  const existing = currentFolders.find((folder) => folder.folderPath === selectedPath);
-  if (existing) {
-    return { folderId: existing.id, folders: currentFolders };
-  }
-
-  const draft = createDraftExternalSourceFolder(selectedPath);
-  const saved = await saveExternalSourceSettingsFolders([...currentFolders, draft]);
-  const nextFolders = await reloadAfterChange(saved ?? [...currentFolders, draft]);
-  startExternalFolderScan(draft.id);
-  const connected = findConnectedFolder(nextFolders, draft);
-  return { folderId: connected.id, folders: nextFolders };
 }
 
 export async function changeExternalFolder(currentFolders: ExternalLibraryFolder[], folderId: string) {
@@ -89,21 +58,6 @@ export async function removeExternalFolder(
 
 export function getExternalFolderConnectionErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Could not choose folder.';
-}
-
-export async function connectAndOpenExternalFolder(args: {
-  currentFolders: ExternalLibraryFolder[];
-  onOpenFolder: (folderId: string) => void;
-  setFolders: (folders: ExternalLibraryFolder[]) => void;
-}) {
-  try {
-    const result = await connectExternalFolder(args.currentFolders);
-    if (!result) return;
-    args.setFolders(result.folders);
-    args.onOpenFolder(result.folderId);
-  } catch (error) {
-    showAppRuntimeNotice(getExternalFolderConnectionErrorMessage(error), 'error');
-  }
 }
 
 export async function changeAndOpenExternalFolder(args: {

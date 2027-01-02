@@ -22,8 +22,6 @@ export const ZH_HANS_DESKTOP_EXTERNAL_LIBRARY_TRANSLATIONS: Partial<Record<Trans
   'desktop.externalLibrary.folderListView': '文件夹列表视图',
   'desktop.externalLibrary.folderTree': '参考文件夹树',
   'desktop.externalLibrary.setupLabel': '参考',
-  'desktop.externalLibrary.setup.title': '连接参考文件夹',
-  'desktop.externalLibrary.setup.description': '此 Demo 中的参考文件夹功能经过简化。桌面版包含完整体验：会将已连接文件夹保留在「参考」中，用于搜索、预览和导入，原始文件仍保留在 Foliole 外部。',
   'desktop.externalLibrary.folderIcon': '参考文件夹',
   'desktop.externalLibrary.menu.addFolder': '添加文件夹',
   'desktop.externalLibrary.menu.connectFolder': '连接文件夹',

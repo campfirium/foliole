@@ -20,8 +20,6 @@
   "desktop.externalLibrary.folderListView": "Widok listy folderów",
   "desktop.externalLibrary.folderTree": "Drzewo folderów zewnętrznych",
   "desktop.externalLibrary.setupLabel": "Zewnętrzne",
-  "desktop.externalLibrary.setup.title": "Podłącz folder zewnętrzny",
-  "desktop.externalLibrary.setup.description": "W tym demo dostęp do folderów zewnętrznych jest uproszczony. Aplikacja komputerowa zapewnia pełną funkcjonalność: przechowuje połączone foldery jako bibliotekę dokumentów zewnętrznych do wyszukiwania, podglądu i importowania, podczas gdy oryginalne pliki pozostają poza Foliole.",
   "desktop.externalLibrary.folderIcon": "Folder zewnętrzny",
   "desktop.externalLibrary.menu.addFolder": "Dodaj folder",
   "desktop.externalLibrary.menu.connectFolder": "Podłącz folder",

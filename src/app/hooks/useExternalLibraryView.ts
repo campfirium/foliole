@@ -13,7 +13,6 @@ import type { ExternalLibrarySelection } from '../components/externalLibraryBrow
 
 import {
   changeAndOpenExternalFolder,
-  connectAndOpenExternalFolder,
   getExternalFolderConnectionErrorMessage,
   removeExternalFolder,
   rescanExternalFolder
@@ -94,11 +93,6 @@ function createExternalLibraryActions(args: {
       args.setSelection({ kind: 'root' });
       args.setIsExternalViewOpen(false);
     },
-    connectExternalFolder: () => void connectAndOpenExternalFolder({
-      currentFolders: args.folders,
-      onOpenFolder: (folderId) => args.history.openExternalTarget({ folderId, kind: 'folder' }),
-      setFolders: args.setFolders
-    }),
     openExternalDocument: (document: { absolutePath: string; folderId: string }) => {
       args.history.openExternalTarget({ absolutePath: document.absolutePath, folderId: document.folderId, kind: 'document' });
     },

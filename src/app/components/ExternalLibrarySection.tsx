@@ -22,7 +22,6 @@ import {
   openExternalHeadingContextMenu,
   type ExternalFolderContextMenuState
 } from './ExternalFolderContextMenu';
-import { ExternalFolderSetupDialog } from './ExternalFolderSetupDialog';
 import { resolveExternalBrowseSelection, type ExternalLibrarySelection } from './externalLibraryBrowseModel';
 import { saveExternalCollapsedRowIds } from './externalLibraryCollapseSettings';
 import { ExternalLibraryRow } from './ExternalLibraryRow';
@@ -115,7 +114,7 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
   const [collapsedIds, setCollapsedIds] = useExternalCollapsedIds(orderedFolders);
   const [contextMenu, setContextMenu] = useState<ExternalFolderContextMenuState | null>(null);
   const [openedMenu, setOpenedMenu] = useState<OpenedFilesContextMenuState | null>(null);
-  const setup = useExternalLibrarySetup(Boolean(stack), props, setContextMenu);
+  const setupRows = useExternalLibrarySetup(Boolean(stack), props, setContextMenu);
   const rows = useExternalTreeRows({ ...props, folders: orderedFolders }, collapsedIds, Boolean(stack));
   const [sectionCollapsed, toggleSection] = useExternalSectionCollapse(Boolean(stack), rows, collapsedIds, setCollapsedIds);
   const onRowKeyDown = useExternalRowKeyDown(collapsedIds, rows, props.onOpenExternalSelection, setCollapsedIds);
@@ -143,7 +142,7 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
                 onOpenedContextMenu={openedRowContextMenu(row, props.entriesByFolderId, setOpenedMenu)}
               />
             )),
-            ...setup.rows
+            ...setupRows
           ])
         ]} />
       </section>
@@ -153,11 +152,6 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
         {...definedExternalFolderMenuActions(props)}
       />
       <OpenedFilesContextMenu menu={openedMenu} onClose={() => setOpenedMenu(null)} />
-      <ExternalFolderSetupDialog
-        open={setup.isDialogOpen}
-        onClose={setup.closeDialog}
-        {...(props.onOpenExternalLibrarySettings ? { onConnectFolder: props.onOpenExternalLibrarySettings } : {})}
-      />
     </div>
   );
 }
@@ -165,6 +159,7 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
 function definedExternalFolderMenuActions(props: ExternalLibrarySectionProps) {
   return {
     ...(props.onChangeExternalFolder ? { onChangeFolder: props.onChangeExternalFolder } : {}),
+    ...(props.onOpenExternalLibrarySettings ? { onOpenSettings: props.onOpenExternalLibrarySettings } : {}),
     ...(props.onOpenExternalLibrarySettings && canSelectExternalSourceFolderPath()
       ? { onConnectFolder: props.onOpenExternalLibrarySettings } : {}),
     ...(props.onRemoveExternalFolder ? { onRemoveFolder: props.onRemoveExternalFolder } : {}),

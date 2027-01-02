@@ -20,8 +20,6 @@
   "desktop.externalLibrary.folderListView": "Ordnerlistenansicht",
   "desktop.externalLibrary.folderTree": "Externer Ordnerbaum",
   "desktop.externalLibrary.setupLabel": "Extern",
-  "desktop.externalLibrary.setup.title": "Externen Ordner verbinden",
-  "desktop.externalLibrary.setup.description": "Der Zugriff auf externe Ordner wird in dieser Demo vereinfacht. Die Desktop-App bietet das volle Erlebnis: Sie speichert verbundene Ordner als externe Dokumentbibliothek für Suche, Vorschau und Import, während Originaldateien außerhalb von Foliole bleiben.",
   "desktop.externalLibrary.folderIcon": "Externer Ordner",
   "desktop.externalLibrary.menu.addFolder": "Ordner hinzufügen",
   "desktop.externalLibrary.menu.connectFolder": "Ordner verbinden",

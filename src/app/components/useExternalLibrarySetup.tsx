@@ -13,19 +13,19 @@ import { ExternalLibrarySetupRow } from './ExternalLibrarySetupRow';
 
 const SETUP_OPENED_KEY = APP_SETTINGS_STORAGE_KEYS.externalLibrarySetupOpened;
 
-/** Offers the first folder connection until the user has opened it once or connected a folder. */
+/** Offers the settings page for the first folder connection until the user has opened it once or connected a folder. */
 export function useExternalLibrarySetup(
   hasHeading: boolean,
   props: {
     folders: ExternalLibraryFolder[];
     isExternalViewOpen: boolean;
+    onOpenExternalLibrarySettings?: () => void;
     onOpenExternalSelection: (selection: ExternalLibrarySelection) => void;
     selection: ExternalLibrarySelection;
   },
   setContextMenu: (menu: ExternalFolderContextMenuState) => void
 ) {
   const t = useTranslation();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [wasOpened, setWasOpened] = useState(() => getWhitelistedLocalStorageItem(SETUP_OPENED_KEY) === 'true');
   // Without a heading, the row of an empty section is the section's only label.
   const isSectionLabel = !hasHeading && props.folders.length === 0;
@@ -34,7 +34,7 @@ export function useExternalLibrarySetup(
   const isVisible = canSelectExternalSourceFolderPath() && !hasConnectedFolder && (isSectionLabel || !wasOpened);
   const openSetup = () => {
     props.onOpenExternalSelection({ kind: 'root' });
-    setIsDialogOpen(true);
+    props.onOpenExternalLibrarySettings?.();
     setWasOpened(true);
     setWhitelistedLocalStorageItem(SETUP_OPENED_KEY, 'true');
   };
@@ -48,5 +48,5 @@ export function useExternalLibrarySetup(
       onOpenRoot={openSetup}
     />
   ] : [];
-  return { closeDialog: () => setIsDialogOpen(false), isDialogOpen, rows };
+  return rows;
 }

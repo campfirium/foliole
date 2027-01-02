@@ -20,8 +20,6 @@
   "desktop.externalLibrary.folderListView": "フォルダー一覧ビュー",
   "desktop.externalLibrary.folderTree": "外部フォルダー ツリー",
   "desktop.externalLibrary.setupLabel": "外部",
-  "desktop.externalLibrary.setup.title": "外部フォルダーを接続",
-  "desktop.externalLibrary.setup.description": "この Demo では外部フォルダーの機能が限られています。デスクトップ版では元のファイルを Foliole の外に置いたまま、接続したフォルダーを外部ドキュメントライブラリとして検索、プレビュー、インポートに使えます。",
   "desktop.externalLibrary.folderIcon": "外部フォルダー",
   "desktop.externalLibrary.menu.addFolder": "フォルダーを追加",
   "desktop.externalLibrary.menu.connectFolder": "フォルダーを接続",

@@ -5,7 +5,6 @@ import { openAllFolderSections } from '../../features/nodes/components/folderSec
 import { FolderSectionStack } from '../../features/nodes/components/FolderSectionStack';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 
-import { ExternalFolderSettingsActionContext } from './externalFolderSettingsActionContext';
 import { ExternalLibrarySection } from './ExternalLibrarySection';
 
 function externalFolder(id: string, folderPath: string) {
@@ -28,11 +27,11 @@ const opened = externalFolder('opened-external-documents', 'Local');
 const readwise = externalFolder('readwise-reader-import-articles', '/library/Articles');
 const connected = externalFolder('folder-1', '/library/1act');
 
-function renderSection(folders: ReturnType<typeof externalFolder>[]) {
+function renderSection(folders: ReturnType<typeof externalFolder>[], onOpenSettings = vi.fn()) {
   return renderWithLocalization(
     <FolderSectionStack>
       <ExternalLibrarySection entriesByFolderId={{}} folders={folders} isExternalViewOpen={false}
-        onOpenExternalSelection={vi.fn()} selection={{ kind: 'root' }} />
+        onOpenExternalLibrarySettings={onOpenSettings} onOpenExternalSelection={vi.fn()} selection={{ kind: 'root' }} />
     </FolderSectionStack>
   );
 }
@@ -55,10 +54,10 @@ it('drops Connect folder once a folder is connected', () => {
 });
 
 it('stops offering Connect folder after it was opened once, including after a restart', () => {
-  const view = renderSection([opened]);
+  const openSettings = vi.fn();
+  const view = renderSection([opened], openSettings);
   fireEvent.click(connectRow()!);
-  expect(screen.getByRole('dialog', { name: 'Connect an external folder' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(openSettings).toHaveBeenCalledOnce();
   expect(connectRow()).toBeNull();
 
   view.unmount();
@@ -69,14 +68,7 @@ it('stops offering Connect folder after it was opened once, including after a re
 
 it.each([['no folder', []], ['a connected folder', [connected]]])('opens External folder settings from the heading menu with %s', (_name, folders) => {
   const openSettings = vi.fn();
-  renderWithLocalization(
-    <ExternalFolderSettingsActionContext.Provider value={openSettings}>
-      <FolderSectionStack>
-        <ExternalLibrarySection entriesByFolderId={{}} folders={folders} isExternalViewOpen={false}
-          onOpenExternalLibrarySettings={vi.fn()} onOpenExternalSelection={vi.fn()} selection={{ kind: 'root' }} />
-      </FolderSectionStack>
-    </ExternalFolderSettingsActionContext.Provider>
-  );
+  renderSection(folders, openSettings);
   fireEvent.contextMenu(screen.getByRole('treeitem', { name: 'External' }));
   expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['External folder settings…']);
   fireEvent.click(screen.getByRole('menuitem'));

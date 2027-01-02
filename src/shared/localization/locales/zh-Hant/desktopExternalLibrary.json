@@ -20,8 +20,6 @@
   "desktop.externalLibrary.folderListView": "資料夾清單檢視",
   "desktop.externalLibrary.folderTree": "外部資料夾樹",
   "desktop.externalLibrary.setupLabel": "外部文件",
-  "desktop.externalLibrary.setup.title": "連接外部資料夾",
-  "desktop.externalLibrary.setup.description": "此 Demo 簡化了外部資料夾的存取功能。桌面版會將已連接的資料夾當作外部文件庫，供你搜尋、預覽和匯入，原始檔案仍保留在 Foliole 之外。",
   "desktop.externalLibrary.folderIcon": "外部資料夾",
   "desktop.externalLibrary.menu.addFolder": "新增資料夾",
   "desktop.externalLibrary.menu.connectFolder": "連接資料夾",
