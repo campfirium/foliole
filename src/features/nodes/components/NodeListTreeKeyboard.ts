@@ -1,6 +1,6 @@
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 
-function focusTreeItem(nodeId: string) {
+export function focusTreeItem(nodeId: string) {
   requestAnimationFrame(() => {
     const element = Array.from(document.querySelectorAll<HTMLElement>('[data-node-id]'))
       .find((candidate) => candidate.dataset.nodeId === nodeId);

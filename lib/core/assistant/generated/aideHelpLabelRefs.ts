@@ -107,6 +107,7 @@ export const AIDE_HELP_COPY_KEYS = [
   "desktop.externalLibrary.menu.connectFolder",
   "desktop.externalLibrary.menu.removeFromList",
   "desktop.externalLibrary.menu.settings",
+  "desktop.externalLibrary.menu.trashFile",
   "desktop.externalLibrary.preview.importToFoliole",
   "desktop.externalLibrary.rootTitle",
   "desktop.feed.add",

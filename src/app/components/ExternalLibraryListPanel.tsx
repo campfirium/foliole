@@ -9,6 +9,7 @@ import type {
 import { useWorkspaceContentSort } from '../hooks/useWorkspaceContentSort';
 
 import { useExternalDocumentLastOpenedAt } from './externalDocumentLastOpenedAt';
+import { listTrashableFolderIds } from './ExternalFileTrashMenu';
 import {
   resolveExternalBrowseSelection,
   type ExternalLibrarySelection
@@ -37,6 +38,7 @@ export function ExternalLibraryListPanel(props: ExternalLibraryListPanelProps) {
   const browseSelection = resolveExternalBrowseSelection(props.selection);
   const contentSort = useWorkspaceContentSort(resolveExternalListSortId(browseSelection));
   const normalizedSort = normalizeWorkspaceContentSort(contentSort.sort, ['modifiedAt', 'lastOpenedAt', 'name']);
+  const trashableFolderIds = useMemo(() => listTrashableFolderIds(props.folders), [props.folders]);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const documents = useExternalDocumentListState(
     { ...props, selection: browseSelection },
@@ -63,6 +65,7 @@ export function ExternalLibraryListPanel(props: ExternalLibraryListPanelProps) {
           onOpenExternalSelection={props.onOpenExternalSelection}
           scrollContainerRef={scrollContainerRef}
           selection={props.selection}
+          trashableFolderIds={trashableFolderIds}
         />
       </div>
     </aside>

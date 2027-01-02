@@ -458,6 +458,10 @@ export const AIDE_HELP_ENGLISH_LABELS: NativeAssistantHelpLabels = {
     "current": "External folder settings",
     "english": "External folder settings"
   },
+  "ui:desktop.externalLibrary.menu.trashFile": {
+    "current": "Move original file to system trash",
+    "english": "Move original file to system trash"
+  },
   "ui:desktop.externalLibrary.preview.importToFoliole": {
     "current": "Import to Foliole",
     "english": "Import to Foliole"

@@ -2,14 +2,19 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { createExternalSourceLocator } from './externalDocumentCatalog.js';
-import { markExternalDocumentsMissing, upsertExternalDocuments } from './externalDocuments.js';
-import { loadRefreshableExternalSearchFolders } from './externalSearchFolders.js';
+import { countPresentExternalDocuments, markExternalDocumentsMissing, upsertExternalDocuments } from './externalDocuments.js';
+import { loadRefreshableExternalSearchFolders, updateExternalSearchFolderIndexState } from './externalSearchFolders.js';
 
 function findConfiguredDocument(absolutePath: string) {
   const location = createExternalSourceLocator()(absolutePath);
   if (!location) return null;
   const folder = loadRefreshableExternalSearchFolders().find((item) => item.id === location.folder_id);
   return folder ? { folder, relativePath: location.relative_path } : null;
+}
+
+/** Whether the address names a stored document of a folder connected on this computer. */
+export function isConfiguredFolderDocument(absolutePath: string) {
+  return findConfiguredDocument(absolutePath) !== null;
 }
 
 /** A stored document of a configured folder follows the file as soon as it is opened or saved here. */
@@ -30,10 +35,17 @@ export function refreshConfiguredFolderDocument(file: {
   }], new Date().toISOString());
 }
 
-/** Retires the stored document only when the file is gone while its folder can still be read. */
+/** Retires the stored document, and lowers the folder's count, only when the file is gone while its folder can still be read. */
 export function retireConfiguredFolderDocument(absolutePath: string, missingAt: string) {
   if (existsSync(absolutePath)) return;
   const found = findConfiguredDocument(absolutePath);
   if (!found || !existsSync(found.folder.folder_path)) return;
   markExternalDocumentsMissing([{ relativePath: found.relativePath }], found.folder.id, missingAt);
+  updateExternalSearchFolderIndexState({
+    documentCount: countPresentExternalDocuments(found.folder.id),
+    folderId: found.folder.id,
+    indexedAt: found.folder.indexed_at,
+    lastError: found.folder.last_error,
+    status: found.folder.status
+  });
 }

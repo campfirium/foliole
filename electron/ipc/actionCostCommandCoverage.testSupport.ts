@@ -106,7 +106,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
   `),
   /** Window, system, dialog, update, diagnostic, local file or one named setting; not expected to read library content. */
   hostAndSettings: names(`
-    loadArticleTargets selectArticleTarget openLocalPath selectLocalFileToOpen listLocalFiles readLocalFile saveLocalFile removeLocalFiles
+    loadArticleTargets selectArticleTarget openLocalPath selectLocalFileToOpen listLocalFiles readLocalFile saveLocalFile removeLocalFiles trashExternalFolderFile
     listCssSnippetFiles openCssSnippetFolder openAttachmentsFolder loadDatabaseUpgradeStatus appGetVersion folioleCliInstall
     appendReadingPositionTraceLog desktopUpdateCheck desktopUpdateDownload desktopUpdateInstall listSystemFonts
     loadDesktopHostCapabilities loadInitialLibrarySetup loadLoginItemSettings loadSplitTopicPreferences

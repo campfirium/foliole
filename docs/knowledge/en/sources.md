@@ -40,7 +40,8 @@ Syncing only adds. It runs hourly by default, while Foliole is running.
 <!-- keywords: auto save markdown, edited by another program, how fast does an external folder update -->
 
 - A Markdown or TXT file you open directly is written back about a second after you stop typing. When you return to the window it is read again, unless you have unsaved changes; if both sides changed, you choose.
-- External folders are read-only and follow changes on disk, usually at once. Some locations, such as network drives, can take about 15 minutes.
+- Documents in external folders cannot be edited in Foliole. On the computer a folder is connected on, a file can be moved to the system trash after confirmation; Topics imported from it stay. Other devices only hold a copy and cannot remove files.
+- External folders follow changes on disk, usually at once. Some locations, such as network drives, can take about 15 minutes.
 
 ## [rule.feed-kept] What Feed keeps
 <!-- platforms: all -->

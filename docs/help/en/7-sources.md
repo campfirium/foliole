@@ -136,12 +136,13 @@ Browse and search folders outside the library without turning their contents int
 
 - **Where**: on a computer, [[ui:settings.category.externalSearch.label]] in settings, or right-click [[ui:desktop.externalLibrary.rootTitle]] in the sidebar and choose [[ui:desktop.externalLibrary.menu.settings]] to go there. For the first folder, the sidebar also offers [[ui:desktop.externalLibrary.menu.connectFolder]] under [[ui:desktop.externalLibrary.rootTitle]] until you have clicked it once. On the phone, [[ui:companion.directory.section.external]] in the directory shows connected sources; new folders cannot be connected there.
 - Shows Markdown and TXT files only, as a read-only preview.
+- To clear out files you do not want, right-click a document in the list and choose [[ui:desktop.externalLibrary.menu.trashFile]], or press Delete. After you confirm, the original file goes to the system Trash or Recycle Bin. This works only on the computer the folder is connected on.
 - To study a document, choose [[ui:desktop.externalLibrary.preview.importToFoliole]] and a topic is created in the library.
 - On Windows, folders above a connected folder may not be renamable or movable. Quit Foliole completely first if you need to.
 
 **Questions**
 
-- **How is this different from importing?** External files stay as they are and are not scheduled for reading or review. Only imported ones are topics in the library.
+- **How is this different from importing?** External files cannot be edited here and are not scheduled for reading or review. Only imported ones are topics in the library.
 
 ## [sources.local-markdown] Open Markdown files on the computer
 <!-- platforms: desktop -->

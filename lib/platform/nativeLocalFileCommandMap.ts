@@ -54,6 +54,9 @@ export type NativeLocalFileSelectionResult =
   | { status: 'cancelled' }
   | { message: string; status: 'error' };
 
+/** `refused`: the path is not a file of a folder connected on this computer. */
+export type NativeExternalFileTrashResult = { status: 'failed' | 'refused' | 'trashed' };
+
 export type NativeLocalFileCommandMap = {
   [NATIVE_COMMANDS.selectLocalFileToOpen]: {
     args: undefined;
@@ -71,6 +74,10 @@ export type NativeLocalFileCommandMap = {
     /** `null` clears the whole list. */
     args: { paths: string[] | null };
     result: null;
+  };
+  [NATIVE_COMMANDS.trashExternalFolderFile]: {
+    args: { path: string };
+    result: NativeExternalFileTrashResult;
   };
   [NATIVE_COMMANDS.saveLocalFile]: {
     args: {

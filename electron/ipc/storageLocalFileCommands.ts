@@ -4,6 +4,7 @@ import { selectLocalFileToOpen } from '../externalDocumentFileOpen.js';
 
 import { asNullableFiniteNumber } from './commandParserPrimitives.js';
 import { asBoolean, asNullableString, asString, asStringArray } from './commandParsers.js';
+import { trashExternalFolderFile } from './trashExternalFolderFile.js';
 
 export async function handleLocalFileStorageCommand(command: string, args: Record<string, unknown>) {
   if (command === NATIVE_COMMANDS.selectLocalFileToOpen) {
@@ -18,6 +19,9 @@ export async function handleLocalFileStorageCommand(command: string, args: Recor
   if (command === NATIVE_COMMANDS.removeLocalFiles) {
     removeLocalFiles(args.paths === null ? null : asStringArray(args.paths, 'paths'));
     return null;
+  }
+  if (command === NATIVE_COMMANDS.trashExternalFolderFile) {
+    return trashExternalFolderFile(asString(args.path, 'path'));
   }
   if (command === NATIVE_COMMANDS.saveLocalFile) {
     return saveLocalFile({

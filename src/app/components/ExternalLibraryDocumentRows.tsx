@@ -9,6 +9,7 @@ import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { AppEmptyState, AppSpinner, VirtualListSurface, type VirtualListRenderMeta } from '../../shared/ui';
 
 import { markExternalDocumentOpened } from './externalDocumentLastOpenedAt';
+import { ExternalFileTrashMenu, useTrashExternalFile, type ExternalFileTrashMenuState } from './ExternalFileTrashMenu';
 import type { ExternalLibraryDocumentItem, ExternalLibrarySelection } from './externalLibraryBrowseModel';
 import { OpenedFilesContextMenu, useRemoveOpenedFiles, type OpenedFilesContextMenuState } from './OpenedFilesContextMenu';
 import { isOpenedFilesFolderId } from './openedFilesRemovalModel';
@@ -26,14 +27,15 @@ export function ExternalDocumentListBody(props: {
   onOpenDocument?: (document: ExternalLibraryDocumentItem) => void;
   scrollContainerRef: RefObject<HTMLDivElement | null>;
   selection: ExternalLibrarySelection;
+  /** Folders whose files can be moved to the system trash from here. */
+  trashableFolderIds?: ReadonlySet<string>;
 }) {
   const t = useTranslation();
   const appearanceSettings = useOptionalAppearanceSettings();
   const rowSpacing = appearanceSettings?.nodeListRowSpacing ?? getNodeListRowSpacing();
   const onRowKeyDown = useExternalDocumentKeyboard(props.documents, props.onOpenExternalSelection, props.onOpenDocument);
   const scrollToIndex = useNewSelectionIndex(props.documents, props.selection);
-  const [openedMenu, setOpenedMenu] = useState<OpenedFilesContextMenuState | null>(null);
-  const removeOpened = useRemoveOpenedFiles();
+  const { menus, resolveRemoval } = useExternalRowRemoval(props);
 
   if (props.isLoading) {
     return <ExternalDocumentListLoadingState />;
@@ -64,22 +66,52 @@ export function ExternalDocumentListBody(props: {
           onOpenDocument: props.onOpenDocument,
           onOpenExternalSelection: props.onOpenExternalSelection,
           onRowKeyDown,
-          openedActions: isOpenedFilesFolderId(document.folderId) ? {
-            onContextMenu: (event) => {
-              event.preventDefault();
-              setOpenedMenu({ left: event.clientX, paths: [document.absolutePath], top: event.clientY });
-            },
-            onRemove: () => removeOpened([document.absolutePath])
-          } : undefined,
+          removal: resolveRemoval(document),
           rowSpacing,
           selection: props.selection
         })}
         scrollElementRef={props.scrollContainerRef}
         scrollToIndex={scrollToIndex}
       />
-      <OpenedFilesContextMenu menu={openedMenu} onClose={() => setOpenedMenu(null)} />
+      {menus}
     </section>
   );
+}
+
+/** Opened rows leave the list; rows of a folder connected here move their file to the system trash. */
+function useExternalRowRemoval(props: Pick<Parameters<typeof ExternalDocumentListBody>[0],
+  'documents' | 'onOpenDocument' | 'onOpenExternalSelection' | 'selection' | 'trashableFolderIds'>) {
+  const [openedMenu, setOpenedMenu] = useState<OpenedFilesContextMenuState | null>(null);
+  const removeOpened = useRemoveOpenedFiles();
+  const [trashMenu, setTrashMenu] = useState<ExternalFileTrashMenuState | null>(null);
+  const trashFile = useTrashExternalFile({
+    documents: props.documents,
+    onOpenDocument: (document) => openExternalDocumentSelection(document.absolutePath, [document], props.onOpenExternalSelection, props.onOpenDocument),
+    onOpenExternalSelection: props.onOpenExternalSelection,
+    selection: props.selection
+  });
+  const resolveRemoval = (document: ExternalLibraryDocumentItem): ExternalRowRemoval | undefined => {
+    if (isOpenedFilesFolderId(document.folderId)) {
+      return {
+        onContextMenu: (event) => setOpenedMenu({ left: event.clientX, paths: [document.absolutePath], top: event.clientY }),
+        onRemove: () => removeOpened([document.absolutePath])
+      };
+    }
+    if (!props.trashableFolderIds?.has(document.folderId) || document.isPresent === false) return undefined;
+    return {
+      onContextMenu: (event) => setTrashMenu({ document, left: event.clientX, top: event.clientY }),
+      onRemove: () => void trashFile(document)
+    };
+  };
+  return {
+    menus: (
+      <>
+        <OpenedFilesContextMenu menu={openedMenu} onClose={() => setOpenedMenu(null)} />
+        <ExternalFileTrashMenu menu={trashMenu} onClose={() => setTrashMenu(null)} onTrash={(document) => void trashFile(document)} />
+      </>
+    ),
+    resolveRemoval
+  };
 }
 
 /** Scrolls to a newly selected document once, so a list that grows later leaves the scroll position alone. */
@@ -138,6 +170,12 @@ function openExternalDocumentSelection(
   });
 }
 
+/** What right-clicking a row and pressing Delete on it do; rows without it offer neither. */
+interface ExternalRowRemoval {
+  onContextMenu: (event: ReactMouseEvent<HTMLButtonElement>) => void;
+  onRemove: () => void;
+}
+
 function renderExternalDocumentRow(args: {
   archivedLabel: string;
   document: ExternalLibraryDocumentItem;
@@ -145,14 +183,11 @@ function renderExternalDocumentRow(args: {
   onOpenDocument: ((document: ExternalLibraryDocumentItem) => void) | undefined;
   onOpenExternalSelection: (selection: ExternalLibrarySelection) => void;
   onRowKeyDown: (nodeId: string, event: ReactKeyboardEvent<HTMLButtonElement>) => void;
-  openedActions: {
-    onContextMenu: (event: ReactMouseEvent<HTMLButtonElement>) => void;
-    onRemove: () => void;
-  } | undefined;
+  removal: ExternalRowRemoval | undefined;
   rowSpacing: number;
   selection: ExternalLibrarySelection;
 }) {
-  const opened = args.openedActions;
+  const removal = args.removal;
   const isActive = args.selection.kind === 'document' && args.selection.absolutePath === args.document.absolutePath;
   return (
     <NodeTreeRow
@@ -170,11 +205,16 @@ function renderExternalDocumentRow(args: {
       secondaryLabel={args.document.isPresent === false ? args.archivedLabel : undefined}
       showIcon={false}
       showLeafChevronPlaceholder={false}
-      {...(opened ? { onContextMenu: (_nodeId: string, event: ReactMouseEvent<HTMLButtonElement>) => opened.onContextMenu(event) } : {})}
-      onKeyDown={(nodeId, event) => {
-        if (opened && isRemoveKey(event)) {
+      {...(removal ? {
+        onContextMenu: (_nodeId: string, event: ReactMouseEvent<HTMLButtonElement>) => {
           event.preventDefault();
-          opened.onRemove();
+          removal.onContextMenu(event);
+        }
+      } : {})}
+      onKeyDown={(nodeId, event) => {
+        if (removal && isRemoveKey(event)) {
+          event.preventDefault();
+          removal.onRemove();
           return;
         }
         args.onRowKeyDown(nodeId, event);
